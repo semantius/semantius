@@ -13,7 +13,7 @@
 -- =====================================================
 BEGIN;
 
-SELECT plan(17);
+SELECT plan(18);
 
 -- The sample tasks, found where the seed puts them: in the Northwind Sales
 -- queue, linked to one of the six orders. Never by their keys, which depend on
@@ -57,9 +57,14 @@ SELECT is((SELECT attached_to_label(c) FROM comments c WHERE body = 'Ship it on 
     'a comment on an order shows the order''s composed label');
 
 INSERT INTO files (name, content, attached_to)
-SELECT 'contract.pdf', '\x255044462d'::bytea, 'customers:' || id FROM customers WHERE customer_id = 'ALFKI';
+SELECT 'contract.pdf', '{"file_name": "contract.pdf", "content_type": "application/pdf", "content": "JVBERi0="}',
+       'customers:' || id FROM customers WHERE customer_id = 'ALFKI';
 SELECT is((SELECT size FROM files WHERE name = 'contract.pdf'), 5::bigint,
     'a file is attached to a customer, which Northwind Sales may edit');
+SELECT is((SELECT b.content FROM files_blobs b JOIN files f ON f.id = b.record_id
+            WHERE f.name = 'contract.pdf' AND b.field_name = 'content'),
+    '\x255044462d'::bytea,
+    'its bytes are in files_blobs, apart from the record');
 
 INSERT INTO tasks (title, assigned_user) VALUES ('Call back about 10248', 1002);
 INSERT INTO tasks_links (tasks_id, attached_to)
@@ -94,7 +99,8 @@ VALUES ('Attachments Order', (SELECT id FROM customers WHERE customer_id = 'ALFK
 INSERT INTO comments (body, attached_to)
 SELECT 'Gone with the order', 'orders:' || id FROM orders WHERE ship_name = 'Attachments Order';
 INSERT INTO files (name, content, attached_to)
-SELECT 'packing-list.txt', '\x6869'::bytea, 'orders:' || id FROM orders WHERE ship_name = 'Attachments Order';
+SELECT 'packing-list.txt', '{"file_name": "packing-list.txt", "content_type": "text/plain", "content": "aGk="}',
+       'orders:' || id FROM orders WHERE ship_name = 'Attachments Order';
 INSERT INTO tasks (title) VALUES ('Only about this order');
 INSERT INTO tasks_links (tasks_id, attached_to)
 SELECT t.id, 'orders:' || o.id FROM tasks t, orders o

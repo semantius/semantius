@@ -13,7 +13,7 @@
 -- Fixture entities use the 'ct' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(36);
+SELECT plan(37);
 
 SELECT authenticate_as('user3');
 
@@ -108,10 +108,16 @@ SELECT is(pg_temp.before_triggers('public.ctnum', 4),
     'a_typenumber_assign, compute_validate_trigger, zz_key_check_insert',
     'order: BEFORE INSERT of a typenumber table, the key before the rules and checked again after them');
 
--- The size of a file is set before its rules run (0470_tasks_files_comments.sql).
+-- The bytes of a file field are stored after the rules, under the key they
+-- leave, and the size of a file is taken from what was stored
+-- (0160_dd_functions.sql, 0470_tasks_files_comments.sql).
 SELECT is(pg_temp.before_triggers('public.files', 4),
-    'a_typeid_assign, b_file_size, compute_validate_trigger, d_attach_check',
-    'order: BEFORE INSERT of files, the size after the key and before the rules');
+    'a_typeid_assign, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size',
+    'order: BEFORE INSERT of files, the bytes and the size after the rules and the attach step');
+
+SELECT is(pg_temp.before_triggers('public.files', 16),
+    'compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size, pk_immutable, update_files_updated_at',
+    'order: BEFORE UPDATE of files, the bytes and the size after the rules and before updated_at');
 
 -- A link row's delete asks its record's rules in the attach step.
 SELECT is(pg_temp.before_triggers('public.tasks_links', 8), 'd_attach_check',

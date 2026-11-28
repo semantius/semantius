@@ -1,6 +1,6 @@
 /**
- * Tests of the drizzle generator's column mapping for the rating, color and
- * icon formats, and of enum entries that carry a description, color and icon.
+ * Tests of the drizzle generator's column mapping for the rating, color, icon
+ * and file formats, and of enum entries that carry a description, color and icon.
  *
  *   deno test -A packages/cli/commands/drizzlegen_test.ts
  */
@@ -49,6 +49,15 @@ Deno.test("drizzlegen: color and icon are text columns", () => {
     const { fn } = baseBuilder(field(format), new Map());
     assert(fn === "text", `${format} should build text, got ${fn}`);
   }
+});
+
+// A file field's column is JSONB holding the file's metadata, so it maps as
+// json does; by name alone it would build a text column.
+Deno.test("drizzlegen: file is a jsonb column without a default", () => {
+  const { fn } = baseBuilder(field("file"), new Map());
+  assert(fn === "jsonb", `file should build jsonb, got ${fn}`);
+  const modifier = defaultModifier(field("file", { default_value: "{}" }));
+  assert(modifier === "", `a file default should be skipped, got ${modifier}`);
 });
 
 const entries: EnumEntry[] = [

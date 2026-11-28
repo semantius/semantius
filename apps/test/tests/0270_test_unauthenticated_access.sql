@@ -14,12 +14,14 @@
 --
 --   * an unknown subject (JWT sub with no users row) is rejected with 42501
 --     on both the permission helper and an RLS-guarded table (from 0080)
+--   * the anonymous role semantius_anonymous may execute get_file, the
+--     signed file download, and nothing else
 --
 -- Fixtures: user1=1001 (User role only), user3=admin; public.products is the
 -- nwind sample table (77 rows), so RLS policies actually evaluate.
 BEGIN;
 
-SELECT plan(16);
+SELECT plan(18);
 
 -- =====================================================
 -- GROUP 1: no JWT claims at all
@@ -192,6 +194,38 @@ SELECT ok(
 SELECT ok(
     has_table_privilege('semantius_user', 'public.products', 'SELECT'),
     'control: semantius_user does hold SELECT on the same table'
+);
+
+-- =====================================================
+-- GROUP 7: the anonymous role
+-- =====================================================
+-- semantius_anonymous is what each deployment grants its anonymous request
+-- role (0010_core.sql): a request without a token may download a file through
+-- a signed URL, get_file, and nothing else. Extension-owned functions
+-- (pgcrypto in public) are left out, as in 0900_test_security.sql.
+
+-- Test 17
+SELECT is(
+    (SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text)
+       FROM pg_proc p
+       JOIN pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname IN ('public', 'rbac', 'common', 'audit')
+        AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
+        AND has_function_privilege('semantius_anonymous', p.oid, 'EXECUTE')),
+    'get_file(text,text,text,text,bigint,integer,text)',
+    'unauth: get_file is the one function the anonymous role may execute'
+);
+
+-- Test 18
+SELECT is(
+    (SELECT string_agg(n.nspname || '.' || c.relname, ', ')
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE n.nspname IN ('public', 'rbac', 'common', 'audit')
+        AND c.relkind IN ('r', 'v', 'p')
+        AND has_table_privilege('semantius_anonymous', c.oid, 'SELECT, INSERT, UPDATE, DELETE')),
+    NULL,
+    'unauth: the anonymous role holds no privilege on any table or view'
 );
 
 SELECT * FROM finish();

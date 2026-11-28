@@ -79,6 +79,8 @@ SELECT set_eq(
         'CREATE INDEX idx_fields_reference_table ON public.fields USING btree (reference_table) WHERE (reference_table <> ''''::text)',
         'CREATE UNIQUE INDEX one_pk_per_table_idx ON public.fields USING btree (table_name) WHERE is_pk',
         'CREATE UNIQUE INDEX files_pkey ON public.files USING btree (id)',
+        'CREATE UNIQUE INDEX files_blobs_key ON public.files_blobs USING btree (record_id, field_name)',
+        'CREATE UNIQUE INDEX files_blobs_pkey ON public.files_blobs USING btree (id)',
         'CREATE INDEX files_search_vector_idx ON public.files USING gin (search_vector)',
         'CREATE INDEX idx_files_attached_to ON public.files USING btree (attached_to text_pattern_ops)',
         'CREATE INDEX idx_files_created_by ON public.files USING btree (created_by)',
@@ -184,7 +186,8 @@ SELECT set_eq(
     ARRAY[
         'CREATE UNIQUE INDEX _cache_key_key ON common._cache USING btree (key)',
         'CREATE UNIQUE INDEX _cache_pkey ON common._cache USING btree (id)',
-        'CREATE INDEX idx_cache_expires ON common._cache USING btree (expires_at)'
+        'CREATE INDEX idx_cache_expires ON common._cache USING btree (expires_at)',
+        'CREATE UNIQUE INDEX signing_keys_pkey ON common.signing_keys USING btree (key_id)'
     ],
     'common: the core tables carry exactly these indexes'
 );

@@ -583,7 +583,8 @@ BEGIN
                        OR obj.schema_name NOT IN ('public', 'common', 'rbac', 'audit', 'pgmq'));
         -- The name alone is not enough. A generated companion is
         -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label - so what identifies it is its argument: one parameter,
+        -- record label, or <field>_url for a file field's signed download URL
+        -- - so what identifies it is its argument: one parameter,
         -- typed as the row type of a registered entity. A suffix match on the
         -- name catches public.snake_to_label(text) as well, and that one is
         -- history, not churn. Bracket expressions, not backslash escapes: the
@@ -591,7 +592,7 @@ BEGIN
         -- standard_conforming_strings = off would otherwise turn this pattern
         -- into an invalid regexp.
         CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_label[(]'
+                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
                   AND COALESCE(
                           substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
                               IN (SELECT e.table_name FROM public.entities e),
@@ -688,7 +689,8 @@ BEGIN
         );
         -- The name alone is not enough. A generated companion is
         -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label - so what identifies it is its argument: one parameter,
+        -- record label, or <field>_url for a file field's signed download URL
+        -- - so what identifies it is its argument: one parameter,
         -- typed as the row type of a registered entity. A suffix match on the
         -- name catches public.snake_to_label(text) as well, and that one is
         -- history, not churn. Bracket expressions, not backslash escapes: the
@@ -696,7 +698,7 @@ BEGIN
         -- standard_conforming_strings = off would otherwise turn this pattern
         -- into an invalid regexp.
         CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_label[(]'
+                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
                   AND COALESCE(
                           substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
                               IN (SELECT e.table_name FROM public.entities e),

@@ -1066,7 +1066,7 @@ BEGIN
             INSERT INTO fields (table_name, field_name, title, description, format, field_order, input_type, ctype)
             VALUES (NEW.table_name, 'attached_to', 'Attached to',
                     'The record this one is attached to, as its record reference <table_name>:<key>. Set when the record is created and never changed.',
-                    'text', 25, 'required', 'attached_to');
+                    'reference-polymorph', 25, 'required', 'attached_to');
         ELSIF NOT v_needs_attr AND EXISTS (SELECT 1 FROM fields f
                                             WHERE f.table_name = NEW.table_name AND f.ctype = 'attached_to') THEN
             UPDATE fields SET ctype = '' WHERE table_name = NEW.table_name AND ctype = 'attached_to';
@@ -1092,7 +1092,7 @@ BEGIN
                     NEW.table_name, 'cascade', 'is attached through', ''),
                    (v_link, 'attached_to', 'Attached to',
                     'A further record the attachable record is attached to, as its record reference <table_name>:<key>. Set when the link is created and never changed.',
-                    'text', 40, 'required', '', '', 'has', 'attached_to');
+                    'reference-polymorph', 40, 'required', '', '', 'has', 'attached_to');
             -- One link per record and target, and the one index of
             -- attached_to (add_dd_field builds none for a link table): led by
             -- it under text_pattern_ops, it also serves the lookups by the

@@ -139,10 +139,14 @@ once, `9900_*` runs last.
   entity its field `attached_to` with `idx_<t>_attached_to`, the trigger
   `d_attach_check`, `attached_to_label(<t>)` and its link entity `<t>_links` with
   the field `<t>_id`, the index `<t>_links_attached_to_unique` and its own
-  `d_attach_check`, and for a target table its delete step
-  `common.attached_<t>(text[])` with the `attached_del` and `attached_trc`
-  triggers): express it through metadata, and extend the dictionary when
-  metadata cannot say it.
+  `d_attach_check`, for an entity with file fields the table
+  `<t>_blobs` with `<t>_blobs_pkey`, `<t>_blobs_key`, the foreign key
+  `<t>_blobs_record_id_fkey`, the policy `<t>_blobs_select_policy` and the
+  constraint trigger `zz_blob_check`, the trigger `e_file_blobs` on its
+  relation, and per file field the function `<f>_url`, and for a target
+  table its delete step `common.attached_<t>(text[])` with the `attached_del`
+  and `attached_trc` triggers): express it through metadata, and extend the
+  dictionary when metadata cannot say it.
 - **After a release, forward only and additive only**: never edit a released
   `.once.` file, never rename or remove a released file, never rename, drop or
   retype a table or column (add, move the data, deprecate).

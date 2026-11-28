@@ -308,3 +308,17 @@ CREATE INDEX idx_entity_attachables_attachable ON entity_attachables(attachable)
 ALTER TABLE entities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fields ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entity_attachables ENABLE ROW LEVEL SECURITY;
+
+-- =====================================================
+-- RAW RESPONSES
+-- =====================================================
+-- PostgREST passes the result of a function that returns the domain "*/*"
+-- through unchanged, for any Accept header, with the Content-Type the function
+-- sets in response.headers. Since PostgREST 12 such a media type handler is
+-- the only way to answer with raw bytes; anything else is JSON, and a bytea
+-- in JSON is hex text. The file downloads (get_file_content and get_file,
+-- 0470_tasks_files_comments.sql) return it, so an <img src> gets the image.
+CREATE DOMAIN public."*/*" AS BYTEA;
+
+COMMENT ON DOMAIN public."*/*" IS
+'Raw response body: PostgREST returns a function result of this type unchanged, for any Accept header, with the headers the function sets in response.headers.';

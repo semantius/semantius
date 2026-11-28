@@ -24,7 +24,19 @@ AS $f$ SELECT $formats${
       "boolean",
       "null"
     ],
-    "description": "JSON value, or JSON text that parses to one"
+    "description": "JSON value, or JSON text that parses to one; validates the same as file"
+  },
+  "file": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Metadata of a file, as a JSON value or JSON text that parses to one; validates the same as json"
   },
   "html": {
     "type": "string",
@@ -32,19 +44,23 @@ AS $f$ SELECT $formats${
   },
   "text": {
     "type": "string",
-    "description": "Single-line text; no format check"
+    "description": "Single-line text"
   },
   "multiline": {
     "type": "string",
-    "description": "Multi-line text; no format check"
+    "description": "Multi-line text"
+  },
+  "markdown": {
+    "type": "string",
+    "description": "Markdown text"
   },
   "code": {
     "type": "string",
-    "description": "Source code; no format check"
+    "description": "Source code"
   },
   "jsonata": {
     "type": "string",
-    "description": "JSONata expression; no format check"
+    "description": "JSONata expression"
   },
   "jsonlogic": {
     "type": [
@@ -66,6 +82,10 @@ AS $f$ SELECT $formats${
     "type": "integer",
     "description": "Key of the record that owns this one"
   },
+  "reference-polymorph": {
+    "type": "string",
+    "description": "Key of a record in one of several entities, written <table>:<key> (users:42, tickets:tkt_01h2x)"
+  },
   "enum": {
     "type": "string",
     "description": "One of the values listed in enum"
@@ -76,7 +96,7 @@ AS $f$ SELECT $formats${
   },
   "icon": {
     "type": "string",
-    "description": "Name of a built-in icon"
+    "description": "Internal icon name or external SVG file url"
   },
   "rating": {
     "type": "integer",
@@ -168,15 +188,15 @@ AS $f$ SELECT $formats${
   },
   "byte": {
     "type": "string",
-    "description": "Base64-encoded data"
+    "description": "Base64-encoded data, RFC 4648, without line breaks"
   },
   "binary": {
     "type": "string",
-    "description": "Binary data; no format check"
+    "description": "Binary data"
   },
   "password": {
     "type": "string",
-    "description": "Password; no format check"
+    "description": "Password"
   },
   "int32": {
     "type": "integer",

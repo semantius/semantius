@@ -49,6 +49,9 @@ BEGIN
         -- expression is source text, a JsonLogic rule is itself a JSON value that
         -- evaluate_json_logic() walks as jsonb.
         WHEN 'json' THEN 'JSONB'
+        -- A file field holds the file's metadata; its bytes are in <t>_blobs
+        -- (dd_ensure_file_blobs).
+        WHEN 'file' THEN 'JSONB'
         WHEN 'jsonlogic' THEN 'JSONB'
         WHEN 'object' THEN 'JSONB'
         WHEN 'array' THEN 'JSONB'
@@ -2095,6 +2098,371 @@ CREATE OR REPLACE TRIGGER fields_ctype_lock
     EXECUTE FUNCTION lock_field_ctype();
 
 -- =====================================================
+-- FILE FIELDS: <t>_blobs
+-- =====================================================
+-- A field of format file is a JSONB column <f> that holds the metadata of one
+-- file: every key the client sent but content, plus size and sha256. The bytes
+-- are kept out of the record's row, so no read or write of the record touches
+-- them: not a client's select=*, not a row policy, not the audit log. They are
+-- in the table <t>_blobs of the entity <t> that owns the field (its
+-- table_name, so an is_a subtype's own file fields have a table of their
+-- own), one row per record and field. {}, [], null and "" mean no file.
+--
+-- A client writes <f> as an object with the bytes in content, as base64. The
+-- trigger e_file_blobs on the entity's relation stores them in <t>_blobs and
+-- persists <f> as sent without content, with the stored row's size and
+-- sha256. Any other non-empty value is refused (90294): stored metadata
+-- always belongs to stored bytes, so changing only a file name sends content
+-- again. A replaced file changes sha256, so the record changes with it, even
+-- when name and size stay.
+--
+-- <t>_blobs is generated (dd_sync_file_blobs), never written by hand:
+--   id          generated record_id || '.' || field_name, the key, as the
+--               junction tables have it
+--   record_id   the type of <t>'s key; <t>_blobs_record_id_fkey to the record,
+--               ON DELETE and ON UPDATE CASCADE, DEFERRABLE INITIALLY DEFERRED,
+--               because the insert trigger stores the bytes before its record
+--               row exists
+--   field_name  the file field
+--   content     the bytes
+--   size        generated octet_length(content)
+--   sha256      generated, hex
+-- The generated columns are STORED: a key cannot be a virtual column, and a
+-- virtual sha256 would hash the bytes again on every read. A stored one is
+-- computed once, when the bytes are written, and cannot disagree with them,
+-- whoever writes the table. Unique on (record_id, field_name). Row security
+-- with one SELECT policy: the record exists in every level of <t>, each read
+-- through its own row security, which is the visibility of the record through
+-- its view without depending on the view, which a family refresh rebuilds.
+-- Only the SECURITY DEFINER code here writes it, so the request role holds
+-- SELECT alone.
+
+-- {}, [], null and "": the values a file field holds when it has no file, the
+-- ones dd_required_test counts as missing for every JSONB field.
+CREATE OR REPLACE FUNCTION dd_file_is_empty(p_value JSONB)
+RETURNS BOOLEAN AS $$
+    SELECT p_value IS NULL OR p_value IN ('{}'::jsonb, '[]'::jsonb, 'null'::jsonb, '""'::jsonb);
+$$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_file_is_empty(JSONB) IS
+'TRUE when a file field''s value holds no file: SQL NULL, {}, [], null or "".';
+
+-- PostgreSQL refuses to drop a table that has trigger events pending (55006),
+-- and the foreign key and zz_blob_check of <t>_blobs are deferred: without
+-- this, a field or entity change in the transaction that wrote a file would
+-- be refused until it commits. SET CONSTRAINTS ... IMMEDIATE runs the pending
+-- checks of those constraints now, as the commit would; DEFERRED then defers
+-- later writes again. zz_blob_check has the same name on every blob table, so
+-- the pair applies to all of them, which only checks them early.
+CREATE OR REPLACE FUNCTION dd_file_blobs_check_now(p_blobs TEXT)
+RETURNS VOID AS $$
+BEGIN
+    IF to_regclass(format('public.%I', p_blobs)) IS NULL THEN
+        RETURN;
+    END IF;
+    EXECUTE format('SET CONSTRAINTS public.%I, public.zz_blob_check IMMEDIATE', p_blobs || '_record_id_fkey');
+    EXECUTE format('SET CONSTRAINTS public.%I, public.zz_blob_check DEFERRED', p_blobs || '_record_id_fkey');
+END;
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_file_blobs_check_now(TEXT) IS
+'Runs the pending deferred checks of a <t>_blobs table (its foreign key and zz_blob_check) now, so the table can be dropped or renamed in the transaction that wrote files to it.';
+
+-- The trigger e_file_blobs: BEFORE INSERT OR UPDATE on the relation of an
+-- entity with file fields; TG_ARGV[0] is the key column, the rest are the file
+-- fields. Its name sorts after the rules (compute_validate_trigger) and
+-- d_attach_check, so the key is final, a rule may have written it, and the
+-- bytes are stored under the key the rules leave; and before pk_immutable,
+-- update_<table>_updated_at and the zz_key_check_* triggers, so the stored
+-- row is what updated_at compares (0657_test_computed_trigger_order.sql). The
+-- rules see <f> as the client sent it, with content and without size and
+-- sha256. <t>_blobs is found from the table's own name, so an entity rename
+-- leaves no stale argument.
+--
+-- An insert that conflicts with a stored row in a unique constraint of the
+-- relation (an upsert, or a plain insert that will fail) leaves every <f>
+-- untouched: the BEFORE INSERT trigger fires before PostgreSQL detects the
+-- conflict, and bytes stored here would belong to a row that is never
+-- inserted. ON CONFLICT DO UPDATE then finds content in EXCLUDED and its
+-- update stores it, under the update's rights; DO NOTHING stores nothing. A
+-- concurrent insert the test cannot see is caught at commit by zz_blob_check.
+CREATE OR REPLACE FUNCTION common.file_blobs()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_key      TEXT := TG_ARGV[0];
+    v_entity   TEXT := TG_TABLE_NAME;
+    v_blobs    TEXT;
+    v_new      JSONB := to_jsonb(NEW);
+    v_old      JSONB;
+    v_patch    JSONB := '{}'::jsonb;
+    v_field    TEXT;
+    v_value    JSONB;
+    v_size     BIGINT;
+    v_sha      TEXT;
+    v_conflict BOOLEAN := FALSE;
+    r          RECORD;
+    i          INTEGER;
+BEGIN
+    IF right(TG_TABLE_NAME, 4) = '_ext'
+       AND EXISTS (SELECT 1 FROM public.entities e
+                    WHERE e.table_name = left(TG_TABLE_NAME, -4) AND e.id_type IN ('is_a', 'has_a')) THEN
+        v_entity := left(TG_TABLE_NAME, -4);
+    END IF;
+    v_blobs := v_entity || '_blobs';
+
+    IF TG_OP = 'UPDATE' THEN
+        v_old := to_jsonb(OLD);
+    ELSIF EXISTS (SELECT 1 FROM unnest(TG_ARGV[1:]) AS a(f) WHERE NOT public.dd_file_is_empty(v_new -> a.f)) THEN
+        -- Each unique index of the relation, with its predicate: a stored row
+        -- with NEW's values in its columns, where both rows meet the predicate.
+        FOR r IN
+            SELECT (SELECT string_agg(format('t.%I = ($1).%I', a.attname, a.attname), ' AND ' ORDER BY k.ord)
+                      FROM unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+                      JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum) AS match,
+                   pg_get_expr(i.indpred, i.indrelid) AS pred
+              FROM pg_index i
+             WHERE i.indrelid = TG_RELID
+               AND i.indisunique
+               AND i.indexprs IS NULL
+        LOOP
+            EXECUTE format('SELECT %s EXISTS (SELECT 1 FROM %s t WHERE %s%s)',
+                           CASE WHEN r.pred IS NULL THEN ''
+                                ELSE format('coalesce((SELECT %s FROM (SELECT ($1).*) s), FALSE) AND', r.pred) END,
+                           TG_RELID::regclass, r.match,
+                           CASE WHEN r.pred IS NULL THEN '' ELSE format(' AND (%s)', r.pred) END)
+               INTO v_conflict USING NEW;
+            IF v_conflict THEN
+                RETURN NEW;
+            END IF;
+        END LOOP;
+    END IF;
+
+    FOR i IN 1 .. TG_NARGS - 1 LOOP
+        v_field := TG_ARGV[i];
+        v_value := v_new -> v_field;
+        CONTINUE WHEN TG_OP = 'UPDATE' AND v_value IS NOT DISTINCT FROM v_old -> v_field;
+
+        IF public.dd_file_is_empty(v_value) THEN
+            IF TG_OP = 'UPDATE' THEN
+                EXECUTE format('DELETE FROM public.%I WHERE record_id = ($1).%I AND field_name = $2', v_blobs, v_key)
+                    USING OLD, v_field;
+            END IF;
+            CONTINUE;
+        END IF;
+
+        IF jsonb_typeof(v_value) IS DISTINCT FROM 'object'
+           OR jsonb_typeof(v_value -> 'content') IS DISTINCT FROM 'string' THEN
+            RAISE EXCEPTION 'File field ${field_name} of ${table} is written without its content'
+                USING ERRCODE = '90294',
+                      HINT = jsonb_build_object(
+                          'table', v_entity, 'field_name', v_field,
+                          'hint', 'Send the file as an object with the bytes in content, as base64, or {} to remove it.')::text;
+        END IF;
+
+        -- decode raises 22023 for content that is not base64.
+        EXECUTE format(
+            'INSERT INTO public.%I AS b (record_id, field_name, content)
+             SELECT ($1).%I, $2, decode($3, ''base64'')
+             ON CONFLICT (record_id, field_name) DO UPDATE SET content = EXCLUDED.content
+             RETURNING b.size, b.sha256', v_blobs, v_key)
+            INTO v_size, v_sha
+            USING NEW, v_field, v_value ->> 'content';
+        v_patch := v_patch || jsonb_build_object(v_field,
+            (v_value - 'content' - 'size' - 'sha256') || jsonb_build_object('size', v_size, 'sha256', v_sha));
+    END LOOP;
+
+    IF v_patch <> '{}'::jsonb THEN
+        NEW := jsonb_populate_record(NEW, v_patch);
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.file_blobs() IS
+'BEFORE INSERT OR UPDATE trigger e_file_blobs of an entity with file fields (arguments: the key column, then the file fields): stores the base64 content of each file field that was set in <entity>_blobs and persists the field without content, with size and sha256; deletes the stored file of a field set to {}, [], null or ""; refuses any other value (90294). An insert that conflicts with a stored row in a unique constraint leaves the fields untouched for the update half of an upsert.';
+
+REVOKE EXECUTE ON FUNCTION common.file_blobs() FROM PUBLIC;
+
+-- The deferred constraint trigger zz_blob_check of <t>_blobs: at commit, a
+-- stored file whose sha256 differs from its record's <f>.sha256 is refused
+-- (90291). That catches what the insert trigger's conflict test cannot see:
+-- two transactions that insert the same supplied key, where the second
+-- stores its bytes over the first one's and then skips its own record row
+-- (ON CONFLICT DO NOTHING). A deferred trigger receives the row as it was at
+-- the event, so the current row is read again by record and field; one that
+-- is gone since (a field renamed or deleted, a record deleted) passes, and the
+-- foreign key, whose check sorts first, answers for a missing record.
+CREATE OR REPLACE FUNCTION common.file_blob_check()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_entity TEXT := left(TG_TABLE_NAME, -6);
+    v_rel    TEXT;
+    v_key    TEXT;
+    v_stored TEXT;
+    v_record TEXT;
+BEGIN
+    EXECUTE format('SELECT b.sha256 FROM public.%I b WHERE b.record_id = $1 AND b.field_name = $2', TG_TABLE_NAME)
+        INTO v_stored USING NEW.record_id, NEW.field_name;
+    IF v_stored IS NULL THEN
+        RETURN NULL;
+    END IF;
+    SELECT dd_relation(e.table_name, e.id_type), e.id_column INTO v_rel, v_key
+      FROM public.entities e WHERE e.table_name = v_entity;
+    EXECUTE format('SELECT r.%I ->> ''sha256'' FROM public.%I r WHERE r.%I = $1', NEW.field_name, v_rel, v_key)
+        INTO v_record USING NEW.record_id;
+    IF v_record IS DISTINCT FROM v_stored THEN
+        RAISE EXCEPTION 'The file stored for ${field_name} of ${table} record ${id} is not the file its record names'
+            USING ERRCODE = '90291',
+                  HINT = jsonb_build_object('table', v_entity, 'field_name', NEW.field_name,
+                                            'id', NEW.record_id::text)::text;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.file_blob_check() IS
+'Deferred constraint trigger zz_blob_check of a <entity>_blobs table: at commit, refuses a stored file whose sha256 differs from the sha256 its record''s file field holds (90291).';
+
+REVOKE EXECUTE ON FUNCTION common.file_blob_check() FROM PUBLIC;
+
+-- Brings <t>_blobs and the trigger e_file_blobs in line with the entity's
+-- file fields: creates the table with its first file field, rebuilds the
+-- trigger with the current field list, and drops both with the last one or
+-- when the entity has no managed relation. Called after a file field is
+-- created, deleted or renamed, and by the managed flip.
+CREATE OR REPLACE FUNCTION dd_sync_file_blobs(p_table_name TEXT)
+RETURNS VOID AS $$
+DECLARE
+    v_entity   entities%ROWTYPE;
+    v_rel      TEXT;
+    v_blobs    TEXT := p_table_name || '_blobs';
+    v_fields   TEXT;
+    v_key_type TEXT;
+    v_levels   TEXT := '';
+    v_root_id  TEXT;
+    r          RECORD;
+BEGIN
+    SELECT * INTO v_entity FROM entities WHERE table_name = p_table_name;
+    v_rel := dd_relation(p_table_name, v_entity.id_type);
+
+    IF v_entity.managed AND to_regclass(format('public.%I', v_rel)) IS NOT NULL THEN
+        SELECT string_agg(format('%L', f.field_name), ', ' ORDER BY f.field_name) INTO v_fields
+          FROM fields f
+         WHERE f.table_name = p_table_name
+           AND f.format = 'file'
+           AND EXISTS (SELECT 1 FROM pg_attribute a
+                        WHERE a.attrelid = format('public.%I', v_rel)::regclass
+                          AND a.attname = f.field_name AND a.attnum > 0 AND NOT a.attisdropped);
+    END IF;
+
+    IF v_fields IS NULL THEN
+        IF to_regclass(format('public.%I', v_blobs)) IS NOT NULL THEN
+            PERFORM dd_file_blobs_check_now(v_blobs);
+            EXECUTE format('DROP TABLE public.%I', v_blobs);
+        END IF;
+        IF to_regclass(format('public.%I', v_rel)) IS NOT NULL THEN
+            EXECUTE format('DROP TRIGGER IF EXISTS e_file_blobs ON public.%I', v_rel);
+        END IF;
+        RETURN;
+    END IF;
+
+    IF to_regclass(format('public.%I', v_blobs)) IS NULL THEN
+        SELECT format_type(a.atttypid, a.atttypmod) INTO v_key_type
+          FROM pg_attribute a
+         WHERE a.attrelid = format('public.%I', v_rel)::regclass
+           AND a.attname = v_entity.id_column AND NOT a.attisdropped;
+
+        EXECUTE format(
+            'CREATE TABLE public.%1$I (
+                id         TEXT GENERATED ALWAYS AS (record_id::text || ''.'' || field_name) STORED,
+                record_id  %2$s NOT NULL,
+                field_name TEXT NOT NULL DEFAULT '''',
+                content    BYTEA NOT NULL DEFAULT ''''::bytea,
+                size       BIGINT GENERATED ALWAYS AS (octet_length(content)) STORED,
+                sha256     TEXT GENERATED ALWAYS AS (encode(sha256(content), ''hex'')) STORED,
+                CONSTRAINT %3$I PRIMARY KEY (id),
+                CONSTRAINT %4$I UNIQUE (record_id, field_name),
+                CONSTRAINT %5$I FOREIGN KEY (record_id) REFERENCES public.%6$I (%7$I)
+                    ON DELETE CASCADE ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED
+            )',
+            v_blobs, v_key_type, v_blobs || '_pkey', v_blobs || '_key',
+            v_blobs || '_record_id_fkey', v_rel, v_entity.id_column);
+        EXECUTE format('COMMENT ON TABLE public.%I IS %L', v_blobs,
+            format('Files of %s: the bytes of each file field, one row per record and field. Generated by dd_sync_file_blobs.', p_table_name));
+
+        -- The record exists in every level of the entity, root first, each
+        -- read through its own row security.
+        FOR r IN
+            SELECT a.depth, dd_relation(e.table_name, e.id_type) AS rel, e.id_column
+              FROM dd_ancestors(p_table_name) a
+              JOIN entities e ON e.table_name = a.table_name
+             ORDER BY a.depth
+        LOOP
+            IF r.depth = 0 THEN
+                v_root_id := r.id_column;
+                v_levels := format('public.%I l0', r.rel);
+            ELSE
+                v_levels := v_levels || format(' JOIN public.%I l%s ON l%s.%I = l0.%I',
+                                               r.rel, r.depth, r.depth, r.id_column, v_root_id);
+            END IF;
+        END LOOP;
+
+        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', v_blobs);
+        EXECUTE format(
+            'CREATE POLICY %I ON public.%I FOR SELECT TO semantius_user
+                USING (EXISTS (SELECT 1 FROM %s WHERE l0.%I = %I.record_id))',
+            v_blobs || '_select_policy', v_blobs, v_levels, v_root_id, v_blobs);
+        EXECUTE format('GRANT SELECT ON public.%I TO semantius_user', v_blobs);
+
+        EXECUTE format(
+            'CREATE CONSTRAINT TRIGGER zz_blob_check AFTER INSERT OR UPDATE ON public.%I
+                DEFERRABLE INITIALLY DEFERRED
+                FOR EACH ROW EXECUTE FUNCTION common.file_blob_check()',
+            v_blobs);
+    END IF;
+
+    EXECUTE format(
+        'CREATE OR REPLACE TRIGGER e_file_blobs BEFORE INSERT OR UPDATE ON public.%I
+            FOR EACH ROW EXECUTE FUNCTION common.file_blobs(%L, %s)',
+        v_rel, v_entity.id_column, v_fields);
+END;
+-- SECURITY INVOKER: its callers (add_dd_field, update_dd_field,
+-- delete_dd_field, enable_dd_table) are SECURITY DEFINER and already run as
+-- the owner.
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_sync_file_blobs(TEXT) IS
+'Creates <entity>_blobs (with <entity>_blobs_pkey, <entity>_blobs_key, <entity>_blobs_record_id_fkey, <entity>_blobs_select_policy and the constraint trigger zz_blob_check) with a managed entity''s first file field, rebuilds the trigger e_file_blobs on its relation with the current file fields, and drops both when it has none left.';
+
+-- Refuses a default on a file field: it would be metadata without content.
+CREATE OR REPLACE FUNCTION validate_file_field_default()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.format = 'file'
+       AND trim(coalesce(NEW.default_value, '')) <> ''
+       AND NOT (pg_input_is_valid(NEW.default_value, 'jsonb')
+                AND dd_file_is_empty(NEW.default_value::jsonb)) THEN
+        RAISE EXCEPTION 'File field ${field_name} on ${table} cannot have a default'
+            USING ERRCODE = '90294',
+                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                            'default_value', NEW.default_value)::text;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION validate_file_field_default() IS
+'BEFORE INSERT/UPDATE guard on fields: refuses a non-empty default_value on a file field (90294); a default would be file metadata without the file.';
+
+REVOKE EXECUTE ON FUNCTION validate_file_field_default() FROM PUBLIC;
+
+CREATE OR REPLACE TRIGGER validate_file_field_default_trigger
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    WHEN (NEW.format = 'file')
+    EXECUTE FUNCTION validate_file_field_default();
+
+-- =====================================================
 -- TRIGGER FUNCTION: ADD FIELD ON INSERT
 -- =====================================================
 
@@ -2353,6 +2721,12 @@ BEGIN
         EXECUTE format('CREATE INDEX IF NOT EXISTS %I ON %I (%I text_pattern_ops)', v_idx_name, v_rel, NEW.field_name);
     END IF;
 
+    -- The bytes of a file field live in <t>_blobs, which comes with the
+    -- entity's first file field; a further one rebuilds e_file_blobs.
+    IF NEW.format = 'file' THEN
+        PERFORM dd_sync_file_blobs(NEW.table_name);
+    END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -2564,6 +2938,20 @@ BEGIN
 
     -- Handle format change
     IF OLD.format <> NEW.format THEN
+        -- A file field's bytes are in <t>_blobs: into file, the column would
+        -- hold metadata without bytes, out of it the bytes would stay behind.
+        -- json, object, jsonlogic and array are JSONB too, so 90223 below
+        -- would let either through. The BEFORE trigger
+        -- validate_field_rename_and_format (0170_dd_rename.sql) refuses it first.
+        IF (OLD.format = 'file') <> (NEW.format = 'file') THEN
+            RAISE EXCEPTION 'Cannot change format of field ${field_name} from ${old_format} to ${new_format}: a file field''s bytes are stored apart from the record. Drop and recreate the field instead.'
+                USING ERRCODE = '90290',
+                      HINT = jsonb_build_object(
+                          'field_name', NEW.field_name,
+                          'old_format', OLD.format,
+                          'new_format', NEW.format)::text;
+        END IF;
+
         v_old_data_type := field_data_type(OLD.format, OLD."precision", OLD.reference_table);
         v_new_data_type := field_data_type(NEW.format, NEW."precision", NEW.reference_table);
 
@@ -2761,6 +3149,12 @@ BEGIN
         END;
     END IF;
 
+    -- A renamed file field: validate_field_rename_and_format moved its rows in
+    -- <t>_blobs to the new name, and e_file_blobs is rebuilt with it.
+    IF NEW.format = 'file' AND OLD.field_name IS DISTINCT FROM NEW.field_name THEN
+        PERFORM dd_sync_file_blobs(NEW.table_name);
+    END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -2856,6 +3250,17 @@ BEGIN
     
     RAISE NOTICE 'Dropped column "%" from table "%"',
         OLD.field_name, OLD.table_name;
+
+    -- The field's bytes go with it; with the entity's last file field,
+    -- <t>_blobs and e_file_blobs go too (dd_sync_file_blobs no longer counts
+    -- the dropped column).
+    IF OLD.format = 'file' THEN
+        IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+            EXECUTE format('DELETE FROM public.%I WHERE field_name = $1', OLD.table_name || '_blobs')
+                USING OLD.field_name;
+        END IF;
+        PERFORM dd_sync_file_blobs(OLD.table_name);
+    END IF;
     
     RETURN OLD;
 END;
@@ -2960,6 +3365,13 @@ BEGIN
     -- views would go with them, so the delete is refused while one exists
     -- (90256). A plain entity's delete still drops what is built on its table.
     PERFORM dd_check_family_dependents(ARRAY[OLD.table_name]);
+
+    -- The files go first: DROP TABLE ... CASCADE of the entity's relation
+    -- would drop only the foreign key of <t>_blobs and leave the bytes.
+    IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+        PERFORM dd_file_blobs_check_now(OLD.table_name || '_blobs');
+        EXECUTE format('DROP TABLE public.%I', OLD.table_name || '_blobs');
+    END IF;
 
     IF v_derived THEN
         -- The view takes its INSTEAD OF trigger, the write routine and the
@@ -3899,6 +4311,19 @@ BEGIN
                 RAISE EXCEPTION 'Entity ${table} cannot become unmanaged while ${dependents} are based on it'
                     USING ERRCODE = '90252',
                           HINT = jsonb_build_object('table', NEW.table_name, 'dependents', v_dependents)::text;
+            END IF;
+
+            -- An unmanaged entity gets no DDL, so a later change of a file
+            -- field would leave <t>_blobs and e_file_blobs behind.
+            SELECT string_agg(f.field_name, ', ' ORDER BY f.field_name)
+              INTO v_dependents
+              FROM fields f
+             WHERE f.table_name = OLD.table_name AND f.format = 'file';
+            IF v_dependents IS NOT NULL THEN
+                RAISE EXCEPTION 'Entity ${table} cannot become unmanaged while it has the file fields ${fields}'
+                    USING ERRCODE = '90296',
+                          HINT = jsonb_build_object('table', NEW.table_name, 'fields', v_dependents,
+                                                    'hint', 'Delete the file fields first.')::text;
             END IF;
         END IF;
     END IF;
@@ -4963,9 +5388,9 @@ COMMENT ON FUNCTION common.is_a_part_missing(TEXT, TEXT) IS
 -- What the dictionary itself builds on a view is not counted, and neither is
 -- what depends on that: the view's own rule, column defaults and row type
 -- (with its array type), its view_write trigger, the write, view trigger and
--- dispatch routines, the one-argument _label / <fk>_label functions of its row
--- type (rebuild_entity_label_functions drops every one of those itself), and
--- the select_rule functions.
+-- dispatch routines, the one-argument _label / <fk>_label / <f>_url functions
+-- of its row type (rebuild_entity_label_functions drops every one of those
+-- itself), and the select_rule functions.
 CREATE OR REPLACE FUNCTION dd_generated_view_dependent(p_classid OID, p_objid OID, p_views OID[])
 RETURNS BOOLEAN AS $$
     SELECT CASE p_classid
@@ -4992,13 +5417,14 @@ RETURNS BOOLEAN AS $$
                             OR (p.pronamespace = 'public'::regnamespace
                                 AND (p.proname LIKE 'select\_rule\_%'
                                      OR (p.pronargs = 1
-                                         AND (p.proname = '_label' OR p.proname LIKE '%\_label'))))))
+                                         AND (p.proname = '_label' OR p.proname LIKE '%\_label'
+                                              OR p.proname LIKE '%\_url'))))))
         ELSE FALSE
     END;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_generated_view_dependent(OID, OID, OID[]) IS
-'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label or <fk>_label function, or select_rule function.';
+'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label, <fk>_label or <f>_url function, or select_rule function.';
 
 -- The objects that depend on the views p_views, directly or through a
 -- generated object, and are not generated themselves; each with the view it
@@ -5687,6 +6113,11 @@ REVOKE EXECUTE ON FUNCTION dd_id_type_data_type(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_file_is_empty(JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_file_blobs_check_now(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_sync_file_blobs(TEXT) FROM PUBLIC;
+-- A pure predicate, which get_file_content runs as the caller.
+GRANT EXECUTE ON FUNCTION dd_file_is_empty(JSONB) TO semantius_user;
 REVOKE EXECUTE ON FUNCTION dd_descendants(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_family(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_family_fields(TEXT) FROM PUBLIC;

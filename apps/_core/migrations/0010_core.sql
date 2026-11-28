@@ -42,6 +42,24 @@ BEGIN
     END IF;
 END $$;
 
+-- The anonymous request role: what a request without a token may do, which is
+-- downloading a file through a signed URL (get_file,
+-- 0470_tasks_files_comments.sql) and nothing else. The role PostgREST runs
+-- such a request as has a different name per deployment (anonymous on Neon,
+-- anon with the PostgREST of docker-postgres and the self-hosted stack), so
+-- each deployment grants this role to its own WITH INHERIT TRUE: anon is
+-- created NOINHERIT, and since PostgreSQL 16 a membership granted without the
+-- option takes the member's NOINHERIT, which would give it none of the
+-- privileges.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'semantius_anonymous') THEN
+        CREATE ROLE semantius_anonymous NOLOGIN;
+    END IF;
+END $$;
+
+GRANT USAGE ON SCHEMA public TO semantius_anonymous;
+
 -- Create the common schema
 CREATE SCHEMA IF NOT EXISTS common;
 

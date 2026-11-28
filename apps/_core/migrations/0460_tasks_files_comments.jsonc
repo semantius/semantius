@@ -125,7 +125,7 @@
         "singular": "file",
         "singular_label": "File",
         "plural_label": "Files",
-        "description": "Files owned by one record and shown on further ones; the contents are stored with the file.",
+        "description": "Files owned by one record and shown on further ones; the bytes are stored apart from the record, in files_blobs.",
         "view_permission": "public:read",
         "edit_permission": "public:write",
         "id_type": "typeid",
@@ -146,12 +146,10 @@
         // id, name (the label column), attached_to, created_at and updated_at
         // are created by the dictionary.
         "fields": [
-          {"field_name": "content_type", "title": "Content Type", "description": "The MIME type of the contents",
-           "format": "text", "field_order": 30, "input_type": "default", "width": "default"},
-          {"field_name": "size", "title": "Size", "description": "The size of the contents in bytes (set by the database)",
+          {"field_name": "size", "title": "Size", "description": "The size of the file in bytes (set by the database)",
            "format": "int64", "field_order": 40, "input_type": "readonly", "width": "default"},
-          {"field_name": "content", "title": "Content", "description": "The contents of the file",
-           "format": "binary", "field_order": 50, "input_type": "default", "width": "w"},
+          {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256; the bytes are written as content, in base64, and downloaded through content_url",
+           "format": "file", "field_order": 50, "input_type": "default", "width": "w"},
           {"field_name": "created_by", "title": "Created By", "description": "Who uploaded the file (set by the database)",
            "format": "reference", "field_order": 60, "input_type": "readonly", "width": "default",
            "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "uploaded"}

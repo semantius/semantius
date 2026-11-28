@@ -282,6 +282,18 @@ path, with the reason and the test that pins the reason.
 | `dd_attach_case_sql` | key type of a target and the length of its name | `dd_key_type`: the `regtype` of the key column; a typed integer | catalog (`%s` in the cast), integer | not needed: no caller text reaches the statement |
 | `dd_attach_case_sql` | edit permissions of a target's levels | `entities.edit_permission`, a foreign key to `permissions.permission_name` | `%L` | `0625_test_attach_policies.sql` |
 | `dd_attach_case_sql` | the reference expression | parameter `p_ref`, built by its callers from a relation name and `attached_to` with `%I`, or the fixed `rec.attached_to` and `a.attached_to` | helper `dd_attach_policy_terms`, `rebuild_entity_label_functions` | `0625_test_attach_policies.sql` |
+| `dd_sync_file_blobs` | entity, its relation, the blob table `<table>_blobs` and the names of its key `<table>_blobs_pkey`, unique index `<table>_blobs_key`, foreign key `<table>_blobs_record_id_fkey` and policy `<table>_blobs_select_policy` | `entities.table_name` and through `dd_relation` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`, so every name fits 63 bytes; a name ending in `_blobs` is refused, 90292) | `%I` | `0506_test_file_format.sql` (part 1) |
+| `dd_sync_file_blobs` | key column, the key columns of the levels in the policy | `entities.id_column` (CHECK `valid_id_column`) | `%I` | `0506_test_file_format.sql` (parts 1 and 8) |
+| `dd_sync_file_blobs` | key type of `record_id` | `format_type` of the key column | catalog | not needed: no caller text reaches the statement |
+| `dd_sync_file_blobs` | the relations of the levels in the policy, their aliases `l<depth>` | `entities.table_name` of `dd_ancestors` through `dd_relation` (CHECK `valid_table_name`); the depth a typed integer | `%I`, integer | `0506_test_file_format.sql` (part 8) |
+| `dd_sync_file_blobs` | file field names as trigger arguments | `fields.field_name` (CHECK `valid_field_name`) | `%L` | `0506_test_file_format.sql` (part 1) |
+| `dd_sync_file_blobs` | table comment | constant text with `entities.table_name` inside | `%L` | `0506_test_file_format.sql` (part 1) |
+| `dd_file_blobs_check_now` | foreign key name `<table>_blobs_record_id_fkey` | parameter `p_blobs`, passed by its callers as `entities.table_name` with `_blobs` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
+| `common.file_blobs` | the blob table `<table>_blobs`, the key column | the trigger's own table (`entities.table_name`, CHECK `valid_table_name`), its `_ext` taken off only when an is_a or has_a entity of that name exists; the trigger argument `dd_sync_file_blobs` writes from `entities.id_column` (CHECK `valid_id_column`) | `%I` | `0506_test_file_format.sql` (part 2) |
+| `common.file_blobs` | the relation and the columns and predicate of each unique index, for the conflict test | `TG_RELID::regclass`, `pg_attribute.attname`, `pg_get_expr` of `pg_index.indpred` | catalog, `%I` | `0506_test_file_format.sql` (part 5) |
+| `common.file_blob_check` | the blob table, the record's relation, its key column, the file field | the trigger's own table; `entities.table_name` through `dd_relation` (CHECK `valid_table_name`), `entities.id_column` (CHECK `valid_id_column`); `<table>_blobs.field_name`, written only by the dictionary from `fields.field_name` (CHECK `valid_field_name`) | `%I` | `0506_test_file_format.sql` (part 5) |
+| `delete_dd_field` | the blob table `<table>_blobs` of a file field | `fields.table_name` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
+| `delete_dd_table` | the blob table `<table>_blobs` | `entities.table_name` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
 
 ### 0170_dd_rename.sql
 
@@ -305,6 +317,9 @@ path, with the reason and the test that pins the reason.
 | `validate_field_rename_and_format` | old and new field name | `fields.field_name` (CHECK `valid_field_name`); the new name is spliced before its CHECK runs, because the trigger is a BEFORE trigger | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
 | `validate_field_rename_and_format` | old and new constraint names (foreign key, check, not-null) | `entities.table_name` through `dd_relation` and `fields.field_name` (CHECK `valid_table_name`, CHECK `valid_field_name`; the table name is at most 41 bytes by `reserve_table_namespace`, the relation and the field name together at most 53 by `reserve_field_name_length`) | `%I` | `0535_test_identifier_hardening.sql` (part 7) |
 | `validate_field_rename_and_format` | old and new index names (plain and unique) | `entities.table_name` through `dd_relation` and `fields.field_name` (CHECK `valid_table_name`, CHECK `valid_field_name`; the table name is at most 41 bytes by `reserve_table_namespace`, the relation and the field name together at most 53 by `reserve_field_name_length`) | `%I` | `0535_test_identifier_hardening.sql` (part 3) |
+| `rename_dd_table` | old and new blob table `<table>_blobs`, its key, unique index and policy names | `entities.table_name` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`; a name ending in `_blobs` is refused, 90292) | `%I` | `0506_test_file_format.sql` (part 6) |
+| `rename_dd_table` | new names of the blob table's foreign key and NOT NULL constraints: the new table name plus the rest of the existing name | `entities.table_name` (as above), `pg_constraint.conname` | `%I` | `0506_test_file_format.sql` (part 6) |
+| `validate_field_rename_and_format` | the blob table `<table>_blobs` of a renamed file field | `fields.table_name` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
 
 ### 0180_managed_enable.sql
 
@@ -344,6 +359,8 @@ path, with the reason and the test that pins the reason.
 | `rebuild_entity_label_functions` | function name `<field>_label` | `fields.field_name` (CHECK `valid_field_name`); `reserve_field_name_length` (90276) keeps a field name to 63 bytes less 10 and its relation, at most 52, so the name fits 63 | `%I` | `0535_test_identifier_hardening.sql` (part 7) |
 | `rebuild_entity_label_functions` | function bodies | the generated SQL text | `dd_dollar_quote` | not reachable: only names and constants reach the body, and the names' CHECKs keep `$` out (`0535_test_identifier_hardening.sql` (part 1)); `0910_test_no_unsafe_functions.sql` fails on a fixed tag |
 | `rebuild_entity_label_functions` | function comments | constant text with `entities.table_name`, `fields.reference_table` and `fields.field_name` inside | `%L` | `0535_test_identifier_hardening.sql` (part 1) |
+| `rebuild_entity_label_functions` | function name `<field>_url` of a file field, and the entity name and field name in its body | `fields.field_name` (CHECK `valid_field_name`; at most 52 bytes by `reserve_field_name_length`, so the name fits 63); `entities.table_name` (CHECK `valid_table_name`) | `%I` for the name and the key column, `%L` for the literals in the body | `0507_test_file_downloads.sql` (part 6) |
+| `enable_dd_table` | the column of a file field, for the test of stored values | `fields.field_name` (CHECK `valid_field_name`) | `%I` | `0506_test_file_format.sql` (part 9) |
 
 ### 0200_audit_log.sql
 
@@ -571,6 +588,15 @@ and `delete`, always with `queues.queue_name`.
 | `dd_attach_target_purge` | target table, its key column, the name of its delete step `attached_<table>` | `entities.table_name` and `entities.id_column` of the deleted entity row (CHECKs `valid_table_name`, `valid_id_column`) | `%I` | `0070_test_nwind_attachables.sql` |
 | `dd_attach_refresh` | relations of the attachable and link entities | `entities.table_name` through `dd_relation` (CHECK `valid_table_name`), for the attach step `d_attach_check` | `%I` | `0466_test_attachables.sql` (part 3) |
 | `dd_attach_entity_changed` | link entity, its unique index `<link>_attached_to_unique`, the link column, the function name `attached_<table>` | `entities.table_name` (CHECK `valid_table_name`, at most 22 bytes for an attachable entity by `check_entity_attach`, so the link names fit) | `%I` | `0466_test_attachables.sql` (part 3) |
+
+### 0470_tasks_files_comments.sql
+
+| Function | Value | Source of the value | How quoted | Test |
+|---|---|---|---|---|
+| `get_file_content` | the owner's relation, key column, blob table and the file field | parameters `entity` and `field` reach a statement only as the owner `dd_file_owner` finds among the fields rows the caller sees: `fields.table_name` through `dd_relation` (CHECK `valid_table_name`), `entities.id_column` (CHECK `valid_id_column`), the field only once a fields row has that name (CHECK `valid_field_name`); the id is bound with `USING` | `%I` | `0507_test_file_downloads.sql` (part 1) |
+| `get_file_content`, `get_file` | key type | `dd_key_type`: the `regtype` of the key column; the validity test is `dd_key_cast` | catalog (`%s` in the cast) | not needed: no caller text reaches the statement |
+| `get_file` | the entity's relation, key column, blob table and the file field | parameters `entity` and `field`, which reach a statement only once the signature matched and a fields row of format file has both names (CHECKs `valid_table_name`, `valid_field_name`); `entities.id_column` (CHECK `valid_id_column`) | `%I` | `0507_test_file_downloads.sql` (part 4) |
+| `common.file_sign` | the URL it returns, no SQL | `fields.table_name`, the record's key, `fields.field_name`, the sha256, typed integers | `common.percent_encode` | `0507_test_file_downloads.sql` (part 2) |
 
 ### 9900_owner_hardening.sql
 

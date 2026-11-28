@@ -83,7 +83,9 @@ message template verbatim.
 
 The 900xx, 901xx and 903xx blocks are wire-bearing: their refusals travel as
 42501 or 42P01 and carry the number in `hint.code`; a number in them that is
-no refusal is raised as itself, see "HTTP status". A validation rule raises its
+no refusal is raised as itself, see "HTTP status". One number outside them,
+90295, the missing file of a download, travels as 42P01 and carries the number
+in `hint.code` the same way. A validation rule raises its
 code as the SQLSTATE itself, so a platform rule must not take a number from
 those three blocks (the check at save time accepts any `90xxx` code) - it
 takes one from a block whose wire is the number, and that is why the
@@ -110,6 +112,7 @@ are kept:
 |---|---|---|---|
 | 900xx authentication, 901xx permissions | 42501 insufficient_privilege | 401 for an anonymous request, 403 with a token | `hint.code` |
 | 903xx unknown entity or table | 42P01 undefined_table | 404 | none: the block has no numbers, and the schema reads raise 42P01 without a hint |
+| 90295 no such file | 42P01 undefined_table | 404 | `hint.code` |
 | every other 90xxx code | the number itself | 400 | `code` |
 | 99xxx | the number itself | 400 | `code`, scoped by entity |
 
@@ -121,14 +124,18 @@ each row settles which it is.
 
 42501 and 42P01 are the only standard codes we raise for their HTTP status;
 the one other standard code our code raises for a client is the 23514 of a
-field change, see "Constraint names". Every 42501 we raise for a client
-carries a `hint.code` from the 900xx or 901xx block. No 42P01 we raise
-carries one: `get_schema`, `get_schemas` and `build_schema_for_table` raise
+field change, see "Constraint names". A 404 needs one of the codes PostgREST
+answers with 404, and 42P01 is the one whose meaning, no such thing, fits:
+every P0 code but P0001, P0002 no_data_found included, answers 500.
+
+Every 42501 we raise for a client carries a `hint.code` from the 900xx or
+901xx block. One 42P01 we raise carries one, 90295, the missing file of `get_file_content` and `get_file`; the
+others do not: `get_schema`, `get_schemas` and `build_schema_for_table` raise
 `Table "<name>" not found in entities` without a hint, and the 903xx block has
 no numbers. PostgreSQL raises the same two codes itself, for a row-level
 security refusal, a missing grant or a missing relation, and its errors carry
 no `hint.code` either. So the `hint.code` tells a 42501 of ours from
-PostgreSQL's, and a 42P01 carries none either way.
+PostgreSQL's, and a 42P01 of the file downloads from every other.
 
 The 404 is also the existence-hiding answer: `get_schema`, `get_schemas` and
 `build_schema_for_table` answer 42P01 both for a table that does not exist and
@@ -136,7 +143,10 @@ for one the caller may not see, with exactly the same error, `Table "<name>"
 not found in entities`, raised by the same statement, so no field of it, the
 context included, says which. The record reads raise no error for either:
 `get_record_by_id` returns the same NULL for an entity or record that does not
-exist and for one the caller may not read.
+exist and for one the caller may not read. The file downloads,
+`get_file_content` and `get_file`, answer 90295 alike for a record that does
+not exist, one the caller may not see and a field that holds no file, as S3
+answers 404.
 
 PostgREST's own 401 for a missing, expired or invalid token is unaffected: it
 rejects those before the database is reached. The mapping is PostgREST's and
@@ -443,6 +453,7 @@ the JSON hint that fill their `${name}` placeholders.
 | `90107` | `42501` | `Permission denied: only an administrator can set the external_id of a user` | `external_id is the identity a session resolves to. Send it unchanged, or leave it out, to save the rest of the record.` | - | A caller without `admin` inserted a user with an `external_id`, or changed the one of an existing user. An unchanged value and an agent inserted without one pass. Not checked while the current role (`current_user`) has BYPASSRLS, as the owner has inside SECURITY DEFINER code such as the sign-in in `get_userinfo`. |
 | `90108` | `42501` | `The Administrator role has to keep the admin permission` | `Role 2 granting admin is what makes its holders Administrators. A direct connection as a role with BYPASSRLS is exempt from this check.` | - | The lockout guard for role 2's grant of `admin`: removing or re-pointing the `role_permissions` row of role 2 for `admin`, and deleting or renaming the permission `admin`. Not checked while the current role (`current_user`) has BYPASSRLS, as the owner has inside SECURITY DEFINER code. |
 | `90109` | `42501` | `${column} is recorded by the database and cannot be set or changed` | `${column} names the user who made the assignment or the grant. Leave it out, or send it unchanged, to save the rest of the record.` | `column` | `user_roles.assigned_by`, `role_permissions.granted_by` or `user_permissions.granted_by` was sent on INSERT with a value other than the caller's user id, or changed by an UPDATE. Leaving the column out, or sending NULL, on INSERT records the caller. Not checked while the current role (`current_user`) has BYPASSRLS, as the owner has in a migration and in the foreign keys' `ON DELETE SET NULL`. |
+| `90110` | `42501` | `The download URL is expired or invalid` | - | - | `get_file`, the signed file download a request without a token makes: the URL names an unknown signing key, its `expires` is in the past, or its signature does not match, because any of entity, id, field, v, expires or kid was altered or the key that signed it was deleted. One answer for all of them. A parameter that is missing or not a number is answered by PostgREST before the function runs. |
 
 ### 902xx - data dictionary: entities and fields
 
@@ -534,6 +545,13 @@ the JSON hint that fill their `${name}` placeholders.
 | `90284` | `90284` | `Default ${default_value} of field ${field_name} on ${table} is not a relative day or time a default can hold` | `Write today, tomorrow, yesterday, now, $today or $now on its own; a time field takes only now or $now.` | `table`, `field_name`, `default_value` | A date, date-time or time default that names `today`, `tomorrow`, `yesterday` or `now` other than as the word on its own, such as `tomorrow 09:00`, `$today + 1`, or `today` on a time field. The word on its own becomes an expression that reads the UTC day or clock on every insert. Any other such text would be a literal, which PostgreSQL either refuses or converts once, when the default is set, so every record would get the day the field was saved. Allow-listed expressions such as `now()` are not affected. Checked when a field comes to carry such a default, so a field that already did stays editable. |
 | `90287` | `90287` | `Id ${id} is written ${expected} in ${table}` | `A number is written with at least ${digits} digits and no further leading zeros.` | `id`, `expected`, `digits`, `table` | An insert into a typenumber entity, or into an is_a subtype of one, that brings its own id whose number is not spelled with the root's current `type_digits`: too few digits, or more leading zeros than they need. A number has one spelling at the entity's current width: with `type_digits` 0, `TASK-01` is refused, since `TASK-1` is how that number is written. After `type_digits` changes, ids written in the former width are refused as well, while the keys given before keep their spelling, so `TASK-1` and a later `TASK-001` can both exist. |
 | `90288` | `90288` | `The prefix ${prefix} of ${table} is not of the kind of its root ${base}, a ${id_type} entity` | `Under a typeid root a prefix is lowercase letters and underscores (inc), under a typenumber root uppercase letters and digits (INC).` | `table`, `base`, `prefix`, `id_type` | Creating an is_a entity whose `type_prefix` follows the other grammar than its root's key type: its keys are minted, checked and dispatched like the root's. |
+| `90290` | `90290` | `Cannot change format of field ${field_name} from ${old_format} to ${new_format}: a file field's bytes are stored apart from the record. Drop and recreate the field instead.` | - | `field_name`, `old_format`, `new_format` | A change of format into or out of `file` on a managed entity. `json`, `object`, `jsonlogic` and `array` are JSONB like `file`, so 90223 lets such a change through; into `file` the column would hold metadata without bytes, out of it the bytes in `<entity>_blobs` would stay behind. |
+| `90291` | `90291` | `The file stored for ${field_name} of ${table} record ${id} is not the file its record names` | - | `table`, `field_name`, `id` | At commit (the deferred `zz_blob_check` of `<entity>_blobs`): the stored file's sha256 differs from the one the record's file field holds. Two concurrent inserts of the same supplied key, where the second stores its bytes over the first one's and then skips its own record (ON CONFLICT DO NOTHING), would leave that state; the second transaction is refused. |
+| `90292` | `90292` | `Table name ${table} is reserved: a name ending in "_blobs" is the name of an entity's file table` | - | `table` | On INSERT and on a rename of an entity: `<entity>_blobs` holds the bytes of an entity's file fields. |
+| `90293` | `90293` | `${rule} on ${table} computes the file field ${field_name}, whose value is the file's metadata` | - | `rule`, `table`, `field_name` | A `computed_fields` entry that names a file field of the entity or of a level above it, which a subtype's rule can write: the rule's result would replace what the upload stored. The other order, creating a file field that a computed rule of its entity or of a subtype already names, is refused with the same code and the message `File field ${field_name} on ${table} cannot be created while a computed field of ${rule_table} names it` (`table`, `field_name`, `rule_table`). |
+| `90294` | `90294` | `File field ${field_name} of ${table} is written without its content` | `Send the file as an object with the bytes in content, as base64, or {} to remove it.` | `table`, `field_name` | A file field set to a non-empty value that is not an object with a string `content`: stored metadata always belongs to stored bytes, so changing only a file name sends `content` again. A default on a file field is refused with the same code and the message `File field ${field_name} on ${table} cannot have a default` (`table`, `field_name`, `default_value`): it would be metadata without the file. |
+| `90295` | `42P01` | `File not found` | - | - | `get_file_content` and `get_file`: no such record, a record the caller cannot see, a field that is no file field, or one that holds no file. One answer for all of them, so it reveals nothing about records the caller cannot see; PostgREST answers 404. |
+| `90296` | `90296` | `Entity ${table} cannot become unmanaged while it has the file fields ${fields}` | `Delete the file fields first.` | `table`, `fields` | An unmanaged entity gets no DDL, so a later change of a file field would leave `<entity>_blobs` and its trigger behind. The managed flip that adopts a table is refused with the same code while a file field's column holds a value, with the message `Entity ${table} cannot become managed while its file field ${field_name} holds values: their files are not stored` and the hint `Empty the column first, then upload the files again.` (`table`, `field_name`). |
 
 ### 903xx - schema and record RPCs
 

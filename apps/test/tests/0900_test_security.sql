@@ -133,7 +133,14 @@ SELECT is(
             -- exempt it - so rbac.uid() here would refuse that caller with an
             -- authentication error instead of the guard's answer, and cost a
             -- claims validation on every guarded statement for the rest.
-            'count_enabled_administrators'
+            'count_enabled_administrators',
+            -- The signed file download: the one function a request without a
+            -- token may call (semantius_anonymous). Its permission is the
+            -- URL's signature, which it checks; rbac.uid() would refuse every
+            -- caller it exists for. 0507_test_file_downloads.sql pins that a
+            -- URL that is altered, expired or signed with an unknown key is
+            -- refused.
+            'get_file'
         )
         -- Exclude generated select_rule_* functions (called from RLS policies, not by users directly)
         AND p.proname NOT LIKE 'select\_rule\_%'
@@ -280,7 +287,10 @@ SELECT n, TRUE FROM unnest(ARRAY[
             'public.rollup_sync_field', 'public.rollup_value_sql', 'public.update_dd_field',
             'public.update_dd_table_comment', 'public.update_entity_policies', 'public.update_search_vector_column',
             'public.validate_field_rename_and_format', 'public.zz_rollup_entity_change', 'public.zz_rollup_entity_delete',
-            'rbac.record_actor'
+            'rbac.record_actor',
+            'common.file_blob_check', 'common.file_blobs', 'common.file_sign',
+            'public.dd_file_blobs_check_now', 'public.dd_sync_file_blobs', 'public.get_file',
+            'public.get_file_content'
         ]) AS n
 UNION ALL
 SELECT n, FALSE FROM unnest(ARRAY[

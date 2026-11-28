@@ -482,6 +482,13 @@ and that a change of the attach mode does not deadlock with links and a record b
 deleted. It runs
 on the database a migrate left on the plain CLI container, and removes what it creates.
 
+`pg-file-race.sh` (no `.cmd` variant) proves that two concurrent inserts of the same
+supplied key, each with a different file of the same size, cannot leave a record that
+names one file while its blob table holds the other, which needs two sessions: a plain
+insert fails on the key, and one with ON CONFLICT DO NOTHING is refused at commit (90291).
+It runs on the database a migrate left on the plain CLI container, and removes what it
+creates.
+
 ### Just deploy a module (no reset, no tests)
 
 To load one or more app modules onto an **already-running** container without

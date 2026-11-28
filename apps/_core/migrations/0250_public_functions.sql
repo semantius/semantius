@@ -448,7 +448,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             WHEN json_type::text = '"string"' AND format NOT IN ('reference', 'parent')
                  AND coalesce(ctype, '') <> 'id' THEN jsonb_build_object('default', '')
             -- For JSON types without explicit default, add empty object default
-            WHEN format IN ('json', 'jsonlogic') THEN jsonb_build_object('default', '{}'::jsonb)
+            WHEN format IN ('json', 'jsonlogic', 'file') THEN jsonb_build_object('default', '{}'::jsonb)
             ELSE '{}'::jsonb
         END) AS property,
         -- The key is required when the caller supplies it (bigint, text) and
@@ -459,7 +459,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
              AND field_name != entity_id_column
              AND field_name NOT IN ('created_at', 'updated_at')
              AND default_value IS NULL
-             AND format NOT IN ('json', 'jsonlogic'))) AS is_required
+             AND format NOT IN ('json', 'jsonlogic', 'file'))) AS is_required
     FROM ordered_fields
     ORDER BY ord;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
@@ -519,7 +519,8 @@ BEGIN
     -- Build properties object from fields
     -- Each field becomes a property with JSON Schema attributes (dd_schema_properties).
     -- Derived composed-label columns are surfaced as ORDINARY properties, discriminated only by
-    -- ctype (_label / fk_label) and ordered so each <fk>_label sits immediately after its FK. They
+    -- ctype (_label / fk_label / file_url) and ordered so each <fk>_label or <f>_url sits
+    -- immediately after its field. They
     -- are read-only computed columns (writable:false) and absent from the fields catalog / read_field.
     WITH family AS (
         SELECT f.*, f.ordinality AS ord
@@ -567,6 +568,27 @@ BEGIN
           -- collision-aware: a real column owning the <fk>_label name wins, so add no phantom
           AND NOT EXISTS (SELECT 1 FROM family f2
                           WHERE f2.field_name = f.field_name || '_label')
+        UNION ALL
+        -- The signed download URL of each file field, the computed column
+        -- <f>_url that rebuild_entity_label_functions generates; a real column
+        -- of that name wins, as for <fk>_label.
+        SELECT
+            f.field_name || '_url',
+            (f.ord::numeric * 1000 + 1) AS sort_order,
+            jsonb_build_object(
+                'type', 'string', 'format', 'uri-reference',
+                'title', f.title,
+                'description', 'Signed download URL of the file, valid for 5 to 15 minutes',
+                'inputMode', 'readonly', 'width', 'default',
+                'field_order', f.field_order,
+                'ctype', 'file_url', 'is_core', false, 'searchable', false,
+                'writable', false, 'selectable', true,
+                'source', jsonb_build_object('field', f.field_name)
+            )
+        FROM family f
+        WHERE f.format = 'file'
+          AND NOT EXISTS (SELECT 1 FROM family f2
+                          WHERE f2.field_name = f.field_name || '_url')
     ),
     field_props AS (
         SELECT * FROM public.dd_schema_properties(p_table_name, FALSE)

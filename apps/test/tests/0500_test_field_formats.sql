@@ -8,9 +8,11 @@
 --   3. The color, icon and rating formats
 --   4. The string formats that only name a syntax
 --   5. The time format
+--   6. The duration, binary and uuid formats without a default_value
+--   7. The markdown, reference-polymorph and file formats
 BEGIN;
 
-SELECT plan(61);
+SELECT plan(68);
 
 -- =====================================================
 -- PART 1: The field format list
@@ -33,8 +35,8 @@ GRANT SELECT ON fmt_keys TO PUBLIC;
 -- The list
 -- =====================================================
 SELECT is(
-    (SELECT count(*)::int FROM fmt_keys), 47,
-    'dd_formats() should hold the 47 formats of formats.json'
+    (SELECT count(*)::int FROM fmt_keys), 50,
+    'dd_formats() should hold the 50 formats of formats.json'
 );
 
 SELECT ok(
@@ -696,6 +698,76 @@ SELECT throws_ok(
       VALUES ('zf_rows', 'uid_req', 'Required Uuid', 'uuid', 'required', 60)$$,
     '90259', NULL,
     'a required uuid field without a default_value should be refused on a table that has rows'
+);
+
+-- =====================================================
+-- PART 7: The markdown, reference-polymorph and file formats
+-- =====================================================
+-- markdown and reference-polymorph are text: TEXT columns, a render hint for
+-- the UI. file is JSONB holding a file's metadata, with the {} of a json field
+-- and outside get_schema's required array, like json; its bytes are in
+-- <t>_blobs (0506_test_file_format.sql).
+--
+-- Fixtures: `nf_probe` with one field of each format, created in-tx as the
+-- owner.
+
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+
+INSERT INTO entities (
+    table_name, singular, plural, singular_label, plural_label, description,
+    module_id, view_permission, edit_permission, id_column, label_column, managed
+)
+VALUES ('nf_probe', 'nf_probe', 'nf_probes', 'New Format Probe', 'New Format Probes',
+        'Ephemeral probe for the markdown, reference-polymorph and file formats', 1, 'public:read', 'admin', 'id', 'label', TRUE);
+
+INSERT INTO fields (table_name, field_name, title, format, input_type, field_order)
+VALUES ('nf_probe', 'notes', 'Notes', 'markdown', 'default', 30),
+       ('nf_probe', 'target', 'Target', 'reference-polymorph', 'default', 40),
+       ('nf_probe', 'doc', 'Document', 'file', 'default', 50);
+
+SELECT ok(
+    (SELECT array_agg(k) FROM fmt_keys) @> ARRAY['markdown', 'reference-polymorph', 'file'],
+    'dd_formats() should include markdown, reference-polymorph and file'
+);
+
+SELECT is(
+    (SELECT k FROM fmt_keys WHERE n = (SELECT n + 1 FROM fmt_keys WHERE k = 'json')),
+    'file',
+    'dd_formats() should list file right after json'
+);
+
+SELECT is(
+    (SELECT jsonb_object_agg(column_name, data_type || ' ' || is_nullable)
+       FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'nf_probe' AND column_name IN ('notes', 'target', 'doc')),
+    '{"notes": "text NO", "target": "text NO", "doc": "jsonb NO"}'::jsonb,
+    'markdown and reference-polymorph should be NOT NULL TEXT columns, file a NOT NULL JSONB column'
+);
+
+SELECT is(
+    (SELECT column_default FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'nf_probe' AND column_name = 'doc'),
+    '''{}''::jsonb',
+    'a file column should default to {}'
+);
+
+SELECT is(
+    public.get_schema('nf_probe')::jsonb #> '{properties,doc,default}',
+    '{}'::jsonb,
+    'get_schema should default a file property to {} like json'
+);
+
+SELECT ok(
+    NOT (public.get_schema('nf_probe')::jsonb -> 'required') ? 'doc',
+    'get_schema should leave a file property out of required'
+);
+
+SELECT is(
+    (SELECT jsonb_object_agg(k, public.get_schema('nf_probe')::jsonb #>> ARRAY['properties', k, 'format'])
+       FROM unnest(ARRAY['notes', 'target', 'doc']) AS k),
+    '{"notes": "markdown", "target": "reference-polymorph", "doc": "file"}'::jsonb,
+    'get_schema should emit the formats markdown, reference-polymorph and file'
 );
 
 SELECT * FROM finish();

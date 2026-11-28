@@ -3,7 +3,7 @@
 --   PART 1  the permissions they are written with
 --   PART 2  tasks: who sees them, claiming, delegating, changing, deleting
 --   PART 3  my_tasks(), the inbox
---   PART 4  files: the size, the uploader
+--   PART 4  files: the file in content, its bytes in files_blobs, the size, the uploader
 --   PART 5  comments: the label, the author, editing with the target
 --   PART 6  links and the delete of a target, held to the task's rules
 --
@@ -12,7 +12,7 @@
 -- Fixture entities use the 'tfc' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(47);
+SELECT plan(50);
 
 SELECT authenticate_as('user3');
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission)
@@ -151,14 +151,27 @@ SELECT is((SELECT count(*)::int FROM my_tasks() WHERE title LIKE 'tfc mt %'), 1,
 -- PART 4: files
 -- =====================================================
 SELECT authenticate_as('user1');
-INSERT INTO files (name, content_type, content, attached_to)
-VALUES ('tfc a.bin', 'application/octet-stream', '\x010203'::bytea, current_setting('tfc.case'));
+-- content is a file field: the bytes go in as base64 (AQID is 01 02 03) and
+-- are stored in files_blobs, content keeps the metadata.
+INSERT INTO files (name, content, attached_to)
+VALUES ('tfc a.bin', '{"file_name": "a.bin", "content_type": "application/octet-stream", "content": "AQID"}',
+        current_setting('tfc.case'));
 SELECT is((SELECT size || ' ' || created_by FROM files WHERE name = 'tfc a.bin'), '3 1001',
     'a file''s size is the length of its contents, and it records its uploader');
-UPDATE files SET content = '\x0102030405'::bytea WHERE name = 'tfc a.bin';
+SELECT is((SELECT (content - 'sha256')::text FROM files WHERE name = 'tfc a.bin'),
+    '{"size": 3, "file_name": "a.bin", "content_type": "application/octet-stream"}',
+    'content keeps the metadata the client sent and the size, not the bytes');
+UPDATE files SET content = '{"file_name": "a.bin", "content": "AQIDBAU="}' WHERE name = 'tfc a.bin';
 SELECT is((SELECT size FROM files WHERE name = 'tfc a.bin'), 5::bigint, 'the size follows the contents');
+SELECT is((SELECT b.content FROM files f JOIN files_blobs b ON b.record_id = f.id AND b.field_name = 'content'
+            WHERE f.name = 'tfc a.bin'),
+    '\x0102030405'::bytea,
+    'the bytes are in files_blobs, readable by whoever sees the file');
+SELECT ok(NOT EXISTS (SELECT 1 FROM information_schema.columns
+                       WHERE table_schema = 'public' AND table_name = 'files' AND column_name = 'content_type'),
+    'files has no content_type column: the media type is part of content');
 SELECT throws_ok(
-    $$INSERT INTO files (name, content) VALUES ('tfc orphan', '\x00'::bytea)$$,
+    $$INSERT INTO files (name, content) VALUES ('tfc orphan', '{"content": "AA=="}')$$,
     '90258', NULL,
     'a file needs an owner');
 

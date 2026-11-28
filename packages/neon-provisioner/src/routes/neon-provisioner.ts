@@ -215,6 +215,12 @@ route.post("/", async (c) => {
          ON CONFLICT (name) DO UPDATE SET value = $1`,
         [jwt_audience],
       );
+      // The Data API runs a request without a role claim as `anonymous`.
+      // migrate() created semantius_anonymous, which may execute get_file and
+      // nothing else, so a signed file URL downloads without a login. WITH
+      // INHERIT TRUE: a membership granted without it takes the member's
+      // NOINHERIT since PostgreSQL 16, and would give it none of the privileges.
+      await pool.query(`GRANT semantius_anonymous TO anonymous WITH INHERIT TRUE`);
     } finally {
       await pool.end();
     }

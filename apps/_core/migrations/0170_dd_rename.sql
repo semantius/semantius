@@ -47,6 +47,12 @@ BEGIN
                 END LOOP;
             END IF;
 
+            -- The pending checks of the entity's files (its blob table's
+            -- foreign key and zz_blob_check) run first: they read the record
+            -- under the names the catalog still holds, and PostgreSQL does not
+            -- rename a table with trigger events pending.
+            PERFORM dd_file_blobs_check_now(OLD.table_name || '_blobs');
+
             EXECUTE format('ALTER TABLE %I RENAME TO %I', v_old_rel, v_new_rel);
             RAISE NOTICE 'Renamed table "%" to "%"', v_old_rel, v_new_rel;
 
@@ -95,6 +101,29 @@ BEGIN
                     );
                 END IF;
             END LOOP;
+
+            -- The table of the entity's files and the names derived from it:
+            -- <table>_blobs, its key <table>_blobs_pkey, its unique index
+            -- <table>_blobs_key, its policy, its foreign key and its NOT NULL
+            -- constraints (PostgreSQL 18). e_file_blobs and zz_blob_check keep
+            -- their fixed names and find the table by the entity's name. URLs
+            -- signed before name the old entity and answer 404.
+            IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('ALTER TABLE public.%I RENAME TO %I', OLD.table_name || '_blobs', NEW.table_name || '_blobs');
+                EXECUTE format('ALTER INDEX public.%I RENAME TO %I', OLD.table_name || '_blobs_pkey', NEW.table_name || '_blobs_pkey');
+                EXECUTE format('ALTER INDEX public.%I RENAME TO %I', OLD.table_name || '_blobs_key', NEW.table_name || '_blobs_key');
+                EXECUTE format('ALTER POLICY %I ON public.%I RENAME TO %I',
+                               OLD.table_name || '_blobs_select_policy', NEW.table_name || '_blobs', NEW.table_name || '_blobs_select_policy');
+                FOR v_name IN
+                    SELECT c.conname FROM pg_constraint c
+                     WHERE c.conrelid = to_regclass(format('public.%I', NEW.table_name || '_blobs'))
+                       AND c.contype IN ('f', 'n')
+                       AND left(c.conname, length(OLD.table_name || '_blobs_')) = OLD.table_name || '_blobs_'
+                LOOP
+                    EXECUTE format('ALTER TABLE public.%I RENAME CONSTRAINT %I TO %I', NEW.table_name || '_blobs', v_name,
+                                   NEW.table_name || substr(v_name, length(OLD.table_name) + 1));
+                END LOOP;
+            END IF;
 
             -- Rename GIN search_vector index if it exists
             -- (name pattern: <table>_search_vector_idx)
@@ -825,6 +854,15 @@ BEGIN
                     v_rel, v_old_notnull, v_new_notnull);
                 RAISE NOTICE 'Renamed NOT NULL constraint "%" to "%"', v_old_notnull, v_new_notnull;
             END IF;
+
+            -- A file field's bytes follow it; update_dd_field rebuilds
+            -- e_file_blobs with the new name once this row is written. URLs
+            -- signed before name the old field and answer 404.
+            IF OLD.format = 'file'
+               AND to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('UPDATE public.%I SET field_name = $1 WHERE field_name = $2', OLD.table_name || '_blobs')
+                    USING NEW.field_name, OLD.field_name;
+            END IF;
         END IF;
     END IF;
 
@@ -848,6 +886,19 @@ BEGIN
         -- of the key it points at, so text -> reference(permissions) is TEXT to
         -- TEXT and must be allowed, while text -> reference(users) is TEXT to
         -- INTEGER and must not. The format alone cannot tell the two apart.
+        -- A file field's bytes are in <t>_blobs: into file, the column would
+        -- hold metadata without bytes, out of it the bytes would stay behind.
+        -- json, object, jsonlogic and array are JSONB too, so 90223 below
+        -- would let either through.
+        IF (OLD.format = 'file') <> (NEW.format = 'file') THEN
+            RAISE EXCEPTION 'Cannot change format of field ${field_name} from ${old_format} to ${new_format}: a file field''s bytes are stored apart from the record. Drop and recreate the field instead.'
+                USING ERRCODE = '90290',
+                      HINT = jsonb_build_object(
+                          'field_name', OLD.field_name,
+                          'old_format', OLD.format,
+                          'new_format', NEW.format)::text;
+        END IF;
+
         v_old_type := field_data_type(OLD.format, OLD."precision", OLD.reference_table);
         v_new_type := field_data_type(NEW.format, NEW."precision", NEW.reference_table);
 
@@ -872,8 +923,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION validate_field_rename_and_format IS
 'BEFORE UPDATE trigger on fields.
-Renames the physical column (and associated constraints/indexes) when field_name changes.
-Rejects format changes that would alter the underlying PostgreSQL data type.';
+Renames the physical column (and associated constraints/indexes, and a file field''s rows in <entity>_blobs) when field_name changes.
+Rejects format changes into or out of file (90290) and those that would alter the underlying PostgreSQL data type (90223).';
 
 -- Apply trigger BEFORE UPDATE on fields
 CREATE OR REPLACE TRIGGER validate_field_rename_and_format_trigger

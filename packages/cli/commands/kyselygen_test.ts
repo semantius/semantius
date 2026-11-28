@@ -1,6 +1,6 @@
 /**
- * Tests of the kysely generator's column types for the rating, color and icon
- * formats, and of enum entries that carry a description, color and icon.
+ * Tests of the kysely generator's column types for the rating, color, icon and
+ * file formats, and of enum entries that carry a description, color and icon.
  *
  *   deno test -A packages/cli/commands/kyselygen_test.ts
  */
@@ -41,6 +41,15 @@ Deno.test("kyselygen: color and icon are strings", () => {
     const type = columnType(field(format), new Set(), new Map());
     assert(type === "string", `${format} should be string, got ${type}`);
   }
+});
+
+// A file field's column is JSONB holding the file's metadata, so it maps as
+// json does; by name alone it would fall through to a string.
+Deno.test("kyselygen: file is Json", () => {
+  const used: Parameters<typeof columnType>[1] = new Set();
+  const type = columnType(field("file"), used, new Map());
+  assert(type === "Json", `file should be Json, got ${type}`);
+  assert(used.has("Json"), "file should import Json");
 });
 
 const entries: EnumEntry[] = [

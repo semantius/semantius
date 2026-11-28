@@ -219,7 +219,7 @@ BEGIN
     -- a newer bundle migrated it, or it cannot reach this bundle's schema.
     -- The handler below releases the lock, and nothing has changed.
     DECLARE
-      v_core   jsonb := '{"0010_core.sql":{"value":"20261123164322.6531b5c35df651ca6b3c83f3706339621fe5e911f72b2c74aa3f3967b4b87aad","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.620f99cd83e23b8353dc7fe8a70cc27dd79ab2d5801ec949655b8be388518560","once":false},"0046_typeid.once.sql":{"value":"99999999999999.932a121ca59f290b809922704179f0659095e11e16ed49ef5e9b562c44405f8b","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.856e5548fc301af494356d9e1ccb4b7ffe00c6937e905b9aed793a862210adec","once":false},"0060_rbac_schema.once.sql":{"value":"20261123164322.b261f1a13174b965c67227e5d9b9071f7461817979e7b7c05dabcbddb816aae2","once":true},"0070_rbac_schema.sql":{"value":"20261123164322.c65e9329aa224d46366b8f36a427133d6d0965192152dabb1957beb6319bd01c","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.4aa70c15ee21b275ed2537fcf1e61beaee282fc9397afa3422d36dbf90194ac7","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"20261125184227.2cae43e947632694cc5feb6e152862fc6570a0cfa6b23f564120c1193289129b","once":false},"0110_rbac_grants.once.sql":{"value":"20261123164322.fc8b0f0ad8ff28168f9cd2fd5a7fad84f806c9d3cc8ec248e4f0bc7f97a15ff5","once":true},"0120_dd_formats.sql":{"value":"20261123164322.af408aa8db3a3f1e013b1607c67baf8406923e7e1841bb4f8750d6a45ca67a92","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.5bacd317819931aec81403fb599b05100b135ffe111208822c65f95308c8bb69","once":true},"0140_dd_schema.sql":{"value":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.fec484b7a84506a5449081677d8812ca19746fbb4e8f38d2f196fad083d466f8","once":true},"0160_dd_functions.sql":{"value":"99999999999999.1f53d63d874cf40bc23a7660adf9bc50cae197cfc6d347240dd5cf84336416cb","once":false},"0170_dd_rename.sql":{"value":"99999999999999.c60efe3c4d80fd704517199db815edc5770dbdd5b7af97ee632ff470113fed1c","once":false},"0180_managed_enable.sql":{"value":"99999999999999.e03d5b9971e252f5000c3d5d28e3479df8bb4b9e2443b113bf5bfb298d061a6c","once":false},"0190_audit_log.once.sql":{"value":"20261123164322.c3ee7e86aa901ec42c28213105eb9f9fad017a5f06065a1222a421fd4f08ad79","once":true},"0200_audit_log.sql":{"value":"20261123164322.0a48abee0b6bb880709b35e31f758ce02d24bce1a0f2d87134aad00854f71587","once":false},"0210_computed_validation.sql":{"value":"99999999999999.6a3d80a6dec29252457418d05b137f072ed45011a5b49d30ba64da34a0ad53aa","once":false},"0220_entity_insert_defaults.sql":{"value":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","once":false},"0230_entity_order_column.sql":{"value":"20261123164322.875d86b6c72adfb47721b83ac6b789e5e667920b913c8b0adf55cef0a271c594","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.795ea949c280d6f18d569dc28b3558f1ad08b8f9fd7d4e552b8a078b4197fd0c","once":true},"0250_public_functions.sql":{"value":"99999999999999.4938dfbdf0b942ec385de1cad6e818ce0dbadf5adb586dd00a9348c1201c3aa3","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"20261123164322.42ec60697371732e7b05f2e8f4611517b856870562aa3ce5f0256324afd33f79","once":true},"0280_apikeys.sql":{"value":"20261123164322.fdff58721e7abf5293d945e0656bb4c57b27e7fc18be05418a46e1a0e630b26b","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.4f6ca721fd37dc88096a9df453b210156db40744bc281789bf8d5bac1a14e42d","once":false},"0300_audit_log.jsonc":{"value":"20261123164322.f3243a3bd7f8105db16688c65455f2bc89d72061e415522486625103544ec1c7","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"20261123164322.8d285a4d2e773b658404b23964ab6cd0fd45d3860034516f10bb5795289f1fdf","once":false},"0330_queue_setup.once.sql":{"value":"20261123164322.9206c845e2e8c81678cf530435be5ea514fa6d70aec4addff01a2dd7b127dc11","once":true},"0340_queue.sql":{"value":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false},"0350_raci.jsonc":{"value":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false},"0360_raci_setup.once.sql":{"value":"20261123164322.0e70b7c90ae2c8e0dd6004261be8538c21f5ee4d52c0886f1af19908e4a02243","once":true},"0370_raci.sql":{"value":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false},"0380_webhook_receiver.jsonc":{"value":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"20261123164322.a4649a95481f477853d02de064390cd668f839549b268aa72c9fcd49aeaa00ec","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.5b0db64f9ff6889ebf77f2d5b3e7d15eec2a112fbbedcd31d7b40fe3dacd6662","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.b6dd3177b49a9ad2691aa49c2fe3d1c6c129c76403f7ed7cf4beef44dbab3a43","once":false},"0450_attachables.sql":{"value":"99999999999999.1741b7a63ef40dd9862dfcf71eee39c93260b4f179d2457e8e7e92d9164a5578","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.b98dffab23fb3976dce042517266a40dafeb11e3c75e55ede61040213f3f00da","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.fbbe27dbf02556f2b780142d744c42650bfd2dad258e7e450b2793171f9ec1fc","once":false},"9900_owner_hardening.sql":{"value":"20261123164322.ed8ec64d2d95530670e33417a238e614768e0bae6f837dbd2f10c07fc45359ff","once":false}}'::jsonb;
+      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.4ffb4afebcaf47e6bd90b348d7915d0f8b16cd0d44c1c64231d2153fd22c2413","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.620f99cd83e23b8353dc7fe8a70cc27dd79ab2d5801ec949655b8be388518560","once":false},"0046_typeid.once.sql":{"value":"99999999999999.932a121ca59f290b809922704179f0659095e11e16ed49ef5e9b562c44405f8b","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.856e5548fc301af494356d9e1ccb4b7ffe00c6937e905b9aed793a862210adec","once":false},"0060_rbac_schema.once.sql":{"value":"20261123164322.b261f1a13174b965c67227e5d9b9071f7461817979e7b7c05dabcbddb816aae2","once":true},"0070_rbac_schema.sql":{"value":"20261123164322.c65e9329aa224d46366b8f36a427133d6d0965192152dabb1957beb6319bd01c","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.4aa70c15ee21b275ed2537fcf1e61beaee282fc9397afa3422d36dbf90194ac7","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"20261125184227.2cae43e947632694cc5feb6e152862fc6570a0cfa6b23f564120c1193289129b","once":false},"0110_rbac_grants.once.sql":{"value":"20261123164322.fc8b0f0ad8ff28168f9cd2fd5a7fad84f806c9d3cc8ec248e4f0bc7f97a15ff5","once":true},"0120_dd_formats.sql":{"value":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.e1b5ae229f5ace048bb7d72d2466bbedcbfadb6169802b67ff157a8aca25fcaf","once":true},"0140_dd_schema.sql":{"value":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.61e798f2abe07671271777204d8021fbb39fcc5d7017e05b4cd59c4f1dce877d","once":true},"0160_dd_functions.sql":{"value":"99999999999999.c57063e447f9e7e82d6f1f7652a094b4979601d16a2fda44444df8d093dbcc60","once":false},"0170_dd_rename.sql":{"value":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false},"0180_managed_enable.sql":{"value":"99999999999999.ba2d2c5646ad36b52ca792c15e525249145cb959b6bb884ba4bb011a655c2f48","once":false},"0190_audit_log.once.sql":{"value":"20261123164322.c3ee7e86aa901ec42c28213105eb9f9fad017a5f06065a1222a421fd4f08ad79","once":true},"0200_audit_log.sql":{"value":"99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43","once":false},"0210_computed_validation.sql":{"value":"99999999999999.74b40fa426e6227ecda3177632500c0ebf02032a1090f3e1ef45734717fd8878","once":false},"0220_entity_insert_defaults.sql":{"value":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","once":false},"0230_entity_order_column.sql":{"value":"20261123164322.875d86b6c72adfb47721b83ac6b789e5e667920b913c8b0adf55cef0a271c594","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.795ea949c280d6f18d569dc28b3558f1ad08b8f9fd7d4e552b8a078b4197fd0c","once":true},"0250_public_functions.sql":{"value":"99999999999999.f95ce1bf8ac561495f7c4703533670b9285b3664335bb7ff89369609a74ef85d","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"20261123164322.fdff58721e7abf5293d945e0656bb4c57b27e7fc18be05418a46e1a0e630b26b","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.4f6ca721fd37dc88096a9df453b210156db40744bc281789bf8d5bac1a14e42d","once":false},"0300_audit_log.jsonc":{"value":"20261123164322.f3243a3bd7f8105db16688c65455f2bc89d72061e415522486625103544ec1c7","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"20261123164322.8d285a4d2e773b658404b23964ab6cd0fd45d3860034516f10bb5795289f1fdf","once":false},"0330_queue_setup.once.sql":{"value":"20261123164322.9206c845e2e8c81678cf530435be5ea514fa6d70aec4addff01a2dd7b127dc11","once":true},"0340_queue.sql":{"value":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false},"0350_raci.jsonc":{"value":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false},"0360_raci_setup.once.sql":{"value":"20261123164322.0e70b7c90ae2c8e0dd6004261be8538c21f5ee4d52c0886f1af19908e4a02243","once":true},"0370_raci.sql":{"value":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false},"0380_webhook_receiver.jsonc":{"value":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"20261123164322.a4649a95481f477853d02de064390cd668f839549b268aa72c9fcd49aeaa00ec","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.5b0db64f9ff6889ebf77f2d5b3e7d15eec2a112fbbedcd31d7b40fe3dacd6662","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.b6dd3177b49a9ad2691aa49c2fe3d1c6c129c76403f7ed7cf4beef44dbab3a43","once":false},"0450_attachables.sql":{"value":"99999999999999.a18650ce000a798aa9416f540a3dc7086e535b62af334dd5ea8244d6ba4431d6","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.1a70186d6011b73fe08ad1d9665c360858637cc3fabc349b12445c3b7f1f85cc","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true},"9900_owner_hardening.sql":{"value":"20261123164322.ed8ec64d2d95530670e33417a238e614768e0bae6f837dbd2f10c07fc45359ff","once":false}}'::jsonb;
       v_newest text := '99999999999999';
       v_row    record;
       v_file   text;
@@ -282,7 +282,7 @@ BEGIN
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0010_core.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261123164322.6531b5c35df651ca6b3c83f3706339621fe5e911f72b2c74aa3f3967b4b87aad') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.4ffb4afebcaf47e6bd90b348d7915d0f8b16cd0d44c1c64231d2153fd22c2413') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0010_core.sql';
       EXECUTE $pgsem__core_0010_core_sql$-- =====================================================
@@ -328,6 +328,24 @@ BEGIN
         RAISE NOTICE 'Role semantius_user created with INHERIT and granted authenticated role';
     END IF;
 END $$;
+
+-- The anonymous request role: what a request without a token may do, which is
+-- downloading a file through a signed URL (get_file,
+-- 0470_tasks_files_comments.sql) and nothing else. The role PostgREST runs
+-- such a request as has a different name per deployment (anonymous on Neon,
+-- anon with the PostgREST of docker-postgres and the self-hosted stack), so
+-- each deployment grants this role to its own WITH INHERIT TRUE: anon is
+-- created NOINHERIT, and since PostgreSQL 16 a membership granted without the
+-- option takes the member's NOINHERIT, which would give it none of the
+-- privileges.
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'semantius_anonymous') THEN
+        CREATE ROLE semantius_anonymous NOLOGIN;
+    END IF;
+END $$;
+
+GRANT USAGE ON SCHEMA public TO semantius_anonymous;
 
 -- Create the common schema
 CREATE SCHEMA IF NOT EXISTS common;
@@ -380,7 +398,7 @@ REVOKE EXECUTE ON FUNCTION common.update_updated_at_column() FROM PUBLIC;
 $pgsem__core_0010_core_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0010_core.sql', '20261123164322.6531b5c35df651ca6b3c83f3706339621fe5e911f72b2c74aa3f3967b4b87aad')
+        VALUES ('_core.0010_core.sql', '99999999999999.4ffb4afebcaf47e6bd90b348d7915d0f8b16cd0d44c1c64231d2153fd22c2413')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -6701,7 +6719,7 @@ $pgsem__core_0110_rbac_grants_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0120_dd_formats.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261123164322.af408aa8db3a3f1e013b1607c67baf8406923e7e1841bb4f8750d6a45ca67a92') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0120_dd_formats.sql';
       EXECUTE $pgsem__core_0120_dd_formats_sql$-- =====================================================
@@ -6730,7 +6748,19 @@ AS $f$ SELECT $formats${
       "boolean",
       "null"
     ],
-    "description": "JSON value, or JSON text that parses to one"
+    "description": "JSON value, or JSON text that parses to one; validates the same as file"
+  },
+  "file": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Metadata of a file, as a JSON value or JSON text that parses to one; validates the same as json"
   },
   "html": {
     "type": "string",
@@ -6738,19 +6768,23 @@ AS $f$ SELECT $formats${
   },
   "text": {
     "type": "string",
-    "description": "Single-line text; no format check"
+    "description": "Single-line text"
   },
   "multiline": {
     "type": "string",
-    "description": "Multi-line text; no format check"
+    "description": "Multi-line text"
+  },
+  "markdown": {
+    "type": "string",
+    "description": "Markdown text"
   },
   "code": {
     "type": "string",
-    "description": "Source code; no format check"
+    "description": "Source code"
   },
   "jsonata": {
     "type": "string",
-    "description": "JSONata expression; no format check"
+    "description": "JSONata expression"
   },
   "jsonlogic": {
     "type": [
@@ -6772,6 +6806,10 @@ AS $f$ SELECT $formats${
     "type": "integer",
     "description": "Key of the record that owns this one"
   },
+  "reference-polymorph": {
+    "type": "string",
+    "description": "Key of a record in one of several entities, written <table>:<key> (users:42, tickets:tkt_01h2x)"
+  },
   "enum": {
     "type": "string",
     "description": "One of the values listed in enum"
@@ -6782,7 +6820,7 @@ AS $f$ SELECT $formats${
   },
   "icon": {
     "type": "string",
-    "description": "Name of a built-in icon"
+    "description": "Internal icon name or external SVG file url"
   },
   "rating": {
     "type": "integer",
@@ -6874,15 +6912,15 @@ AS $f$ SELECT $formats${
   },
   "byte": {
     "type": "string",
-    "description": "Base64-encoded data"
+    "description": "Base64-encoded data, RFC 4648, without line breaks"
   },
   "binary": {
     "type": "string",
-    "description": "Binary data; no format check"
+    "description": "Binary data"
   },
   "password": {
     "type": "string",
-    "description": "Password; no format check"
+    "description": "Password"
   },
   "int32": {
     "type": "integer",
@@ -6933,7 +6971,7 @@ REVOKE EXECUTE ON FUNCTION dd_formats() FROM PUBLIC;
 $pgsem__core_0120_dd_formats_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0120_dd_formats.sql', '20261123164322.af408aa8db3a3f1e013b1607c67baf8406923e7e1841bb4f8750d6a45ca67a92')
+        VALUES ('_core.0120_dd_formats.sql', '99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7283,10 +7321,24 @@ CREATE INDEX idx_entity_attachables_attachable ON entity_attachables(attachable)
 ALTER TABLE entities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fields ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entity_attachables ENABLE ROW LEVEL SECURITY;
+
+-- =====================================================
+-- RAW RESPONSES
+-- =====================================================
+-- PostgREST passes the result of a function that returns the domain "*/*"
+-- through unchanged, for any Accept header, with the Content-Type the function
+-- sets in response.headers. Since PostgREST 12 such a media type handler is
+-- the only way to answer with raw bytes; anything else is JSON, and a bytea
+-- in JSON is hex text. The file downloads (get_file_content and get_file,
+-- 0470_tasks_files_comments.sql) return it, so an <img src> gets the image.
+CREATE DOMAIN public."*/*" AS BYTEA;
+
+COMMENT ON DOMAIN public."*/*" IS
+'Raw response body: PostgREST returns a function result of this type unchanged, for any Accept header, with the headers the function sets in response.headers.';
 $pgsem__core_0130_dd_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.5bacd317819931aec81403fb599b05100b135ffe111208822c65f95308c8bb69')
+        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.e1b5ae229f5ace048bb7d72d2466bbedcbfadb6169802b67ff157a8aca25fcaf')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7710,12 +7762,12 @@ BEGIN
       ('fields', 'title',                'Title',                '',                              '',         'text',      FALSE, 50,     'required', 'default', 'label', TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'description',          'Description',          '',                                                                       '',         'text',      FALSE, 60,     'default',  'w',       'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'is_pk',                'Is Primary Key',       'Cannot change after the field is created',                                                                       '',         'boolean',   FALSE, 70,     'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
-      ('fields', 'default_value',        'Default Value',        'Column default: a literal value or one of the argument-less SQL expressions the dictionary accepts, such as CURRENT_TIMESTAMP',                                                                       '',         'text',      FALSE, 90,     'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"!=":[{"var":"format"},"boolean"]},"default","hidden"]}'::jsonb),
+      ('fields', 'default_value',        'Default Value',        'Column default: a literal value or one of the argument-less SQL expressions the dictionary accepts, such as CURRENT_TIMESTAMP',                                                                       '',         'text',      FALSE, 90,     'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","file"]]},"hidden","default"]}'::jsonb),
       ('fields', 'field_order',          'Field Order',          '',                                                                       '',         'int32',     FALSE, 100,    'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'input_type',           'Input Type',           'How the UI presents the field for input; input_type_rule can override it per record',                                                                       'default',  'enum',      FALSE, 110,    'required', 'default', 'core',  FALSE, to_jsonb(input_type_values),     '',          '',        '', '{}'::jsonb),
       ('fields', 'width',                'Width',                'default (automatic), s (small), m (medium), w (wide)',                                                                       'default',  'enum',      FALSE, 120,    'required', 'default', 'core',  FALSE, width_entries,                  '',          '',        '', '{}'::jsonb),
       ('fields', 'ctype',                'Column Type',          'Special column type: id, label, audit and core mark a column the dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity''s computed_fields rules writes, computed_label the label column when such a rule writes it, and attached_to the field holding the record reference of an attachable record''s target, set on insert and never changed. A form shows rollup, computed and computed_label fields disabled. Derived, never set by hand.', '',         'enum',      FALSE, 130,    'default',  'default', 'core',  FALSE, ctype_entries,                  '',          '',        '', '{}'::jsonb),
-      ('fields', 'searchable',           'Searchable',           '',                          '',         'boolean',   FALSE, 150,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["string","text","multiline","html","code"]]},"default","hidden"]}'::jsonb),
+      ('fields', 'searchable',           'Searchable',           '',                          '',         'boolean',   FALSE, 150,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["string","text","multiline","markdown","html","code"]]},"default","hidden"]}'::jsonb),
       ('fields', 'enum_values',          'Enum Values',          'JSON array in display order. Each entry is a value or a {"value", "label"} object with an optional "description", "color" and "icon", e.g. ["active", {"value": "on_hold", "label": "On hold", "color": "amber"}]',                                      '',         'json',      FALSE, 160,    'hidden',   'w',       'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"enum"]},"required","hidden"]}'::jsonb),
       ('fields', 'precision',            'Precision',            'Decimal scale (digits after the decimal point) used when generating NUMERIC columns for number formats',  '2',        'int32',     FALSE, 170,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"number"]},"required","hidden"]}'::jsonb),
       ('fields', 'reference_table',      'Reference Table',      'Entity this field references, by table name. Required for reference and parent fields, empty for all others, and must name an existing entity.',                               '',         'text',      FALSE, 180,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]}'::jsonb),
@@ -7723,7 +7775,7 @@ BEGIN
       ('fields', 'relationship_label',   'Relationship Label',   'Verb describing what the referenced entity does to/with this entity (e.g. employs, heads). Used for ER diagram and navigation labels.', 'has',      'text',      FALSE, 200,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]}'::jsonb),
       ('fields', 'singular_label_parent','Singular Label Parent','Custom singular label for this entity''s records where the parent entity lists them, when format is parent; overrides this entity''s singular_label there when set','',        'text',      FALSE, 210,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]}'::jsonb),
       ('fields', 'plural_label_parent',  'Plural Label Parent',  'Custom plural label for this entity''s records where the parent entity lists them, when format is parent; overrides this entity''s plural_label there when set', '',         'text',      FALSE, 220,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]}'::jsonb),
-      ('fields', 'unique_value',         'Unique Value',         'When enabled, values in this column must be unique. NULL and empty strings are not checked.', '', 'boolean', FALSE, 230, 'hidden',  'default', 'core', FALSE, NULL,                           '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","multiline","html","code","json","jsonlogic","object","array"]]},"hidden","default"]}'::jsonb),
+      ('fields', 'unique_value',         'Unique Value',         'When enabled, values in this column must be unique. NULL and empty strings are not checked.', '', 'boolean', FALSE, 230, 'hidden',  'default', 'core', FALSE, NULL,                           '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","multiline","markdown","html","code","json","file","jsonlogic","object","array"]]},"hidden","default"]}'::jsonb),
       ('fields', 'cube_type',            'Cube Type',            'Role of the field in the generated OLAP cube (dimension or measure); auto lets the platform choose, disabled leaves the field out',                                                                       'auto',     'enum',      FALSE, 240,    'required', 'default', 'core',  FALSE, to_jsonb(cube_type_values),      '',          '',        '', '{}'::jsonb),
       ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'catalog_field_code',   'Catalog Field Code',   'Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 260, 'default', 'default', 'core', FALSE, NULL,           '',          '',        '', '{}'::jsonb),
@@ -7921,7 +7973,7 @@ VALUES
 $pgsem__core_0150_dd_bootstrap_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.fec484b7a84506a5449081677d8812ca19746fbb4e8f38d2f196fad083d466f8')
+        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.61e798f2abe07671271777204d8021fbb39fcc5d7017e05b4cd59c4f1dce877d')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7958,7 +8010,7 @@ $pgsem__core_0150_dd_bootstrap_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0160_dd_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.1f53d63d874cf40bc23a7660adf9bc50cae197cfc6d347240dd5cf84336416cb') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.c57063e447f9e7e82d6f1f7652a094b4979601d16a2fda44444df8d093dbcc60') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0160_dd_functions.sql';
       EXECUTE $pgsem__core_0160_dd_functions_sql$-- =====================================================
@@ -8012,6 +8064,9 @@ BEGIN
         -- expression is source text, a JsonLogic rule is itself a JSON value that
         -- evaluate_json_logic() walks as jsonb.
         WHEN 'json' THEN 'JSONB'
+        -- A file field holds the file's metadata; its bytes are in <t>_blobs
+        -- (dd_ensure_file_blobs).
+        WHEN 'file' THEN 'JSONB'
         WHEN 'jsonlogic' THEN 'JSONB'
         WHEN 'object' THEN 'JSONB'
         WHEN 'array' THEN 'JSONB'
@@ -10058,6 +10113,371 @@ CREATE OR REPLACE TRIGGER fields_ctype_lock
     EXECUTE FUNCTION lock_field_ctype();
 
 -- =====================================================
+-- FILE FIELDS: <t>_blobs
+-- =====================================================
+-- A field of format file is a JSONB column <f> that holds the metadata of one
+-- file: every key the client sent but content, plus size and sha256. The bytes
+-- are kept out of the record's row, so no read or write of the record touches
+-- them: not a client's select=*, not a row policy, not the audit log. They are
+-- in the table <t>_blobs of the entity <t> that owns the field (its
+-- table_name, so an is_a subtype's own file fields have a table of their
+-- own), one row per record and field. {}, [], null and "" mean no file.
+--
+-- A client writes <f> as an object with the bytes in content, as base64. The
+-- trigger e_file_blobs on the entity's relation stores them in <t>_blobs and
+-- persists <f> as sent without content, with the stored row's size and
+-- sha256. Any other non-empty value is refused (90294): stored metadata
+-- always belongs to stored bytes, so changing only a file name sends content
+-- again. A replaced file changes sha256, so the record changes with it, even
+-- when name and size stay.
+--
+-- <t>_blobs is generated (dd_sync_file_blobs), never written by hand:
+--   id          generated record_id || '.' || field_name, the key, as the
+--               junction tables have it
+--   record_id   the type of <t>'s key; <t>_blobs_record_id_fkey to the record,
+--               ON DELETE and ON UPDATE CASCADE, DEFERRABLE INITIALLY DEFERRED,
+--               because the insert trigger stores the bytes before its record
+--               row exists
+--   field_name  the file field
+--   content     the bytes
+--   size        generated octet_length(content)
+--   sha256      generated, hex
+-- The generated columns are STORED: a key cannot be a virtual column, and a
+-- virtual sha256 would hash the bytes again on every read. A stored one is
+-- computed once, when the bytes are written, and cannot disagree with them,
+-- whoever writes the table. Unique on (record_id, field_name). Row security
+-- with one SELECT policy: the record exists in every level of <t>, each read
+-- through its own row security, which is the visibility of the record through
+-- its view without depending on the view, which a family refresh rebuilds.
+-- Only the SECURITY DEFINER code here writes it, so the request role holds
+-- SELECT alone.
+
+-- {}, [], null and "": the values a file field holds when it has no file, the
+-- ones dd_required_test counts as missing for every JSONB field.
+CREATE OR REPLACE FUNCTION dd_file_is_empty(p_value JSONB)
+RETURNS BOOLEAN AS $$
+    SELECT p_value IS NULL OR p_value IN ('{}'::jsonb, '[]'::jsonb, 'null'::jsonb, '""'::jsonb);
+$$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_file_is_empty(JSONB) IS
+'TRUE when a file field''s value holds no file: SQL NULL, {}, [], null or "".';
+
+-- PostgreSQL refuses to drop a table that has trigger events pending (55006),
+-- and the foreign key and zz_blob_check of <t>_blobs are deferred: without
+-- this, a field or entity change in the transaction that wrote a file would
+-- be refused until it commits. SET CONSTRAINTS ... IMMEDIATE runs the pending
+-- checks of those constraints now, as the commit would; DEFERRED then defers
+-- later writes again. zz_blob_check has the same name on every blob table, so
+-- the pair applies to all of them, which only checks them early.
+CREATE OR REPLACE FUNCTION dd_file_blobs_check_now(p_blobs TEXT)
+RETURNS VOID AS $$
+BEGIN
+    IF to_regclass(format('public.%I', p_blobs)) IS NULL THEN
+        RETURN;
+    END IF;
+    EXECUTE format('SET CONSTRAINTS public.%I, public.zz_blob_check IMMEDIATE', p_blobs || '_record_id_fkey');
+    EXECUTE format('SET CONSTRAINTS public.%I, public.zz_blob_check DEFERRED', p_blobs || '_record_id_fkey');
+END;
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_file_blobs_check_now(TEXT) IS
+'Runs the pending deferred checks of a <t>_blobs table (its foreign key and zz_blob_check) now, so the table can be dropped or renamed in the transaction that wrote files to it.';
+
+-- The trigger e_file_blobs: BEFORE INSERT OR UPDATE on the relation of an
+-- entity with file fields; TG_ARGV[0] is the key column, the rest are the file
+-- fields. Its name sorts after the rules (compute_validate_trigger) and
+-- d_attach_check, so the key is final, a rule may have written it, and the
+-- bytes are stored under the key the rules leave; and before pk_immutable,
+-- update_<table>_updated_at and the zz_key_check_* triggers, so the stored
+-- row is what updated_at compares (0657_test_computed_trigger_order.sql). The
+-- rules see <f> as the client sent it, with content and without size and
+-- sha256. <t>_blobs is found from the table's own name, so an entity rename
+-- leaves no stale argument.
+--
+-- An insert that conflicts with a stored row in a unique constraint of the
+-- relation (an upsert, or a plain insert that will fail) leaves every <f>
+-- untouched: the BEFORE INSERT trigger fires before PostgreSQL detects the
+-- conflict, and bytes stored here would belong to a row that is never
+-- inserted. ON CONFLICT DO UPDATE then finds content in EXCLUDED and its
+-- update stores it, under the update's rights; DO NOTHING stores nothing. A
+-- concurrent insert the test cannot see is caught at commit by zz_blob_check.
+CREATE OR REPLACE FUNCTION common.file_blobs()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_key      TEXT := TG_ARGV[0];
+    v_entity   TEXT := TG_TABLE_NAME;
+    v_blobs    TEXT;
+    v_new      JSONB := to_jsonb(NEW);
+    v_old      JSONB;
+    v_patch    JSONB := '{}'::jsonb;
+    v_field    TEXT;
+    v_value    JSONB;
+    v_size     BIGINT;
+    v_sha      TEXT;
+    v_conflict BOOLEAN := FALSE;
+    r          RECORD;
+    i          INTEGER;
+BEGIN
+    IF right(TG_TABLE_NAME, 4) = '_ext'
+       AND EXISTS (SELECT 1 FROM public.entities e
+                    WHERE e.table_name = left(TG_TABLE_NAME, -4) AND e.id_type IN ('is_a', 'has_a')) THEN
+        v_entity := left(TG_TABLE_NAME, -4);
+    END IF;
+    v_blobs := v_entity || '_blobs';
+
+    IF TG_OP = 'UPDATE' THEN
+        v_old := to_jsonb(OLD);
+    ELSIF EXISTS (SELECT 1 FROM unnest(TG_ARGV[1:]) AS a(f) WHERE NOT public.dd_file_is_empty(v_new -> a.f)) THEN
+        -- Each unique index of the relation, with its predicate: a stored row
+        -- with NEW's values in its columns, where both rows meet the predicate.
+        FOR r IN
+            SELECT (SELECT string_agg(format('t.%I = ($1).%I', a.attname, a.attname), ' AND ' ORDER BY k.ord)
+                      FROM unnest(i.indkey) WITH ORDINALITY AS k(attnum, ord)
+                      JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum) AS match,
+                   pg_get_expr(i.indpred, i.indrelid) AS pred
+              FROM pg_index i
+             WHERE i.indrelid = TG_RELID
+               AND i.indisunique
+               AND i.indexprs IS NULL
+        LOOP
+            EXECUTE format('SELECT %s EXISTS (SELECT 1 FROM %s t WHERE %s%s)',
+                           CASE WHEN r.pred IS NULL THEN ''
+                                ELSE format('coalesce((SELECT %s FROM (SELECT ($1).*) s), FALSE) AND', r.pred) END,
+                           TG_RELID::regclass, r.match,
+                           CASE WHEN r.pred IS NULL THEN '' ELSE format(' AND (%s)', r.pred) END)
+               INTO v_conflict USING NEW;
+            IF v_conflict THEN
+                RETURN NEW;
+            END IF;
+        END LOOP;
+    END IF;
+
+    FOR i IN 1 .. TG_NARGS - 1 LOOP
+        v_field := TG_ARGV[i];
+        v_value := v_new -> v_field;
+        CONTINUE WHEN TG_OP = 'UPDATE' AND v_value IS NOT DISTINCT FROM v_old -> v_field;
+
+        IF public.dd_file_is_empty(v_value) THEN
+            IF TG_OP = 'UPDATE' THEN
+                EXECUTE format('DELETE FROM public.%I WHERE record_id = ($1).%I AND field_name = $2', v_blobs, v_key)
+                    USING OLD, v_field;
+            END IF;
+            CONTINUE;
+        END IF;
+
+        IF jsonb_typeof(v_value) IS DISTINCT FROM 'object'
+           OR jsonb_typeof(v_value -> 'content') IS DISTINCT FROM 'string' THEN
+            RAISE EXCEPTION 'File field ${field_name} of ${table} is written without its content'
+                USING ERRCODE = '90294',
+                      HINT = jsonb_build_object(
+                          'table', v_entity, 'field_name', v_field,
+                          'hint', 'Send the file as an object with the bytes in content, as base64, or {} to remove it.')::text;
+        END IF;
+
+        -- decode raises 22023 for content that is not base64.
+        EXECUTE format(
+            'INSERT INTO public.%I AS b (record_id, field_name, content)
+             SELECT ($1).%I, $2, decode($3, ''base64'')
+             ON CONFLICT (record_id, field_name) DO UPDATE SET content = EXCLUDED.content
+             RETURNING b.size, b.sha256', v_blobs, v_key)
+            INTO v_size, v_sha
+            USING NEW, v_field, v_value ->> 'content';
+        v_patch := v_patch || jsonb_build_object(v_field,
+            (v_value - 'content' - 'size' - 'sha256') || jsonb_build_object('size', v_size, 'sha256', v_sha));
+    END LOOP;
+
+    IF v_patch <> '{}'::jsonb THEN
+        NEW := jsonb_populate_record(NEW, v_patch);
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.file_blobs() IS
+'BEFORE INSERT OR UPDATE trigger e_file_blobs of an entity with file fields (arguments: the key column, then the file fields): stores the base64 content of each file field that was set in <entity>_blobs and persists the field without content, with size and sha256; deletes the stored file of a field set to {}, [], null or ""; refuses any other value (90294). An insert that conflicts with a stored row in a unique constraint leaves the fields untouched for the update half of an upsert.';
+
+REVOKE EXECUTE ON FUNCTION common.file_blobs() FROM PUBLIC;
+
+-- The deferred constraint trigger zz_blob_check of <t>_blobs: at commit, a
+-- stored file whose sha256 differs from its record's <f>.sha256 is refused
+-- (90291). That catches what the insert trigger's conflict test cannot see:
+-- two transactions that insert the same supplied key, where the second
+-- stores its bytes over the first one's and then skips its own record row
+-- (ON CONFLICT DO NOTHING). A deferred trigger receives the row as it was at
+-- the event, so the current row is read again by record and field; one that
+-- is gone since (a field renamed or deleted, a record deleted) passes, and the
+-- foreign key, whose check sorts first, answers for a missing record.
+CREATE OR REPLACE FUNCTION common.file_blob_check()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_entity TEXT := left(TG_TABLE_NAME, -6);
+    v_rel    TEXT;
+    v_key    TEXT;
+    v_stored TEXT;
+    v_record TEXT;
+BEGIN
+    EXECUTE format('SELECT b.sha256 FROM public.%I b WHERE b.record_id = $1 AND b.field_name = $2', TG_TABLE_NAME)
+        INTO v_stored USING NEW.record_id, NEW.field_name;
+    IF v_stored IS NULL THEN
+        RETURN NULL;
+    END IF;
+    SELECT dd_relation(e.table_name, e.id_type), e.id_column INTO v_rel, v_key
+      FROM public.entities e WHERE e.table_name = v_entity;
+    EXECUTE format('SELECT r.%I ->> ''sha256'' FROM public.%I r WHERE r.%I = $1', NEW.field_name, v_rel, v_key)
+        INTO v_record USING NEW.record_id;
+    IF v_record IS DISTINCT FROM v_stored THEN
+        RAISE EXCEPTION 'The file stored for ${field_name} of ${table} record ${id} is not the file its record names'
+            USING ERRCODE = '90291',
+                  HINT = jsonb_build_object('table', v_entity, 'field_name', NEW.field_name,
+                                            'id', NEW.record_id::text)::text;
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.file_blob_check() IS
+'Deferred constraint trigger zz_blob_check of a <entity>_blobs table: at commit, refuses a stored file whose sha256 differs from the sha256 its record''s file field holds (90291).';
+
+REVOKE EXECUTE ON FUNCTION common.file_blob_check() FROM PUBLIC;
+
+-- Brings <t>_blobs and the trigger e_file_blobs in line with the entity's
+-- file fields: creates the table with its first file field, rebuilds the
+-- trigger with the current field list, and drops both with the last one or
+-- when the entity has no managed relation. Called after a file field is
+-- created, deleted or renamed, and by the managed flip.
+CREATE OR REPLACE FUNCTION dd_sync_file_blobs(p_table_name TEXT)
+RETURNS VOID AS $$
+DECLARE
+    v_entity   entities%ROWTYPE;
+    v_rel      TEXT;
+    v_blobs    TEXT := p_table_name || '_blobs';
+    v_fields   TEXT;
+    v_key_type TEXT;
+    v_levels   TEXT := '';
+    v_root_id  TEXT;
+    r          RECORD;
+BEGIN
+    SELECT * INTO v_entity FROM entities WHERE table_name = p_table_name;
+    v_rel := dd_relation(p_table_name, v_entity.id_type);
+
+    IF v_entity.managed AND to_regclass(format('public.%I', v_rel)) IS NOT NULL THEN
+        SELECT string_agg(format('%L', f.field_name), ', ' ORDER BY f.field_name) INTO v_fields
+          FROM fields f
+         WHERE f.table_name = p_table_name
+           AND f.format = 'file'
+           AND EXISTS (SELECT 1 FROM pg_attribute a
+                        WHERE a.attrelid = format('public.%I', v_rel)::regclass
+                          AND a.attname = f.field_name AND a.attnum > 0 AND NOT a.attisdropped);
+    END IF;
+
+    IF v_fields IS NULL THEN
+        IF to_regclass(format('public.%I', v_blobs)) IS NOT NULL THEN
+            PERFORM dd_file_blobs_check_now(v_blobs);
+            EXECUTE format('DROP TABLE public.%I', v_blobs);
+        END IF;
+        IF to_regclass(format('public.%I', v_rel)) IS NOT NULL THEN
+            EXECUTE format('DROP TRIGGER IF EXISTS e_file_blobs ON public.%I', v_rel);
+        END IF;
+        RETURN;
+    END IF;
+
+    IF to_regclass(format('public.%I', v_blobs)) IS NULL THEN
+        SELECT format_type(a.atttypid, a.atttypmod) INTO v_key_type
+          FROM pg_attribute a
+         WHERE a.attrelid = format('public.%I', v_rel)::regclass
+           AND a.attname = v_entity.id_column AND NOT a.attisdropped;
+
+        EXECUTE format(
+            'CREATE TABLE public.%1$I (
+                id         TEXT GENERATED ALWAYS AS (record_id::text || ''.'' || field_name) STORED,
+                record_id  %2$s NOT NULL,
+                field_name TEXT NOT NULL DEFAULT '''',
+                content    BYTEA NOT NULL DEFAULT ''''::bytea,
+                size       BIGINT GENERATED ALWAYS AS (octet_length(content)) STORED,
+                sha256     TEXT GENERATED ALWAYS AS (encode(sha256(content), ''hex'')) STORED,
+                CONSTRAINT %3$I PRIMARY KEY (id),
+                CONSTRAINT %4$I UNIQUE (record_id, field_name),
+                CONSTRAINT %5$I FOREIGN KEY (record_id) REFERENCES public.%6$I (%7$I)
+                    ON DELETE CASCADE ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED
+            )',
+            v_blobs, v_key_type, v_blobs || '_pkey', v_blobs || '_key',
+            v_blobs || '_record_id_fkey', v_rel, v_entity.id_column);
+        EXECUTE format('COMMENT ON TABLE public.%I IS %L', v_blobs,
+            format('Files of %s: the bytes of each file field, one row per record and field. Generated by dd_sync_file_blobs.', p_table_name));
+
+        -- The record exists in every level of the entity, root first, each
+        -- read through its own row security.
+        FOR r IN
+            SELECT a.depth, dd_relation(e.table_name, e.id_type) AS rel, e.id_column
+              FROM dd_ancestors(p_table_name) a
+              JOIN entities e ON e.table_name = a.table_name
+             ORDER BY a.depth
+        LOOP
+            IF r.depth = 0 THEN
+                v_root_id := r.id_column;
+                v_levels := format('public.%I l0', r.rel);
+            ELSE
+                v_levels := v_levels || format(' JOIN public.%I l%s ON l%s.%I = l0.%I',
+                                               r.rel, r.depth, r.depth, r.id_column, v_root_id);
+            END IF;
+        END LOOP;
+
+        EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', v_blobs);
+        EXECUTE format(
+            'CREATE POLICY %I ON public.%I FOR SELECT TO semantius_user
+                USING (EXISTS (SELECT 1 FROM %s WHERE l0.%I = %I.record_id))',
+            v_blobs || '_select_policy', v_blobs, v_levels, v_root_id, v_blobs);
+        EXECUTE format('GRANT SELECT ON public.%I TO semantius_user', v_blobs);
+
+        EXECUTE format(
+            'CREATE CONSTRAINT TRIGGER zz_blob_check AFTER INSERT OR UPDATE ON public.%I
+                DEFERRABLE INITIALLY DEFERRED
+                FOR EACH ROW EXECUTE FUNCTION common.file_blob_check()',
+            v_blobs);
+    END IF;
+
+    EXECUTE format(
+        'CREATE OR REPLACE TRIGGER e_file_blobs BEFORE INSERT OR UPDATE ON public.%I
+            FOR EACH ROW EXECUTE FUNCTION common.file_blobs(%L, %s)',
+        v_rel, v_entity.id_column, v_fields);
+END;
+-- SECURITY INVOKER: its callers (add_dd_field, update_dd_field,
+-- delete_dd_field, enable_dd_table) are SECURITY DEFINER and already run as
+-- the owner.
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_sync_file_blobs(TEXT) IS
+'Creates <entity>_blobs (with <entity>_blobs_pkey, <entity>_blobs_key, <entity>_blobs_record_id_fkey, <entity>_blobs_select_policy and the constraint trigger zz_blob_check) with a managed entity''s first file field, rebuilds the trigger e_file_blobs on its relation with the current file fields, and drops both when it has none left.';
+
+-- Refuses a default on a file field: it would be metadata without content.
+CREATE OR REPLACE FUNCTION validate_file_field_default()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.format = 'file'
+       AND trim(coalesce(NEW.default_value, '')) <> ''
+       AND NOT (pg_input_is_valid(NEW.default_value, 'jsonb')
+                AND dd_file_is_empty(NEW.default_value::jsonb)) THEN
+        RAISE EXCEPTION 'File field ${field_name} on ${table} cannot have a default'
+            USING ERRCODE = '90294',
+                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                            'default_value', NEW.default_value)::text;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION validate_file_field_default() IS
+'BEFORE INSERT/UPDATE guard on fields: refuses a non-empty default_value on a file field (90294); a default would be file metadata without the file.';
+
+REVOKE EXECUTE ON FUNCTION validate_file_field_default() FROM PUBLIC;
+
+CREATE OR REPLACE TRIGGER validate_file_field_default_trigger
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    WHEN (NEW.format = 'file')
+    EXECUTE FUNCTION validate_file_field_default();
+
+-- =====================================================
 -- TRIGGER FUNCTION: ADD FIELD ON INSERT
 -- =====================================================
 
@@ -10316,6 +10736,12 @@ BEGIN
         EXECUTE format('CREATE INDEX IF NOT EXISTS %I ON %I (%I text_pattern_ops)', v_idx_name, v_rel, NEW.field_name);
     END IF;
 
+    -- The bytes of a file field live in <t>_blobs, which comes with the
+    -- entity's first file field; a further one rebuilds e_file_blobs.
+    IF NEW.format = 'file' THEN
+        PERFORM dd_sync_file_blobs(NEW.table_name);
+    END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -10427,6 +10853,28 @@ BEGIN
         END IF;
     END IF;
 
+    -- The values of a reference or parent column are keys of the entity the
+    -- field names. Pointed at another entity, the column would keep every value
+    -- and each record would reference whichever row of the new entity carries
+    -- the same key, a different record or none; the foreign key rebuilt below
+    -- accepts that as soon as the keys exist there, as auto_increment keys of
+    -- two entities usually do. Converting a field into or out of a reference
+    -- sets or clears reference_table, so that is refused as well: out and back
+    -- in would be the same re-pointing in two writes. Unmanaged entities are
+    -- held to it too: they have no foreign key, but get_schema and the UI still
+    -- resolve the stored keys through reference_table. The one change let through is the
+    -- cascade of an entity rename, which keeps every key on the same rows:
+    -- rename_dd_reference_tables names it in dd.reference_table_rename for the
+    -- one statement that writes it.
+    IF OLD.reference_table IS DISTINCT FROM NEW.reference_table
+       AND current_setting('dd.reference_table_rename', TRUE)
+           IS DISTINCT FROM OLD.reference_table || ':' || NEW.reference_table THEN
+        RAISE EXCEPTION 'reference_table of field ${field_name} on ${table} is set when the field is created and cannot be changed'
+            USING ERRCODE = '90289',
+                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                            'hint', 'Create a new field that references the other entity instead.')::text;
+    END IF;
+
     -- Skip DDL operations if table is not managed (but allow metadata updates like description)
     IF NOT v_is_managed THEN
         -- Keep the column comment in sync even if not managed, but only when the
@@ -10505,6 +10953,20 @@ BEGIN
 
     -- Handle format change
     IF OLD.format <> NEW.format THEN
+        -- A file field's bytes are in <t>_blobs: into file, the column would
+        -- hold metadata without bytes, out of it the bytes would stay behind.
+        -- json, object, jsonlogic and array are JSONB too, so 90223 below
+        -- would let either through. The BEFORE trigger
+        -- validate_field_rename_and_format (0170_dd_rename.sql) refuses it first.
+        IF (OLD.format = 'file') <> (NEW.format = 'file') THEN
+            RAISE EXCEPTION 'Cannot change format of field ${field_name} from ${old_format} to ${new_format}: a file field''s bytes are stored apart from the record. Drop and recreate the field instead.'
+                USING ERRCODE = '90290',
+                      HINT = jsonb_build_object(
+                          'field_name', NEW.field_name,
+                          'old_format', OLD.format,
+                          'new_format', NEW.format)::text;
+        END IF;
+
         v_old_data_type := field_data_type(OLD.format, OLD."precision", OLD.reference_table);
         v_new_data_type := field_data_type(NEW.format, NEW."precision", NEW.reference_table);
 
@@ -10702,6 +11164,12 @@ BEGIN
         END;
     END IF;
 
+    -- A renamed file field: validate_field_rename_and_format moved its rows in
+    -- <t>_blobs to the new name, and e_file_blobs is rebuilt with it.
+    IF NEW.format = 'file' AND OLD.field_name IS DISTINCT FROM NEW.field_name THEN
+        PERFORM dd_sync_file_blobs(NEW.table_name);
+    END IF;
+
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -10709,6 +11177,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 COMMENT ON FUNCTION update_dd_field IS
 'Trigger function that updates column properties when a field is updated.
 table_name changes are allowed only as part of a cascade from rename_dd_table().
+reference_table is set when the field is created; only the cascade of an entity rename
+from rename_dd_reference_tables() changes it (90289).
 field_name renames are handled by the validate_field_rename_and_format BEFORE trigger.
 format changes that alter the underlying data type are rejected by the BEFORE trigger.
 When the physical column is missing from a managed table (e.g. defined while managed=false),
@@ -10795,6 +11265,17 @@ BEGIN
     
     RAISE NOTICE 'Dropped column "%" from table "%"',
         OLD.field_name, OLD.table_name;
+
+    -- The field's bytes go with it; with the entity's last file field,
+    -- <t>_blobs and e_file_blobs go too (dd_sync_file_blobs no longer counts
+    -- the dropped column).
+    IF OLD.format = 'file' THEN
+        IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+            EXECUTE format('DELETE FROM public.%I WHERE field_name = $1', OLD.table_name || '_blobs')
+                USING OLD.field_name;
+        END IF;
+        PERFORM dd_sync_file_blobs(OLD.table_name);
+    END IF;
     
     RETURN OLD;
 END;
@@ -10865,7 +11346,7 @@ BEGIN
                   HINT = jsonb_build_object(
                       'table', OLD.table_name,
                       'fields', v_references,
-                      'hint', 'Delete those fields or point them at another entity first.')::text;
+                      'hint', 'Delete those fields first.')::text;
     END IF;
 
     -- A plain entity is dropped with its data. A family entity is not: its
@@ -10899,6 +11380,13 @@ BEGIN
     -- views would go with them, so the delete is refused while one exists
     -- (90256). A plain entity's delete still drops what is built on its table.
     PERFORM dd_check_family_dependents(ARRAY[OLD.table_name]);
+
+    -- The files go first: DROP TABLE ... CASCADE of the entity's relation
+    -- would drop only the foreign key of <t>_blobs and leave the bytes.
+    IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+        PERFORM dd_file_blobs_check_now(OLD.table_name || '_blobs');
+        EXECUTE format('DROP TABLE public.%I', OLD.table_name || '_blobs');
+    END IF;
 
     IF v_derived THEN
         -- The view takes its INSTEAD OF trigger, the write routine and the
@@ -11838,6 +12326,19 @@ BEGIN
                 RAISE EXCEPTION 'Entity ${table} cannot become unmanaged while ${dependents} are based on it'
                     USING ERRCODE = '90252',
                           HINT = jsonb_build_object('table', NEW.table_name, 'dependents', v_dependents)::text;
+            END IF;
+
+            -- An unmanaged entity gets no DDL, so a later change of a file
+            -- field would leave <t>_blobs and e_file_blobs behind.
+            SELECT string_agg(f.field_name, ', ' ORDER BY f.field_name)
+              INTO v_dependents
+              FROM fields f
+             WHERE f.table_name = OLD.table_name AND f.format = 'file';
+            IF v_dependents IS NOT NULL THEN
+                RAISE EXCEPTION 'Entity ${table} cannot become unmanaged while it has the file fields ${fields}'
+                    USING ERRCODE = '90296',
+                          HINT = jsonb_build_object('table', NEW.table_name, 'fields', v_dependents,
+                                                    'hint', 'Delete the file fields first.')::text;
             END IF;
         END IF;
     END IF;
@@ -12902,9 +13403,9 @@ COMMENT ON FUNCTION common.is_a_part_missing(TEXT, TEXT) IS
 -- What the dictionary itself builds on a view is not counted, and neither is
 -- what depends on that: the view's own rule, column defaults and row type
 -- (with its array type), its view_write trigger, the write, view trigger and
--- dispatch routines, the one-argument _label / <fk>_label functions of its row
--- type (rebuild_entity_label_functions drops every one of those itself), and
--- the select_rule functions.
+-- dispatch routines, the one-argument _label / <fk>_label / <f>_url functions
+-- of its row type (rebuild_entity_label_functions drops every one of those
+-- itself), and the select_rule functions.
 CREATE OR REPLACE FUNCTION dd_generated_view_dependent(p_classid OID, p_objid OID, p_views OID[])
 RETURNS BOOLEAN AS $$
     SELECT CASE p_classid
@@ -12931,13 +13432,14 @@ RETURNS BOOLEAN AS $$
                             OR (p.pronamespace = 'public'::regnamespace
                                 AND (p.proname LIKE 'select\_rule\_%'
                                      OR (p.pronargs = 1
-                                         AND (p.proname = '_label' OR p.proname LIKE '%\_label'))))))
+                                         AND (p.proname = '_label' OR p.proname LIKE '%\_label'
+                                              OR p.proname LIKE '%\_url'))))))
         ELSE FALSE
     END;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_generated_view_dependent(OID, OID, OID[]) IS
-'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label or <fk>_label function, or select_rule function.';
+'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label, <fk>_label or <f>_url function, or select_rule function.';
 
 -- The objects that depend on the views p_views, directly or through a
 -- generated object, and are not generated themselves; each with the view it
@@ -13626,6 +14128,11 @@ REVOKE EXECUTE ON FUNCTION dd_id_type_data_type(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_file_is_empty(JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_file_blobs_check_now(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_sync_file_blobs(TEXT) FROM PUBLIC;
+-- A pure predicate, which get_file_content runs as the caller.
+GRANT EXECUTE ON FUNCTION dd_file_is_empty(JSONB) TO semantius_user;
 REVOKE EXECUTE ON FUNCTION dd_descendants(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_family(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_family_fields(TEXT) FROM PUBLIC;
@@ -13804,7 +14311,7 @@ REVOKE EXECUTE ON FUNCTION update_entity_policies() FROM PUBLIC;
 $pgsem__core_0160_dd_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0160_dd_functions.sql', '99999999999999.1f53d63d874cf40bc23a7660adf9bc50cae197cfc6d347240dd5cf84336416cb')
+        VALUES ('_core.0160_dd_functions.sql', '99999999999999.c57063e447f9e7e82d6f1f7652a094b4979601d16a2fda44444df8d093dbcc60')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -13841,7 +14348,7 @@ $pgsem__core_0160_dd_functions_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0170_dd_rename.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.c60efe3c4d80fd704517199db815edc5770dbdd5b7af97ee632ff470113fed1c') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0170_dd_rename.sql';
       EXECUTE $pgsem__core_0170_dd_rename_sql$-- =====================================================
@@ -13893,6 +14400,12 @@ BEGIN
                 END LOOP;
             END IF;
 
+            -- The pending checks of the entity's files (its blob table's
+            -- foreign key and zz_blob_check) run first: they read the record
+            -- under the names the catalog still holds, and PostgreSQL does not
+            -- rename a table with trigger events pending.
+            PERFORM dd_file_blobs_check_now(OLD.table_name || '_blobs');
+
             EXECUTE format('ALTER TABLE %I RENAME TO %I', v_old_rel, v_new_rel);
             RAISE NOTICE 'Renamed table "%" to "%"', v_old_rel, v_new_rel;
 
@@ -13941,6 +14454,29 @@ BEGIN
                     );
                 END IF;
             END LOOP;
+
+            -- The table of the entity's files and the names derived from it:
+            -- <table>_blobs, its key <table>_blobs_pkey, its unique index
+            -- <table>_blobs_key, its policy, its foreign key and its NOT NULL
+            -- constraints (PostgreSQL 18). e_file_blobs and zz_blob_check keep
+            -- their fixed names and find the table by the entity's name. URLs
+            -- signed before name the old entity and answer 404.
+            IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('ALTER TABLE public.%I RENAME TO %I', OLD.table_name || '_blobs', NEW.table_name || '_blobs');
+                EXECUTE format('ALTER INDEX public.%I RENAME TO %I', OLD.table_name || '_blobs_pkey', NEW.table_name || '_blobs_pkey');
+                EXECUTE format('ALTER INDEX public.%I RENAME TO %I', OLD.table_name || '_blobs_key', NEW.table_name || '_blobs_key');
+                EXECUTE format('ALTER POLICY %I ON public.%I RENAME TO %I',
+                               OLD.table_name || '_blobs_select_policy', NEW.table_name || '_blobs', NEW.table_name || '_blobs_select_policy');
+                FOR v_name IN
+                    SELECT c.conname FROM pg_constraint c
+                     WHERE c.conrelid = to_regclass(format('public.%I', NEW.table_name || '_blobs'))
+                       AND c.contype IN ('f', 'n')
+                       AND left(c.conname, length(OLD.table_name || '_blobs_')) = OLD.table_name || '_blobs_'
+                LOOP
+                    EXECUTE format('ALTER TABLE public.%I RENAME CONSTRAINT %I TO %I', NEW.table_name || '_blobs', v_name,
+                                   NEW.table_name || substr(v_name, length(OLD.table_name) + 1));
+                END LOOP;
+            END IF;
 
             -- Rename GIN search_vector index if it exists
             -- (name pattern: <table>_search_vector_idx)
@@ -14200,9 +14736,19 @@ BEGIN
     -- Update every field in any table that references the old entity name.
     -- update_dd_field() (AFTER trigger on fields) will detect the reference_table
     -- change and rebuild the FK constraint to point at NEW.table_name.
+    --
+    -- update_dd_field refuses every other change of reference_table (90289), so
+    -- this one is named in dd.reference_table_rename, set for this statement
+    -- and cleared after it. dd.table_rename cannot serve: it stays set to the
+    -- end of the transaction, where it would still let a field pointing at a
+    -- new entity of the old name be re-pointed to the renamed one, and a
+    -- rename of several entities in one statement overwrites it row by row
+    -- before these AFTER triggers run.
+    PERFORM set_config('dd.reference_table_rename', OLD.table_name || ':' || NEW.table_name, TRUE);
     UPDATE fields
     SET reference_table = NEW.table_name
     WHERE reference_table = OLD.table_name;
+    PERFORM set_config('dd.reference_table_rename', '', TRUE);
 
     RETURN NEW;
 END;
@@ -14211,7 +14757,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 COMMENT ON FUNCTION rename_dd_reference_tables IS
 'AFTER UPDATE trigger on entities: when table_name changes, updates fields.reference_table
 in all fields across all tables that referenced the old name.  Cascades through
-update_dd_field() to rebuild the physical FK constraint on the referencing table.';
+update_dd_field() to rebuild the physical FK constraint on the referencing table.
+The transaction-local setting dd.reference_table_rename names the rename for that one
+statement, the only change of reference_table update_dd_field() accepts (90289).';
 
 CREATE OR REPLACE TRIGGER rename_reference_tables_trigger
     AFTER UPDATE ON entities
@@ -14659,6 +15207,15 @@ BEGIN
                     v_rel, v_old_notnull, v_new_notnull);
                 RAISE NOTICE 'Renamed NOT NULL constraint "%" to "%"', v_old_notnull, v_new_notnull;
             END IF;
+
+            -- A file field's bytes follow it; update_dd_field rebuilds
+            -- e_file_blobs with the new name once this row is written. URLs
+            -- signed before name the old field and answer 404.
+            IF OLD.format = 'file'
+               AND to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('UPDATE public.%I SET field_name = $1 WHERE field_name = $2', OLD.table_name || '_blobs')
+                    USING NEW.field_name, OLD.field_name;
+            END IF;
         END IF;
     END IF;
 
@@ -14682,6 +15239,19 @@ BEGIN
         -- of the key it points at, so text -> reference(permissions) is TEXT to
         -- TEXT and must be allowed, while text -> reference(users) is TEXT to
         -- INTEGER and must not. The format alone cannot tell the two apart.
+        -- A file field's bytes are in <t>_blobs: into file, the column would
+        -- hold metadata without bytes, out of it the bytes would stay behind.
+        -- json, object, jsonlogic and array are JSONB too, so 90223 below
+        -- would let either through.
+        IF (OLD.format = 'file') <> (NEW.format = 'file') THEN
+            RAISE EXCEPTION 'Cannot change format of field ${field_name} from ${old_format} to ${new_format}: a file field''s bytes are stored apart from the record. Drop and recreate the field instead.'
+                USING ERRCODE = '90290',
+                      HINT = jsonb_build_object(
+                          'field_name', OLD.field_name,
+                          'old_format', OLD.format,
+                          'new_format', NEW.format)::text;
+        END IF;
+
         v_old_type := field_data_type(OLD.format, OLD."precision", OLD.reference_table);
         v_new_type := field_data_type(NEW.format, NEW."precision", NEW.reference_table);
 
@@ -14706,8 +15276,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION validate_field_rename_and_format IS
 'BEFORE UPDATE trigger on fields.
-Renames the physical column (and associated constraints/indexes) when field_name changes.
-Rejects format changes that would alter the underlying PostgreSQL data type.';
+Renames the physical column (and associated constraints/indexes, and a file field''s rows in <entity>_blobs) when field_name changes.
+Rejects format changes into or out of file (90290) and those that would alter the underlying PostgreSQL data type (90223).';
 
 -- Apply trigger BEFORE UPDATE on fields
 CREATE OR REPLACE TRIGGER validate_field_rename_and_format_trigger
@@ -14725,7 +15295,7 @@ REVOKE EXECUTE ON FUNCTION validate_field_rename_and_format() FROM PUBLIC;
 $pgsem__core_0170_dd_rename_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0170_dd_rename.sql', '99999999999999.c60efe3c4d80fd704517199db815edc5770dbdd5b7af97ee632ff470113fed1c')
+        VALUES ('_core.0170_dd_rename.sql', '99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -14762,7 +15332,7 @@ $pgsem__core_0170_dd_rename_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0180_managed_enable.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.e03d5b9971e252f5000c3d5d28e3479df8bb4b9e2443b113bf5bfb298d061a6c') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ba2d2c5646ad36b52ca792c15e525249145cb959b6bb884ba4bb011a655c2f48') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0180_managed_enable.sql';
       EXECUTE $pgsem__core_0180_managed_enable_sql$-- =====================================================
@@ -14919,6 +15489,10 @@ BEGIN
             );
         END;
     END IF;
+
+    IF p_field.format = 'file' THEN
+        PERFORM dd_sync_file_blobs(p_field.table_name);
+    END IF;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
@@ -14976,6 +15550,7 @@ DECLARE
     v_key        RECORD;
     v_skips      JSONB := '{}'::jsonb;
     v_reason     TEXT;
+    v_has_files  BOOLEAN;
 BEGIN
     -- Guard: only proceed when managed transitions FALSE → TRUE
     IF NOT (OLD.managed = FALSE AND NEW.managed = TRUE) THEN
@@ -14988,6 +15563,28 @@ BEGIN
     -- computed, 90239 for an id field row that describes another key type.
     v_key := dd_id_column_ddl(NEW.table_name, NEW.id_column, NEW.id_type);
     PERFORM dd_check_id_field(NEW.table_name, NEW.id_column, NEW.id_type, v_key.id_format);
+
+    -- A file field's bytes are in <t>_blobs, which an adopted table does not
+    -- have: a value its column already holds would be metadata without a
+    -- file (90296). Read before anything below locks the table.
+    IF pg_catalog.to_regclass(format('public.%I', NEW.table_name)) IS NOT NULL THEN
+        FOR v_field IN
+            SELECT f.* FROM fields f
+              JOIN information_schema.columns c
+                ON c.table_schema = 'public' AND c.table_name = f.table_name AND c.column_name = f.field_name
+             WHERE f.table_name = NEW.table_name AND f.format = 'file'
+        LOOP
+            EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I WHERE NOT dd_file_is_empty(to_jsonb(%I)))',
+                           NEW.table_name, v_field.field_name)
+               INTO v_has_files;
+            IF v_has_files THEN
+                RAISE EXCEPTION 'Entity ${table} cannot become managed while its file field ${field_name} holds values: their files are not stored'
+                    USING ERRCODE = '90296',
+                          HINT = jsonb_build_object('table', NEW.table_name, 'field_name', v_field.field_name,
+                                                    'hint', 'Empty the column first, then upload the files again.')::text;
+            END IF;
+        END LOOP;
+    END IF;
 
     -- Which required fields of an existing table must stay unenforced, read here because
     -- the statements below lock the table and these reads can scan all of it. The label
@@ -15197,6 +15794,9 @@ BEGIN
             );
         END IF;
     END IF;
+
+    -- The table and trigger that hold the bytes of the entity's file fields.
+    PERFORM dd_sync_file_blobs(NEW.table_name);
 
     -- Update searchable flag in case any searchable fields exist
     UPDATE entities
@@ -15479,8 +16079,9 @@ BEGIN
     v_saved := current_setting('check_function_bodies');
     PERFORM set_config('check_function_bodies', 'off', true);
 
-    -- Drop every label function currently bound to this row type (clears stale companions after a
-    -- field rename / drop / format change before recreating the live set). A name ending in
+    -- Drop every label and <f>_url function currently bound to this row type (clears stale
+    -- companions after a field rename / drop / format change before recreating the live set). A
+    -- name ending in
     -- _label is not enough to tell one: select_rule_<entity> of an entity named ..._label ends
     -- in it too, and takes the same one argument. What this function generated says so in
     -- its comment.
@@ -15489,7 +16090,7 @@ BEGIN
         FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = 'public'
-          AND (p.proname = '_label' OR p.proname LIKE '%\_label')
+          AND (p.proname = '_label' OR p.proname LIKE '%\_label' OR p.proname LIKE '%\_url')
           AND p.pronargs = 1
           AND p.proargtypes[0] = to_regtype(v_rowtype)::oid
           AND pg_catalog.obj_description(p.oid, 'pg_proc') LIKE '%Generated by rebuild_entity_label_functions%'
@@ -15652,16 +16253,57 @@ BEGIN
             format('Composed label of the record %s.attached_to names (PostgREST computed column), for a caller who sees it. Generated by rebuild_entity_label_functions.', p_table_name));
     END IF;
 
+    -- <f>_url for every file field of the record, inherited ones included: a
+    -- signed download URL of the file (common.file_sign, 0470). The body names
+    -- this entity, not the one that owns the field: file_sign finds the owner
+    -- in the family, so the rename of a base does not leave a stale name here,
+    -- and this entity's own rename rebuilds the function. Unlike the label functions it is SECURITY DEFINER, because no request
+    -- role may execute common.file_sign; file_sign checks that the caller may
+    -- read the record now, so a row a caller builds for a record it cannot see
+    -- gets NULL. The expiry is the next 10-minute mark plus 5 minutes: every
+    -- select within one 10-minute window returns the same URL, so a browser
+    -- serves an <img> from its cache, and a leaked URL is valid for at most 15
+    -- minutes. A real column of that name wins, as for <fk>_label.
+    FOR r IN
+        SELECT f.field_name
+        FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
+        WHERE f.format = 'file'
+        ORDER BY f.ordinality
+    LOOP
+        CONTINUE WHEN NOT EXISTS (SELECT 1 FROM information_schema.columns
+            WHERE table_schema='public' AND table_name=p_table_name AND column_name=r.field_name);
+        CONTINUE WHEN EXISTS (SELECT 1 FROM information_schema.columns
+            WHERE table_schema='public' AND table_name=p_table_name AND column_name = r.field_name || '_url');
+        EXECUTE format(
+            'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS text '
+            'LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS %s',
+            r.field_name || '_url', v_rowtype,
+            dd_dollar_quote(format(
+                ' BEGIN PERFORM rbac.uid(); '
+                'RETURN common.file_sign(%L, (rec.%I)::text, %L, '
+                '(ceil(extract(epoch FROM now()) / 600) * 600 + 300)::bigint); END ',
+                p_table_name, v_id_col, r.field_name)));
+        EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name || '_url', v_rowtype);
+        EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(%s) TO semantius_user', r.field_name || '_url', v_rowtype);
+        EXECUTE format(
+            'COMMENT ON FUNCTION public.%I(%s) IS %L',
+            r.field_name || '_url', v_rowtype,
+            format('Signed download URL of the file in %s.%s (PostgREST computed column), for a caller who may read the record. Generated by rebuild_entity_label_functions.', p_table_name, r.field_name));
+    END LOOP;
+
     PERFORM set_config('check_function_bodies', v_saved, true);
 END;
 $fn$;
 
 COMMENT ON FUNCTION rebuild_entity_label_functions(TEXT) IS
-'Regenerates the _label and <fk>_label PostgREST computed-column functions for one entity from
-current metadata + physical columns. SECURITY DEFINER (creates functions) but the generated
-functions are SECURITY INVOKER so composed labels respect each caller''s row-level read permissions.
-For an is_a or has_a entity they are functions of its view: _label is its base''s composed label, and
-every reference field of the record gets its <fk>_label. The family refresh calls it for those.';
+'Regenerates the _label, <fk>_label, attached_to_label and <f>_url PostgREST computed-column
+functions for one entity from current metadata + physical columns. SECURITY DEFINER (creates
+functions) but the generated label functions are SECURITY INVOKER so composed labels respect each
+caller''s row-level read permissions. The exception is <f>_url, a signed download URL per file field:
+SECURITY DEFINER, because it calls common.file_sign, which checks the caller''s right to read the
+record itself. For an is_a or has_a entity they are functions of its view: _label is its base''s
+composed label, and every reference and file field of the record gets its <fk>_label or <f>_url.
+The family refresh calls it for those.';
 
 -- =====================================================
 -- RESERVED FIELD-NAME NAMESPACE
@@ -15796,6 +16438,17 @@ BEGIN
                   HINT = jsonb_build_object('table', NEW.table_name)::text;
     END IF;
 
+    -- <x>_blobs is the name of the table that holds the files of entity <x>
+    -- (dd_sync_file_blobs, 0160_dd_functions.sql): an entity of that name
+    -- would take it, and the blob code finds an entity from its blob table by
+    -- the suffix alone.
+    IF NEW.table_name ~ '_blobs$'
+       AND (TG_OP = 'INSERT' OR NEW.table_name <> OLD.table_name) THEN
+        RAISE EXCEPTION 'Table name ${table} is reserved: a name ending in "_blobs" is the name of an entity''s file table'
+            USING ERRCODE = '90292',
+                  HINT = jsonb_build_object('table', NEW.table_name)::text;
+    END IF;
+
     IF octet_length(NEW.table_name) > 41
        AND (TG_OP = 'INSERT'
             OR NEW.table_name <> OLD.table_name
@@ -15856,7 +16509,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION reserve_table_namespace() IS
-'Trigger function that refuses an entity whose table_name begins with "_" (90271) or is longer than 41 bytes (90273): on INSERT, on a rename to such a name, and on the flip to managed. A rename to a longer name is also refused while a field of the entity would no longer fit under it (90276), or a trigger of its queue mapping (90506). Internal tables such as _settings and _apikeys are protected by having no permission model, which an entity would give them; a longer name would have the names generated from it cut to 63 bytes.';
+'Trigger function that refuses an entity whose table_name begins with "_" (90271), ends in "_blobs" (90292, on INSERT and rename) or is longer than 41 bytes (90273): on INSERT, on a rename to such a name, and on the flip to managed. A rename to a longer name is also refused while a field of the entity would no longer fit under it (90276), or a trigger of its queue mapping (90506). Internal tables such as _settings and _apikeys are protected by having no permission model, which an entity would give them; a longer name would have the names generated from it cut to 63 bytes.';
 
 REVOKE EXECUTE ON FUNCTION reserve_table_namespace() FROM PUBLIC;
 
@@ -16012,7 +16665,8 @@ SET search_path = public, pg_temp
 AS $$
 BEGIN
     -- Skip the rebuild when the new field cannot change a generated body: it
-    -- emits DDL per reference field, on every field insert. Miss a case and
+    -- emits DDL per reference and file field, on every field insert. A file
+    -- field gets its <f>_url, and a real column named <f>_url replaces it. Miss a case and
     -- nothing raises - a stale <fk>_label keeps answering with the old body.
     -- With two or more parent fields the table may be a junction, which shapes
     -- its labels (dd_is_junction()), and any new field can change that. The
@@ -16021,6 +16675,11 @@ BEGIN
     -- Pinned by 0670_test_composed_labels.sql.
     IF TG_OP = 'INSERT' AND NOT (
             dd_is_fk_format(NEW.format)
+         OR NEW.format = 'file'
+         OR EXISTS (SELECT 1 FROM fields f
+                     WHERE f.table_name = NEW.table_name
+                       AND f.format = 'file'
+                       AND f.field_name || '_url' = NEW.field_name)
          OR EXISTS (SELECT 1 FROM entities e
                      WHERE e.table_name = NEW.table_name
                        AND (e.label_column = NEW.field_name
@@ -16045,7 +16704,7 @@ $$;
 COMMENT ON FUNCTION dd_label_fn_sync_entity() IS
 'Trigger function that regenerates the entity''s _label / <fk>_label computed-column functions after an entities row changes, by calling rebuild_entity_label_functions.';
 COMMENT ON FUNCTION dd_label_fn_sync_field() IS
-'Trigger function that regenerates the owning entity''s _label / <fk>_label computed-column functions after a fields row changes, by calling rebuild_entity_label_functions. An INSERT that cannot change a generated body skips the rebuild.';
+'Trigger function that regenerates the owning entity''s _label / <fk>_label / <f>_url computed-column functions after a fields row changes, by calling rebuild_entity_label_functions. An INSERT that cannot change a generated body skips the rebuild.';
 
 CREATE OR REPLACE TRIGGER zzz_label_fn_entity_insert_trigger
     AFTER INSERT ON entities
@@ -16095,7 +16754,7 @@ GRANT EXECUTE ON FUNCTION dd_spine_parent(TEXT) TO semantius_user;
 $pgsem__core_0180_managed_enable_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0180_managed_enable.sql', '99999999999999.e03d5b9971e252f5000c3d5d28e3479df8bb4b9e2443b113bf5bfb298d061a6c')
+        VALUES ('_core.0180_managed_enable.sql', '99999999999999.ba2d2c5646ad36b52ca792c15e525249145cb959b6bb884ba4bb011a655c2f48')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -16370,7 +17029,7 @@ $pgsem__core_0190_audit_log_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0200_audit_log.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261123164322.0a48abee0b6bb880709b35e31f758ce02d24bce1a0f2d87134aad00854f71587') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0200_audit_log.sql';
       EXECUTE $pgsem__core_0200_audit_log_sql$-- =====================================================
@@ -16958,7 +17617,8 @@ BEGIN
                        OR obj.schema_name NOT IN ('public', 'common', 'rbac', 'audit', 'pgmq'));
         -- The name alone is not enough. A generated companion is
         -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label - so what identifies it is its argument: one parameter,
+        -- record label, or <field>_url for a file field's signed download URL
+        -- - so what identifies it is its argument: one parameter,
         -- typed as the row type of a registered entity. A suffix match on the
         -- name catches public.snake_to_label(text) as well, and that one is
         -- history, not churn. Bracket expressions, not backslash escapes: the
@@ -16966,7 +17626,7 @@ BEGIN
         -- standard_conforming_strings = off would otherwise turn this pattern
         -- into an invalid regexp.
         CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_label[(]'
+                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
                   AND COALESCE(
                           substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
                               IN (SELECT e.table_name FROM public.entities e),
@@ -17063,7 +17723,8 @@ BEGIN
         );
         -- The name alone is not enough. A generated companion is
         -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label - so what identifies it is its argument: one parameter,
+        -- record label, or <field>_url for a file field's signed download URL
+        -- - so what identifies it is its argument: one parameter,
         -- typed as the row type of a registered entity. A suffix match on the
         -- name catches public.snake_to_label(text) as well, and that one is
         -- history, not churn. Bracket expressions, not backslash escapes: the
@@ -17071,7 +17732,7 @@ BEGIN
         -- standard_conforming_strings = off would otherwise turn this pattern
         -- into an invalid regexp.
         CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_label[(]'
+                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
                   AND COALESCE(
                           substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
                               IN (SELECT e.table_name FROM public.entities e),
@@ -17307,7 +17968,7 @@ REVOKE EXECUTE ON FUNCTION manage_audit_log() FROM PUBLIC;
 $pgsem__core_0200_audit_log_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0200_audit_log.sql', '20261123164322.0a48abee0b6bb880709b35e31f758ce02d24bce1a0f2d87134aad00854f71587')
+        VALUES ('_core.0200_audit_log.sql', '99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -17344,7 +18005,7 @@ $pgsem__core_0200_audit_log_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0210_computed_validation.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.6a3d80a6dec29252457418d05b137f072ed45011a5b49d30ba64da34a0ad53aa') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.74b40fa426e6227ecda3177632500c0ebf02032a1090f3e1ef45734717fd8878') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0210_computed_validation.sql';
       EXECUTE $pgsem__core_0210_computed_validation_sql$-- =====================================================
@@ -17635,6 +18296,7 @@ DECLARE
     v_old_select JSONB;
     v_old_valid  JSONB := '[]'::jsonb;
     v_old_comp   JSONB := '[]'::jsonb;
+    v_file_owner TEXT;
 BEGIN
     IF TG_OP = 'UPDATE' THEN
         v_old_select := OLD.select_rule;
@@ -17674,6 +18336,26 @@ BEGIN
             IF v_new THEN
                 PERFORM dd_check_rule_entry_types(NEW.table_name, 'computed_fields', v_idx, v_item);
             END IF;
+            -- A rule's result would replace what e_file_blobs stores in a file
+            -- field (0160_dd_functions.sql): no computed file field, of this
+            -- entity or of a level above it, which a subtype's rule can write.
+            -- zz_computed_field_added refuses the other order.
+            IF v_new AND jsonb_typeof(v_item) = 'object' THEN
+                SELECT f.table_name INTO v_file_owner
+                  FROM fields f
+                 WHERE f.format = 'file'
+                   AND f.field_name = split_part(v_item ->> 'name', '.', 1)
+                   AND f.table_name IN (SELECT CASE WHEN TG_OP = 'UPDATE' THEN OLD.table_name ELSE NEW.table_name END
+                                        UNION ALL
+                                        SELECT a.table_name FROM dd_ancestors(coalesce(NEW.id_refentity, '')) a)
+                 LIMIT 1;
+                IF v_file_owner IS NOT NULL THEN
+                    RAISE EXCEPTION '${rule} on ${table} computes the file field ${field_name}, whose value is the file''s metadata'
+                        USING ERRCODE = '90293',
+                              HINT = jsonb_build_object('rule', v_place, 'table', NEW.table_name,
+                                                        'field_name', split_part(v_item ->> 'name', '.', 1))::text;
+                END IF;
+            END IF;
             IF jsonb_typeof(v_item) = 'object' AND v_item ? 'jsonlogic' THEN
                 PERFORM dd_check_rule(NEW.table_name, v_place, v_item -> 'jsonlogic', FALSE);
                 IF v_new THEN
@@ -17688,7 +18370,7 @@ END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION check_entity_rules() IS
-'BEFORE INSERT OR UPDATE trigger on entities. On every write it refuses a rule that names an unknown operator (90909) and a select_rule or validation rule that is not one JsonLogic operation (90919). On a rule that is new or changed it also refuses a name or message that is not text (90900, 90903) and the mistakes of dd_check_rule_detail (90921 to 90924).';
+'BEFORE INSERT OR UPDATE trigger on entities. On every write it refuses a rule that names an unknown operator (90909) and a select_rule or validation rule that is not one JsonLogic operation (90919). On a rule that is new or changed it also refuses a name or message that is not text (90900, 90903), a computed field that names a file field of the entity or of a level above it (90293) and the mistakes of dd_check_rule_detail (90921 to 90924).';
 
 -- The check runs as whoever saves the entity, so the request role needs the
 -- helpers; the trigger function itself is called by the trigger alone.
@@ -18180,13 +18862,16 @@ $TRIG$, v_rules_name,
     --           a_rollup_guard         the rollup columns, so the rules see them
     --           a_typeid_assign        a typeid key, so the rules see it
     --           a_typenumber_assign    a typenumber key, so the rules see it
-    --           b_file_size            the size of a file's contents
-    --                                  (0470_tasks_files_comments.sql), so the
-    --                                  rules see it
     --           compute_validate_trigger
     --           d_attach_check         the target of an attachable record or a
     --                                  link row (0450_attachables.sql), after
     --                                  the rules, so one a rule wrote is checked
+    --           e_file_blobs           the bytes of the file fields go to
+    --                                  <t>_blobs (0160_dd_functions.sql), under
+    --                                  the key the rules leave
+    --           f_file_size            the size of a file of files
+    --                                  (0470_tasks_files_comments.sql), from the
+    --                                  metadata e_file_blobs wrote
     --           zz_key_check_insert    the prefix of a key a rule wrote
     --   UPDATE  a_is_a_dispatch        on an is_a root: a subtype record goes
     --                                  to its write routine, whose own rules
@@ -18194,9 +18879,11 @@ $TRIG$, v_rules_name,
     --           a_raci_gate_on_<table> a held state, so the rules judge the
     --                                  state that will be stored
     --           a_rollup_guard         as on INSERT
-    --           b_file_size            as on INSERT
     --           compute_validate_trigger
     --           d_attach_check         a target keeps its stored value
+    --           e_file_blobs           as on INSERT, before updated_at
+    --                                  compares the stored row
+    --           f_file_size            as on INSERT
     --           pk_immutable           UPDATE OF <key>: only a key the
     --                                  statement names
     --           raci_gate_on_<table>   a state a rule moved
@@ -18587,7 +19274,31 @@ REVOKE EXECUTE ON FUNCTION computed_backfill(TEXT) FROM PUBLIC;
 -- runs computed_backfill from manage_record_logic_trigger once the rules are built.
 CREATE OR REPLACE FUNCTION zz_computed_field_added()
 RETURNS TRIGGER AS $$
+DECLARE
+    v_rule_entity TEXT;
 BEGIN
+    -- A file field that a computed rule of its entity, or of an entity below
+    -- it, already names: the rule's result would replace what e_file_blobs
+    -- stores (90293). check_entity_rules refuses the other order.
+    IF NEW.format = 'file' THEN
+        SELECT m.table_name INTO v_rule_entity
+          FROM (SELECT NEW.table_name AS table_name, 0 AS depth
+                UNION ALL
+                SELECT d.table_name, d.depth FROM dd_descendants(NEW.table_name) d) m
+          JOIN entities e ON e.table_name = m.table_name
+         CROSS JOIN LATERAL jsonb_array_elements(
+                   CASE WHEN jsonb_typeof(e.computed_fields) = 'array' THEN e.computed_fields ELSE '[]'::jsonb END) AS c(item)
+         WHERE split_part(c.item ->> 'name', '.', 1) = NEW.field_name
+         ORDER BY m.depth, m.table_name
+         LIMIT 1;
+        IF v_rule_entity IS NOT NULL THEN
+            RAISE EXCEPTION 'File field ${field_name} on ${table} cannot be created while a computed field of ${rule_table} names it'
+                USING ERRCODE = '90293',
+                      HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                                'rule_table', v_rule_entity)::text;
+        END IF;
+    END IF;
+
     IF NEW.ctype = 'computed' THEN
         PERFORM computed_backfill(NEW.table_name);
     END IF;
@@ -18596,7 +19307,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION zz_computed_field_added() IS
-'AFTER INSERT trigger function on fields: applies the rule to existing records when a field arrives that a computed rule already names.';
+'AFTER INSERT trigger function on fields: refuses a file field that a computed rule of its entity or of an entity below it names (90293), and applies the rule to existing records when a field arrives that a computed rule already names.';
 
 REVOKE EXECUTE ON FUNCTION zz_computed_field_added() FROM PUBLIC;
 
@@ -19303,7 +20014,7 @@ REVOKE EXECUTE ON FUNCTION manage_select_rule_policy() FROM PUBLIC;
 $pgsem__core_0210_computed_validation_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0210_computed_validation.sql', '99999999999999.6a3d80a6dec29252457418d05b137f072ed45011a5b49d30ba64da34a0ad53aa')
+        VALUES ('_core.0210_computed_validation.sql', '99999999999999.74b40fa426e6227ecda3177632500c0ebf02032a1090f3e1ef45734717fd8878')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -19980,7 +20691,7 @@ $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0250_public_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.4938dfbdf0b942ec385de1cad6e818ce0dbadf5adb586dd00a9348c1201c3aa3') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.f95ce1bf8ac561495f7c4703533670b9285b3664335bb7ff89369609a74ef85d') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0250_public_functions.sql';
       EXECUTE $pgsem__core_0250_public_functions_sql$-- =====================================================
@@ -20433,7 +21144,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             WHEN json_type::text = '"string"' AND format NOT IN ('reference', 'parent')
                  AND coalesce(ctype, '') <> 'id' THEN jsonb_build_object('default', '')
             -- For JSON types without explicit default, add empty object default
-            WHEN format IN ('json', 'jsonlogic') THEN jsonb_build_object('default', '{}'::jsonb)
+            WHEN format IN ('json', 'jsonlogic', 'file') THEN jsonb_build_object('default', '{}'::jsonb)
             ELSE '{}'::jsonb
         END) AS property,
         -- The key is required when the caller supplies it (bigint, text) and
@@ -20444,7 +21155,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
              AND field_name != entity_id_column
              AND field_name NOT IN ('created_at', 'updated_at')
              AND default_value IS NULL
-             AND format NOT IN ('json', 'jsonlogic'))) AS is_required
+             AND format NOT IN ('json', 'jsonlogic', 'file'))) AS is_required
     FROM ordered_fields
     ORDER BY ord;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
@@ -20504,7 +21215,8 @@ BEGIN
     -- Build properties object from fields
     -- Each field becomes a property with JSON Schema attributes (dd_schema_properties).
     -- Derived composed-label columns are surfaced as ORDINARY properties, discriminated only by
-    -- ctype (_label / fk_label) and ordered so each <fk>_label sits immediately after its FK. They
+    -- ctype (_label / fk_label / file_url) and ordered so each <fk>_label or <f>_url sits
+    -- immediately after its field. They
     -- are read-only computed columns (writable:false) and absent from the fields catalog / read_field.
     WITH family AS (
         SELECT f.*, f.ordinality AS ord
@@ -20552,6 +21264,27 @@ BEGIN
           -- collision-aware: a real column owning the <fk>_label name wins, so add no phantom
           AND NOT EXISTS (SELECT 1 FROM family f2
                           WHERE f2.field_name = f.field_name || '_label')
+        UNION ALL
+        -- The signed download URL of each file field, the computed column
+        -- <f>_url that rebuild_entity_label_functions generates; a real column
+        -- of that name wins, as for <fk>_label.
+        SELECT
+            f.field_name || '_url',
+            (f.ord::numeric * 1000 + 1) AS sort_order,
+            jsonb_build_object(
+                'type', 'string', 'format', 'uri-reference',
+                'title', f.title,
+                'description', 'Signed download URL of the file, valid for 5 to 15 minutes',
+                'inputMode', 'readonly', 'width', 'default',
+                'field_order', f.field_order,
+                'ctype', 'file_url', 'is_core', false, 'searchable', false,
+                'writable', false, 'selectable', true,
+                'source', jsonb_build_object('field', f.field_name)
+            )
+        FROM family f
+        WHERE f.format = 'file'
+          AND NOT EXISTS (SELECT 1 FROM family f2
+                          WHERE f2.field_name = f.field_name || '_url')
     ),
     field_props AS (
         SELECT * FROM public.dd_schema_properties(p_table_name, FALSE)
@@ -20977,7 +21710,7 @@ GRANT EXECUTE ON FUNCTION public.fix_id_sequence(TEXT) TO semantius_user;
 $pgsem__core_0250_public_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0250_public_functions.sql', '99999999999999.4938dfbdf0b942ec385de1cad6e818ce0dbadf5adb586dd00a9348c1201c3aa3')
+        VALUES ('_core.0250_public_functions.sql', '99999999999999.f95ce1bf8ac561495f7c4703533670b9285b3664335bb7ff89369609a74ef85d')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -21316,10 +22049,46 @@ CREATE POLICY apikeys_deny_all ON _apikeys
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON _apikeys TO semantius_user;
 GRANT USAGE, SELECT ON SEQUENCE _apikeys_id_seq TO semantius_user;
+
+-- =====================================================
+-- SIGNING KEYS OF FILE DOWNLOAD URLS
+-- =====================================================
+-- The secrets that sign the download URLs of files (common.file_sign) and
+-- check them (get_file, both in 0470_tasks_files_comments.sql), as an S3
+-- presigned URL is signed with an access key. Protected like common._cache
+-- (0040_cache.sql): in common, which PostgREST does not expose, row security
+-- on without policies, no grants, so only those two SECURITY DEFINER functions
+-- read it. A normal, logged table: an UNLOGGED one, as _cache is, would lose
+-- every key on a crash, and with it every URL signed.
+--
+-- Signing uses the active key with the highest key_id; with no active key
+-- nothing is signed. Checking accepts every key in the table, an inactive one
+-- too, so URLs signed before a rotation keep working until they expire.
+-- Rotation is by the owner over SQL: insert the next key_id, set the old key
+-- inactive, and delete it once the longest URL it signed has expired (24
+-- hours, the cap of get_file_url). Deleting a key revokes every URL it signed.
+-- A new row gets a random secret, never an empty one.
+CREATE TABLE common.signing_keys (
+    key_id     INTEGER PRIMARY KEY,
+    secret_key TEXT NOT NULL DEFAULT encode(public.gen_random_bytes(32), 'hex'),
+    is_active  BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE common.signing_keys ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON common.signing_keys FROM PUBLIC;
+
+INSERT INTO common.signing_keys (key_id) VALUES (1);
+
+COMMENT ON TABLE common.signing_keys IS 'Secrets that sign file download URLs. RLS enabled without policies and no grants: only common.file_sign and get_file read it.';
+COMMENT ON COLUMN common.signing_keys.key_id IS 'The kid a URL names; signing uses the active key with the highest key_id';
+COMMENT ON COLUMN common.signing_keys.secret_key IS 'The HMAC-SHA256 secret, random by default';
+COMMENT ON COLUMN common.signing_keys.is_active IS 'Whether new URLs are signed with this key; an inactive key still checks the URLs it signed';
+COMMENT ON COLUMN common.signing_keys.created_at IS 'When the key was added';
 $pgsem__core_0270_apikeys_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0270_apikeys.once.sql', '20261123164322.42ec60697371732e7b05f2e8f4611517b856870562aa3ce5f0256324afd33f79')
+        VALUES ('_core.0270_apikeys.once.sql', '99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -29650,7 +30419,7 @@ $pgsem__core_0440_rollup_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0450_attachables.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.1741b7a63ef40dd9862dfcf71eee39c93260b4f179d2457e8e7e92d9164a5578') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.a18650ce000a798aa9416f540a3dc7086e535b62af334dd5ea8244d6ba4431d6') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0450_attachables.sql';
       EXECUTE $pgsem__core_0450_attachables_sql$-- =====================================================
@@ -30721,7 +31490,7 @@ BEGIN
             INSERT INTO fields (table_name, field_name, title, description, format, field_order, input_type, ctype)
             VALUES (NEW.table_name, 'attached_to', 'Attached to',
                     'The record this one is attached to, as its record reference <table_name>:<key>. Set when the record is created and never changed.',
-                    'text', 25, 'required', 'attached_to');
+                    'reference-polymorph', 25, 'required', 'attached_to');
         ELSIF NOT v_needs_attr AND EXISTS (SELECT 1 FROM fields f
                                             WHERE f.table_name = NEW.table_name AND f.ctype = 'attached_to') THEN
             UPDATE fields SET ctype = '' WHERE table_name = NEW.table_name AND ctype = 'attached_to';
@@ -30747,7 +31516,7 @@ BEGIN
                     NEW.table_name, 'cascade', 'is attached through', ''),
                    (v_link, 'attached_to', 'Attached to',
                     'A further record the attachable record is attached to, as its record reference <table_name>:<key>. Set when the link is created and never changed.',
-                    'text', 40, 'required', '', '', 'has', 'attached_to');
+                    'reference-polymorph', 40, 'required', '', '', 'has', 'attached_to');
             -- One link per record and target, and the one index of
             -- attached_to (add_dd_field builds none for a link table): led by
             -- it under text_pattern_ops, it also serves the lookups by the
@@ -30872,7 +31641,7 @@ END $$;
 $pgsem__core_0450_attachables_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0450_attachables.sql', '99999999999999.1741b7a63ef40dd9862dfcf71eee39c93260b4f179d2457e8e7e92d9164a5578')
+        VALUES ('_core.0450_attachables.sql', '99999999999999.a18650ce000a798aa9416f540a3dc7086e535b62af334dd5ea8244d6ba4431d6')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -30909,7 +31678,7 @@ $pgsem__core_0450_attachables_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0460_tasks_files_comments.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b98dffab23fb3976dce042517266a40dafeb11e3c75e55ede61040213f3f00da') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.1a70186d6011b73fe08ad1d9665c360858637cc3fabc349b12445c3b7f1f85cc') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0460_tasks_files_comments.jsonc';
       EXECUTE $pgsem__core_0460_tasks_files_comments_jsonc$SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$// Tasks, files and comments: three attachable entities (0450_attachables.sql)
@@ -31039,7 +31808,7 @@ $pgsem__core_0450_attachables_sql$;
         "singular": "file",
         "singular_label": "File",
         "plural_label": "Files",
-        "description": "Files owned by one record and shown on further ones; the contents are stored with the file.",
+        "description": "Files owned by one record and shown on further ones; the bytes are stored apart from the record, in files_blobs.",
         "view_permission": "public:read",
         "edit_permission": "public:write",
         "id_type": "typeid",
@@ -31060,12 +31829,10 @@ $pgsem__core_0450_attachables_sql$;
         // id, name (the label column), attached_to, created_at and updated_at
         // are created by the dictionary.
         "fields": [
-          {"field_name": "content_type", "title": "Content Type", "description": "The MIME type of the contents",
-           "format": "text", "field_order": 30, "input_type": "default", "width": "default"},
-          {"field_name": "size", "title": "Size", "description": "The size of the contents in bytes (set by the database)",
+          {"field_name": "size", "title": "Size", "description": "The size of the file in bytes (set by the database)",
            "format": "int64", "field_order": 40, "input_type": "readonly", "width": "default"},
-          {"field_name": "content", "title": "Content", "description": "The contents of the file",
-           "format": "binary", "field_order": 50, "input_type": "default", "width": "w"},
+          {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256; the bytes are written as content, in base64, and downloaded through content_url",
+           "format": "file", "field_order": 50, "input_type": "default", "width": "w"},
           {"field_name": "created_by", "title": "Created By", "description": "Who uploaded the file (set by the database)",
            "format": "reference", "field_order": 60, "input_type": "readonly", "width": "default",
            "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "uploaded"}
@@ -31117,7 +31884,7 @@ $pgsem_jsonc$));
 $pgsem__core_0460_tasks_files_comments_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0460_tasks_files_comments.jsonc', '99999999999999.b98dffab23fb3976dce042517266a40dafeb11e3c75e55ede61040213f3f00da')
+        VALUES ('_core.0460_tasks_files_comments.jsonc', '99999999999999.1a70186d6011b73fe08ad1d9665c360858637cc3fabc349b12445c3b7f1f85cc')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31154,38 +31921,40 @@ $pgsem__core_0460_tasks_files_comments_jsonc$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0470_tasks_files_comments.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.fbbe27dbf02556f2b780142d744c42650bfd2dad258e7e450b2793171f9ec1fc') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0470_tasks_files_comments.sql';
       EXECUTE $pgsem__core_0470_tasks_files_comments_sql$-- =====================================================
 -- TASKS, FILES AND COMMENTS: what metadata does not say
 -- =====================================================
 -- The entities are 0460_tasks_files_comments.jsonc. Here: the size of a
--- file, which the database keeps, and a user's open tasks.
+-- file, which the database keeps, a user's open tasks, and the downloads of
+-- the files of every file field.
 
--- The size of a file's contents, in bytes. A BEFORE trigger rather than a
--- computed field: JsonLogic sees the bytea column as text and cannot measure
--- it. The name b_file_size places it after the key is assigned and before the
--- rules (the firing order in build_record_logic_trigger,
--- 0210_computed_validation.sql), so the rules see the size. On the root
--- table, so a file of an is_a subtype gets its size as well.
+-- The size of a file, in bytes, from the metadata e_file_blobs stored in
+-- content (0160_dd_functions.sql). The name f_file_size places it after
+-- e_file_blobs (the firing order in build_record_logic_trigger,
+-- 0210_computed_validation.sql), so the size is the stored file's. 0 while
+-- content is empty, and in the insert half of an upsert, which leaves content
+-- as sent: size is NOT NULL. On the root table, so a file of an is_a subtype
+-- gets its size as well.
 CREATE OR REPLACE FUNCTION common.file_size()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = public, pg_temp
 AS $$
 BEGIN
-    NEW.size := octet_length(NEW.content)::bigint;
+    NEW.size := COALESCE((NEW.content ->> 'size')::bigint, 0);
     RETURN NEW;
 END;
 $$;
 
 COMMENT ON FUNCTION common.file_size() IS
-'BEFORE INSERT OR UPDATE trigger b_file_size of files: sets size to the length of content in bytes.';
+'BEFORE INSERT OR UPDATE trigger f_file_size of files: sets size to the size of the stored file, from its metadata in content, or 0.';
 
 REVOKE EXECUTE ON FUNCTION common.file_size() FROM PUBLIC;
 
-CREATE OR REPLACE TRIGGER b_file_size
+CREATE OR REPLACE TRIGGER f_file_size
     BEFORE INSERT OR UPDATE ON public.files
     FOR EACH ROW
     EXECUTE FUNCTION common.file_size();
@@ -31213,10 +31982,326 @@ COMMENT ON FUNCTION public.my_tasks() IS
 
 REVOKE EXECUTE ON FUNCTION public.my_tasks() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.my_tasks() TO semantius_user;
+
+-- =====================================================
+-- FILE DOWNLOADS
+-- =====================================================
+-- The bytes of a file field are in <t>_blobs (0160_dd_functions.sql), and a
+-- record's select never returns them. A download returns the raw bytes, not
+-- JSON: every download function returns the domain "*/*"
+-- (0130_dd_schema.once.sql), which PostgREST passes through unchanged for any
+-- Accept header, so an <img src> gets the image. Its headers come from the
+-- metadata, through response.headers.
+--
+-- With a token, get_file_content runs as the caller, and the row security of
+-- the record and of <t>_blobs decides. Without one, as for an <img src>, which
+-- sends no Authorization header, a signed URL is the permission, like an S3
+-- presigned URL: an authenticated client gets it from get_file_url or from the
+-- computed column <f>_url, and get_file serves it as the anonymous role,
+-- checking only the signature and the expiry. The right to read the file is
+-- checked when the URL is signed (common.file_sign), so a revoked right lasts
+-- until the URL expires: at most 24 hours from get_file_url, 15 minutes from
+-- <f>_url.
+--
+-- No record, a record that cannot be seen, and no file give one answer, 90295
+-- raised as 42P01, which PostgREST answers with 404, as S3 does: it reveals
+-- nothing about records that cannot be seen. 42P01 because PostgREST answers
+-- 404 for it, as for an unknown table; P0002 (no_data_found) would answer 500,
+-- like every P0 code but P0001.
+
+-- The entity that owns a file field of an entity's family, the one whose
+-- <t>_blobs holds its bytes: a subtype record's file of a field of its root is
+-- the root's. NULL when no level has a file field of that name. As the
+-- caller: what the caller cannot see in the catalog has no owner.
+CREATE OR REPLACE FUNCTION public.dd_file_owner(p_entity TEXT, p_field TEXT)
+RETURNS TEXT AS $$
+    SELECT f.table_name
+      FROM dd_ancestors(p_entity) a
+      JOIN fields f ON f.table_name = a.table_name
+     WHERE f.field_name = p_field
+       AND f.format = 'file'
+     ORDER BY a.depth
+     LIMIT 1;
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION public.dd_file_owner(TEXT, TEXT) IS
+'The entity among the family of p_entity (dd_ancestors) whose file field p_field is, and whose <entity>_blobs holds its bytes; NULL when there is none the caller sees.';
+
+REVOKE EXECUTE ON FUNCTION public.dd_file_owner(TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.dd_file_owner(TEXT, TEXT) TO semantius_user;
+
+-- Percent-encodes every byte of the UTF-8 text but the characters p_keep
+-- matches, for a URL query value (unreserved characters) and for the
+-- filename* of Content-Disposition (RFC 5987 attr-char).
+CREATE OR REPLACE FUNCTION common.percent_encode(p_text TEXT, p_keep TEXT)
+RETURNS TEXT AS $$
+    SELECT coalesce(string_agg(CASE WHEN b < 128 AND chr(b) ~ p_keep THEN chr(b)
+                                    ELSE '%' || upper(lpad(to_hex(b), 2, '0')) END,
+                               '' ORDER BY i), '')
+      FROM (SELECT i, get_byte(convert_to(p_text, 'UTF8'), i) AS b
+              FROM generate_series(0, octet_length(convert_to(p_text, 'UTF8')) - 1) AS i) AS x;
+$$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.percent_encode(TEXT, TEXT) IS
+'Percent-encodes the UTF-8 bytes of a text, keeping the ASCII characters the pattern p_keep matches.';
+
+REVOKE EXECUTE ON FUNCTION common.percent_encode(TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.percent_encode(TEXT, TEXT) TO semantius_user;
+
+-- The response headers of a download, as the JSON array response.headers
+-- takes. The pattern is written without backslashes: a function body's
+-- literals are parsed when it runs, and a session with
+-- standard_conforming_strings off would read them as escapes. A file_name or content_type the client sent is used only when it is
+-- usable, so a stored value can never add a header or run in the API's
+-- origin:
+--   Content-Type         content_type when it is a well-formed media type
+--                        (type/subtype, with parameters), else
+--                        application/octet-stream
+--   Content-Disposition  inline for png, jpeg, gif, webp and avif, which an
+--                        <img> shows; attachment for every other type, so
+--                        HTML, SVG or PDF downloads instead of running; the
+--                        name from file_name, else the field name, as RFC
+--                        6266 filename*, percent-encoded
+--   ETag                 the file's sha256
+--   X-Content-Type-Options: nosniff and Content-Security-Policy: sandbox, so
+--                        a file opened directly runs no script
+--   Cache-Control        as the caller passes it
+--   X-File-Content-Type  the Content-Type once more, for the download proxy
+--                        of Semantius Cloud (semantius-auth): Neon's Data
+--                        API replaces the Content-Type a function sets with
+--                        application/octet-stream and passes every other
+--                        header through, so the proxy restores it from this
+CREATE OR REPLACE FUNCTION common.file_headers(p_meta JSONB, p_field TEXT, p_cache_control TEXT)
+RETURNS TEXT AS $$
+DECLARE
+    v_type   TEXT := 'application/octet-stream';
+    v_name   TEXT := p_field;
+    v_inline BOOLEAN := FALSE;
+BEGIN
+    IF jsonb_typeof(p_meta -> 'content_type') = 'string'
+       AND (p_meta ->> 'content_type') ~ '^[A-Za-z0-9!#$&^_.+-]+/[A-Za-z0-9!#$&^_.+-]+([[:space:]]*;[[:space:]]*[A-Za-z0-9!#$&^_.+-]+=([A-Za-z0-9!#$&^_.+-]+|"[^"[:cntrl:]]*"))*$' THEN
+        v_type := p_meta ->> 'content_type';
+        v_inline := lower(split_part(v_type, ';', 1)) IN ('image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/avif');
+    END IF;
+    IF jsonb_typeof(p_meta -> 'file_name') = 'string' AND (p_meta ->> 'file_name') <> '' THEN
+        v_name := p_meta ->> 'file_name';
+    END IF;
+    RETURN jsonb_build_array(
+        jsonb_build_object('Content-Type', v_type),
+        jsonb_build_object('Content-Disposition',
+            CASE WHEN v_inline THEN 'inline' ELSE 'attachment' END
+            || '; filename*=UTF-8''''' || common.percent_encode(v_name, '[A-Za-z0-9!#$&+.^_`|~-]')),
+        jsonb_build_object('ETag', '"' || coalesce(p_meta ->> 'sha256', '') || '"'),
+        jsonb_build_object('X-Content-Type-Options', 'nosniff'),
+        jsonb_build_object('Content-Security-Policy', 'sandbox'),
+        jsonb_build_object('Cache-Control', p_cache_control),
+        jsonb_build_object('X-File-Content-Type', v_type))::text;
+END;
+$$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.file_headers(JSONB, TEXT, TEXT) IS
+'The response.headers of a file download: Content-Type and Content-Disposition from the metadata''s content_type and file_name, with their fallbacks, ETag from its sha256, nosniff, a sandbox CSP, the given Cache-Control, and X-File-Content-Type, the Content-Type once more for a proxy in front of a Data API that replaces it.';
+
+REVOKE EXECUTE ON FUNCTION common.file_headers(JSONB, TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.file_headers(JSONB, TEXT, TEXT) TO semantius_user;
+
+-- With a token: the bytes of a file, as the caller. The owner of the field is
+-- found among the entity's family, so a subtype record's file of a root field
+-- is found without the client knowing which table holds it. A malformed id
+-- raises 90238, as get_record_by_id does.
+CREATE OR REPLACE FUNCTION public.get_file_content(entity TEXT, id TEXT, field TEXT)
+RETURNS "*/*" AS $$
+DECLARE
+    v_owner    TEXT;
+    v_key      TEXT;
+    v_rel      TEXT;
+    v_key_type REGTYPE;
+    v_meta     JSONB;
+    v_content  BYTEA;
+BEGIN
+    PERFORM rbac.uid();
+
+    v_owner := public.dd_file_owner(entity, field);
+    IF v_owner IS NOT NULL THEN
+        SELECT e.id_column, public.dd_relation(e.table_name, e.id_type) INTO v_key, v_rel
+          FROM public.entities e WHERE e.table_name = v_owner;
+        v_key_type := public.dd_key_type(v_owner);
+    END IF;
+    IF v_key_type IS NOT NULL AND id IS NOT NULL AND public.dd_key_cast(id, v_key_type) IS NULL THEN
+        RAISE EXCEPTION 'Invalid record id ${id} for entity ${table}'
+            USING ERRCODE = '90238',
+                  HINT = jsonb_build_object('id', id, 'table', entity)::text;
+    END IF;
+    IF v_key_type IS NOT NULL AND to_regclass(format('public.%I', v_owner || '_blobs')) IS NOT NULL THEN
+        EXECUTE format('SELECT r.%I FROM public.%I r WHERE r.%I = $1::%s', field, v_rel, v_key, v_key_type)
+            INTO v_meta USING id;
+        IF NOT public.dd_file_is_empty(v_meta) THEN
+            EXECUTE format('SELECT b.content FROM public.%I b WHERE b.record_id = $1::%s AND b.field_name = $2',
+                           v_owner || '_blobs', v_key_type)
+                INTO v_content USING id, field;
+        END IF;
+    END IF;
+    IF v_content IS NULL THEN
+        RAISE EXCEPTION 'File not found'
+            USING ERRCODE = '42P01',
+                  HINT = jsonb_build_object('code', '90295')::text;
+    END IF;
+
+    PERFORM set_config('response.headers', common.file_headers(v_meta, field, 'private, no-cache'), true);
+    RETURN v_content;
+END;
+$$ LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION public.get_file_content(TEXT, TEXT, TEXT) IS
+'The raw bytes of the file in a record''s file field, as the caller, with Content-Type, Content-Disposition, ETag and Cache-Control: private, no-cache set through response.headers. 90295 (42P01, HTTP 404) for no such record, a record the caller cannot see and no file; 90238 for a malformed id.';
+
+REVOKE EXECUTE ON FUNCTION public.get_file_content(TEXT, TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_file_content(TEXT, TEXT, TEXT) TO semantius_user;
+
+-- The one place that signs. It tests that the calling user may read the file
+-- now: get_record_by_id returns the record of the field's owner, checking the
+-- view rights of every level and an attachable record's target, and the
+-- field is not empty. The URL names the owner and the record's key in its
+-- canonical spelling, and carries the file's sha256 as v, so a replaced file
+-- gets a new URL and a browser does not serve the old one from its cache. The
+-- signature is an HMAC-SHA256 with the active key of the highest key_id over
+-- the JSON array [entity, id, field, v, expires, kid], so no value can be
+-- shifted into another. NULL, the same for every case, when the caller may
+-- not read the file or no key is active. No request role may execute it: its
+-- callers, get_file_url and the generated <f>_url, choose the expiry.
+CREATE OR REPLACE FUNCTION common.file_sign(p_entity TEXT, p_id TEXT, p_field TEXT, p_expires BIGINT)
+RETURNS TEXT AS $$
+DECLARE
+    v_owner  TEXT := public.dd_file_owner(p_entity, p_field);
+    v_record JSONB;
+    v_id     TEXT;
+    v_v      TEXT;
+    v_kid    INTEGER;
+    v_secret TEXT;
+BEGIN
+    IF v_owner IS NULL OR p_expires IS NULL THEN
+        RETURN NULL;
+    END IF;
+    v_record := public.get_record_by_id(v_owner, p_id);
+    IF v_record IS NULL OR public.dd_file_is_empty(v_record -> p_field) THEN
+        RETURN NULL;
+    END IF;
+    v_v := v_record -> p_field ->> 'sha256';
+    v_id := v_record ->> (SELECT e.id_column FROM public.entities e WHERE e.table_name = v_owner);
+    SELECT k.key_id, k.secret_key INTO v_kid, v_secret
+      FROM common.signing_keys k
+     WHERE k.is_active
+     ORDER BY k.key_id DESC
+     LIMIT 1;
+    IF v_v IS NULL OR v_id IS NULL OR v_secret IS NULL THEN
+        RETURN NULL;
+    END IF;
+    RETURN format('/rpc/get_file?entity=%s&id=%s&field=%s&v=%s&expires=%s&kid=%s&sig=%s',
+                  common.percent_encode(v_owner, '[A-Za-z0-9._~-]'),
+                  common.percent_encode(v_id, '[A-Za-z0-9._~-]'),
+                  common.percent_encode(p_field, '[A-Za-z0-9._~-]'),
+                  common.percent_encode(v_v, '[A-Za-z0-9._~-]'),
+                  p_expires, v_kid,
+                  encode(public.hmac(jsonb_build_array(v_owner, v_id, p_field, v_v, p_expires, v_kid)::text,
+                                     v_secret, 'sha256'), 'hex'));
+END;
+$$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.file_sign(TEXT, TEXT, TEXT, BIGINT) IS
+'Signs the download URL /rpc/get_file?entity=&id=&field=&v=&expires=&kid=&sig= of a file the calling user may read now (get_record_by_id), with the active signing key of the highest key_id; NULL otherwise. Executable by no request role.';
+
+REVOKE EXECUTE ON FUNCTION common.file_sign(TEXT, TEXT, TEXT, BIGINT) FROM PUBLIC;
+
+-- A signed URL for one file, valid for expires_in seconds, clamped to 1
+-- second through 24 hours: the right is checked only when the URL is signed,
+-- so a revoked right lasts at most a day.
+CREATE OR REPLACE FUNCTION public.get_file_url(entity TEXT, id TEXT, field TEXT, expires_in INTEGER DEFAULT 3600)
+RETURNS TEXT AS $$
+BEGIN
+    PERFORM rbac.uid();
+    RETURN common.file_sign(entity, id, field,
+        extract(epoch FROM now())::bigint + least(greatest(coalesce(expires_in, 3600), 1), 86400));
+END;
+$$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION public.get_file_url(TEXT, TEXT, TEXT, INTEGER) IS
+'A signed download URL of the file in a record''s file field, for get_file, valid for expires_in seconds (default 3600, clamped to 1 through 86400); NULL when the caller may not read the record, the field holds no file, or no signing key is active.';
+
+REVOKE EXECUTE ON FUNCTION public.get_file_url(TEXT, TEXT, TEXT, INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_file_url(TEXT, TEXT, TEXT, INTEGER) TO semantius_user;
+
+-- The signed download, for a request with no token. The signature and the
+-- expiry, and nothing else, decide: an unknown kid, an expires in the past
+-- and a signature that does not match get one answer, 90110 raised as 42501.
+-- The two signatures are compared through a second HMAC, so the time the
+-- comparison takes reveals nothing about the expected one. Then a valid
+-- signature is the permission: the record's metadata and the bytes are read
+-- without row security, and the current file is served, also for an older v.
+-- A record or file deleted since, and a field or entity renamed since, get
+-- the 404 of 90295. SECURITY DEFINER without rbac.uid(): it is the one
+-- function a request without a token may call, which is its purpose
+-- (0900_test_security.sql names it as the exception).
+CREATE OR REPLACE FUNCTION public.get_file(entity TEXT, id TEXT, field TEXT, v TEXT, expires BIGINT, kid INTEGER, sig TEXT)
+RETURNS "*/*" AS $$
+DECLARE
+    v_secret   TEXT;
+    v_expected TEXT;
+    v_key      TEXT;
+    v_rel      TEXT;
+    v_key_type REGTYPE;
+    v_meta     JSONB;
+    v_content  BYTEA;
+    v_now      BIGINT := extract(epoch FROM now())::bigint;
+BEGIN
+    SELECT k.secret_key INTO v_secret FROM common.signing_keys k WHERE k.key_id = kid;
+    IF v_secret IS NOT NULL THEN
+        v_expected := encode(public.hmac(jsonb_build_array(entity, id, field, v, expires, kid)::text,
+                                         v_secret, 'sha256'), 'hex');
+    END IF;
+    IF v_secret IS NULL OR expires IS NULL OR expires < v_now OR sig IS NULL
+       OR public.hmac(v_expected, v_secret, 'sha256') <> public.hmac(lower(sig), v_secret, 'sha256') THEN
+        RAISE EXCEPTION 'The download URL is expired or invalid'
+            USING ERRCODE = '42501',
+                  HINT = jsonb_build_object('code', '90110')::text;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM public.fields f
+                WHERE f.table_name = entity AND f.field_name = field AND f.format = 'file') THEN
+        SELECT e.id_column, public.dd_relation(e.table_name, e.id_type) INTO v_key, v_rel
+          FROM public.entities e WHERE e.table_name = entity;
+        v_key_type := public.dd_key_type(entity);
+    END IF;
+    IF v_key_type IS NOT NULL AND public.dd_key_cast(id, v_key_type) IS NOT NULL
+       AND to_regclass(format('public.%I', entity || '_blobs')) IS NOT NULL THEN
+        EXECUTE format('SELECT r.%I FROM public.%I r WHERE r.%I = $1::%s', field, v_rel, v_key, v_key_type)
+            INTO v_meta USING id;
+        IF NOT public.dd_file_is_empty(v_meta) THEN
+            EXECUTE format('SELECT b.content FROM public.%I b WHERE b.record_id = $1::%s AND b.field_name = $2',
+                           entity || '_blobs', v_key_type)
+                INTO v_content USING id, field;
+        END IF;
+    END IF;
+    IF v_content IS NULL THEN
+        RAISE EXCEPTION 'File not found'
+            USING ERRCODE = '42P01',
+                  HINT = jsonb_build_object('code', '90295')::text;
+    END IF;
+
+    PERFORM set_config('response.headers',
+        common.file_headers(v_meta, field, format('private, max-age=%s', expires - v_now)), true);
+    RETURN v_content;
+END;
+$$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION public.get_file(TEXT, TEXT, TEXT, TEXT, BIGINT, INTEGER, TEXT) IS
+'The signed download of a file, for a request without a token: checks only the signature and the expiry of a URL from get_file_url or <f>_url (90110, 42501), then returns the raw bytes of the current file with Content-Type, Content-Disposition, ETag and Cache-Control: private, max-age=<seconds until expires> set through response.headers. 90295 (42P01, HTTP 404) for a record or file that is gone.';
+
+REVOKE EXECUTE ON FUNCTION public.get_file(TEXT, TEXT, TEXT, TEXT, BIGINT, INTEGER, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_file(TEXT, TEXT, TEXT, TEXT, BIGINT, INTEGER, TEXT) TO semantius_user, semantius_anonymous;
 $pgsem__core_0470_tasks_files_comments_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0470_tasks_files_comments.sql', '99999999999999.fbbe27dbf02556f2b780142d744c42650bfd2dad258e7e450b2793171f9ec1fc')
+        VALUES ('_core.0470_tasks_files_comments.sql', '99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31241,6 +32326,65 @@ $pgsem__core_0470_tasks_files_comments_sql$;
     ELSE
       v_also := v_also || format(E'\n%s also failed afterwards: %s (SQLSTATE %s)',
                                  '_core.0470_tasks_files_comments.sql', v_msg, v_state);
+    END IF;
+  END;
+  COMMIT;
+
+  -- _core.0480_reference_table_write_once.once.sql
+  PERFORM pg_catalog.set_config('search_path', 'public', true);
+  PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
+  PERFORM pg_catalog.set_config('check_function_bodies', 'on', true);
+  PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
+  BEGIN
+    SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0480_reference_table_write_once.once.sql';
+    v_found := FOUND;
+    IF v_failed_file IS NULL AND NOT v_found THEN
+      v_ran := true;
+      RAISE NOTICE 'pg_semantius: applying _core.0480_reference_table_write_once.once.sql';
+      EXECUTE $pgsem__core_0480_reference_table_write_once_once_sql$-- =====================================================
+-- fields.reference_table: set when the field is created
+-- =====================================================
+-- update_dd_field refuses a change of reference_table (90289): the stored
+-- values of the column are keys of the referenced entity, and re-pointed they
+-- would reference other records. The form asks for it while the field is being
+-- created and shows it readonly afterward, as it does entities.id_refentity:
+-- created_at is set by the database, so a field being created has none.
+--
+-- The fields rows of the bootstrap tables are seeded in 0150_dd_bootstrap.once.sql,
+-- which never runs again on a database that already has it, so the changed rule
+-- and description reach both fresh installs and upgrades from here.
+UPDATE fields
+   SET input_type_rule = '{"if":[{"in":[{"var":"format"},["reference","parent"]]},{"if":[{"var":"created_at"},"readonly","required"]},"hidden"]}'::jsonb,
+       description = 'Entity this field references, by table name. Required for reference and parent fields, empty for all others, and must name an existing entity. Set when the field is created and never changed afterward, except that renaming the entity updates it.'
+ WHERE table_name = 'fields' AND field_name = 'reference_table';
+$pgsem__core_0480_reference_table_write_once_once_sql$;
+      SET CONSTRAINTS ALL IMMEDIATE;
+      INSERT INTO public._versions (name, checksum)
+        VALUES ('_core.0480_reference_table_write_once.once.sql', '99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f')
+        ON CONFLICT (name) DO UPDATE
+        SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
+      v_applied := v_applied + 1;
+    ELSE
+      v_skipped := v_skipped + 1;
+    END IF;
+  EXCEPTION WHEN OTHERS THEN
+    -- Without this the whole embedded migration is reported as CONTEXT.
+    GET STACKED DIAGNOSTICS
+      v_state  = RETURNED_SQLSTATE,
+      v_msg    = MESSAGE_TEXT,
+      v_detail = PG_EXCEPTION_DETAIL,
+      v_hint   = PG_EXCEPTION_HINT,
+      v_ctx    = PG_EXCEPTION_CONTEXT;
+    IF v_failed_file IS NULL THEN
+      v_failed_file := '_core.0480_reference_table_write_once.once.sql';
+      v_fail_state := v_state;
+      v_fail_msg := v_msg;
+      v_fail_detail := coalesce(v_detail, '');
+      v_fail_hint := coalesce(nullif(v_hint, ''), 'at: ' ||
+                     split_part(coalesce(v_ctx, ''), E'\n', 1));
+    ELSE
+      v_also := v_also || format(E'\n%s also failed afterwards: %s (SQLSTATE %s)',
+                                 '_core.0480_reference_table_write_once.once.sql', v_msg, v_state);
     END IF;
   END;
   COMMIT;
@@ -31596,7 +32740,7 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_pending$
 DECLARE
-  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"20261123164322.6531b5c35df651ca6b3c83f3706339621fe5e911f72b2c74aa3f3967b4b87aad","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.620f99cd83e23b8353dc7fe8a70cc27dd79ab2d5801ec949655b8be388518560","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.932a121ca59f290b809922704179f0659095e11e16ed49ef5e9b562c44405f8b","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.856e5548fc301af494356d9e1ccb4b7ffe00c6937e905b9aed793a862210adec","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"20261123164322.b261f1a13174b965c67227e5d9b9071f7461817979e7b7c05dabcbddb816aae2","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"20261123164322.c65e9329aa224d46366b8f36a427133d6d0965192152dabb1957beb6319bd01c","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.4aa70c15ee21b275ed2537fcf1e61beaee282fc9397afa3422d36dbf90194ac7","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"20261125184227.2cae43e947632694cc5feb6e152862fc6570a0cfa6b23f564120c1193289129b","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"20261123164322.fc8b0f0ad8ff28168f9cd2fd5a7fad84f806c9d3cc8ec248e4f0bc7f97a15ff5","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"20261123164322.af408aa8db3a3f1e013b1607c67baf8406923e7e1841bb4f8750d6a45ca67a92","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.5bacd317819931aec81403fb599b05100b135ffe111208822c65f95308c8bb69","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.fec484b7a84506a5449081677d8812ca19746fbb4e8f38d2f196fad083d466f8","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.1f53d63d874cf40bc23a7660adf9bc50cae197cfc6d347240dd5cf84336416cb","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.c60efe3c4d80fd704517199db815edc5770dbdd5b7af97ee632ff470113fed1c","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.e03d5b9971e252f5000c3d5d28e3479df8bb4b9e2443b113bf5bfb298d061a6c","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"20261123164322.c3ee7e86aa901ec42c28213105eb9f9fad017a5f06065a1222a421fd4f08ad79","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"20261123164322.0a48abee0b6bb880709b35e31f758ce02d24bce1a0f2d87134aad00854f71587","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.6a3d80a6dec29252457418d05b137f072ed45011a5b49d30ba64da34a0ad53aa","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"20261123164322.875d86b6c72adfb47721b83ac6b789e5e667920b913c8b0adf55cef0a271c594","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.795ea949c280d6f18d569dc28b3558f1ad08b8f9fd7d4e552b8a078b4197fd0c","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.4938dfbdf0b942ec385de1cad6e818ce0dbadf5adb586dd00a9348c1201c3aa3","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"20261123164322.42ec60697371732e7b05f2e8f4611517b856870562aa3ce5f0256324afd33f79","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"20261123164322.fdff58721e7abf5293d945e0656bb4c57b27e7fc18be05418a46e1a0e630b26b","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.4f6ca721fd37dc88096a9df453b210156db40744bc281789bf8d5bac1a14e42d","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"20261123164322.f3243a3bd7f8105db16688c65455f2bc89d72061e415522486625103544ec1c7","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"20261123164322.8d285a4d2e773b658404b23964ab6cd0fd45d3860034516f10bb5795289f1fdf","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"20261123164322.9206c845e2e8c81678cf530435be5ea514fa6d70aec4addff01a2dd7b127dc11","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"20261123164322.0e70b7c90ae2c8e0dd6004261be8538c21f5ee4d52c0886f1af19908e4a02243","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"20261123164322.a4649a95481f477853d02de064390cd668f839549b268aa72c9fcd49aeaa00ec","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.5b0db64f9ff6889ebf77f2d5b3e7d15eec2a112fbbedcd31d7b40fe3dacd6662","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.b6dd3177b49a9ad2691aa49c2fe3d1c6c129c76403f7ed7cf4beef44dbab3a43","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.1741b7a63ef40dd9862dfcf71eee39c93260b4f179d2457e8e7e92d9164a5578","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.b98dffab23fb3976dce042517266a40dafeb11e3c75e55ede61040213f3f00da","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.fbbe27dbf02556f2b780142d744c42650bfd2dad258e7e450b2793171f9ec1fc","once":false,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"20261123164322.ed8ec64d2d95530670e33417a238e614768e0bae6f837dbd2f10c07fc45359ff","once":false,"final":true}]'::jsonb;
+  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.4ffb4afebcaf47e6bd90b348d7915d0f8b16cd0d44c1c64231d2153fd22c2413","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.620f99cd83e23b8353dc7fe8a70cc27dd79ab2d5801ec949655b8be388518560","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.932a121ca59f290b809922704179f0659095e11e16ed49ef5e9b562c44405f8b","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.856e5548fc301af494356d9e1ccb4b7ffe00c6937e905b9aed793a862210adec","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"20261123164322.b261f1a13174b965c67227e5d9b9071f7461817979e7b7c05dabcbddb816aae2","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"20261123164322.c65e9329aa224d46366b8f36a427133d6d0965192152dabb1957beb6319bd01c","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.4aa70c15ee21b275ed2537fcf1e61beaee282fc9397afa3422d36dbf90194ac7","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"20261125184227.2cae43e947632694cc5feb6e152862fc6570a0cfa6b23f564120c1193289129b","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"20261123164322.fc8b0f0ad8ff28168f9cd2fd5a7fad84f806c9d3cc8ec248e4f0bc7f97a15ff5","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.e1b5ae229f5ace048bb7d72d2466bbedcbfadb6169802b67ff157a8aca25fcaf","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.61e798f2abe07671271777204d8021fbb39fcc5d7017e05b4cd59c4f1dce877d","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.c57063e447f9e7e82d6f1f7652a094b4979601d16a2fda44444df8d093dbcc60","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.ba2d2c5646ad36b52ca792c15e525249145cb959b6bb884ba4bb011a655c2f48","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"20261123164322.c3ee7e86aa901ec42c28213105eb9f9fad017a5f06065a1222a421fd4f08ad79","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.74b40fa426e6227ecda3177632500c0ebf02032a1090f3e1ef45734717fd8878","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"20261123164322.875d86b6c72adfb47721b83ac6b789e5e667920b913c8b0adf55cef0a271c594","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.795ea949c280d6f18d569dc28b3558f1ad08b8f9fd7d4e552b8a078b4197fd0c","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.f95ce1bf8ac561495f7c4703533670b9285b3664335bb7ff89369609a74ef85d","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"20261123164322.fdff58721e7abf5293d945e0656bb4c57b27e7fc18be05418a46e1a0e630b26b","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.4f6ca721fd37dc88096a9df453b210156db40744bc281789bf8d5bac1a14e42d","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"20261123164322.f3243a3bd7f8105db16688c65455f2bc89d72061e415522486625103544ec1c7","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"20261123164322.8d285a4d2e773b658404b23964ab6cd0fd45d3860034516f10bb5795289f1fdf","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"20261123164322.9206c845e2e8c81678cf530435be5ea514fa6d70aec4addff01a2dd7b127dc11","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"20261123164322.0e70b7c90ae2c8e0dd6004261be8538c21f5ee4d52c0886f1af19908e4a02243","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"20261123164322.a4649a95481f477853d02de064390cd668f839549b268aa72c9fcd49aeaa00ec","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.5b0db64f9ff6889ebf77f2d5b3e7d15eec2a112fbbedcd31d7b40fe3dacd6662","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.b6dd3177b49a9ad2691aa49c2fe3d1c6c129c76403f7ed7cf4beef44dbab3a43","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.a18650ce000a798aa9416f540a3dc7086e535b62af334dd5ea8244d6ba4431d6","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.1a70186d6011b73fe08ad1d9665c360858637cc3fabc349b12445c3b7f1f85cc","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"20261123164322.ed8ec64d2d95530670e33417a238e614768e0bae6f837dbd2f10c07fc45359ff","once":false,"final":true}]'::jsonb;
   f       jsonb;
   v_app   text;
   v_ran   boolean := false;
@@ -31660,9 +32804,9 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_status$
 DECLARE
-  v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0430_required_field_description.once.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.9900_owner_hardening.sql'];
-  v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql', '_core.0430_required_field_description.once.sql']::text[];
-  v_sums jsonb := '{"_core.0010_core.sql":"20261123164322.6531b5c35df651ca6b3c83f3706339621fe5e911f72b2c74aa3f3967b4b87aad","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.620f99cd83e23b8353dc7fe8a70cc27dd79ab2d5801ec949655b8be388518560","_core.0046_typeid.once.sql":"99999999999999.932a121ca59f290b809922704179f0659095e11e16ed49ef5e9b562c44405f8b","_core.0050_jsonlogic.sql":"99999999999999.856e5548fc301af494356d9e1ccb4b7ffe00c6937e905b9aed793a862210adec","_core.0060_rbac_schema.once.sql":"20261123164322.b261f1a13174b965c67227e5d9b9071f7461817979e7b7c05dabcbddb816aae2","_core.0070_rbac_schema.sql":"20261123164322.c65e9329aa224d46366b8f36a427133d6d0965192152dabb1957beb6319bd01c","_core.0080_rbac_functions.sql":"99999999999999.4aa70c15ee21b275ed2537fcf1e61beaee282fc9397afa3422d36dbf90194ac7","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"20261125184227.2cae43e947632694cc5feb6e152862fc6570a0cfa6b23f564120c1193289129b","_core.0110_rbac_grants.once.sql":"20261123164322.fc8b0f0ad8ff28168f9cd2fd5a7fad84f806c9d3cc8ec248e4f0bc7f97a15ff5","_core.0120_dd_formats.sql":"20261123164322.af408aa8db3a3f1e013b1607c67baf8406923e7e1841bb4f8750d6a45ca67a92","_core.0130_dd_schema.once.sql":"99999999999999.5bacd317819931aec81403fb599b05100b135ffe111208822c65f95308c8bb69","_core.0140_dd_schema.sql":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","_core.0150_dd_bootstrap.once.sql":"99999999999999.fec484b7a84506a5449081677d8812ca19746fbb4e8f38d2f196fad083d466f8","_core.0160_dd_functions.sql":"99999999999999.1f53d63d874cf40bc23a7660adf9bc50cae197cfc6d347240dd5cf84336416cb","_core.0170_dd_rename.sql":"99999999999999.c60efe3c4d80fd704517199db815edc5770dbdd5b7af97ee632ff470113fed1c","_core.0180_managed_enable.sql":"99999999999999.e03d5b9971e252f5000c3d5d28e3479df8bb4b9e2443b113bf5bfb298d061a6c","_core.0190_audit_log.once.sql":"20261123164322.c3ee7e86aa901ec42c28213105eb9f9fad017a5f06065a1222a421fd4f08ad79","_core.0200_audit_log.sql":"20261123164322.0a48abee0b6bb880709b35e31f758ce02d24bce1a0f2d87134aad00854f71587","_core.0210_computed_validation.sql":"99999999999999.6a3d80a6dec29252457418d05b137f072ed45011a5b49d30ba64da34a0ad53aa","_core.0220_entity_insert_defaults.sql":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","_core.0230_entity_order_column.sql":"20261123164322.875d86b6c72adfb47721b83ac6b789e5e667920b913c8b0adf55cef0a271c594","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.795ea949c280d6f18d569dc28b3558f1ad08b8f9fd7d4e552b8a078b4197fd0c","_core.0250_public_functions.sql":"99999999999999.4938dfbdf0b942ec385de1cad6e818ce0dbadf5adb586dd00a9348c1201c3aa3","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"20261123164322.42ec60697371732e7b05f2e8f4611517b856870562aa3ce5f0256324afd33f79","_core.0280_apikeys.sql":"20261123164322.fdff58721e7abf5293d945e0656bb4c57b27e7fc18be05418a46e1a0e630b26b","_core.0290_ensure_entities.sql":"99999999999999.4f6ca721fd37dc88096a9df453b210156db40744bc281789bf8d5bac1a14e42d","_core.0300_audit_log.jsonc":"20261123164322.f3243a3bd7f8105db16688c65455f2bc89d72061e415522486625103544ec1c7","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"20261123164322.8d285a4d2e773b658404b23964ab6cd0fd45d3860034516f10bb5795289f1fdf","_core.0330_queue_setup.once.sql":"20261123164322.9206c845e2e8c81678cf530435be5ea514fa6d70aec4addff01a2dd7b127dc11","_core.0340_queue.sql":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","_core.0350_raci.jsonc":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","_core.0360_raci_setup.once.sql":"20261123164322.0e70b7c90ae2c8e0dd6004261be8538c21f5ee4d52c0886f1af19908e4a02243","_core.0370_raci.sql":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","_core.0380_webhook_receiver.jsonc":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","_core.0390_webhook_receiver_setup.once.sql":"20261123164322.a4649a95481f477853d02de064390cd668f839549b268aa72c9fcd49aeaa00ec","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.5b0db64f9ff6889ebf77f2d5b3e7d15eec2a112fbbedcd31d7b40fe3dacd6662","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.b6dd3177b49a9ad2691aa49c2fe3d1c6c129c76403f7ed7cf4beef44dbab3a43","_core.0450_attachables.sql":"99999999999999.1741b7a63ef40dd9862dfcf71eee39c93260b4f179d2457e8e7e92d9164a5578","_core.0460_tasks_files_comments.jsonc":"99999999999999.b98dffab23fb3976dce042517266a40dafeb11e3c75e55ede61040213f3f00da","_core.0470_tasks_files_comments.sql":"99999999999999.fbbe27dbf02556f2b780142d744c42650bfd2dad258e7e450b2793171f9ec1fc","_core.9900_owner_hardening.sql":"20261123164322.ed8ec64d2d95530670e33417a238e614768e0bae6f837dbd2f10c07fc45359ff"}'::jsonb;
+  v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0430_required_field_description.once.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.0480_reference_table_write_once.once.sql', '_core.9900_owner_hardening.sql'];
+  v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql', '_core.0430_required_field_description.once.sql', '_core.0480_reference_table_write_once.once.sql']::text[];
+  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.4ffb4afebcaf47e6bd90b348d7915d0f8b16cd0d44c1c64231d2153fd22c2413","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.620f99cd83e23b8353dc7fe8a70cc27dd79ab2d5801ec949655b8be388518560","_core.0046_typeid.once.sql":"99999999999999.932a121ca59f290b809922704179f0659095e11e16ed49ef5e9b562c44405f8b","_core.0050_jsonlogic.sql":"99999999999999.856e5548fc301af494356d9e1ccb4b7ffe00c6937e905b9aed793a862210adec","_core.0060_rbac_schema.once.sql":"20261123164322.b261f1a13174b965c67227e5d9b9071f7461817979e7b7c05dabcbddb816aae2","_core.0070_rbac_schema.sql":"20261123164322.c65e9329aa224d46366b8f36a427133d6d0965192152dabb1957beb6319bd01c","_core.0080_rbac_functions.sql":"99999999999999.4aa70c15ee21b275ed2537fcf1e61beaee282fc9397afa3422d36dbf90194ac7","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"20261125184227.2cae43e947632694cc5feb6e152862fc6570a0cfa6b23f564120c1193289129b","_core.0110_rbac_grants.once.sql":"20261123164322.fc8b0f0ad8ff28168f9cd2fd5a7fad84f806c9d3cc8ec248e4f0bc7f97a15ff5","_core.0120_dd_formats.sql":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","_core.0130_dd_schema.once.sql":"99999999999999.e1b5ae229f5ace048bb7d72d2466bbedcbfadb6169802b67ff157a8aca25fcaf","_core.0140_dd_schema.sql":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","_core.0150_dd_bootstrap.once.sql":"99999999999999.61e798f2abe07671271777204d8021fbb39fcc5d7017e05b4cd59c4f1dce877d","_core.0160_dd_functions.sql":"99999999999999.c57063e447f9e7e82d6f1f7652a094b4979601d16a2fda44444df8d093dbcc60","_core.0170_dd_rename.sql":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","_core.0180_managed_enable.sql":"99999999999999.ba2d2c5646ad36b52ca792c15e525249145cb959b6bb884ba4bb011a655c2f48","_core.0190_audit_log.once.sql":"20261123164322.c3ee7e86aa901ec42c28213105eb9f9fad017a5f06065a1222a421fd4f08ad79","_core.0200_audit_log.sql":"99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43","_core.0210_computed_validation.sql":"99999999999999.74b40fa426e6227ecda3177632500c0ebf02032a1090f3e1ef45734717fd8878","_core.0220_entity_insert_defaults.sql":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","_core.0230_entity_order_column.sql":"20261123164322.875d86b6c72adfb47721b83ac6b789e5e667920b913c8b0adf55cef0a271c594","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.795ea949c280d6f18d569dc28b3558f1ad08b8f9fd7d4e552b8a078b4197fd0c","_core.0250_public_functions.sql":"99999999999999.f95ce1bf8ac561495f7c4703533670b9285b3664335bb7ff89369609a74ef85d","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"20261123164322.fdff58721e7abf5293d945e0656bb4c57b27e7fc18be05418a46e1a0e630b26b","_core.0290_ensure_entities.sql":"99999999999999.4f6ca721fd37dc88096a9df453b210156db40744bc281789bf8d5bac1a14e42d","_core.0300_audit_log.jsonc":"20261123164322.f3243a3bd7f8105db16688c65455f2bc89d72061e415522486625103544ec1c7","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"20261123164322.8d285a4d2e773b658404b23964ab6cd0fd45d3860034516f10bb5795289f1fdf","_core.0330_queue_setup.once.sql":"20261123164322.9206c845e2e8c81678cf530435be5ea514fa6d70aec4addff01a2dd7b127dc11","_core.0340_queue.sql":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","_core.0350_raci.jsonc":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","_core.0360_raci_setup.once.sql":"20261123164322.0e70b7c90ae2c8e0dd6004261be8538c21f5ee4d52c0886f1af19908e4a02243","_core.0370_raci.sql":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","_core.0380_webhook_receiver.jsonc":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","_core.0390_webhook_receiver_setup.once.sql":"20261123164322.a4649a95481f477853d02de064390cd668f839549b268aa72c9fcd49aeaa00ec","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.5b0db64f9ff6889ebf77f2d5b3e7d15eec2a112fbbedcd31d7b40fe3dacd6662","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.b6dd3177b49a9ad2691aa49c2fe3d1c6c129c76403f7ed7cf4beef44dbab3a43","_core.0450_attachables.sql":"99999999999999.a18650ce000a798aa9416f540a3dc7086e535b62af334dd5ea8244d6ba4431d6","_core.0460_tasks_files_comments.jsonc":"99999999999999.1a70186d6011b73fe08ad1d9665c360858637cc3fabc349b12445c3b7f1f85cc","_core.0470_tasks_files_comments.sql":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","_core.0480_reference_table_write_once.once.sql":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","_core.9900_owner_hardening.sql":"20261123164322.ed8ec64d2d95530670e33417a238e614768e0bae6f837dbd2f10c07fc45359ff"}'::jsonb;
 BEGIN
   extversion := semantius.version();
   db_version := NULL;

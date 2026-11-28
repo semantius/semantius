@@ -1,6 +1,7 @@
 -- Sweep every function the data dictionary generated for the entities this
--- deployment actually ships: _label, the <fk>_label companions, and the
--- single-argument select_rule overloads.
+-- deployment actually ships: _label, the <fk>_label companions, the <f>_url
+-- download URLs of file fields, and the single-argument select_rule
+-- overloads.
 --
 -- Why this exists next to 0670_test_composed_labels.sql, which already tests
 -- labels thoroughly: 0670 builds its own entity shapes and ends in ROLLBACK,
@@ -55,6 +56,7 @@ SELECT p.oid          AS fn_oid,
        c.relname      AS row_type,
        CASE WHEN p.proname LIKE 'select\_rule\_%' THEN 'select_rule'
             WHEN p.proname = '_label'             THEN 'label'
+            WHEN p.proname LIKE '%\_url'          THEN 'file_url'
             ELSE                                       'fk_label'
        END            AS kind
 FROM pg_catalog.pg_proc p
@@ -63,6 +65,7 @@ JOIN pg_catalog.pg_class c     ON c.reltype = p.proargtypes[0]
 WHERE n.nspname = 'public'
   AND p.pronargs = 1
   AND (   (p.proname LIKE '%\_label'        AND p.proargnames = ARRAY['rec'])
+       OR (p.proname LIKE '%\_url'          AND p.proargnames = ARRAY['rec'])
        OR (p.proname LIKE 'select\_rule\_%' AND p.proargnames = ARRAY['p_row']));
 
 CREATE TEMP TABLE _sweep_errors (fn text, detail text) ON COMMIT DROP;

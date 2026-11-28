@@ -224,6 +224,7 @@ export function baseBuilder(
     case "boolean":
       return { fn: "boolean", args: name };
     case "json":
+    case "file":
     case "jsonlogic":
     case "object":
     case "array":
@@ -277,6 +278,7 @@ export function defaultModifier(field: FieldRecord): string {
     case "time":
     case "date-time":
     case "json":
+    case "file":
     case "jsonlogic":
     case "object":
     case "array":

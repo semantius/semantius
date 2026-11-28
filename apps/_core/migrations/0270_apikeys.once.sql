@@ -38,3 +38,39 @@ CREATE POLICY apikeys_deny_all ON _apikeys
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON _apikeys TO semantius_user;
 GRANT USAGE, SELECT ON SEQUENCE _apikeys_id_seq TO semantius_user;
+
+-- =====================================================
+-- SIGNING KEYS OF FILE DOWNLOAD URLS
+-- =====================================================
+-- The secrets that sign the download URLs of files (common.file_sign) and
+-- check them (get_file, both in 0470_tasks_files_comments.sql), as an S3
+-- presigned URL is signed with an access key. Protected like common._cache
+-- (0040_cache.sql): in common, which PostgREST does not expose, row security
+-- on without policies, no grants, so only those two SECURITY DEFINER functions
+-- read it. A normal, logged table: an UNLOGGED one, as _cache is, would lose
+-- every key on a crash, and with it every URL signed.
+--
+-- Signing uses the active key with the highest key_id; with no active key
+-- nothing is signed. Checking accepts every key in the table, an inactive one
+-- too, so URLs signed before a rotation keep working until they expire.
+-- Rotation is by the owner over SQL: insert the next key_id, set the old key
+-- inactive, and delete it once the longest URL it signed has expired (24
+-- hours, the cap of get_file_url). Deleting a key revokes every URL it signed.
+-- A new row gets a random secret, never an empty one.
+CREATE TABLE common.signing_keys (
+    key_id     INTEGER PRIMARY KEY,
+    secret_key TEXT NOT NULL DEFAULT encode(public.gen_random_bytes(32), 'hex'),
+    is_active  BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE common.signing_keys ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON common.signing_keys FROM PUBLIC;
+
+INSERT INTO common.signing_keys (key_id) VALUES (1);
+
+COMMENT ON TABLE common.signing_keys IS 'Secrets that sign file download URLs. RLS enabled without policies and no grants: only common.file_sign and get_file read it.';
+COMMENT ON COLUMN common.signing_keys.key_id IS 'The kid a URL names; signing uses the active key with the highest key_id';
+COMMENT ON COLUMN common.signing_keys.secret_key IS 'The HMAC-SHA256 secret, random by default';
+COMMENT ON COLUMN common.signing_keys.is_active IS 'Whether new URLs are signed with this key; an inactive key still checks the URLs it signed';
+COMMENT ON COLUMN common.signing_keys.created_at IS 'When the key was added';

@@ -66,7 +66,7 @@
 #   * pgmq.meta and every sequence's position.
 # Ignored: the audit log tables and their sequences (the DDL history of two
 # different installs differs by design), _versions (file names), _apikeys
-# (random keys), and two rows of _settings: db_version (an install timestamp)
+# and common.signing_keys (random keys), and two rows of _settings: db_version (an install timestamp)
 # and row_move_secret (random per install).
 #
 # Environment: APPS (default _core,nwind), CONTAINER (default postgres18-cli,
@@ -310,6 +310,7 @@ SELECT format('SELECT %L || E''\\t'' || (to_jsonb(t) - %L::text[])::text FROM %I
  WHERE c.relkind IN ('r', 'p')
    AND n.nspname IN ('public', 'common', 'rbac')
    AND c.relname NOT IN ('_versions', '_apikeys', 'audit_record_logs', 'audit_ddl_logs')
+   AND NOT (n.nspname = 'common' AND c.relname = 'signing_keys')
  ORDER BY n.nspname, c.relname"
 
 snapshot() { # snapshot <db> <dir>

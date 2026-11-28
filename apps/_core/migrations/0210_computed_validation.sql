@@ -286,6 +286,7 @@ DECLARE
     v_old_select JSONB;
     v_old_valid  JSONB := '[]'::jsonb;
     v_old_comp   JSONB := '[]'::jsonb;
+    v_file_owner TEXT;
 BEGIN
     IF TG_OP = 'UPDATE' THEN
         v_old_select := OLD.select_rule;
@@ -325,6 +326,26 @@ BEGIN
             IF v_new THEN
                 PERFORM dd_check_rule_entry_types(NEW.table_name, 'computed_fields', v_idx, v_item);
             END IF;
+            -- A rule's result would replace what e_file_blobs stores in a file
+            -- field (0160_dd_functions.sql): no computed file field, of this
+            -- entity or of a level above it, which a subtype's rule can write.
+            -- zz_computed_field_added refuses the other order.
+            IF v_new AND jsonb_typeof(v_item) = 'object' THEN
+                SELECT f.table_name INTO v_file_owner
+                  FROM fields f
+                 WHERE f.format = 'file'
+                   AND f.field_name = split_part(v_item ->> 'name', '.', 1)
+                   AND f.table_name IN (SELECT CASE WHEN TG_OP = 'UPDATE' THEN OLD.table_name ELSE NEW.table_name END
+                                        UNION ALL
+                                        SELECT a.table_name FROM dd_ancestors(coalesce(NEW.id_refentity, '')) a)
+                 LIMIT 1;
+                IF v_file_owner IS NOT NULL THEN
+                    RAISE EXCEPTION '${rule} on ${table} computes the file field ${field_name}, whose value is the file''s metadata'
+                        USING ERRCODE = '90293',
+                              HINT = jsonb_build_object('rule', v_place, 'table', NEW.table_name,
+                                                        'field_name', split_part(v_item ->> 'name', '.', 1))::text;
+                END IF;
+            END IF;
             IF jsonb_typeof(v_item) = 'object' AND v_item ? 'jsonlogic' THEN
                 PERFORM dd_check_rule(NEW.table_name, v_place, v_item -> 'jsonlogic', FALSE);
                 IF v_new THEN
@@ -339,7 +360,7 @@ END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION check_entity_rules() IS
-'BEFORE INSERT OR UPDATE trigger on entities. On every write it refuses a rule that names an unknown operator (90909) and a select_rule or validation rule that is not one JsonLogic operation (90919). On a rule that is new or changed it also refuses a name or message that is not text (90900, 90903) and the mistakes of dd_check_rule_detail (90921 to 90924).';
+'BEFORE INSERT OR UPDATE trigger on entities. On every write it refuses a rule that names an unknown operator (90909) and a select_rule or validation rule that is not one JsonLogic operation (90919). On a rule that is new or changed it also refuses a name or message that is not text (90900, 90903), a computed field that names a file field of the entity or of a level above it (90293) and the mistakes of dd_check_rule_detail (90921 to 90924).';
 
 -- The check runs as whoever saves the entity, so the request role needs the
 -- helpers; the trigger function itself is called by the trigger alone.
@@ -831,13 +852,16 @@ $TRIG$, v_rules_name,
     --           a_rollup_guard         the rollup columns, so the rules see them
     --           a_typeid_assign        a typeid key, so the rules see it
     --           a_typenumber_assign    a typenumber key, so the rules see it
-    --           b_file_size            the size of a file's contents
-    --                                  (0470_tasks_files_comments.sql), so the
-    --                                  rules see it
     --           compute_validate_trigger
     --           d_attach_check         the target of an attachable record or a
     --                                  link row (0450_attachables.sql), after
     --                                  the rules, so one a rule wrote is checked
+    --           e_file_blobs           the bytes of the file fields go to
+    --                                  <t>_blobs (0160_dd_functions.sql), under
+    --                                  the key the rules leave
+    --           f_file_size            the size of a file of files
+    --                                  (0470_tasks_files_comments.sql), from the
+    --                                  metadata e_file_blobs wrote
     --           zz_key_check_insert    the prefix of a key a rule wrote
     --   UPDATE  a_is_a_dispatch        on an is_a root: a subtype record goes
     --                                  to its write routine, whose own rules
@@ -845,9 +869,11 @@ $TRIG$, v_rules_name,
     --           a_raci_gate_on_<table> a held state, so the rules judge the
     --                                  state that will be stored
     --           a_rollup_guard         as on INSERT
-    --           b_file_size            as on INSERT
     --           compute_validate_trigger
     --           d_attach_check         a target keeps its stored value
+    --           e_file_blobs           as on INSERT, before updated_at
+    --                                  compares the stored row
+    --           f_file_size            as on INSERT
     --           pk_immutable           UPDATE OF <key>: only a key the
     --                                  statement names
     --           raci_gate_on_<table>   a state a rule moved
@@ -1238,7 +1264,31 @@ REVOKE EXECUTE ON FUNCTION computed_backfill(TEXT) FROM PUBLIC;
 -- runs computed_backfill from manage_record_logic_trigger once the rules are built.
 CREATE OR REPLACE FUNCTION zz_computed_field_added()
 RETURNS TRIGGER AS $$
+DECLARE
+    v_rule_entity TEXT;
 BEGIN
+    -- A file field that a computed rule of its entity, or of an entity below
+    -- it, already names: the rule's result would replace what e_file_blobs
+    -- stores (90293). check_entity_rules refuses the other order.
+    IF NEW.format = 'file' THEN
+        SELECT m.table_name INTO v_rule_entity
+          FROM (SELECT NEW.table_name AS table_name, 0 AS depth
+                UNION ALL
+                SELECT d.table_name, d.depth FROM dd_descendants(NEW.table_name) d) m
+          JOIN entities e ON e.table_name = m.table_name
+         CROSS JOIN LATERAL jsonb_array_elements(
+                   CASE WHEN jsonb_typeof(e.computed_fields) = 'array' THEN e.computed_fields ELSE '[]'::jsonb END) AS c(item)
+         WHERE split_part(c.item ->> 'name', '.', 1) = NEW.field_name
+         ORDER BY m.depth, m.table_name
+         LIMIT 1;
+        IF v_rule_entity IS NOT NULL THEN
+            RAISE EXCEPTION 'File field ${field_name} on ${table} cannot be created while a computed field of ${rule_table} names it'
+                USING ERRCODE = '90293',
+                      HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                                'rule_table', v_rule_entity)::text;
+        END IF;
+    END IF;
+
     IF NEW.ctype = 'computed' THEN
         PERFORM computed_backfill(NEW.table_name);
     END IF;
@@ -1247,7 +1297,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION zz_computed_field_added() IS
-'AFTER INSERT trigger function on fields: applies the rule to existing records when a field arrives that a computed rule already names.';
+'AFTER INSERT trigger function on fields: refuses a file field that a computed rule of its entity or of an entity below it names (90293), and applies the rule to existing records when a field arrives that a computed rule already names.';
 
 REVOKE EXECUTE ON FUNCTION zz_computed_field_added() FROM PUBLIC;
 

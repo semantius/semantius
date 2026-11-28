@@ -41,8 +41,8 @@ $$ SELECT 'atx_order:' || id FROM atx_order WHERE label = p_label $$;
 -- =====================================================
 SELECT is(
     (SELECT format || ' ' || ctype || ' ' || input_type FROM fields WHERE table_name = 'atx_note' AND field_name = 'attached_to'),
-    'text attached_to required',
-    'single: the dictionary gives the entity the required text field attached_to, ctype attached_to');
+    'reference-polymorph attached_to required',
+    'single: the dictionary gives the entity the required reference-polymorph field attached_to, ctype attached_to');
 
 SELECT ok(pg_get_indexdef('public.idx_atx_note_attached_to'::regclass) LIKE '%(attached_to text_pattern_ops)%',
     'attached_to is indexed with text_pattern_ops, for lookups by the prefix of one table''s references');
@@ -58,7 +58,7 @@ SELECT ok(EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_doc' AND field_na
 SELECT is(
     (SELECT string_agg(field_name || ' ' || format || ' ' || reference_table || ' ' || reference_delete_mode || ' ' || ctype, ', ' ORDER BY field_order)
        FROM fields WHERE table_name = 'atx_doc_links' AND field_name IN ('atx_doc_id', 'attached_to')),
-    'atx_doc_id parent atx_doc cascade , attached_to text   attached_to',
+    'atx_doc_id parent atx_doc cascade , attached_to reference-polymorph   attached_to',
     'the link entity holds the attachable record (a parent, cascading) and a target');
 
 SELECT ok(pg_get_indexdef('public.atx_doc_links_attached_to_unique'::regclass) LIKE 'CREATE UNIQUE INDEX%(attached_to text_pattern_ops, atx_doc_id)%'

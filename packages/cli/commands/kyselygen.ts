@@ -235,6 +235,7 @@ export function columnType(
       base = "boolean";
       break;
     case "json":
+    case "file":
     case "jsonlogic":
     case "object":
     case "array":

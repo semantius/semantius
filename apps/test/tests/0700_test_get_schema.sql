@@ -11,7 +11,7 @@
 --   7. A reference to an entity the caller may not see
 BEGIN;
 
-SELECT plan(196);
+SELECT plan(198);
 
 -- =====================================================
 -- PART 1: get_schema()
@@ -1306,6 +1306,29 @@ SELECT is(
     (SELECT public.get_schema('customers')::jsonb->'table'->>'cube_mode'),
     'auto',
     'get_schema(customers) table object cube_mode should default to "auto"'
+);
+
+-- =====================================================
+-- TEST: the download URL of a file field
+-- =====================================================
+-- A file field has the computed column <f>_url (rebuild_entity_label_functions),
+-- reported like _label and <fk>_label: a read-only property right after its
+-- field, of ctype file_url, absent from the fields catalog.
+SELECT is(
+    (SELECT (public.get_schema('files')::jsonb -> 'properties' -> 'content_url')
+              - 'title' - 'description' - 'field_order'),
+    '{"type": "string", "format": "uri-reference", "inputMode": "readonly", "width": "default",
+      "ctype": "file_url", "is_core": false, "searchable": false, "writable": false, "selectable": true,
+      "source": {"field": "content"}}'::jsonb,
+    'get_schema(files) reports content_url, the signed download URL of the file field content'
+);
+
+SELECT is(
+    (SELECT k FROM json_object_keys(public.get_schema('files')::json -> 'properties') WITH ORDINALITY AS t(k, n)
+      WHERE n = (SELECT n + 1 FROM json_object_keys(public.get_schema('files')::json -> 'properties') WITH ORDINALITY AS u(k, n)
+                  WHERE k = 'content')),
+    'content_url',
+    'and places it right after its field'
 );
 
 -- =====================================================
