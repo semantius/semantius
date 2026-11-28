@@ -450,7 +450,7 @@ CREATE VIEW public.fd_report AS SELECT id FROM public.fd_part;
 SELECT is((SELECT p_table FROM dd_install_missing_checks('fd_fal')), 'fd_fam',
     'the installer takes the next table after the given name');
 SELECT is((SELECT p_skipped -> 0 ->> 'reason' FROM dd_install_missing_checks('fd_fal')),
-    'This change drops ${views}, and with them ${dependents}, which the dictionary did not create',
+    'This change drops ${views}, and with them ${dependents}, which the data dictionary did not create',
     'a table whose family cannot be rebuilt is skipped and reported');
 SELECT is(
     (SELECT column_default FROM information_schema.columns WHERE table_name = 'fd_fam' AND column_name = 'st'),

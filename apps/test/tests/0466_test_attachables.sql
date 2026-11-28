@@ -1,4 +1,4 @@
--- Attachable entities (0450_attachables.sql): what the dictionary keeps for
+-- Attachable entities (0450_attachables.sql): what the data dictionary keeps for
 -- them, what it refuses, and what deletes, truncates and drops of a target do.
 --   PART 1  the attached_to field, the link entity, get_schema
 --   PART 2  what cannot be attachable, or a target, and the protected link entity
@@ -10,7 +10,7 @@
 -- Fixture entities use the 'atx' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(70);
+SELECT plan(98);
 
 SELECT authenticate_as('user3');
 
@@ -37,12 +37,12 @@ CREATE FUNCTION pg_temp.oref(p_label text) RETURNS text LANGUAGE sql AS
 $$ SELECT 'atx_order:' || id FROM atx_order WHERE label = p_label $$;
 
 -- =====================================================
--- PART 1: what the dictionary keeps
+-- PART 1: what the data dictionary keeps
 -- =====================================================
 SELECT is(
     (SELECT format || ' ' || ctype || ' ' || input_type FROM fields WHERE table_name = 'atx_note' AND field_name = 'attached_to'),
     'reference-polymorph attached_to required',
-    'single: the dictionary gives the entity the required reference-polymorph field attached_to, ctype attached_to');
+    'single: the data dictionary gives the entity the required reference-polymorph field attached_to, ctype attached_to');
 
 SELECT ok(pg_get_indexdef('public.idx_atx_note_attached_to'::regclass) LIKE '%(attached_to text_pattern_ops)%',
     'attached_to is indexed with text_pattern_ops, for lookups by the prefix of one table''s references');
@@ -201,13 +201,205 @@ SELECT throws_ok(
     $$INSERT INTO entity_attachables (target, attachable) VALUES ('atx_case', 'atx_order')$$,
     '91009', NULL, 'an entity without an attach mode cannot be switched on');
 
+-- The protected link entity. Its row in entities and its fields rows are the
+-- data dictionary's only where something depends on them, and the
+-- administrator's everywhere else; protect_link_entity (0450_attachables.sql)
+-- gives the reason for each locked column. The form shows exactly the locked
+-- columns readonly. atx_pin_links is changed here and nowhere else.
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
+                      attach_mode, attach_permission)
+VALUES ('atx_pin', 'Pin', 'Pins', 1, 'public:read', 'admin', 'multiple', 'view');
+
+-- What a form sends on save: the whole row, with nothing changed.
+SELECT lives_ok(
+    $$UPDATE entities
+         SET table_name = 'atx_pin_links', singular = 'atx_pin_link', plural = 'atx_pin_links',
+             singular_label = 'Pin Link', plural_label = 'Pin Links',
+             description = 'Further target records of Pins', icon_name = 'link', name_sort = '900',
+             module_id = 1, view_permission = 'public:read', edit_permission = 'admin',
+             id_column = 'id', id_type = 'auto_increment', type_prefix = '', type_digits = 0,
+             label_column = 'label', label_parent = '', order_column = '', managed = TRUE,
+             edit_mode = 'auto', cube_mode = 'auto', audit_log = FALSE, entity_type = 'junction',
+             computed_fields = '[]', validation_rules = '[]', select_rule = '{}',
+             catalog_entity_code = '', catalog_owner_module = '', catalog_entity_aliases = '[]',
+             attach_mode = 'none', attach_permission = '', attach_on_target_delete = '', link_of = 'atx_pin'
+       WHERE table_name = 'atx_pin_links'$$,
+    'a save of a link entity''s row that changes nothing passes');
+
+SELECT lives_ok(
+    $$UPDATE fields SET field_name = field_name, format = format, input_type = input_type, title = title
+       WHERE table_name = 'atx_pin_links'$$,
+    'and so does a save of its fields rows');
+
+-- The locked columns of its row.
 SELECT throws_ok(
-    $$UPDATE entities SET description = 'mine now' WHERE table_name = 'atx_doc_links'$$,
-    '91007', NULL, 'the link entity''s row is the dictionary''s');
+    $$UPDATE entities SET table_name = 'atx_pin_lnk' WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'a link entity keeps its name');
 
 SELECT throws_ok(
-    $$INSERT INTO fields (table_name, field_name, title, format) VALUES ('atx_doc_links', 'extra', 'Extra', 'text')$$,
-    '91007', NULL, 'and so are its fields');
+    $$UPDATE entities SET module_id = (SELECT id FROM modules WHERE module_slug = 'nwind')
+       WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'its module');
+
+SELECT throws_ok(
+    $$UPDATE entities SET view_permission = 'admin' WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'its view permission');
+
+SELECT throws_ok(
+    $$UPDATE entities SET edit_permission = 'public:read' WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'its edit permission');
+
+SELECT throws_ok(
+    $$UPDATE entities SET managed = FALSE WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'stays managed');
+
+SELECT throws_ok(
+    $$UPDATE entities SET entity_type = 'catalog' WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'stays a junction');
+
+SELECT throws_ok(
+    $$UPDATE entities SET attach_mode = 'multiple', attach_permission = 'view' WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'is not attachable itself');
+
+SELECT throws_ok(
+    $$UPDATE entities SET link_of = NULL WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'and stays the link entity of its attachable entity');
+
+SELECT throws_ok(
+    $$UPDATE entities SET link_of = 'atx_pin' WHERE table_name = 'atx_order'$$,
+    '91007', NULL, 'no other entity becomes a link entity');
+
+SELECT throws_ok(
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, link_of)
+      VALUES ('atx_fake', 'Fake', 'Fakes', 1, 'atx_pin')$$,
+    '91007', NULL, 'none is created by hand');
+
+SELECT throws_ok(
+    $$DELETE FROM entities WHERE table_name = 'atx_pin_links'$$,
+    '91007', NULL, 'and none is deleted by hand');
+
+-- Its other columns.
+SELECT lives_ok(
+    $$UPDATE entities
+         SET singular = 'atx_pin_ref', singular_label = 'Pin Reference', plural_label = 'Pin References',
+             description = 'Records a pin is shown on', icon_name = 'paperclip', name_sort = '950',
+             edit_mode = 'modal', cube_mode = 'disabled', label_column_label = 'Note',
+             catalog_entity_code = 'pin_reference', catalog_owner_module = 'pins'
+       WHERE table_name = 'atx_pin_links'$$,
+    'its labels, description, icon and the other columns nothing depends on are the administrator''s');
+
+SELECT is(
+    (SELECT concat_ws(' | ', singular, singular_label, plural_label, description, icon_name, name_sort,
+                      edit_mode, cube_mode, label_column_label, catalog_entity_code, catalog_owner_module)
+       FROM entities WHERE table_name = 'atx_pin_links')
+    || ' | ' || (SELECT title FROM fields WHERE table_name = 'atx_pin_links' AND field_name = 'label'),
+    'atx_pin_ref | Pin Reference | Pin References | Records a pin is shown on | paperclip | 950 | modal | disabled | Note | pin_reference | pins | Note',
+    'and are stored, the label column''s title on the label field as well');
+
+SELECT lives_ok(
+    $$UPDATE entities
+         SET audit_log = TRUE, order_column = 'position',
+             validation_rules = '[{"code": "99466", "message": "a pin link names a target",
+                                   "jsonlogic": {"!!": [{"var": "attached_to"}]}}]',
+             select_rule = '{"!!": [{"var": "attached_to"}]}'
+       WHERE table_name = 'atx_pin_links'$$,
+    'so are its audit log, its row order and its rules');
+
+SELECT is(
+    (SELECT concat_ws(' | ', audit_log, order_column, validation_rules -> 0 ->> 'code', select_rule::text)
+       FROM entities WHERE table_name = 'atx_pin_links'),
+    't | position | 99466 | {"!!": [{"var": "attached_to"}]}',
+    'and they are stored');
+
+-- Its fields: the locked changes.
+SELECT throws_ok(
+    $$DELETE FROM fields WHERE table_name = 'atx_pin_links' AND field_name = 'atx_pin_id'$$,
+    '91007', NULL, 'the link field of a link entity is not deleted');
+
+SELECT throws_ok(
+    $$UPDATE fields SET field_name = 'pin_id' WHERE table_name = 'atx_pin_links' AND field_name = 'atx_pin_id'$$,
+    '91007', NULL, 'nor renamed');
+
+SELECT throws_ok(
+    $$UPDATE fields SET format = 'reference' WHERE table_name = 'atx_pin_links' AND field_name = 'atx_pin_id'$$,
+    '91007', NULL, 'nor given another format');
+
+SELECT throws_ok(
+    $$UPDATE fields SET input_type = 'default' WHERE table_name = 'atx_pin_links' AND field_name = 'attached_to'$$,
+    '91007', NULL, 'and the target stays required');
+
+-- Its fields: everything else.
+SELECT lives_ok(
+    $$UPDATE fields
+         SET title = 'Pin', description = 'The pin shown', width = 'w', field_order = 35,
+             reference_delete_mode = 'restrict', unique_value = TRUE
+       WHERE table_name = 'atx_pin_links' AND field_name = 'atx_pin_id'$$,
+    'the link field''s title, description, layout, delete mode and uniqueness are the administrator''s');
+
+SELECT lives_ok(
+    $$UPDATE fields SET title = 'Shown on', description = 'Where the pin is shown'
+       WHERE table_name = 'atx_pin_links' AND field_name = 'attached_to'$$,
+    'so are the target''s title and description');
+
+SELECT lives_ok(
+    $$INSERT INTO fields (table_name, field_name, title, format) VALUES ('atx_pin_links', 'note', 'Note', 'text')$$,
+    'a link entity takes fields of its own');
+
+SELECT lives_ok(
+    $$DELETE FROM fields WHERE table_name = 'atx_pin_links' AND field_name = 'note'$$,
+    'and gives them up again');
+
+SELECT is(
+    (SELECT string_agg(concat_ws(' ', field_name, title, reference_delete_mode, unique_value), ', '
+                       ORDER BY field_name COLLATE "C")
+       FROM fields WHERE table_name = 'atx_pin_links' AND field_name IN ('atx_pin_id', 'attached_to', 'note')),
+    'attached_to Shown on  f, atx_pin_id Pin restrict t',
+    'and the changes are stored');
+
+-- The form: the input type a field gets on a record, its input_type_rule
+-- evaluated against the record as the client does, its input_type without one.
+CREATE FUNCTION pg_temp.form_input_type(p_entity text, p_field text, p_record jsonb) RETURNS text LANGUAGE sql AS
+$$ SELECT CASE WHEN f.input_type_rule = '{}'::jsonb THEN f.input_type
+               ELSE evaluate_json_logic(f.input_type_rule, p_record) #>> '{}' END
+     FROM fields f WHERE f.table_name = p_entity AND f.field_name = p_field $$;
+
+SELECT is(
+    (SELECT string_agg(c || ' ' || pg_temp.form_input_type('entities', c, (SELECT to_jsonb(e) FROM entities e
+                                                                             WHERE e.table_name = 'atx_pin_links')),
+                       ', ' ORDER BY c COLLATE "C")
+       FROM unnest(ARRAY['attach_mode', 'edit_permission', 'entity_type', 'link_of', 'managed', 'module_id', 'table_name',
+                         'view_permission']) AS c),
+    'attach_mode readonly, edit_permission readonly, entity_type readonly, link_of readonly, managed readonly, module_id readonly, table_name readonly, view_permission readonly',
+    'the form shows the locked columns of a link entity readonly');
+
+SELECT is(
+    (SELECT string_agg(c || ' ' || pg_temp.form_input_type('entities', c, (SELECT to_jsonb(e) FROM entities e
+                                                                             WHERE e.table_name = 'atx_order')),
+                       ', ' ORDER BY c COLLATE "C")
+       FROM unnest(ARRAY['attach_mode', 'edit_permission', 'entity_type', 'link_of', 'managed', 'module_id', 'table_name',
+                         'view_permission']) AS c),
+    'attach_mode required, edit_permission default, entity_type required, link_of readonly, managed default, module_id required, table_name required, view_permission default',
+    'and those of every other entity as before');
+
+SELECT is(
+    (SELECT string_agg(c, ', ' ORDER BY c COLLATE "C")
+       FROM unnest(ARRAY['singular', 'singular_label', 'plural_label', 'description', 'icon_name', 'name_sort',
+                         'edit_mode', 'cube_mode', 'id_column', 'label_column', 'label_column_label',
+                         'order_column', 'audit_log', 'computed_fields', 'validation_rules', 'select_rule',
+                         'catalog_entity_code', 'catalog_owner_module', 'catalog_entity_aliases']) AS c
+      WHERE pg_temp.form_input_type('entities', c, (SELECT to_jsonb(e) FROM entities e
+                                                     WHERE e.table_name = 'atx_pin_links'))
+            IN ('readonly', 'disabled', 'hidden')),
+    NULL,
+    'and leaves its other columns editable');
+
+SELECT is(
+    (SELECT string_agg(r.field_name || '.' || c || ' ' || pg_temp.form_input_type('fields', c, to_jsonb(r)), ', '
+                       ORDER BY r.field_name COLLATE "C", c COLLATE "C")
+       FROM fields r CROSS JOIN unnest(ARRAY['field_name', 'format', 'input_type']) AS c
+      WHERE r.table_name = 'atx_pin_links' AND r.field_name IN ('atx_pin_id', 'attached_to', 'label')),
+    'attached_to.field_name required, attached_to.format required, attached_to.input_type readonly, atx_pin_id.field_name readonly, atx_pin_id.format readonly, atx_pin_id.input_type required, label.field_name required, label.format required, label.input_type required',
+    'the fields form shows the link field''s name and format and the target''s input type readonly, and nothing else');
 
 -- =====================================================
 -- PART 3: changing the attach mode

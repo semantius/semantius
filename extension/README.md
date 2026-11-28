@@ -200,8 +200,8 @@ roles your deployment logs in as, never to `semantius_owner`, which
 
 | Role | Purpose |
 |---|---|
-| `semantius_owner` | Owns the core objects; the identity the SECURITY DEFINER dictionary code runs as. NOLOGIN NOSUPERUSER NOINHERIT BYPASSRLS. |
-| `semantius_user` | The request role. Subject to RLS. No default access to tables in `public`; the dictionary grants each table it creates or adopts. |
+| `semantius_owner` | Owns the core objects; the identity the SECURITY DEFINER data dictionary code runs as. NOLOGIN NOSUPERUSER NOINHERIT BYPASSRLS. |
+| `semantius_user` | The request role. Subject to RLS. No default access to tables in `public`; the data dictionary grants each table it creates or adopts. |
 | `authenticated` | Holds `semantius_user`; what an authenticated session acts as. |
 | `semantius_authenticator` | Session-mode login role; NOINHERIT, can only `SET ROLE authenticated`. |
 
@@ -230,7 +230,7 @@ The code reads these settings from the session:
 | `app.current_user_id`, `app.user_permissions`, `app.oauth_scopes_expanded`, `app.oauth_scopes_expanded_for`, `app.current_external_id`, `app.context_initialized`, `app.bumping_module_version`, `app.bearer_cache_notice` | the RBAC code and the module-version triggers, per transaction |
 | `app.row_move`, `app.row_move_secret`, `app.select_rule_warned` | the generated `select_rule` predicates and the `zz_row_move` triggers of an entity with a `select_rule`, per transaction |
 | `dd.table_rename` | the data dictionary, during a table rename |
-| `semantius.notice_level` | `ensure_entities()`, per transaction, to keep the caller's `client_min_messages` for its NOTICEs: the dictionary code runs `SET LOCAL client_min_messages = WARNING` to silence the notices of the DDL it runs, and that lasts to the end of the transaction |
+| `semantius.notice_level` | `ensure_entities()`, per transaction, to keep the caller's `client_min_messages` for its NOTICEs: the data dictionary code runs `SET LOCAL client_min_messages = WARNING` to silence the notices of the DDL it runs, and that lasts to the end of the transaction |
 
 DDL emits `NOTIFY pgrst, 'reload schema'` so PostgREST reloads its cache, and
 the audit event triggers record both DDL and drops in

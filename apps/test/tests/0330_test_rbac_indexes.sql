@@ -19,7 +19,7 @@
 --
 -- GROUP 3 states the identity rule on users.external_id, which is a
 -- data-integrity rule rather than an index detail: the only unique index on
--- that column is the dictionary's partial one, which excludes the empty
+-- that column is the data dictionary's partial one, which excludes the empty
 -- string, so the table refuses the empty string outright
 -- (users_external_id_not_empty, 0060_rbac_schema.once.sql). A user must
 -- bring an identity - the provider's sub - and is refused without one; an
@@ -159,7 +159,7 @@ SELECT is(
 SELECT ok(
     EXISTS (SELECT 1 FROM rbac_walk_plan
             WHERE line ~ 'Scan using users_external_id_unique on users'),
-    'the subject lookup uses the dictionary partial unique index on external_id'
+    'the subject lookup uses the data dictionary partial unique index on external_id'
 );
 
 RESET enable_seqscan;

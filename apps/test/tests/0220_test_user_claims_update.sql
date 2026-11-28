@@ -124,9 +124,9 @@ SELECT is(
 );
 
 -- =====================================================
--- TEST: external_id uniqueness is enforced, and by the dictionary
+-- TEST: external_id uniqueness is enforced, and by the data dictionary
 -- =====================================================
--- The table declares no UNIQUE constraint on this column. The dictionary owns
+-- The table declares no UNIQUE constraint on this column. The data dictionary owns
 -- it: fields.unique_value builds users_external_id_unique as a partial index
 -- excluding NULL and the empty string. A second, total constraint would
 -- disagree with it about '' and give upserts two possible arbiters.
@@ -146,7 +146,7 @@ SELECT ok(
           AND indexdef LIKE 'CREATE UNIQUE INDEX%'
           AND indexdef LIKE '%external_id IS NOT NULL%'
     )),
-    'the dictionary partial unique index on users.external_id is the one that enforces it'
+    'the data dictionary partial unique index on users.external_id is the one that enforces it'
 );
 
 SELECT ok(

@@ -39,7 +39,7 @@ SELECT throws_like(
     '%foreign key constraint%',
     'a permission an entity names cannot be deleted');
 
--- A queue. The two permission columns are dictionary-created references, so
+-- A queue. The two permission columns are data dictionary-created references, so
 -- their foreign keys come from add_dd_field rather than hand-written DDL, and
 -- add_dd_field gives a 'restrict' reference_delete_mode the same ON DELETE
 -- RESTRICT shape as the hand-written entity columns above, so it is the same
@@ -213,7 +213,7 @@ SELECT throws_ok(
     'a permission name starting with a hyphen is refused');
 
 -- =====================================================
--- GROUP 6: the dictionary types a reference after the key it references
+-- GROUP 6: the data dictionary types a reference after the key it references
 -- =====================================================
 -- Both columns below are created by add_dd_field from a `reference` field row.
 -- Typing them from the format alone would make them INTEGER, the foreign key
@@ -320,7 +320,7 @@ SELECT is(
     NULL,
     'deleting a permission a module merely points at clears the column (SET NULL)');
 
--- A rename reaches the dictionary-created columns too, not just the
+-- A rename reaches the data dictionary-created columns too, not just the
 -- hand-written ones GROUP 3 covers.
 INSERT INTO permissions (permission_name, description, module_id)
 VALUES ('pnkq:alpha', 'queue rename fixture', 1);
@@ -330,7 +330,7 @@ UPDATE permissions SET permission_name = 'pnkq:beta' WHERE permission_name = 'pn
 SELECT is(
     (SELECT manage_permission FROM queues WHERE queue_name = 'pnk_q'),
     'pnkq:beta',
-    'a rename cascades into a dictionary-created reference column too');
+    'a rename cascades into a data dictionary-created reference column too');
 
 -- The format-change guard has to use the same rule. It is a BEFORE UPDATE
 -- trigger on fields and runs ahead of update_dd_field, so if it judged a

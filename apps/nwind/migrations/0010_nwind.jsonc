@@ -1,5 +1,5 @@
 // Northwind sample module: module, permissions, role and the eleven Northwind
-// entities with their fields. The dictionary creates the tables from these
+// entities with their fields. The data dictionary creates the tables from these
 // rows; the sample data is in 0020_nwind_data.jsonc.
 {
   "version": 1,

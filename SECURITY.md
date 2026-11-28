@@ -58,7 +58,7 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   definition. `default_acls_ok` in `semantius.status()` tests only that the
   role calling it has a default-privilege entry, in any schema.
   `pg_restore --no-owner` additionally loses `OWNER TO semantius_owner`, so the
-  dictionary's SECURITY DEFINER code would run as the restorer. Restore as the
+  data dictionary's SECURITY DEFINER code would run as the restorer. Restore as the
   same superuser name, without `--no-owner`.
 - **A plain logical restore loses the database's UTC settings.** `timezone` and
   `intervalstyle` are set with `ALTER DATABASE`, and `pg_dump` and `pg_restore`
@@ -157,7 +157,7 @@ is wrong, say so, but they will not be treated as vulnerabilities.
     foreign key relationships, and `GET /<table>` answers `200 []` for a table
     whose rows the caller cannot read where it answers 404 for a missing one.
   - The table and column comments in the PostgreSQL catalog carry the
-    dictionary's labels, descriptions and enum values, and every role reads
+    data dictionary's labels, descriptions and enum values, and every role reads
     them, directly and through the OpenAPI root.
   - A visible row is returned as stored, with what it says of hidden
     entities: `reference_table` holds a hidden entity's name; a rollup
@@ -176,20 +176,20 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   with `pg_oidc_validator` is a development configuration, not a deployment
   target. Its status and the remaining hardening are in
   [docs/bearer-mode-status.md](docs/bearer-mode-status.md).
-- **The extension installs as superuser, and dictionary code runs as the
+- **The extension installs as superuser, and data dictionary code runs as the
   schema owner.** Where the installer is a superuser, every core object except
   the schemas and the event triggers is owned by `semantius_owner`
-  (NOSUPERUSER, BYPASSRLS) and SECURITY DEFINER dictionary code runs with that
+  (NOSUPERUSER, BYPASSRLS) and SECURITY DEFINER data dictionary code runs with that
   role's powers; on managed platforms it runs as the installing role. An
-  administrator can shape every managed table through the dictionary. That is
+  administrator can shape every managed table through the data dictionary. That is
   what the `admin` permission means.
 - **A table created by hand in `public` is invisible to the request role until
   the operator grants it.** There are no default privileges on tables or
   sequences in `public`, so a table the data dictionary did not create is
   unreachable through the Data API: a `SELECT` as the request role raises
-  `42501`. The dictionary grants each table it creates, after it has written
+  `42501`. The data dictionary grants each table it creates, after it has written
   that table's policies. Adoption (setting an entity's `managed` to `true`)
-  does the same for a table made outside the dictionary, whatever that table
+  does the same for a table made outside the data dictionary, whatever that table
   carried before: row-level security, the four permission policies (with a
   `select_rule`, three of them are rule policies: `SELECT`, `UPDATE` and
   `DELETE`), then the grant. The table's `<table>_select_policy`,
@@ -270,7 +270,7 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   reader may not see.** A rollup aggregates child records as the owner and
   stores the result on the parent, where every holder of the parent's view
   permission reads it. When the child entity is more restricted than the parent
-  (its own select rule, or another view permission) the dictionary refuses the
+  (its own select rule, or another view permission) the data dictionary refuses the
   rollup (90269) unless its definition carries `"include_hidden_rows": true`;
   with the flag, the administrator has decided that readers of the parent may
   learn the sum, count, average, minimum or maximum over child rows their row
@@ -278,9 +278,9 @@ is wrong, say so, but they will not be treated as vulnerabilities.
 - **Saving a computed rule or a rollup definition rewrites stored values with no
   record audit row.** Applying it to existing records is a recalculation, so it
   moves no `updated_at` and writes no audit row, queue message or RACI event. An
-  administrator who may edit the dictionary can therefore change the values of
+  administrator who may edit the data dictionary can therefore change the values of
   those columns, and only those, without an entry in `audit_record_logs`. The
-  rule is in the dictionary, so the decision is on record. The triggers are
+  rule is in the data dictionary, so the decision is on record. The triggers are
   disabled by `ALTER TABLE` inside the saving transaction, never by a setting a
   client could write, so no other session can write past them.
 - **Anything requiring superuser, the schema owner, or the database's

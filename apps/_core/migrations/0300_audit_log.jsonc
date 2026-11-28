@@ -1,7 +1,7 @@
 // Audit log entities: registers the audit tables audit_record_logs and
 // audit_ddl_logs (created by 0190_audit_log.once.sql) in the data dictionary.
 //
-// These are core system tables. managed: false means the dictionary creates no
+// These are core system tables. managed: false means the data dictionary creates no
 // table and runs no DDL for them; the entities/fields rows only make them
 // queryable through the standard API (get_schema, etc.). Every field is
 // registered explicitly, core ones included, because an unmanaged entity gets

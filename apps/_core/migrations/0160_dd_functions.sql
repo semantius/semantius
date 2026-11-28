@@ -92,7 +92,7 @@ END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_dollar_quote(TEXT) IS
-'Wraps a generated function body in a dollar tag derived from the body, so no quoted literal inside it can end the body early when the CREATE FUNCTION is executed. Used by every dictionary generator.';
+'Wraps a generated function body in a dollar tag derived from the body, so no quoted literal inside it can end the body early when the CREATE FUNCTION is executed. Used by every data dictionary generator.';
 
 -- =====================================================
 -- ENTITY FAMILIES (id_type is_a and has_a)
@@ -108,7 +108,7 @@ COMMENT ON FUNCTION dd_dollar_quote(TEXT) IS
 -- fields in the physical table t_ext, whose key references the physical
 -- relation of its base, and is read and written through the view t, which
 -- joins t_ext with the relations of all its bases. The helpers below are what
--- every piece of the dictionary asks when it has to know which relation holds
+-- every piece of the data dictionary asks when it has to know which relation holds
 -- an entity's columns, which entities a record spans, and which fields make up
 -- a record.
 
@@ -136,7 +136,7 @@ COMMENT ON FUNCTION dd_relation(TEXT) IS
 -- the entity itself has the highest depth. A plain entity is its own chain of
 -- one. id_refentity is write-once and names an entity that already existed, so
 -- the chain cannot loop; the hop limit only keeps a corrupted catalog from
--- hanging the dictionary.
+-- hanging the data dictionary.
 CREATE OR REPLACE FUNCTION dd_ancestors(p_table_name TEXT)
 RETURNS TABLE (table_name TEXT, depth INTEGER) AS $$
     WITH RECURSIVE up(table_name, id_refentity, hops) AS (
@@ -318,7 +318,7 @@ COMMENT ON FUNCTION dd_id_type_data_type(TEXT) IS
 --                    has_a likewise, but optional: an id names the base record
 --                    to attach to, none creates a new one
 -- Raises 90234 for computed: those keys are generated columns over other
--- columns of a system table, which the dictionary cannot define.
+-- columns of a system table, which the data dictionary cannot define.
 --
 -- For is_a and has_a the column is the key of <entity>_ext: the base record's
 -- key, of the base's key type, a RESTRICT foreign key to the base's physical
@@ -389,7 +389,7 @@ COMMENT ON FUNCTION dd_id_column_ddl(TEXT, TEXT, TEXT) IS
 -- Refuses to adopt an existing table whose key column does not match the
 -- entity's id_type (90235). Registering an entity onto a table that already
 -- exists - an INSERT whose CREATE TABLE IF NOT EXISTS finds one, or a flip of
--- managed to true - must not leave the dictionary describing a key the table
+-- managed to true - must not leave the data dictionary describing a key the table
 -- does not have: every reference to the entity is typed from id_type while the
 -- table does not exist, and from the real column once it does, so the two
 -- would disagree. A table with no key column at all is refused the same way;
@@ -488,7 +488,7 @@ COMMENT ON FUNCTION dd_check_id_column(TEXT, TEXT, TEXT) IS
 -- when a subtype comes or goes - installs the same one. A trigger with the
 -- root's prefix alone would refuse every subtype insert.
 --
--- Only tables the dictionary builds the key of get these triggers; the
+-- Only tables the data dictionary builds the key of get these triggers; the
 -- bootstrap tables are set up by hand, some on purpose with none
 -- (0070_rbac_schema.sql).
 CREATE OR REPLACE FUNCTION dd_install_id_triggers(p_table_name TEXT, p_id_column TEXT, p_id_type TEXT, p_type_prefix TEXT)
@@ -527,7 +527,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_install_id_triggers(TEXT, TEXT, TEXT, TEXT) IS
-'Creates the counter <relation>_<key>_seq of a typenumber root or of an is_a subtype in a typenumber family when its key column owns no sequence (dd_id_sequence), moved past the numbers the table already has; then the pk_immutable trigger (every key type) on an entity''s physical relation and, for typeid and typenumber keys, the a_typeid_assign or a_typenumber_assign insert trigger carrying the current prefix (and digits) and the prefixes of the entity''s is_a subtypes; then brings the late key checks up to date (dd_install_key_rule_checks). The assign triggers sort before compute_validate_trigger, so computed fields and validation rules see the generated id. For tables whose key the dictionary builds only.';
+'Creates the counter <relation>_<key>_seq of a typenumber root or of an is_a subtype in a typenumber family when its key column owns no sequence (dd_id_sequence), moved past the numbers the table already has; then the pk_immutable trigger (every key type) on an entity''s physical relation and, for typeid and typenumber keys, the a_typeid_assign or a_typenumber_assign insert trigger carrying the current prefix (and digits) and the prefixes of the entity''s is_a subtypes; then brings the late key checks up to date (dd_install_key_rule_checks). The assign triggers sort before compute_validate_trigger, so computed fields and validation rules see the generated id. For tables whose key the data dictionary builds only.';
 
 -- The arguments of a typeid or typenumber table's assign trigger, ready to go
 -- between the parentheses of EXECUTE FUNCTION: the key column, the current
@@ -817,7 +817,7 @@ COMMENT ON FUNCTION format_to_json_type IS
 -- PostgREST reject the write.
 --
 -- The referenced key's own format is what decides, not its catalog type. Both
--- routes agree on the JSON type for every key in the dictionary today; reading
+-- routes agree on the JSON type for every key in the data dictionary today; reading
 -- the format is what keeps them agreeing when a key is declared as something
 -- narrower than its column type, because format_to_json_type is the one
 -- mapping either side consults. The format stands when the referenced entity is
@@ -1704,7 +1704,7 @@ COMMENT ON FUNCTION dd_field_comment IS
 -- =====================================================
 -- RLS POLICIES OF AN ENTITY
 -- =====================================================
--- The dictionary's four policies for a managed entity, from its row in
+-- The data dictionary's four policies for a managed entity, from its row in
 -- entities. This function creates the INSERT policy, on edit_permission alone,
 -- and hands SELECT, UPDATE and DELETE to build_select_rule_policy
 -- (0210_computed_validation.sql). When a select_rule is set, SELECT is the rule
@@ -1715,7 +1715,7 @@ COMMENT ON FUNCTION dd_field_comment IS
 -- generator of their text, and an entity is created with exactly the policies a
 -- rebuild would give it. create_dd_table calls this for every new entity;
 -- 0240_dd_bootstrap_complete.once.sql calls it for the core tables that were
--- registered before the dictionary existed. Neither runs before
+-- registered before the data dictionary existed. Neither runs before
 -- 0210_computed_validation.sql has defined build_select_rule_policy.
 --
 -- The policies go on the entity's physical relation and are named after it
@@ -1759,7 +1759,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION create_entity_policies(TEXT) IS
-'Creates the four RLS policies of a managed entity on its physical relation from its entities row: INSERT on edit_permission here, and SELECT, UPDATE and DELETE through build_select_rule_policy, which every later permission or select_rule change calls as well (UPDATE and DELETE on edit_permission and view_permission, or on edit_permission and the select_rule). Called by create_dd_table for every new entity and once for the core tables registered before the dictionary existed.';
+'Creates the four RLS policies of a managed entity on its physical relation from its entities row: INSERT on edit_permission here, and SELECT, UPDATE and DELETE through build_select_rule_policy, which every later permission or select_rule change calls as well (UPDATE and DELETE on edit_permission and view_permission, or on edit_permission and the select_rule). Called by create_dd_table for every new entity and once for the core tables registered before the data dictionary existed.';
 
 -- =====================================================
 -- TRIGGER FUNCTION: CREATE TABLE ON INSERT
@@ -1881,7 +1881,7 @@ BEGIN
     -- or view_permission.
     PERFORM create_entity_policies(NEW.table_name);
 
-    -- The request role has no default privileges in public, so a dictionary
+    -- The request role has no default privileges in public, so a data dictionary
     -- table is unreachable through the Data API until it is granted here. The
     -- grant comes last, after row-level security is on and the four policies
     -- above exist, so the table is never reachable in a state where its
@@ -2001,18 +2001,18 @@ CREATE OR REPLACE TRIGGER update_table_comment_trigger
 -- =====================================================
 -- ctype PREDICATE: which ctype values make a core column
 -- =====================================================
--- A non-empty ctype marks a column the dictionary manages, and the structural
+-- A non-empty ctype marks a column the data dictionary manages, and the structural
 -- protection (no delete, no format or default change, no rename but the label
 -- column's: update_dd_field, delete_dd_field, validate_field_rename_and_format,
 -- and is_core in get_schema) keys on this predicate rather than on ctype <> ''.
 -- 'rollup' (0440_rollup.sql) and 'computed' (0210_computed_validation.sql) are
--- the two managed markers that are not core: the dictionary derives them from
+-- the two managed markers that are not core: the data dictionary derives them from
 -- a rollup definition or from the entity's computed_fields and maintains the
 -- column's values, but the field itself stays the administrator's to rename,
 -- retype within its column type and delete, so they answer FALSE here.
 -- 'computed_label' is the label column that a computed_fields rule names: it is
 -- the label column first, so it keeps the label's protection and answers TRUE.
--- 'attached_to' is the target of an attachable record, which the dictionary
+-- 'attached_to' is the target of an attachable record, which the data dictionary
 -- creates and the attach step keeps: core as well.
 -- One predicate rather than a condition repeated at every site, so the two
 -- directions cannot drift apart: a site that forgot a derived marker would lock
@@ -2024,7 +2024,7 @@ SET search_path = public, pg_temp
 AS $$ SELECT coalesce(p_ctype, '') NOT IN ('', 'rollup', 'computed') $$;
 
 COMMENT ON FUNCTION dd_ctype_is_core(TEXT) IS
-'TRUE when a ctype marks a core column (id, label, computed_label, attached_to, audit, core) that the dictionary protects from deletion, rename, and changes of format, default, reference table and delete mode. Empty, rollup and computed are not core.';
+'TRUE when a ctype marks a core column (id, label, computed_label, attached_to, audit, core) that the data dictionary protects from deletion, rename, and changes of format, default, reference table and delete mode. Empty, rollup and computed are not core.';
 
 REVOKE EXECUTE ON FUNCTION dd_ctype_is_core(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dd_ctype_is_core(TEXT) TO semantius_user;
@@ -2807,9 +2807,9 @@ BEGIN
         END IF;
 
         -- The label column is exempt: it is a plain text column that nothing in
-        -- the dictionary derives a default for, so a default on it is the
+        -- the data dictionary derives a default for, so a default on it is the
         -- entity's own business, and one set by mistake must stay clearable.
-        -- id and audit columns get their defaults from the dictionary (key
+        -- id and audit columns get their defaults from the data dictionary (key
         -- generation, CURRENT_TIMESTAMP), and the core columns of the system
         -- tables carry defaults the platform reads ('public:read', 'domain');
         -- changing any of those breaks the table.
@@ -2820,7 +2820,7 @@ BEGIN
         END IF;
 
         -- The foreign key of a core column is written by hand in the
-        -- migrations, some in a form the dictionary does not generate: the one
+        -- migrations, some in a form the data dictionary does not generate: the one
         -- of modules.view_permission, created at the end of
         -- 0090_rbac_seed.once.sql, is deferred, which RESTRICT never is. A
         -- change of either attribute would drop that constraint below and
@@ -4443,7 +4443,7 @@ CREATE OR REPLACE TRIGGER validate_family_field_trigger
 -- =====================================================
 -- ENTITY FAMILIES: VIEWS AND WRITE ROUTINES
 -- =====================================================
--- Every derived entity t gets, generated from the dictionary:
+-- Every derived entity t gets, generated from the data dictionary:
 --   public.t                        the view: t_ext joined with the relation
 --                                   of every base, security_invoker, so each
 --                                   table's RLS applies to the reader
@@ -4505,7 +4505,7 @@ COMMENT ON FUNCTION dd_family_columns(TEXT) IS
 -- comments are copied from the physical columns, so an insert through the view
 -- gets the defaults a table would, and PostgREST describes the view like one.
 -- A view accepts RENAME COLUMN, SET DEFAULT, COMMENT and GRANT as well, so a
--- dictionary change that went to the view instead of the table would be
+-- data dictionary change that went to the view instead of the table would be
 -- overwritten here from the table without failing anywhere; the tests assert
 -- those changes on t_ext.
 CREATE OR REPLACE FUNCTION dd_build_family_view(p_table_name TEXT)
@@ -5333,7 +5333,7 @@ COMMENT ON FUNCTION common.has_a_guard() IS
 -- for a part that is not there; only the second is an error (90255), and
 -- only the definer can tell them apart. It answers FALSE for a complete
 -- record and for an id no row has, so it tells a caller nothing but that a
--- record is broken. A missing part cannot come from the dictionary's own
+-- record is broken. A missing part cannot come from the data dictionary's own
 -- writes: 90254 keeps a new subtype off the prefixes of existing rows, and
 -- the parts are written only by the write routines.
 CREATE OR REPLACE FUNCTION common.is_a_part_missing(p_table TEXT, p_id TEXT)
@@ -5385,7 +5385,7 @@ COMMENT ON FUNCTION common.is_a_part_missing(TEXT, TEXT) IS
 -- exists (90256), and the refusal names it; the admin drops it, makes the
 -- change and creates it again.
 --
--- What the dictionary itself builds on a view is not counted, and neither is
+-- What the data dictionary itself builds on a view is not counted, and neither is
 -- what depends on that: the view's own rule, column defaults and row type
 -- (with its array type), its view_write trigger, the write, view trigger and
 -- dispatch routines, the one-argument _label / <fk>_label / <f>_url functions
@@ -5424,7 +5424,7 @@ RETURNS BOOLEAN AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_generated_view_dependent(OID, OID, OID[]) IS
-'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label, <fk>_label or <f>_url function, or select_rule function.';
+'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the data dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label, <fk>_label or <f>_url function, or select_rule function.';
 
 -- The objects that depend on the views p_views, directly or through a
 -- generated object, and are not generated themselves; each with the view it
@@ -5462,7 +5462,7 @@ RETURNS TABLE (view_name TEXT, dependent TEXT) AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_family_view_dependents(OID[]) IS
-'The objects built on the family views p_views, directly or through a generated object, that the dictionary did not generate (dd_generated_view_dependent), each with the view it depends on.';
+'The objects built on the family views p_views, directly or through a generated object, that the data dictionary did not generate (dd_generated_view_dependent), each with the view it depends on.';
 
 -- Refuses (90256) a change that drops the views of the families containing
 -- any of p_entities while objects of another author depend on them. Called
@@ -5494,7 +5494,7 @@ BEGIN
       INTO v_on, v_dependents
       FROM dd_family_view_dependents(v_views) x;
     IF v_dependents IS NOT NULL THEN
-        RAISE EXCEPTION 'This change drops ${views}, and with them ${dependents}, which the dictionary did not create'
+        RAISE EXCEPTION 'This change drops ${views}, and with them ${dependents}, which the data dictionary did not create'
             USING ERRCODE = '90256',
                   HINT = jsonb_build_object(
                       'views', v_on,
@@ -5505,7 +5505,7 @@ END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_check_family_dependents(TEXT[]) IS
-'Raises 90256 when objects the dictionary did not generate depend on a view of a family containing any of the given entities, before a change drops those views. Returns at once for entities outside every family.';
+'Raises 90256 when objects the data dictionary did not generate depend on a view of a family containing any of the given entities, before a change drops those views. Returns at once for entities outside every family.';
 
 -- Rebuilds every family that contains one of the given entities: the views,
 -- the write routines and view triggers, the root's assign trigger (with the
@@ -6224,7 +6224,7 @@ REVOKE EXECUTE ON FUNCTION validate_date_word_default() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION common.dd_raise_required(OID, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION common.dd_raise_required(OID, TEXT) TO semantius_user;
 
--- On an upgrade the dictionary triggers already run as semantius_owner, while a function
+-- On an upgrade the data dictionary triggers already run as semantius_owner, while a function
 -- new in this file stays owned by the installer until 9900_owner_hardening.sql runs last.
 -- A .jsonc file in between fires those triggers, which would be refused these helpers.
 -- On a fresh install the triggers run as the installer throughout. semantius_owner can

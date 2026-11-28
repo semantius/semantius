@@ -16,11 +16,11 @@
 
 -- RAISE, not ASSERT: assertions are silently skipped when
 -- plpgsql.check_asserts is off, which would let the install proceed without
--- BYPASSRLS and fail much later, in the dictionary's definer code.
+-- BYPASSRLS and fail much later, in the data dictionary's definer code.
 DO $$
 BEGIN
   IF NOT (SELECT rolbypassrls FROM pg_roles WHERE rolname = current_user) THEN
-    RAISE EXCEPTION 'role "%" does not have BYPASSRLS, which the Semantius dictionary code requires', current_user
+    RAISE EXCEPTION 'role "%" does not have BYPASSRLS, which the Semantius data dictionary code requires', current_user
       USING ERRCODE = '55000',
             HINT = 'ALTER ROLE ' || quote_ident(current_user) || ' BYPASSRLS;';
   END IF;
@@ -43,12 +43,12 @@ ALTER TABLE permission_hierarchy ENABLE ROW LEVEL SECURITY;
 -- POLICIES OF THE EIGHT RBAC TABLES
 -- =====================================================
 -- None here. These tables are data dictionary entities (0150_dd_bootstrap.once.sql registers them),
--- and the dictionary owns every policy named <table>_{select,insert,update,
+-- and the data dictionary owns every policy named <table>_{select,insert,update,
 -- delete}_policy: it drops and re-creates them whenever the entity's
 -- view_permission, edit_permission or select_rule changes. A hand-written
 -- copy would be replaced by the first such change and would overwrite the
--- dictionary's version whenever this file ran again. create_entity_policies()
--- generates them once the dictionary exists (0240_dd_bootstrap_complete.once.sql),
+-- data dictionary's version whenever this file ran again. create_entity_policies()
+-- generates them once the data dictionary exists (0240_dd_bootstrap_complete.once.sql),
 -- and modules gets its per-row rule from its select_rule in the same file. Until then RLS is on with no policy,
 -- which denies the request role everything; the install itself runs as the
 -- owner.
@@ -69,7 +69,7 @@ CREATE POLICY versions_select_policy ON _versions
 -- policies: the grant is the whole of its access control, so the Data API would
 -- serve all of its rows to every logged-in user. The grant is therefore issued
 -- per table, at each site that creates one the request role must reach - the
--- dictionary at CREATE TABLE and at adoption, and the core migrations for what
+-- data dictionary at CREATE TABLE and at adoption, and the core migrations for what
 -- they create - so that a grant is never in place without the policies that
 -- bound it. The two ON ALL statements in 0110_rbac_grants.once.sql are not a
 -- default: they cover the tables that exist at that point of the migration
@@ -423,7 +423,7 @@ COMMENT ON TRIGGER assert_administrator_permission_remains ON permissions IS
 --     refused by the column's NOT NULL, because a person's row is made by the
 --     sign-in or by an administrator.
 --
--- The sign-in (get_userinfo) writes as the owner of the dictionary code, and
+-- The sign-in (get_userinfo) writes as the owner of the data dictionary code, and
 -- the owner is exempt here as it is from every guard on these tables, so a
 -- first login still creates its row. SECURITY INVOKER for that reason: the
 -- BYPASSRLS test has to see the role the write really runs as.

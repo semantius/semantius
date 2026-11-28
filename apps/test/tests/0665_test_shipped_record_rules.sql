@@ -6,7 +6,7 @@
 -- raci_assignments and process_gates derive their label from a computed
 -- name; user_bookmarks sets user_id on insert, refuses an unauthenticated write and
 -- reads through a select rule. modules carries a select rule of its own.
--- The dictionary turns each into generated functions
+-- The data dictionary turns each into generated functions
 -- (common.record_rules_<t>, compute_validate_<t>, select_rule_<t>) that no
 -- source file states, so this file pins them from the outside:
 --   * every shipped validation rule fails once, and the error carries the

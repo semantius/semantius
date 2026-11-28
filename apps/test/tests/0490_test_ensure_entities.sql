@@ -264,7 +264,7 @@ SELECT is((SELECT title FROM fields WHERE id = 'ee_titled_too.ref_number'), 'Ref
 
 -- ------------------------------------------------- a computed label field
 -- A document names its label field with ctype label and computes it; the
--- dictionary derives computed_label once the deferred computed_fields are in
+-- data dictionary derives computed_label once the deferred computed_fields are in
 -- place. Applying the document again, or an export that carries
 -- computed_label, is not a ctype change; giving the label as a plain field is.
 CREATE TEMP TABLE ee_named_doc (doc JSONB);

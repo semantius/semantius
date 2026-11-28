@@ -330,7 +330,7 @@ BEGIN
 
     -- ── Secure the table ─────────────────────────────────────────────────
     -- Unconditionally, whatever the table carried before. Becoming managed means
-    -- the dictionary owns the table, so it ends up configured the way a table
+    -- the data dictionary owns the table, so it ends up configured the way a table
     -- created managed would be: row-level security on, the four policies from
     -- view_permission, edit_permission and select_rule, the table grant. There
     -- is no half-adopted state where an entity claims a permission model the
@@ -354,7 +354,7 @@ BEGIN
     --
     -- The INSERT policy is dropped and recreated from the current
     -- edit_permission, whatever the table carried under its name. A policy of
-    -- that name may be the dictionary's own, left from an earlier managed
+    -- that name may be the data dictionary's own, left from an earlier managed
     -- period: while the entity was unmanaged, update_entity_policies did not
     -- run for it, so a change of edit_permission never reached that policy,
     -- and keeping it would keep INSERT on the permission of that time. A
@@ -496,7 +496,7 @@ CREATE OR REPLACE TRIGGER enable_table_trigger
 COMMENT ON TRIGGER enable_table_trigger ON entities IS
 'Creates the physical table and adds missing columns when managed changes from false to true.';
 
--- users.external_id is seeded unique_value in 0150_dd_bootstrap.once.sql, before the dictionary triggers
+-- users.external_id is seeded unique_value in 0150_dd_bootstrap.once.sql, before the data dictionary triggers
 -- exist, so the partial index they would build for it is built here.
 CREATE UNIQUE INDEX IF NOT EXISTS users_external_id_unique ON users(external_id) WHERE external_id IS NOT NULL AND external_id != '';
 
@@ -1063,11 +1063,11 @@ COMMENT ON TRIGGER a_field_name_length_trigger ON fields IS
 -- on INSERT, managed or not, on a rename to such a name, and on the flip to
 -- managed, which is what would secure the table as an entity. The prefix is
 -- the rule, not a list of the tables that exist today, as it is for field
--- names above. Nobody is exempt, the owner included: the dictionary itself
+-- names above. Nobody is exempt, the owner included: the data dictionary itself
 -- registers no such entity. A row that is already there is otherwise left
 -- alone and can still be edited.
 --
--- A name is also refused for its length. The dictionary generates names from a
+-- A name is also refused for its length. The data dictionary generates names from a
 -- table name - policies, trigger functions, the write routines of a family -
 -- and PostgreSQL cuts an identifier to 63 bytes without an error. Two names
 -- that are cut to the same 63 bytes are one object: the four policies of a

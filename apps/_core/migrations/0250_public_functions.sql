@@ -362,7 +362,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- A field of an is_a or has_a entity's record that one of its bases
         -- owns: it is written through this entity like its own fields, and
-        -- changed in the dictionary through the entity that owns it.
+        -- changed in the data dictionary through the entity that owns it.
         CASE
             WHEN owner <> p_table_name
             THEN jsonb_build_object('inherited_from', owner)
@@ -679,7 +679,7 @@ BEGIN
 
     RETURN v_result;
 END;
--- STABLE: it only reads the dictionary, and its callers get_schema, get_schemas,
+-- STABLE: it only reads the data dictionary, and its callers get_schema, get_schemas,
 -- get_module_cubes and get_user_cubes are STABLE already. Raising is not a side
 -- effect, and PostgREST serves a STABLE function over GET.
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;

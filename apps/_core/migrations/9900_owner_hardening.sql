@@ -13,9 +13,9 @@
 -- This migration moves ownership of everything Semantius core created to a
 -- dedicated `semantius_owner` role: NOLOGIN, NOSUPERUSER, NOINHERIT and
 -- BYPASSRLS (SECURITY DEFINER code must still read and write every table
--- regardless of RLS). From here on, dictionary code runs with the powers of a
+-- regardless of RLS). From here on, data dictionary code runs with the powers of a
 -- schema owner and nothing more; tables, functions and policies the
--- dictionary creates later are owned by the same role, and default privileges
+-- data dictionary creates later are owned by the same role, and default privileges
 -- FOR ROLE semantius_owner reproduce the grants 0020_settings.once.sql,
 -- 0060_rbac_schema.once.sql, 0110_rbac_grants.once.sql, 0190_audit_log.once.sql
 -- and 0310_pgmq.once.sql set up for the installing role.
@@ -53,11 +53,11 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'semantius_owner') THEN
         CREATE ROLE semantius_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOINHERIT BYPASSRLS;
         COMMENT ON ROLE semantius_owner IS
-            'Owner of the Semantius core objects and the role its SECURITY DEFINER dictionary code runs as. NOLOGIN, NOSUPERUSER, BYPASSRLS.';
+            'Owner of the Semantius core objects and the role its SECURITY DEFINER data dictionary code runs as. NOLOGIN, NOSUPERUSER, BYPASSRLS.';
         RAISE NOTICE 'Role semantius_owner created';
     END IF;
 
-    -- The dictionary creates tables, functions, triggers and policies at runtime.
+    -- The data dictionary creates tables, functions, triggers and policies at runtime.
     FOR r IN
         SELECT nspname FROM pg_namespace
         WHERE nspname IN ('public', 'common', 'rbac', 'audit', 'pgmq')
@@ -191,13 +191,13 @@ BEGIN
             r.type_name);
     END LOOP;
 
-    -- Objects the dictionary creates from now on are owned by semantius_owner:
+    -- Objects the data dictionary creates from now on are owned by semantius_owner:
     -- reproduce the default privileges that 0020_settings.once.sql,
     -- 0060_rbac_schema.once.sql, 0190_audit_log.once.sql and 0310_pgmq.once.sql
     -- established for the installing role. There is deliberately no default
-    -- grant on tables or sequences in public: a table the dictionary did not
+    -- grant on tables or sequences in public: a table the data dictionary did not
     -- create has no policies, so a grant on it is unbounded access through the
-    -- Data API. The dictionary grants each table it creates or adopts instead.
+    -- Data API. The data dictionary grants each table it creates or adopts instead.
     --
     -- The two revokes take back the pair an earlier release did establish here.
     -- pg_default_acl survives `deno task dropall`, so without them a database

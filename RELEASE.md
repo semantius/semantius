@@ -207,7 +207,7 @@ fresh install and on an upgrade. `pgdocker/pg-compare-installs.sh --upgrade
 runs both as its update test: the previous release updated must equal a fresh
 install.
 
-A change to a dictionary generator (`create_dd_table`, `build_select_rule_policy`,
+A change to a data dictionary generator (`create_dd_table`, `build_select_rule_policy`,
 `build_record_logic_trigger`, ...) replaces the generator, not the policies,
 functions and triggers it generated earlier. It therefore ships with a `.once.`
 file that rebuilds the generated objects of every affected entity.

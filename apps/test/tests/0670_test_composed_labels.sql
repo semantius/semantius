@@ -245,7 +245,7 @@ SELECT throws_ok(
 -- Two of the gate's five branches are not separate tests here. label_parent:
 -- validate_label_parent only accepts a reference/parent field as a spine, so
 -- inserting one is already the reference case. label_column: the data
--- dictionary creates the label field together with the entity and refuses to
+-- data dictionary creates the label field together with the entity and refuses to
 -- delete it afterwards, so that branch fires on every entity creation - every
 -- composition assertion above depends on it.
 SELECT authenticate_as('user3');

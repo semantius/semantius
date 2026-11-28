@@ -17,7 +17,7 @@
 -- is deliberate: rebuild_entity_label_functions declines to emit a companion
 -- under five separate conditions, one of them being that a real column already
 -- owns the <fk>_label name. A test that rebuilt the expected set from the
--- dictionary would carry a second copy of those rules and would drift from the
+-- data dictionary would carry a second copy of those rules and would drift from the
 -- generator the first time one of them changed. Asking the catalog what exists
 -- cannot drift.
 --

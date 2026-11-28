@@ -419,7 +419,7 @@ written predicates having to be proven equal on cases nobody chose.
 ### 5. The one exception: the rollup filter subset
 
 A rollup field (`docs/rollup-fields.md`, `0440_rollup.sql`) aggregates child
-records inside a generated SQL aggregate that runs as the dictionary owner on
+records inside a generated SQL aggregate that runs as the data dictionary owner on
 every child write. Its optional filter is JsonLogic, and it is **compiled**, by
 `rollup_filter_sql`, not interpreted. This is a different consumer from the
 rules above and is held to a different standard, which is what makes it

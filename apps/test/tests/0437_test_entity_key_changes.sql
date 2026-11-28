@@ -2,7 +2,7 @@
 -- (id_type), the key column (id_column), the base of an is_a or has_a entity
 -- (id_refentity) and the id field row. The key column, its default and
 -- triggers, and the type of every reference to it are built from them, and no
--- path of the dictionary rebuilds a key, so a changed value would describe a
+-- path of the data dictionary rebuilds a key, so a changed value would describe a
 -- key the table does not have. The settings that may change are the prefix
 -- of a typeid or typenumber entity and the digits of a typenumber entity:
 -- they are read only when a new key is generated.
@@ -253,7 +253,7 @@ SELECT authenticate_as('user3');
 -- =====================================================
 -- The id field row describes the key column. Its format, default and
 -- deletion are locked by the core marker id it carries (dd_ctype_is_core),
--- which only the dictionary sets or clears; its key status by
+-- which only the data dictionary sets or clears; its key status by
 -- update_dd_field; and one_pk_per_table_idx keeps the key a single column.
 
 SELECT is(pg_temp.kc_each($$UPDATE fields SET format = CASE WHEN format = 'uuid' THEN 'int64' ELSE 'uuid' END

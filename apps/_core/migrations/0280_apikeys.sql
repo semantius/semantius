@@ -283,7 +283,7 @@ GRANT EXECUTE ON FUNCTION public.delete_api_key(TEXT) TO semantius_user;
 
 -- An API key's id is set once, like every other auto_increment key; see the
 -- pk_immutable triggers in 0070_rbac_schema.sql. _apikeys has no entities row,
--- so the dictionary does not install it.
+-- so the data dictionary does not install it.
 CREATE OR REPLACE TRIGGER pk_immutable
     BEFORE UPDATE OF id ON _apikeys
     FOR EACH ROW EXECUTE FUNCTION common.reject_pk_change('id');

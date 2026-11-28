@@ -1,5 +1,5 @@
 -- =====================================================
--- Values that reach SQL the dictionary builds (0537)
+-- Values that reach SQL the data dictionary builds (0537)
 -- =====================================================
 -- Every statement that builds SQL at run time was read, value by value, for
 -- how the value gets into the text (docs/dynamic-sql-audit.md). This file
@@ -22,17 +22,17 @@
 --           nothing a value names exists and nothing it calls has run. The
 --           same values go, as a plain user, to every pgmq function the
 --           request role may call with a queue name: pgmq checks no
---           permission of the dictionary. Last, the paths no caller reaches,
+--           permission of the data dictionary. Last, the paths no caller reaches,
 --           ensure_entities and pgmq's partitioned queues, and what keeps the
 --           request role out of them.
---   PART 2  names the dictionary generates or matches by pattern, where a
+--   PART 2  names the data dictionary generates or matches by pattern, where a
 --           correctly quoted name still reaches another object
---   PART 3  a temporary table under the name of a dictionary table
+--   PART 3  a temporary table under the name of a data dictionary table
 --
 -- 0535_test_identifier_hardening.sql covers the identifier columns and the
 -- metadata text, 0530_test_default_value_hardening.sql the defaults and the
 -- rule text. user3 is an administrator, user1 holds no permission that lets it
--- write the dictionary. Everything is rolled back.
+-- write the data dictionary. Everything is rolled back.
 BEGIN;
 
 SELECT plan(458);
@@ -285,7 +285,7 @@ $f$;
 -- An administrator is refused by the CHECK, the allow-list, the lookup or the
 -- foreign key that stands in front of the statement, or the value is stored
 -- as the text it is. A plain user is refused by the policies of the
--- dictionary, or before them by the same check where it runs in a BEFORE
+-- data dictionary, or before them by the same check where it runs in a BEFORE
 -- trigger. The two sets differ where the filter is what refused the first
 -- set: the quiet values fit the 41 bytes of a table name, so there the CHECK
 -- refuses them, not the length. A queue name has the shape of a table name,
@@ -765,9 +765,9 @@ SELECT throws_ok(
     'Rollup ${field_name} on ${table}: the function name ${name} is already used by ${used_by}',
     'a child entity renamed so that its rollup takes another link''s function name is refused');
 
--- order_column names a column the dictionary adds and, when the entity stops
+-- order_column names a column the data dictionary adds and, when the entity stops
 -- naming it, drops. A column that was there before, a field of the entity, is
--- not the dictionary's to drop.
+-- not the data dictionary's to drop.
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission)
 VALUES ('s1_ord', 'Ord', 'Ords', 1, 'public:read', 'admin');
 INSERT INTO fields (table_name, field_name, title, format) VALUES ('s1_ord', 'note', 'Note', 'text');
@@ -864,7 +864,7 @@ SELECT is(
     'a queue mapping whose trigger name would not fit 63 bytes is refused');
 
 -- =====================================================
--- PART 3: a temporary table under the name of a dictionary table
+-- PART 3: a temporary table under the name of a data dictionary table
 -- =====================================================
 -- A session that runs SQL as the request role may create temporary tables,
 -- and PostgreSQL looks a table name up in the session's temporary schema

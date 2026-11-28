@@ -1385,7 +1385,7 @@ SELECT is(pg_temp.jl_eval('{"==":["1e-200000",0]}'), 'true'::jsonb,
 -- =====================================================
 -- The operator list a rule is checked against when it is saved
 -- =====================================================
--- The dictionary refuses a rule that names an unknown operator when the entity
+-- The data dictionary refuses a rule that names an unknown operator when the entity
 -- is saved, by walking the rule against jl_operators(). That list is a second
 -- copy of what evaluate_json_logic dispatches on, so the two are compared
 -- here: every `op = '...'` in the evaluator's source, against the list. An

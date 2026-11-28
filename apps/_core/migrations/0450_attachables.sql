@@ -17,7 +17,7 @@
 --   multiple      any number of equal targets in          the entity's own
 --                 <entity>_links, or none                 permissions
 --
--- What the dictionary keeps for it, all generated from the catalog:
+-- What the data dictionary keeps for it, all generated from the catalog:
 --   attached_to               the field of a single or owned_shared entity, and
 --                             of its link entity: text, required, ctype
 --                             attached_to (a core marker), set on insert and
@@ -27,7 +27,7 @@
 --                             entity, entities.link_of = the entity: its
 --                             <entity>_id (a parent, cascading) and attached_to,
 --                             unique together (<link>_attached_to_unique);
---                             maintained by the dictionary alone
+--                             maintained by the data dictionary alone
 --   d_attach_check            the attach step (common.attach_check) on the
 --                             attachable table and its link table
 --   attached_del/_trc         the delete and truncate triggers of every target
@@ -61,7 +61,7 @@
 -- The settings of an attachable entity
 -- =====================================================
 -- What an entity may be, checked before anything is built. An attachable
--- entity is a managed entity whose table the dictionary builds (91001), not
+-- entity is a managed entity whose table the data dictionary builds (91001), not
 -- is_a or has_a, which keep their records in a base: the root declares the
 -- mode for its family (91002), and without a computed key (91003). Its name
 -- has at most 22 bytes, so its link field <entity>_id on <entity>_links stays
@@ -71,7 +71,7 @@
 -- attached_to or in the link entity, and a change would leave them without
 -- (91005). A listed target stays managed: its delete step lives on its table
 -- (91006). A single or owned_shared entity gets the field attached_to from
--- the dictionary, so a field of that name it already has is refused (91022).
+-- the data dictionary, so a field of that name it already has is refused (91022).
 -- An entity that becomes single or owned_shared starts to follow its targets,
 -- none of which may follow it in turn (dd_attach_cycle_check, 91024). A change
 -- of the mode first locks the entity's table ACCESS EXCLUSIVE, so a record
@@ -220,16 +220,77 @@ CREATE OR REPLACE TRIGGER check_entity_attach_trigger
     FOR EACH ROW
     EXECUTE FUNCTION check_entity_attach();
 
--- A link entity is the dictionary's: its row, its fields and its table follow
--- the attachable entity. A write by anybody but the dictionary's own code
--- (BYPASSRLS, as fields_ctype_lock tells it apart) is refused (91007); the
--- definer triggers below and the cascades of entities.link_of run as the
--- owner and pass.
+-- A link entity <entity>_links (entities.link_of = <entity>) is created, kept
+-- and dropped by the data dictionary. Anybody but the data dictionary's own
+-- code (BYPASSRLS, as fields_ctype_lock tells it apart; the definer triggers
+-- below and the cascades of entities.link_of run as the owner and pass) is
+-- refused (91007) exactly the changes below, each for the reason given. Every
+-- other column is the administrator's, and a write that changes none of these
+-- passes, so a form that sends the whole row back saves. The form shows the
+-- locked columns readonly (their input_type_rule, 0150_dd_bootstrap.once.sql).
+--
+-- Its row in entities:
+--   insert, delete  the data dictionary creates the link entity when its
+--                   attachable entity takes the mode owned_shared or multiple
+--                   and drops it when the entity leaves it
+--                   (dd_attach_entity_changed). One inserted by hand belongs to
+--                   no attach mode; one deleted by hand takes the table the
+--                   attachable entity keeps its targets in.
+--   table_name      the delete step of every target names the link table
+--                   (dd_build_attached_triggers) and is not rebuilt when only
+--                   the link entity is renamed, so a delete of a target record
+--                   would name a table that is gone; and a rename of the
+--                   attachable entity renames it to <entity>_links again
+--                   (dd_attach_link_rename).
+--   module_id       set to the attachable entity's module whenever that entity
+--                   changes (dd_attach_entity_changed): modules cascade their
+--                   delete to their entities, so a link entity in another
+--                   module would be deleted with that module while its
+--                   attachable entity still needs it.
+--   view_permission, edit_permission
+--                   set to the attachable entity's whenever that entity changes
+--                   (dd_attach_entity_changed): a record's links are seen and
+--                   changed under the permissions of the record's entity, and
+--                   a value of the link entity's own would be overwritten by
+--                   the next change of the attachable entity.
+--   managed         an unmanaged entity gets no DDL and no policy rebuild
+--                   (build_select_rule_policy, 0210_computed_validation.sql):
+--                   its policies would stop following the attachable entity,
+--                   and a rename of that entity would rename the link entity's
+--                   row but not its table.
+--   entity_type     junction, as the data dictionary creates it: only a junction
+--                   labels a link row by its attachable record
+--                   (rebuild_entity_label_functions, 0180_managed_enable.sql),
+--                   and the link row's own label is left empty, so with any
+--                   other type every link row would show no label. The
+--                   fallback junction test, two parent fields, does not hold
+--                   for a link entity, which has one.
+--   attach_mode     its attached_to already carries the attached_to marker, so
+--                   single or owned_shared would take the link's target column
+--                   as an owner, and none afterwards deletes that column with
+--                   the field (dd_attach_entity_changed).
+--   link_of         what makes the row the link entity: every lookup of the
+--                   link entity goes through it, and on any other entity it
+--                   would make that one a link entity.
+--
+-- Its fields rows:
+--   <entity>_id     not deleted, renamed or given another format: the attach
+--                   step (common.attach_check), the policies
+--                   (dd_attach_policy_terms, 0210_computed_validation.sql) and
+--                   <link>_attached_to_unique find the record through this
+--                   parent column by that name, and a rename of the attachable
+--                   entity renames it (dd_attach_link_rename). Its ctype is
+--                   empty, so the core field protections do not cover it.
+--   attached_to     its input_type stays required: the attach step leaves an
+--                   empty target to the required check of attached_to. The
+--                   core field protections cover its name, format, default and
+--                   deletion.
 CREATE OR REPLACE FUNCTION protect_link_entity()
 RETURNS TRIGGER AS $$
 DECLARE
     v_privileged BOOLEAN;
     v_table      TEXT;
+    v_link_of    TEXT;
 BEGIN
     SELECT rolbypassrls INTO v_privileged FROM pg_roles WHERE rolname = current_user;
     IF COALESCE(v_privileged, FALSE) THEN
@@ -237,18 +298,39 @@ BEGIN
     END IF;
 
     IF TG_TABLE_NAME = 'entities' THEN
-        IF (TG_OP <> 'INSERT' AND OLD.link_of IS NOT NULL) OR (TG_OP <> 'DELETE' AND NEW.link_of IS NOT NULL) THEN
-            v_table := CASE WHEN TG_OP = 'DELETE' THEN OLD.table_name ELSE NEW.table_name END;
+        IF TG_OP = 'INSERT' THEN
+            IF NEW.link_of IS NOT NULL THEN
+                v_table := NEW.table_name;
+            END IF;
+        ELSIF TG_OP = 'DELETE' THEN
+            IF OLD.link_of IS NOT NULL THEN
+                v_table := OLD.table_name;
+            END IF;
+        ELSIF (OLD.link_of IS NOT NULL OR NEW.link_of IS NOT NULL)
+              AND (OLD.table_name, OLD.module_id, OLD.view_permission, OLD.edit_permission,
+                   OLD.managed, OLD.entity_type, OLD.attach_mode, OLD.link_of)
+                  IS DISTINCT FROM
+                  (NEW.table_name, NEW.module_id, NEW.view_permission, NEW.edit_permission,
+                   NEW.managed, NEW.entity_type, NEW.attach_mode, NEW.link_of) THEN
+            v_table := OLD.table_name;
         END IF;
-    ELSE
-        SELECT e.table_name INTO v_table
+    ELSIF TG_OP <> 'INSERT' THEN
+        -- A field of its own may be added to a link entity; a field moved
+        -- between entities is refused for every field (90221).
+        SELECT e.link_of INTO v_link_of
           FROM entities e
-         WHERE e.link_of IS NOT NULL
-           AND e.table_name IN (CASE WHEN TG_OP = 'DELETE' THEN OLD.table_name ELSE NEW.table_name END,
-                                CASE WHEN TG_OP = 'INSERT' THEN NEW.table_name ELSE OLD.table_name END);
+         WHERE e.table_name = OLD.table_name AND e.link_of IS NOT NULL;
+        IF v_link_of IS NOT NULL
+           AND ((OLD.field_name = v_link_of || '_id'
+                 AND (TG_OP = 'DELETE'
+                      OR (OLD.field_name, OLD.format) IS DISTINCT FROM (NEW.field_name, NEW.format)))
+                OR (TG_OP = 'UPDATE' AND OLD.field_name = 'attached_to'
+                    AND OLD.input_type IS DISTINCT FROM NEW.input_type)) THEN
+            v_table := OLD.table_name;
+        END IF;
     END IF;
     IF v_table IS NOT NULL THEN
-        RAISE EXCEPTION '${table} is a link entity the dictionary maintains'
+        RAISE EXCEPTION '${table} is a link entity the data dictionary maintains'
             USING ERRCODE = '91007',
                   HINT = jsonb_build_object('table', v_table,
                                             'hint', 'Change the attachable entity it belongs to instead.')::text;
@@ -258,7 +340,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION protect_link_entity() IS
-'BEFORE INSERT OR UPDATE OR DELETE trigger on entities and fields: refuses a write of a link entity''s row or of its fields by anybody but the dictionary (91007).';
+'BEFORE INSERT OR UPDATE OR DELETE trigger on entities and fields: refuses anybody but the data dictionary (91007) an insert or delete of a link entity''s row, a change of its table_name, module_id, view_permission, edit_permission, managed, entity_type, attach_mode or link_of, a link_of on any other entity, a delete, rename or format change of its <entity>_id field and an input_type change of its attached_to. Every other change of a link entity and its fields passes.';
 
 REVOKE EXECUTE ON FUNCTION protect_link_entity() FROM PUBLIC;
 
@@ -1014,7 +1096,7 @@ REVOKE EXECUTE ON FUNCTION dd_attach_refresh(TEXT[]) FROM PUBLIC;
 
 -- An entity's attach settings, name, permissions, rule or family changed.
 --   * A new attach mode: single and owned_shared get the field attached_to,
---     inserted by the dictionary as create_dd_table inserts the label field;
+--     inserted by the data dictionary as create_dd_table inserts the label field;
 --     owned_shared and multiple get the link entity <entity>_links. Leaving a
 --     mode removes what it no longer has - the field by clearing its ctype
 --     first, as dd_label_marker_follow does, since a core field cannot be
@@ -1097,7 +1179,7 @@ BEGIN
             -- attached_to (add_dd_field builds none for a link table): led by
             -- it under text_pattern_ops, it also serves the lookups by the
             -- prefix of a table's references. attached_to comes first because
-            -- the dictionary builds idx_<link>_<entity>_id for the parent
+            -- the data dictionary builds idx_<link>_<entity>_id for the parent
             -- field whenever its foreign key is rebuilt, and an index led by
             -- that column would only repeat it. Named as a unique_value index
             -- of its first column, so a rename of the table carries the name
@@ -1195,7 +1277,7 @@ CREATE OR REPLACE TRIGGER zz_attach_entity_delete_trigger
     FOR EACH ROW
     EXECUTE FUNCTION dd_attach_entity_changed();
 
--- On an upgrade the dictionary's definer code already runs as
+-- On an upgrade the data dictionary's definer code already runs as
 -- semantius_owner, while a function new in this file stays owned by the
 -- installer until 9900_owner_hardening.sql runs last.
 DO $$

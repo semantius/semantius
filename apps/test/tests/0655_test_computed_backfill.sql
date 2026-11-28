@@ -13,7 +13,7 @@
 --   5. Through rollups: a child's rule, a computed field over a rollup
 --   6. is_a and has_a entities
 --   7. A required field: a rule that fills it, a rule that leaves a record without a value
---   8. An entity the dictionary does not manage, and a name that is no entity
+--   8. An entity the data dictionary does not manage, and a name that is no entity
 BEGIN;
 
 SELECT plan(63);
@@ -348,11 +348,11 @@ SELECT is(catch_error_hint(pg_temp.cb_rsub_refused()) ->> 'cause_code', '90258',
 SELECT is((SELECT string_agg(rv, ' ' ORDER BY label) FROM cb_rsub), 'R-n R-', 'is_a: no record moved');
 
 -- =====================================================
--- PART 8: An entity the dictionary does not manage
+-- PART 8: An entity the data dictionary does not manage
 -- =====================================================
 -- A pass belongs to a managed entity. An unmanaged entity registered over a
 -- table that already exists gets no rule function and no trigger, and its
--- records are not the dictionary's to write, so saving a rule on it changes
+-- records are not the data dictionary's to write, so saving a rule on it changes
 -- none of them; the same rule fills them as soon as the entity is managed. A
 -- name that is no entity at all is the same no-op. The function is the
 -- owner's, so the calls are made after RESET ROLE.
@@ -360,11 +360,11 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 SELECT lives_ok($$ SELECT public.computed_backfill('cb_no_such_entity') $$,
-    'no entity: a pass over a name the dictionary does not know does nothing and raises nothing');
+    'no entity: a pass over a name the data dictionary does not know does nothing and raises nothing');
 
 CREATE TABLE public.cb_hand (id bigserial PRIMARY KEY, label text NOT NULL DEFAULT '',
                              base int NOT NULL DEFAULT 0, calc int NOT NULL DEFAULT 0);
--- The dictionary's own routines run as semantius_owner where owner hardening is
+-- The data dictionary's own routines run as semantius_owner where owner hardening is
 -- in place, and adopt only a table that role owns.
 DO $$
 BEGIN

@@ -22,7 +22,7 @@
 -- The actual audit tables live in public schema for standard API access.
 -- Runs once: the audit schema, its type and the two log tables. The functions,
 -- event triggers, policies and grants are in 0200_audit_log.sql, the tables'
--- dictionary rows in 0300_audit_log.jsonc.
+-- data dictionary rows in 0300_audit_log.jsonc.
 
 CREATE SCHEMA IF NOT EXISTS audit;
 
@@ -158,7 +158,7 @@ CREATE INDEX IF NOT EXISTS audit_ddl_logs_event_time
     USING BRIN(event_time);
 
 -- =====================================================
--- STEP 3b: DDL the dictionary regenerates (audit.generated_ddl)
+-- STEP 3b: DDL the data dictionary regenerates (audit.generated_ddl)
 -- =====================================================
 -- A row for the current transaction while dd_refresh_family
 -- (0160_dd_functions.sql) rebuilds the views, write routines and triggers of an

@@ -1747,7 +1747,7 @@ SELECT is((SELECT jsonb_object_agg(label, pg_temp.rt(label)) FROM rt_parent),
 -- A date column takes infinity and years beyond 9999, and a date operator can
 -- read neither, so the filter has no answer for such a child. The write is
 -- refused: counting the child in or out would both be a guess. What the writer
--- gets is one error of the dictionary that names the rollup, not whichever
+-- gets is one error of the data dictionary that names the rollup, not whichever
 -- error the date function or a cast underneath happened to raise.
 SELECT is(
     COALESCE(catch_error($$INSERT INTO rt_dated (label, parent_id, ship_date) SELECT 'never', id, 'infinity' FROM rt_parent WHERE label = 'endless'$$) ->> 'code', 'no error'),

@@ -1,7 +1,7 @@
 # Dynamic SQL: how each value reaches a statement
 
-The dictionary builds SQL at run time from values administrators write into
-`entities`, `fields` and the other dictionary tables. The rule is that such a
+The data dictionary builds SQL at run time from values administrators write into
+`entities`, `fields` and the other data dictionary tables. The rule is that such a
 value reaches a statement only through `%I`, through `%L` or `quote_literal`,
 through `dd_dollar_quote`, through a fixed allow-list, as a typed integer or
 boolean, or from the catalog. This page lists every such value: where it comes
@@ -35,7 +35,7 @@ statements has one row. The "How quoted" column holds one of these:
 - catalog: the text comes back from PostgreSQL (`pg_get_expr`, `format_type`,
   `pg_get_serial_sequence`, `col_description`, the output of `regclass`,
   `regprocedure` or `regtype`, a name column of a catalog table), not from a
-  dictionary column.
+  data dictionary column.
 - helper `name`: the named helper builds the fragment and quotes inside it.
   Its own rows say how.
 - typed integer, typed boolean: the value is an integer or a boolean and
@@ -47,7 +47,7 @@ statements has one row. The "How quoted" column holds one of these:
 
 Three kinds of value have no row: a value bound with `USING`, which never
 becomes statement text; a fragment that a function assembles from values it
-already lists; and a dictionary value that a function only hands on to a
+already lists; and a data dictionary value that a function only hands on to a
 helper, which lists it under its own name.
 
 "Relation" is the result of `dd_relation`: the table name of a plain entity,
@@ -291,7 +291,7 @@ path, with the reason and the test that pins the reason.
 | `dd_file_blobs_check_now` | foreign key name `<table>_blobs_record_id_fkey` | parameter `p_blobs`, passed by its callers as `entities.table_name` with `_blobs` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
 | `common.file_blobs` | the blob table `<table>_blobs`, the key column | the trigger's own table (`entities.table_name`, CHECK `valid_table_name`), its `_ext` taken off only when an is_a or has_a entity of that name exists; the trigger argument `dd_sync_file_blobs` writes from `entities.id_column` (CHECK `valid_id_column`) | `%I` | `0506_test_file_format.sql` (part 2) |
 | `common.file_blobs` | the relation and the columns and predicate of each unique index, for the conflict test | `TG_RELID::regclass`, `pg_attribute.attname`, `pg_get_expr` of `pg_index.indpred` | catalog, `%I` | `0506_test_file_format.sql` (part 5) |
-| `common.file_blob_check` | the blob table, the record's relation, its key column, the file field | the trigger's own table; `entities.table_name` through `dd_relation` (CHECK `valid_table_name`), `entities.id_column` (CHECK `valid_id_column`); `<table>_blobs.field_name`, written only by the dictionary from `fields.field_name` (CHECK `valid_field_name`) | `%I` | `0506_test_file_format.sql` (part 5) |
+| `common.file_blob_check` | the blob table, the record's relation, its key column, the file field | the trigger's own table; `entities.table_name` through `dd_relation` (CHECK `valid_table_name`), `entities.id_column` (CHECK `valid_id_column`); `<table>_blobs.field_name`, written only by the data dictionary from `fields.field_name` (CHECK `valid_field_name`) | `%I` | `0506_test_file_format.sql` (part 5) |
 | `delete_dd_field` | the blob table `<table>_blobs` of a file field | `fields.table_name` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
 | `delete_dd_table` | the blob table `<table>_blobs` | `entities.table_name` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
 
@@ -615,9 +615,9 @@ and `delete`, always with `queues.queue_name`.
 Quoting keeps a value from being read as SQL. It does not keep a quoted name
 from reaching another object, and it does not say which schema a name is
 looked up in. Two tests assert what closes those gaps.
-`0537_test_dynamic_sql_values.sql` shows that no name the dictionary generates
+`0537_test_dynamic_sql_values.sql` shows that no name the data dictionary generates
 or matches by pattern reaches an object of another entity (part 2), and that a
-temporary table named like a dictionary table does not stand in for it (part
+temporary table named like a data dictionary table does not stand in for it (part
 3). `0900_test_security.sql` asserts the rule behind the second: every
 function that pins a `search_path` lists `pg_temp` last.
 

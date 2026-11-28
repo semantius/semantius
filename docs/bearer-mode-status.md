@@ -77,7 +77,7 @@ Four more reasons are ours to fix:
    rotated, so a secret read once stays valid.
 
    A bearer session that may write `fields` has a second way past the
-   dictionary's guards. `update_dd_field` accepts a change of
+   data dictionary's guards. `update_dd_field` accepts a change of
    `fields.table_name` when the transaction-local setting `dd.table_rename`
    names that rename, as the cascade of an entity rename sets it, and then
    returns before its refusals of core-field changes (90219, 90220, 90285,

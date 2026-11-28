@@ -109,7 +109,7 @@ REVOKE EXECUTE ON FUNCTION public.jsonc_to_jsonb(TEXT) FROM PUBLIC;
 -- object omits is written as DEFAULT for that row, so "omitted means the
 -- column default" holds even when the rows of one statement set different
 -- columns. One statement rather than one per row matters for the fields
--- table: the dictionary coalesces its statement-level work (the search_vector
+-- table: the data dictionary coalesces its statement-level work (the search_vector
 -- rebuild) per statement, which decides where that column lands.
 CREATE OR REPLACE FUNCTION public.ensure_entities_insert_rows(p_table TEXT, p_rows JSONB)
 RETURNS VOID
@@ -192,7 +192,7 @@ BEGIN
 
     IF v_current IS NULL THEN
         PERFORM ensure_entities_insert_rows(p_table, jsonb_build_array(p_row));
-        -- The dictionary's field trigger lowers client_min_messages to WARNING
+        -- The data dictionary's field trigger lowers client_min_messages to WARNING
         -- for the rest of the transaction (SET LOCAL); restore the level the
         -- caller had when ensure_entities started, or this NOTICE is lost.
         PERFORM set_config('client_min_messages',
@@ -668,7 +668,7 @@ BEGIN
 
         IF FOUND THEN
             -- Not additive: the old order column would be dropped, or the
-            -- dictionary would let go of a table it created.
+            -- data dictionary would let go of a table it created.
             IF v_entity ? 'order_column' AND v_current.order_column <> ''
                AND v_entity ->> 'order_column' IS DISTINCT FROM v_current.order_column THEN
                 RAISE EXCEPTION 'ensure_entities: entity %: order_column cannot change from % to % (the old column would be dropped)',
@@ -715,7 +715,7 @@ BEGIN
     -- ---------------------------------------------------------------
     -- 4. Fields, in array order. Consecutive new fields of one entity are
     --    inserted by one statement, as a hand-written migration would, so
-    --    the dictionary's statement-level work (the search_vector rebuild)
+    --    the data dictionary's statement-level work (the search_vector rebuild)
     --    runs once for them and the physical column order is array order.
     --
     --    A rollup field (a non-empty "rollup" in the document) is applied
@@ -775,7 +775,7 @@ BEGIN
 
         IF v_exists THEN
             -- ctype is set when a field is created. A derived marker counts as
-            -- the marker it is derived from: the dictionary writes 'rollup'
+            -- the marker it is derived from: the data dictionary writes 'rollup'
             -- and 'computed' itself when a definition or rule names a plain
             -- field, and 'computed_label' when a rule names the label column.
             -- A document is applied before its computed_fields (they are

@@ -22,11 +22,11 @@
         "label_column": "queue_name",
         "entity_type": "catalog",
         "fields": [
-          // The label column queue_name is created by the dictionary; a queue
+          // The label column queue_name is created by the data dictionary; a queue
           // name is unique and required.
           {"field_name": "queue_name", "ctype": "label", "unique_value": true, "input_type": "required"},
           // Per-queue authorization for the RPC consumers, declared as
-          // dictionary fields like entities.view_permission so the UI can
+          // data dictionary fields like entities.view_permission so the UI can
           // manage them. view_permission gates queue_read; manage_permission
           // gates queue_pop, queue_archive and queue_delete. Both default to
           // admin, and being references to permissions(permission_name) is what

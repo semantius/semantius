@@ -253,10 +253,10 @@ SELECT is(
 -- =====================================================
 -- 0060_rbac_schema.once.sql writes the foreign keys of the core tables with
 -- the tables, and their fields rows in 0150_dd_bootstrap.once.sql say what
--- get_schema shows. For these seven the two agree in the form the dictionary
+-- get_schema shows. For these seven the two agree in the form the data dictionary
 -- itself generates. A probe entity gets one field per core column, with that
 -- column's reference_table and reference_delete_mode, and the constraint the
--- dictionary builds for it must read as the core one does, past the column.
+-- data dictionary builds for it must read as the core one does, past the column.
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT authenticate_as('user3');
@@ -294,7 +294,7 @@ SELECT is(
                        || coalesce(pg_temp.fk_form('fk_form_probe', c.table_name || '__' || c.field_name), '-'),
                        '; ' ORDER BY c.table_name, c.field_name)
        FROM fk_core_columns c),
-    'the seven hand-written core foreign keys have the form the dictionary generates from their fields rows'
+    'the seven hand-written core foreign keys have the form the data dictionary generates from their fields rows'
 );
 
 SELECT * FROM finish();

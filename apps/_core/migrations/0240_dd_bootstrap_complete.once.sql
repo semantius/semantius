@@ -1,8 +1,8 @@
 -- =====================================================
--- DICTIONARY BOOTSTRAP - completion for the core tables
+-- DATA DICTIONARY BOOTSTRAP - completion for the core tables
 -- =====================================================
 -- Runs once. The core tables were registered in 0150_dd_bootstrap.once.sql,
--- before the dictionary triggers existed, so what those triggers do for every
+-- before the data dictionary triggers existed, so what those triggers do for every
 -- other entity is done here for them, in this order: table and column
 -- comments, search vectors, label functions, audit tracking, record logic,
 -- RLS policies, select_rule policies.
@@ -50,7 +50,7 @@ END $$;
 -- permissions) are inserted in 0150_dd_bootstrap.once.sql, before
 -- handle_field_searchable_insert_trigger (0160_dd_functions.sql) exists, so
 -- nothing has built their search_vector columns. Tables registered later
--- through the dictionary (e.g. webhook_receivers in
+-- through the data dictionary (e.g. webhook_receivers in
 -- 0380_webhook_receiver.jsonc) get them from that trigger.
 SELECT update_search_vector_column('entities');
 SELECT update_search_vector_column('fields');
@@ -157,7 +157,7 @@ $$;
 -- =====================================================
 -- The eleven core tables were registered as entities in 0150_dd_bootstrap.once.sql
 -- before create_dd_table existed, so nothing generated their policies. Generate them
--- now, the same way the dictionary does for every other entity, so that a
+-- now, the same way the data dictionary does for every other entity, so that a
 -- later change to one of their permissions rebuilds them like any other.
 SELECT create_entity_policies(t)
   FROM unnest(ARRAY['entities', 'fields', 'users', 'modules', 'roles', 'permissions',

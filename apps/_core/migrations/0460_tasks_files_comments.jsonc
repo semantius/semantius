@@ -88,7 +88,7 @@
            ]}}
         ],
         // id, title (the label column), created_at and updated_at are created
-        // by the dictionary.
+        // by the data dictionary.
         "fields": [
           {"field_name": "description", "title": "Description", "description": "What the task is about",
            "format": "multiline", "field_order": 30, "input_type": "default", "width": "w", "searchable": true},
@@ -144,7 +144,7 @@
           {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}}
         ],
         // id, name (the label column), attached_to, created_at and updated_at
-        // are created by the dictionary.
+        // are created by the data dictionary.
         "fields": [
           {"field_name": "size", "title": "Size", "description": "The size of the file in bytes (set by the database)",
            "format": "int64", "field_order": 40, "input_type": "readonly", "width": "default"},
@@ -185,7 +185,7 @@
           {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}}
         ],
         // id, label (the label column, the first 80 characters of the body),
-        // attached_to, created_at and updated_at are created by the dictionary.
+        // attached_to, created_at and updated_at are created by the data dictionary.
         "fields": [
           {"field_name": "body", "title": "Body", "description": "The comment",
            "format": "multiline", "field_order": 30, "input_type": "required", "width": "w", "searchable": true},

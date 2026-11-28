@@ -9,7 +9,7 @@
 -- row in 0150_dd_bootstrap.once.sql); the field's ctype is derived as 'rollup',
 -- the one managed marker that does not make a core column (dd_ctype_is_core).
 --
--- What this file generates for a rollup, all as the dictionary owner:
+-- What this file generates for a rollup, all as the data dictionary owner:
 --   * common.rollup_<child>_<link>(), one per (child table, link field), and
 --     the statement-level triggers <name>_ins, _upd, _del and _trc on the child
 --     table: per statement it locks the parents the statement touched, then one
@@ -92,7 +92,7 @@ REVOKE EXECUTE ON FUNCTION rollup_guard_name(TEXT) FROM PUBLIC;
 -- The filter compiler
 -- =====================================================
 -- A rollup filter is JsonLogic, but it runs inside a generated SQL aggregate
--- as the dictionary owner, so it is compiled, not interpreted, and compiled
+-- as the data dictionary owner, so it is compiled, not interpreted, and compiled
 -- from a fixed subset:
 --   * a column is {"var": "<name>"}: a plain name, present in pg_attribute of
 --     the child table, of a type in the allow-list below, emitted through %I;
@@ -142,7 +142,7 @@ REVOKE EXECUTE ON FUNCTION rollup_filter_problem(TEXT) FROM PUBLIC;
 -- and to columns that are not dropped, so no other table's column and no system
 -- column can be named; a column that exists physically but has no fields row
 -- is reachable, which is no leak (the aggregate reads the child's own columns
--- as the owner anyway) and keeps the compiler independent of the dictionary.
+-- as the owner anyway) and keeps the compiler independent of the data dictionary.
 CREATE OR REPLACE FUNCTION rollup_filter_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
 RETURNS JSONB AS $fn$
 DECLARE
@@ -708,7 +708,7 @@ REVOKE EXECUTE ON FUNCTION rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JS
 REVOKE EXECUTE ON FUNCTION rollup_filter_cond(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rollup_filter_sql(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 
--- On an upgrade the dictionary's definer code already runs as semantius_owner,
+-- On an upgrade the data dictionary's definer code already runs as semantius_owner,
 -- while a function that is new in this file, or has a new parameter list,
 -- stays owned by the installer until 9900_owner_hardening.sql runs last. A
 -- module applied in between writes fields through that code, which compiles
@@ -1061,7 +1061,7 @@ BEGIN
     -- add_field_trigger. Until then filter_sql is NULL while column_exists is
     -- false, and the builders leave the rollup out, so no aggregate is ever
     -- built without its filter. An unmanaged parent never gets its column from
-    -- the dictionary, so its filter is compiled when the field is saved.
+    -- the data dictionary, so its filter is compiled when the field is saved.
     IF v_child.managed AND pg_catalog.to_regclass(format('public.%I', v_child_rel)) IS NOT NULL
        AND (v_col_type IS NOT NULL OR NOT v_parent.managed) THEN
         BEGIN
@@ -1579,7 +1579,7 @@ REVOKE EXECUTE ON FUNCTION rollup_rebuild_all() FROM PUBLIC;
 -- =====================================================
 -- BEFORE INSERT OR UPDATE. The zz_ name puts it after every other BEFORE
 -- trigger on fields: after fields_ctype_lock, which forces ctype to '' for a
--- caller that is not the dictionary and refuses any change a caller sends, so
+-- caller that is not the data dictionary and refuses any change a caller sends, so
 -- the marker derived here never passes back through the lock and a client
 -- never sends it; and after validate_field_rename_and_format_trigger, which
 -- has renamed the column by then.

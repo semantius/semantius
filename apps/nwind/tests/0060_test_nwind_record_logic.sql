@@ -2,7 +2,7 @@
 -- NORTHWIND RECORD LOGIC TESTS (0060)
 -- =====================================================
 -- The rules the Northwind metadata ships on orders and order_details, through
--- the functions the dictionary generates from them: the computed label and
+-- the functions the data dictionary generates from them: the computed label and
 -- total of an order, the computed label and amount of a line, and the
 -- subtotal rollup from the lines to their order (common.rollup_order_details_order_id
 -- with its insert, update, delete and truncate triggers and the guard on orders).

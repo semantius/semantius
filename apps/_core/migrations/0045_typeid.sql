@@ -300,7 +300,7 @@ COMMENT ON FUNCTION common.typeid_prefix(text) IS
 -- UUIDv7. An empty prefix gives the bare suffix, as the spec defines. The
 -- prefix is validated because it is concatenated into the value: an
 -- entity's prefix is already held to this shape by the entities CHECK, so a
--- failure here means a caller outside the dictionary passed a bad one.
+-- failure here means a caller outside the data dictionary passed a bad one.
 CREATE OR REPLACE FUNCTION common.typeid_generate_text(prefix text)
 RETURNS text
 LANGUAGE plpgsql
@@ -345,7 +345,7 @@ COMMENT ON FUNCTION common.typeid_generate_text(text) IS
 -- every id it inserts. A direct insert (depth 1) with a subtype prefix would
 -- create a root row without its parts, so it is refused. That depth test holds
 -- only while nothing else inserts into a root table from inside a trigger: the
--- dictionary's own triggers do not, RI actions never insert, and a module's
+-- data dictionary's own triggers do not, RI actions never insert, and a module's
 -- own trigger must not: write through the entity's view instead.
 --
 -- The prefixes travel as trigger arguments, not as a lookup in entities, so
@@ -633,7 +633,7 @@ GRANT EXECUTE ON FUNCTION common.typenumber_check_text(text) TO semantius_user;
 GRANT EXECUTE ON FUNCTION common.type_prefix(text) TO semantius_user;
 GRANT EXECUTE ON FUNCTION common.typenumber_text(text, integer, bigint) TO semantius_user;
 
--- On an upgrade the dictionary's definer code already runs as semantius_owner,
+-- On an upgrade the data dictionary's definer code already runs as semantius_owner,
 -- while a function new in this file stays owned by the installer until
 -- 9900_owner_hardening.sql runs last. A .jsonc file in between creates tables
 -- and triggers through that code, which would be refused the Typed Number

@@ -348,7 +348,7 @@ SELECT ok(
 -- =====================================================
 -- PART 4: The builder and its trigger function where no entity row backs them
 -- =====================================================
--- Asked to build the policy of a name the dictionary does not know,
+-- Asked to build the policy of a name the data dictionary does not know,
 -- build_select_rule_policy drops both overloads of select_rule_<name> and, with
 -- them, the policies that call them; the table is not the builder's to touch.
 -- Both overloads have to go, because a DROP naming one signature leaves the
@@ -363,7 +363,7 @@ CREATE FUNCTION public.select_rule_sr_stale(p_row public.sr_stale, p_ctx jsonb) 
     LANGUAGE sql AS $$ SELECT TRUE $$;
 CREATE FUNCTION public.select_rule_sr_stale(p_row public.sr_stale) RETURNS boolean
     LANGUAGE sql AS $$ SELECT TRUE $$;
--- The builder runs as the dictionary's owner, which drops only what it owns.
+-- The builder runs as the data dictionary's owner, which drops only what it owns.
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'semantius_owner') THEN
@@ -381,7 +381,7 @@ SELECT is(
     'no entity: the stale rule functions and the policy that calls them exist before the builder runs');
 
 SELECT lives_ok($$ SELECT public.build_select_rule_policy('sr_stale') $$,
-    'no entity: the builder accepts a name the dictionary does not know');
+    'no entity: the builder accepts a name the data dictionary does not know');
 
 SELECT is(
     (SELECT count(*)::int FROM pg_proc WHERE proname = 'select_rule_sr_stale' AND pronamespace = 'public'::regnamespace)::text
@@ -490,7 +490,7 @@ SELECT throws_ok(
 -- =====================================================
 -- PART 6: A stored rule the save would refuse
 -- =====================================================
--- A rule can be in the dictionary without having passed a save: a restored
+-- A rule can be in the data dictionary without having passed a save: a restored
 -- dump, or a row written while the triggers of entities are off, which is how
 -- the two below get there. The builder installs a rule as it stands, so the
 -- generators can be run again over such an installation. A reader gets no row

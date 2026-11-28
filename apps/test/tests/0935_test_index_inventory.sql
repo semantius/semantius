@@ -10,7 +10,7 @@
 -- there at all, and a test that names an index covers only the ones someone
 -- thought of. This file lists them all. Adding, dropping or changing an index on
 -- a core table means editing the list below, and the diff shows it - whether it
--- is a static one from a migration, or one the dictionary builds from a fields
+-- is a static one from a migration, or one the data dictionary builds from a fields
 -- row (idx_<table>_<field> for a reference, <table>_<field>_unique for
 -- unique_value, <table>_search_vector_idx for searchable fields).
 --
@@ -206,7 +206,7 @@ SELECT set_eq(
 -- query that could use the shorter one can use the longer one as well, so the
 -- shorter one is only write cost. Where the two are a reference's
 -- idx_<table>_<field> and a key written by hand, the hand-written key changes
--- its column order instead (0360_raci_setup.once.sql), because the dictionary
+-- its column order instead (0360_raci_setup.once.sql), because the data dictionary
 -- builds idx_<table>_<field> again whenever a fields edit rebuilds the
 -- reference's foreign key. A partial index is left out: it covers fewer rows.
 SELECT is(

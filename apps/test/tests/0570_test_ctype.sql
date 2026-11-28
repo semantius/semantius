@@ -147,7 +147,7 @@ SELECT throws_ok(
 -- ── A core reference keeps its foreign key: its delete mode and target are fixed ─
 -- The foreign key of a core column is written by hand in the migrations, and
 -- the one of modules.view_permission is deferred, which a generated one never
--- is. A change of either attribute would have the dictionary replace it with
+-- is. A change of either attribute would have the data dictionary replace it with
 -- the generated form, so both are refused under their own codes. An ordinary
 -- reference may change its delete mode; its target is fixed for every field
 -- (90289, 0566_test_reference_table_write_once.sql), and a core field names

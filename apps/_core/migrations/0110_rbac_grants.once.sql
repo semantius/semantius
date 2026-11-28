@@ -3,7 +3,7 @@
 -- =====================================================
 -- Runs once. ON ALL TABLES / ON ALL SEQUENCES grant what exists at this point
 -- of a fresh install - the RBAC tables, _settings and _versions. Tables created
--- later get their grants from the dictionary or their own migration; a second
+-- later get their grants from the data dictionary or their own migration; a second
 -- run would hand semantius_user every table created in between.
 
 -- =====================================================

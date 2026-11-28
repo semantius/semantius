@@ -2,7 +2,7 @@
 -- Identifier and metadata hardening (0535)
 -- =====================================================
 -- Every name and every text an administrator writes into entities and fields
--- ends up in DDL the dictionary runs as the owner: table, column, index,
+-- ends up in DDL the data dictionary runs as the owner: table, column, index,
 -- policy and trigger names, comments, CHECK lists, column defaults and the
 -- bodies of generated functions. This file feeds each of those places text
 -- that is harmless as data and hostile as SQL, and asserts that it is either
@@ -19,7 +19,7 @@
 --
 -- Every case works on names of its own, so a statement that is accepted where
 -- a refusal is expected changes nothing for the cases after it. user3, an
--- administrator, makes the dictionary changes. Everything is rolled back.
+-- administrator, makes the data dictionary changes. Everything is rolled back.
 BEGIN;
 
 SELECT plan(256);
@@ -198,7 +198,7 @@ SELECT is((SELECT count(*)::int FROM entities e
                OR EXISTS (SELECT 1 FROM idh_cases c
                            WHERE c.val IN (e.table_name, e.id_column, e.label_column, e.label_parent, e.order_column)))
         + (SELECT count(*)::int FROM fields f WHERE f.field_name IN (SELECT val FROM idh_cases)), 0,
-    'no dictionary row holds a refused name');
+    'no data dictionary row holds a refused name');
 SELECT is(pg_temp.idh_value($$
         SELECT concat_ws(' ', e.table_name, e.label_column, quote_literal(e.order_column),
                          (SELECT string_agg(f.field_name, ',' ORDER BY f.field_order)
@@ -216,10 +216,10 @@ SELECT is(pg_temp.idh_value($$
 -- names that differ only after byte 63 are one table. The names generated
 -- from a table name (<t>_select_policy, update_<t>_updated_at, ...) are cut
 -- the same way, and the longest of them puts 22 bytes around the table name.
--- So the dictionary refuses a table name of more than 41 bytes itself, with a
+-- So the data dictionary refuses a table name of more than 41 bytes itself, with a
 -- code of its own, before anything is built from it.
 
--- 'refused <code>' for a refusal by a CHECK or with a dictionary code (class
+-- 'refused <code>' for a refusal by a CHECK or with a data dictionary code (class
 -- 90), 'usable' when the entity is created, its table carries exactly p_table
 -- and a row written under that name is read back, else what happened instead.
 CREATE FUNCTION pg_temp.idh_entity_outcome(p_table TEXT) RETURNS TEXT LANGUAGE plpgsql AS $f$
@@ -254,15 +254,15 @@ END $f$;
 SELECT is(pg_temp.idh_entity_outcome('idh_fits_' || repeat('a', 32)), 'usable',
     'a 41-byte table name, the longest whose generated names all fit, builds a usable entity');
 SELECT is(pg_temp.idh_entity_outcome('idh_over_' || repeat('a', 33)), 'refused 90273',
-    'a 42-byte table name is refused by the dictionary');
+    'a 42-byte table name is refused by the data dictionary');
 SELECT is(pg_temp.idh_entity_outcome('idh_edge_' || repeat('a', 54)), 'refused 90273',
-    'a 63-byte table name, the longest PostgreSQL stores, is refused by the dictionary');
+    'a 63-byte table name, the longest PostgreSQL stores, is refused by the data dictionary');
 SELECT is(pg_temp.idh_entity_outcome('idh_long_' || repeat('a', 55)), 'refused 90273',
-    'a 64-byte table name is refused by the dictionary');
+    'a 64-byte table name is refused by the data dictionary');
 SELECT is(pg_temp.idh_entity_outcome('idh_twin_' || repeat('a', 54) || 'x'), 'refused 90273',
-    'the first of two table names that share their first 63 bytes is refused by the dictionary');
+    'the first of two table names that share their first 63 bytes is refused by the data dictionary');
 SELECT is(pg_temp.idh_entity_outcome('idh_twin_' || repeat('a', 54) || 'y'), 'refused 90273',
-    'the second of two table names that share their first 63 bytes is refused by the dictionary');
+    'the second of two table names that share their first 63 bytes is refused by the data dictionary');
 SELECT is((SELECT count(*)::int FROM pg_class c
             WHERE c.relname::text IN ('idh_long_' || repeat('a', 54), 'idh_twin_' || repeat('a', 54))), 0,
     'no table is left under the 63 bytes a longer name is cut to');
@@ -282,7 +282,7 @@ VALUES ('idh_u_b', 'Left', 'Lefts', 1, 'public:read', 'admin'),
        ('idh_r',   'Right', 'Rights', 1, 'public:read', 'admin');
 
 -- Adds a unique text field: 'refused <code>' for a refusal by a CHECK or with a
--- dictionary code, 'enforced' when a second row with the same value raises
+-- data dictionary code, 'enforced' when a second row with the same value raises
 -- 23505, else what happened instead. The first row stays.
 CREATE FUNCTION pg_temp.idh_unique_field(p_table TEXT, p_field TEXT) RETURNS TEXT LANGUAGE plpgsql AS $f$
 DECLARE
@@ -325,7 +325,7 @@ CREATE FUNCTION pg_temp.idh_index_count(p_table TEXT, p_field TEXT) RETURNS INT 
 $f$;
 
 -- Adds a reference field to idh_probe: 'refused <code>' for a refusal by a CHECK
--- or with a dictionary code, 'indexed' when the column has its index, else what
+-- or with a data dictionary code, 'indexed' when the column has its index, else what
 -- happened instead.
 CREATE FUNCTION pg_temp.idh_reference_field(p_table TEXT, p_field TEXT) RETURNS TEXT LANGUAGE plpgsql AS $f$
 DECLARE
@@ -401,7 +401,7 @@ SELECT is(pg_temp.idh_index_count('idh_n_b', 'c') + pg_temp.idh_index_count('idh
 -- PART 4: reserved words
 -- =====================================================
 -- user, order, select and group cannot be written unquoted. The grammar of
--- the identifier columns allows them, so every statement the dictionary
+-- the identifier columns allows them, so every statement the data dictionary
 -- generates has to quote the name: one that does not fails here on the
 -- keyword. Each word is the name of an entity and of a field of it, taken
 -- through its whole life: create, write, read, rename away and back (the word
@@ -452,7 +452,7 @@ SELECT pg_temp.idh_reserved_word('group');
 -- PART 5: metadata text
 -- =====================================================
 -- Labels, titles, descriptions and enum values are free text that the
--- dictionary writes into COMMENT ON, into the list of an enum CHECK and into
+-- data dictionary writes into COMMENT ON, into the list of an enum CHECK and into
 -- get_schema. A quote, a percent sign (the placeholder of format() and of
 -- RAISE), a dollar sign, a backslash and a double quote arrive as they were
 -- written, each of them in every one of those places.

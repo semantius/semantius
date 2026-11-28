@@ -1345,7 +1345,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- implement only when a record reaches that node, which for a branch of an
 -- `if` can be long after the rule was saved, on a write that has nothing to do
 -- with the mistake. The functions below answer the same question from the
--- rule alone, so the dictionary can refuse the rule when it is saved.
+-- rule alone, so the data dictionary can refuse the rule when it is saved.
 --
 -- The list is the set of operators evaluate_json_logic dispatches on, written
 -- a second time, because that dispatch is a run of IF statements and cannot be
@@ -1448,7 +1448,7 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 --   * a variable with no value where it is read: a $ name the rules are not
 --     given, or a name read inside the logic of map, filter, reduce, all, none
 --     or some that only exists outside it.
--- jl_rule_problem finds them from the rule alone, so the dictionary can refuse
+-- jl_rule_problem finds them from the rule alone, so the data dictionary can refuse
 -- the rule when it is saved. It refuses exactly what the checker of the
 -- Semantius app refuses (sem-schema's jsonlogic/validate.ts): a rule that one
 -- of the two accepts must not be refused by the other.
@@ -2038,7 +2038,7 @@ GRANT EXECUTE ON FUNCTION jl_is_literal(jsonb) TO semantius_user;
 GRANT EXECUTE ON FUNCTION jl_date_literal_ok(text, jsonb) TO semantius_user;
 GRANT EXECUTE ON FUNCTION jl_rule_problem(jsonb, text, text[], text[], text) TO semantius_user;
 
--- On an upgrade the dictionary's definer code already runs as semantius_owner,
+-- On an upgrade the data dictionary's definer code already runs as semantius_owner,
 -- while a function new in this file stays owned by the installer until
 -- 9900_owner_hardening.sql runs last. A .jsonc file in between writes entities
 -- through that code, which checks their rules with jl_operators,

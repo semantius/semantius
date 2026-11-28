@@ -275,7 +275,7 @@ SELECT is(
     'user_bookmarks derives user_id from $user_id on insert and keeps it on update (computed field)'
 );
 
--- Test 25: the dictionary's compute trigger is installed on user_bookmarks
+-- Test 25: the data dictionary's compute trigger is installed on user_bookmarks
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_trigger
             WHERE tgrelid = 'public.user_bookmarks'::regclass
@@ -295,7 +295,7 @@ SELECT ok(
 -- =====================================================
 -- GROUP 8: an edit_permission change keeps user_id forced
 -- =====================================================
--- The dictionary rebuilds the write policies on such a change; the computed
+-- The data dictionary rebuilds the write policies on such a change; the computed
 -- field lives in the compute trigger, which that rebuild does not touch.
 SELECT authenticate_as('user3');
 UPDATE entities SET edit_permission = 'public:read' WHERE table_name = 'user_bookmarks';

@@ -3,7 +3,7 @@
 -- as UTC, and the settings on every function that turns a row into rule data,
 -- because a client can change its own session.
 --
--- The sweep runs over what the dictionary generates, so it needs one entity of
+-- The sweep runs over what the data dictionary generates, so it needs one entity of
 -- each kind to exist; the presence check keeps it from passing over nothing.
 BEGIN;
 

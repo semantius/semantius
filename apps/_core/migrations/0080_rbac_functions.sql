@@ -431,7 +431,7 @@ BEGIN
     END IF;
 
     -- external_id <> '' repeats the predicate of users_external_id_unique, the
-    -- dictionary's partial unique index and the only index on the column. A
+    -- data dictionary's partial unique index and the only index on the column. A
     -- cached generic plan knows p_external_id only as a parameter and cannot
     -- prove it is not '', so without the condition it cannot use that index
     -- and reads users from start to end. The guard above has already refused
@@ -506,7 +506,7 @@ BEGIN
     -- updates the winner's row once, unthrottled, which is harmless.
     INSERT INTO users (external_id, email, display_name, first_name, last_name, last_seen)
     VALUES (p_external_id, p_email, COALESCE(p_display_name, ''), COALESCE(p_first_name, ''), COALESCE(p_last_name, ''), CURRENT_TIMESTAMP)
-    -- The arbiter is the dictionary's partial unique index, so the predicate
+    -- The arbiter is the data dictionary's partial unique index, so the predicate
     -- has to be repeated for inference to work.
     ON CONFLICT (external_id) WHERE external_id IS NOT NULL AND external_id <> '' DO UPDATE
     SET last_seen    = CURRENT_TIMESTAMP,

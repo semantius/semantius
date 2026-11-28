@@ -137,7 +137,7 @@ What is left after those two is the real list.
 **Generated copies are listed apart, by template**, and counted in the headline
 (see "What counts"). `apps/test/tests/0680_test_label_generator_sweep.sql` calls
 every `_label`, `<fk>_label` and single-argument `select_rule` function the data
-dictionary generated for the entities this deployment ships. Calling all of them
+data dictionary generated for the entities this deployment ships. Calling all of them
 is not metric-chasing: it is the only test that catches a generated function
 that fails to compile, or raises at runtime, on a shape nobody wrote a fixture
 for - a junction, a self-reference, a spine chain, an unmanaged audit table.
@@ -160,7 +160,7 @@ slowly, which is why they are written down here rather than regenerated:
   under a scope list, a row of `entities` and one of `fields` updated under
   scope `admin`. And `anon` / no-role sessions beyond
   `0270_test_unauthenticated_access.sql`.
-- **Large inputs**: deep JsonLogic, huge enum sets, long text, a dictionary
+- **Large inputs**: deep JsonLogic, huge enum sets, long text, a data dictionary
   operation failing halfway.
 - **Concurrency.** pgTAP runs one session, so races - the first-user election,
   advisory locks - cannot be expressed in it. Those live in

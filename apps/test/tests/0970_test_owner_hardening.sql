@@ -3,7 +3,7 @@
 -- =====================================================
 -- 9900_owner_hardening moves every Semantius core object to the dedicated
 -- semantius_owner role (NOLOGIN, NOSUPERUSER, BYPASSRLS) when the installer
--- was a superuser, so SECURITY DEFINER dictionary code does not run with
+-- was a superuser, so SECURITY DEFINER data dictionary code does not run with
 -- superuser powers. On managed platforms (installer not a superuser) the
 -- migration is a no-op; every assertion below then reports a pass with a
 -- "skipped" note instead of failing, so the suite stays meaningful on both.
@@ -51,14 +51,14 @@ SELECT CASE WHEN (SELECT active FROM hardening_ctx) THEN
        0, 'every function in the core schemas is owned by semantius_owner')
 ELSE pass('owner hardening not active: function ownership check skipped') END;
 
--- 4. SECURITY DEFINER dictionary code therefore runs as a non-superuser
+-- 4. SECURITY DEFINER data dictionary code therefore runs as a non-superuser
 SELECT CASE WHEN (SELECT active FROM hardening_ctx) THEN
     is((SELECT r.rolsuper FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
          WHERE p.proname = 'add_dd_field' AND p.pronamespace = 'public'::regnamespace),
        false, 'the DDL trigger functions do not run as a superuser')
 ELSE pass('owner hardening not active: definer check skipped') END;
 
--- 5.-8. objects the dictionary creates at runtime are owned by semantius_owner
+-- 5.-8. objects the data dictionary creates at runtime are owned by semantius_owner
 --       and the request role holds the privileges create_dd_table grants it
 SELECT authenticate_as('user3');
 
@@ -69,13 +69,13 @@ INSERT INTO fields (table_name, field_name, title, format, field_order, input_ty
 VALUES ('own_probe', 'note', 'Note', 'text', 10, 'default', 'default');
 
 SELECT lives_ok($$INSERT INTO own_probe (label, note) VALUES ('r1', 'n')$$,
-    'an admin can insert into a table the dictionary just created');
+    'an admin can insert into a table the data dictionary just created');
 
 RESET ROLE;
 
 SELECT CASE WHEN (SELECT active FROM hardening_ctx) THEN
     is((SELECT pg_get_userbyid(relowner) FROM pg_class WHERE oid = 'public.own_probe'::regclass),
-       'semantius_owner', 'a table created through the dictionary is owned by semantius_owner')
+       'semantius_owner', 'a table created through the data dictionary is owned by semantius_owner')
 ELSE pass('owner hardening not active: runtime table ownership check skipped') END;
 
 SELECT CASE WHEN (SELECT active FROM hardening_ctx) THEN
@@ -89,7 +89,7 @@ SELECT ok(has_table_privilege('semantius_user', 'public.own_probe', 'SELECT')
        AND has_table_privilege('semantius_user', 'public.own_probe', 'INSERT')
        AND has_table_privilege('semantius_user', 'public.own_probe', 'UPDATE')
        AND has_table_privilege('semantius_user', 'public.own_probe', 'DELETE'),
-    'semantius_user holds the table privileges on a dictionary-created table');
+    'semantius_user holds the table privileges on a data dictionary-created table');
 
 -- =====================================================
 -- PART 2: the request role does not bypass row-level security

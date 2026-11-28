@@ -705,7 +705,7 @@ SELECT is(
 -- =====================================================
 -- A stored rule with an unknown operator
 -- =====================================================
--- A rule can be in the dictionary without having passed a save: a restored
+-- A rule can be in the data dictionary without having passed a save: a restored
 -- dump, or a row written while the triggers of entities are off, which is how
 -- this one gets there. The builder installs the rule as it stands, so the
 -- generators can be run again over such an installation, and the operator
@@ -1167,7 +1167,7 @@ SELECT is(
 -- =====================================================
 -- It drops whatever rule function and trigger function exist under that name
 -- and leaves. No entity can leave them behind, so they are made by hand as the
--- owner; the builder runs as the dictionary's owner, which drops only what it
+-- owner; the builder runs as the data dictionary's owner, which drops only what it
 -- owns.
 
 CREATE FUNCTION public.compute_validate_cv_stale() RETURNS TRIGGER LANGUAGE plpgsql AS $$
@@ -1189,7 +1189,7 @@ SELECT ok(
     'no entity: the stale trigger function and rule function exist before the builder runs');
 
 SELECT lives_ok($$ SELECT public.build_record_logic_trigger('cv_stale') $$,
-    'no entity: the builder accepts a name the dictionary does not know');
+    'no entity: the builder accepts a name the data dictionary does not know');
 
 SELECT ok(
     to_regprocedure('public.compute_validate_cv_stale()') IS NULL

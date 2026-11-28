@@ -5,14 +5,14 @@
 -- table the data dictionary did not create is unreachable by the request role.
 -- The grant is what publishes a table through the Data API, and a table nobody
 -- wrote policies for has no other access control, so the grant is issued only
--- where the policies are issued too: at CREATE TABLE through the dictionary,
+-- where the policies are issued too: at CREATE TABLE through the data dictionary,
 -- and at adoption when an entity's `managed` flips to true.
 --
 --   1. no default privilege in public reaches the request role
 --   2. every table and sequence in public that the request role must reach has
 --      an explicit grant, so no creation site was missed
 --   3. a table created by hand is invisible to the request role
---   4. a table the dictionary created is reachable, sequence included
+--   4. a table the data dictionary created is reachable, sequence included
 --   5. adoption secures a hand-made table: RLS, four policies, the grants
 --   6. the internal tables _settings and _apikeys cannot be registered as
 --      entities or adopted, so adoption never opens them
@@ -90,7 +90,7 @@ SELECT throws_ok(
 RESET ROLE;
 
 -- =====================================================
--- TEST 4: a dictionary table is reachable, sequence included
+-- TEST 4: a data dictionary table is reachable, sequence included
 -- =====================================================
 -- user2 holds the Northwind Sales role (nwind:view + nwind:manage), so the
 -- insert exercises the table grant and the sequence grant together: without
@@ -108,20 +108,20 @@ SELECT ok(
     AND has_table_privilege('semantius_user', 'public.grant_probe_dict', 'INSERT')
     AND has_table_privilege('semantius_user', 'public.grant_probe_dict', 'UPDATE')
     AND has_table_privilege('semantius_user', 'public.grant_probe_dict', 'DELETE'),
-    'the request role holds all four privileges on a dictionary-created table'
+    'the request role holds all four privileges on a data dictionary-created table'
 );
 
 SELECT ok(
     has_sequence_privilege('semantius_user',
         pg_get_serial_sequence('public.grant_probe_dict', 'id'), 'USAGE'),
-    'the request role holds USAGE on the dictionary table''s id sequence'
+    'the request role holds USAGE on the data dictionary table''s id sequence'
 );
 
 SELECT authenticate_as('user2');
 
 SELECT lives_ok(
     $$ INSERT INTO public.grant_probe_dict (label) VALUES ('row one') $$,
-    'a user with the edit permission can insert into a dictionary-created table'
+    'a user with the edit permission can insert into a data dictionary-created table'
 );
 
 RESET ROLE;
@@ -138,7 +138,7 @@ RESET ROLE;
 -- POLICY and GRANT to anyone but a table's owner. Adding a missing column at
 -- adoption needs the same. On a
 -- managed platform, where owner hardening is a no-op, the installing role owns
--- both the dictionary and the console-made table and nothing is needed.
+-- both the data dictionary and the console-made table and nothing is needed.
 
 CREATE TABLE public.grant_probe_adopt (
     id bigserial PRIMARY KEY,

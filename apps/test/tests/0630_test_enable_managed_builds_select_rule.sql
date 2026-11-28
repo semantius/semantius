@@ -73,7 +73,7 @@ SELECT is(
 -- ── Unmanaged, then deleted ────────────────────────────────────────────────
 -- Deleting a managed entity drops its table, and DROP TABLE ... CASCADE takes
 -- the rule functions typed by its row along. The table of an unmanaged entity
--- is not the dictionary's to drop: deleting the entity leaves it, and only the
+-- is not the data dictionary's to drop: deleting the entity leaves it, and only the
 -- DELETE arm of manage_select_rule_policy removes the two select_rule_<table>
 -- overloads.
 SELECT authenticate_as('user3');

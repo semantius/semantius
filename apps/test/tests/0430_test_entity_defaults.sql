@@ -170,7 +170,7 @@ UPDATE entities SET label_column = 'offer_code' WHERE table_name = 'tdef_offers'
 SELECT is((SELECT label_column_label FROM entities WHERE table_name = 'tdef_offers'), 'Code', 'a repointed label_column takes the title of the field it names');
 
 -- =====================================================
--- Dictionary metadata for the entities entity's own fields
+-- Data dictionary metadata for the entities entity's own fields
 -- =====================================================
 -- singular is auto-derived, so it must not be a required input; module is
 -- mandatory, so module_id must be a required input.

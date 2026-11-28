@@ -22,7 +22,7 @@
 --   PART 13 the helpers' refusals, and the functions that find nothing to do
 --           for an entity without a table
 --
--- How an is_a / has_a family changes - dictionary changes on any level, labels,
+-- How an is_a / has_a family changes - data dictionary changes on any level, labels,
 -- key column, prefixes, rules and permissions, drops, and objects built on the
 -- family views (90253-90256) - is pinned by 0436_test_entity_family_changes.sql,
 -- the Typed Number key type (typenumber) by 0438_test_entity_typenumber.sql.
@@ -365,7 +365,7 @@ RESET ROLE;
 CREATE TABLE public.idt_hand_int4 (id serial PRIMARY KEY, label text NOT NULL DEFAULT '');
 CREATE TABLE public.idt_hand_nokey (label text NOT NULL DEFAULT '');
 CREATE TABLE public.idt_hand_text (id text PRIMARY KEY, label text NOT NULL DEFAULT '');
--- Adoption is SECURITY DEFINER as the dictionary's owner, and the trigger
+-- Adoption is SECURITY DEFINER as the data dictionary's owner, and the trigger
 -- stack of the managed flip needs to own the table before it gets to the key
 -- check, as 0960_test_public_grants.sql explains. Where owner hardening did
 -- not run, the installing role owns both and nothing is needed.
@@ -1168,7 +1168,7 @@ SELECT is(
 -- PART 13: refusals of the helpers, and the paths that leave a row alone
 -- =====================================================
 -- The Typed Id helpers raise on input their callers never hand them (the entities
--- CHECK and the common.typeid domain stop it first), and four dictionary
+-- CHECK and the common.typeid domain stop it first), and four data dictionary
 -- functions answer "nothing to do" for an entity that has no table to act on.
 
 RESET ROLE;

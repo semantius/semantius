@@ -10,7 +10,7 @@
 -- =====================================================
 -- Stores metadata about dynamically created tables
 -- Runs once: the entities and fields tables and their indexes. Their trigger
--- functions and grants are in 0140_dd_schema.sql, their own dictionary rows
+-- functions and grants are in 0140_dd_schema.sql, their own data dictionary rows
 -- in 0150_dd_bootstrap.once.sql.
 
 CREATE TABLE IF NOT EXISTS entities (
@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS entities (
     -- entity_type is a closed set of 6 values; 'unclassified' is its empty value, so '' is rejected.
     -- This inline CHECK is the only one on the column: the field-metadata seed in
     -- 0150_dd_bootstrap.once.sql runs before the
-    -- add_dd_field trigger exists, so the dictionary builds no enum CHECK of its own for it.
+    -- add_dd_field trigger exists, so the data dictionary builds no enum CHECK of its own for it.
     -- catalog_entity_aliases must be a JSON array.
     CONSTRAINT valid_entity_type CHECK (entity_type IN
         ('operational_workflow', 'operational_record', 'catalog', 'junction', 'computed', 'unclassified')),
@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS entities (
     CONSTRAINT valid_order_column CHECK (order_column = '' OR (order_column ~ '^[a-z_][a-z0-9_]*$'
                                                                AND octet_length(order_column) <= 63)),
     -- Inline, like valid_entity_type and for the same reason: the id_type
-    -- field row is seeded before the dictionary's enum trigger exists.
+    -- field row is seeded before the data dictionary's enum trigger exists.
     CONSTRAINT valid_id_type CHECK (id_type IN
         ('auto_increment', 'bigint', 'text', 'uuid', 'typeid', 'typenumber', 'is_a', 'has_a', 'computed')),
     -- The two prefix grammars. A Typed Id prefix is up to 63 lowercase letters
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS entities (
                                         AND (type_digits = 0 OR id_type = 'typenumber')),
     -- Exactly the is_a and has_a entities name a base.
     CONSTRAINT id_refentity_matches_id_type CHECK ((id_type IN ('is_a', 'has_a')) = (id_refentity IS NOT NULL)),
-    -- An is_a or has_a entity is a view over tables the dictionary built and
+    -- An is_a or has_a entity is a view over tables the data dictionary built and
     -- writes through routines it generated; without them there is nothing an
     -- unmanaged one could describe.
     CONSTRAINT derived_entity_managed CHECK (id_type NOT IN ('is_a', 'has_a') OR managed),
@@ -185,12 +185,12 @@ CREATE INDEX idx_entities_id_refentity ON entities(id_refentity);
 -- check_entity_family in 0160_dd_functions.sql).
 CREATE UNIQUE INDEX unique_current_type_prefix ON entities(type_prefix) WHERE type_prefix <> '';
 -- The two permission columns are RESTRICT foreign keys, so every permission
--- delete and every rename scans them. The dictionary builds idx_<table>_<field>
+-- delete and every rename scans them. The data dictionary builds idx_<table>_<field>
 -- for a reference field it creates; these are declared by hand, so their
 -- indexes are too.
 CREATE INDEX idx_entities_view_permission ON entities(view_permission);
 CREATE INDEX idx_entities_edit_permission ON entities(edit_permission);
--- A cascading foreign key into this same table, and the way the dictionary
+-- A cascading foreign key into this same table, and the way the data dictionary
 -- finds an attachable entity's link entity.
 CREATE INDEX idx_entities_link_of ON entities(link_of);
 
@@ -209,7 +209,7 @@ CREATE TABLE IF NOT EXISTS fields (
     format TEXT NOT NULL DEFAULT 'text',
     is_pk BOOLEAN NOT NULL DEFAULT FALSE,
     -- A default is a value (or one of the argument-less SQL expressions
-    -- quote_default_value() allow-lists), never a statement: the dictionary
+    -- quote_default_value() allow-lists), never a statement: the data dictionary
     -- interpolates it into ALTER TABLE ... DEFAULT, so statement separators and
     -- comment markers are rejected outright as a second line of defense.
     default_value TEXT DEFAULT ''

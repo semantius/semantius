@@ -33,7 +33,7 @@ predicate every protection keys on).
 
 ## The result type follows the value field
 
-The format of the rollup field has to fit what it holds, and the dictionary
+The format of the rollup field has to fit what it holds, and the data dictionary
 refuses a definition whose format does not (90268):
 
 | function | value field | format of the rollup field |
@@ -81,11 +81,11 @@ definition as metadata; the objects are generated when both are managed.
 
 ## Hidden child rows
 
-The aggregate is computed as the dictionary owner over **every** child record
+The aggregate is computed as the data dictionary owner over **every** child record
 and stored on the parent, where every holder of the parent's view permission
 reads it. When the child is more restricted than the parent, because it has a
 `select_rule` of its own or a different `view_permission` (which may be
-narrower; the dictionary does not try to prove otherwise), the rollup would
+narrower; the data dictionary does not try to prove otherwise), the rollup would
 show readers of the parent a sum, count, minimum or maximum over rows their
 row security hides, a capability the access-checked `set_record` path never
 had. Such a rollup is refused (90269) unless its definition carries
@@ -97,7 +97,7 @@ the flag among the things the extension does not protect against.
 
 ## What is generated
 
-All generated as the dictionary owner, so they bypass row security (the
+All generated as the data dictionary owner, so they bypass row security (the
 maintenance has to see every child row and write a parent the writing user may
 not be allowed to edit):
 

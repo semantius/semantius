@@ -29,7 +29,7 @@
 -- change of city only when the bank's own write routine ran, which is what
 -- shows that a write reached the record's own type.
 --
--- user3 (admin) changes the dictionary. user2 holds nwind:view and
+-- user3 (admin) changes the data dictionary. user2 holds nwind:view and
 -- nwind:manage but not admin: it reads every level and writes every level but
 -- banks. Entities outside the families are named fcx_. A refusal is asserted
 -- with pg_temp.sqlstate_of, which rolls back whatever the statement did even
@@ -242,7 +242,7 @@ CREATE FUNCTION pg_temp.fc_intact(p_names TEXT[]) RETURNS BOOLEAN LANGUAGE sql A
               FROM unnest(p_names[2:]) AS m);
 $fn$;
 
--- A fingerprint of everything the dictionary generates for a family: the
+-- A fingerprint of everything the data dictionary generates for a family: the
 -- definitions of the views, the bodies of the write, rule, dispatch, label and
 -- select_rule routines, and the definitions of the triggers on the root, the
 -- views and the parts. Equal fingerprints mean nothing of it changed.
@@ -305,7 +305,7 @@ $fn$;
 --   4. a root field written through the root and through the middle level on
 --      the bank record reaches the bank's computed tag: the dispatch ran
 --   5. a_typeid_assign, pk_immutable and a_has_a_guard carry the arguments the
---      dictionary describes
+--      data dictionary describes
 --   6. no generated routine names p_old, the name a rename gave up
 --   7. every relation of the family can be read
 -- A routine that does not exist cannot pass check 6 unnoticed: check 1 has
@@ -1494,7 +1494,7 @@ SELECT is(pg_temp.value_of($$SELECT public.bank_id_label(n) FROM fcx_notes n WHE
 -- what depends on a view with it. An object of another author built on a
 -- family view - a report view, say - would vanish without a word on a field
 -- add, so a change that rebuilds the family is refused while one exists, and
--- the refusal names it. The dictionary's own objects do not count, and a view
+-- the refusal names it. The data dictionary's own objects do not count, and a view
 -- over the root table is not touched by a rebuild at all.
 
 INSERT INTO fields (table_name, field_name, title, format, field_order)
@@ -1577,7 +1577,7 @@ SELECT lives_ok($$INSERT INTO fields (table_name, field_name, title, format, fie
 SELECT lives_ok($$UPDATE fields SET title = 'VAT Number' WHERE table_name = 'fcc_orgs' AND field_name = 'vat'$$,
     'once the view is dropped, the middle-level field change goes through');
 
--- The dictionary's own objects on a family view: fcx_notes references
+-- The data dictionary's own objects on a family view: fcx_notes references
 -- fcc_banks, and a select_rule.
 UPDATE entities SET select_rule = '{"!=": [{"var": "bic"}, "never"]}'::jsonb WHERE table_name = 'fcc_banks';
 

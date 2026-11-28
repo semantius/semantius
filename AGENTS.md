@@ -126,7 +126,7 @@ once, `9900_*` runs last.
   object is defined in exactly one repeatable file; a second definition elsewhere
   is downgraded whenever the earlier file re-runs.
 - **Entity metadata is a `.jsonc` file** applied by `public.ensure_entities()`.
-  Nothing may hand-write an object the dictionary generates (`<t>_*_policy`,
+  Nothing may hand-write an object the data dictionary generates (`<t>_*_policy`,
   `select_rule_<t>` with the `zz_row_move` and `zz_row_move_clear` triggers on
   its table, `compute_validate_<t>`, `common.record_rules_<t>`,
   `<t>_<f>_fkey/_assert/_check/_unique`, `idx_<t>_<f>`, and for an is_a or has_a entity
@@ -146,7 +146,7 @@ once, `9900_*` runs last.
   relation, and per file field the function `<f>_url`, and for a target
   table its delete step `common.attached_<t>(text[])` with the `attached_del`
   and `attached_trc` triggers): express it through metadata, and extend the
-  dictionary when metadata cannot say it.
+  data dictionary when metadata cannot say it.
 - **After a release, forward only and additive only**: never edit a released
   `.once.` file, never rename or remove a released file, never rename, drop or
   retype a table or column (add, move the data, deprecate).

@@ -7,7 +7,7 @@
 -- The key column of a typeid entity is declared with this domain, and
 -- field_data_type() (0160_dd_functions.sql) copies a referenced key's declared
 -- type, so every reference or parent column pointing at a typeid key gets the
--- same domain, collation and check without the dictionary knowing about it.
+-- same domain, collation and check without the data dictionary knowing about it.
 --
 -- COLLATE "C": a Typed Id's suffix is base32 of a UUIDv7, so byte order is
 -- creation order, and "C" makes the B-tree sort and compare it as bytes rather

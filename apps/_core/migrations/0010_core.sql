@@ -104,7 +104,7 @@ COMMENT ON FUNCTION common.update_updated_at_column() IS 'Trigger function to au
 -- privilege to fire: PostgreSQL checks it once, at CREATE TRIGGER time. Every
 -- CREATE TRIGGER naming this function is either a plain statement in a migration
 -- (0070_rbac_schema.sql, 0140_dd_schema.sql), which the installer runs, or is
--- built by SECURITY DEFINER dictionary code (0160_dd_functions.sql,
+-- built by SECURITY DEFINER data dictionary code (0160_dd_functions.sql,
 -- 0180_managed_enable.sql), which runs as the owner. Both already hold
 -- EXECUTE without the PUBLIC grant.
 REVOKE EXECUTE ON FUNCTION common.update_updated_at_column() FROM PUBLIC;

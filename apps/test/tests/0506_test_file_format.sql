@@ -454,7 +454,7 @@ CREATE TABLE public.ff_adopt (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 INSERT INTO ff_adopt (label, doc) VALUES ('a1', '{"file_name": "x.txt"}');
--- Adoption runs as the dictionary's owner, which has to own the table, as in
+-- Adoption runs as the data dictionary's owner, which has to own the table, as in
 -- 0435_test_entity_id_types.sql.
 DO $$
 BEGIN

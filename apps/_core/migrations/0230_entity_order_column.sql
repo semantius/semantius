@@ -117,10 +117,10 @@ BEGIN
         RETURN NEW;
     END IF;
 
-    -- The order column is the dictionary's own: it adds the column and, when
+    -- The order column is the data dictionary's own: it adds the column and, when
     -- the entity stops naming it, drops it. A name the table already carries is
     -- a field or a core column of the entity, with data that is not the
-    -- dictionary's to drop, so it is refused where the name is newly given.
+    -- data dictionary's to drop, so it is refused where the name is newly given.
     IF v_new <> '' AND v_new <> v_old
        AND EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a
                     WHERE a.attrelid = to_regclass(format('public.%I', NEW.table_name))

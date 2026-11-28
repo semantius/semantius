@@ -4,7 +4,7 @@
 // see and edit only their own.
 //
 // Everything is metadata, with no hand-written trigger or policy: the
-// dictionary regenerates its own objects (compute_validate_*, the four
+// data dictionary regenerates its own objects (compute_validate_*, the four
 // <table>_*_policy) whenever an entity's rules or permissions change, and a
 // hand-written replacement would be lost or would overwrite them.
 {
@@ -49,7 +49,7 @@
            "jsonlogic": {"or": [{"==": [{"var": "$mode"}, "delete"]}, {"!=": [{"var": "$user_id"}, null]}]}}
         ],
         // id, title (the label column), created_at and updated_at are created
-        // by the dictionary.
+        // by the data dictionary.
         "fields": [
           {"field_name": "user_id", "title": "User", "description": "Owner of this bookmark (auto-assigned to current user)",
            "format": "reference", "field_order": 10, "input_type": "hidden", "width": "default", "searchable": false,

@@ -28,22 +28,26 @@ PostgREST returns exactly four fields of a PostgreSQL error and nothing else:
 column name and the table name that PostgreSQL attaches to its own errors do
 not travel; only what fits into these four does.
 
-## Two classes of our own
+## Classes of our own
 
 PostgreSQL's SQLSTATE space is shared. Every standard class is PostgreSQL's,
 and class 42 alone holds about thirty of its codes, several of which reach
 clients straight from PostgreSQL. We therefore invent no code in a standard
 class, reuse two standard codes where REST statuses require them (42501 and
-42P01, see "HTTP status") and one, 23514, where the dictionary refuses a field
+42P01, see "HTTP status") and one, 23514, where the data dictionary refuses a field
 change in PostgreSQL's own words (see "Constraint names"), and put every
-identity of our own in two classes PostgreSQL leaves empty:
+identity of our own in classes PostgreSQL leaves empty:
 
-- **Class 90 is Semantius.** Every error our own code raises for a client,
-  except the 42P01 of the schema reads and the 23514 of a field change, has a
-  `90xxx` catalog number, and the number is the identity: one row in the
-  catalog, one translation on the client. Most sites raise the number as their
-  ERRCODE. The families whose HTTP status carries REST meaning raise a standard
-  code instead and carry the number as `hint.code`, see "HTTP status".
+- **Classes 90 and 91 are Semantius.** Every error our own code raises for a
+  client, except the 42P01 of the schema reads and the 23514 of a field
+  change, has a `90xxx` or `91xxx` catalog number, and the number is the
+  identity: one row in the catalog, one translation on the client. Class 90
+  holds the blocks 900xx to 909xx and is full, so the catalog continues in
+  class 91 (see "Class 90 layout"); the two are one catalog, and everything
+  this page says of class 90 holds for class 91. Most sites raise the number
+  as their ERRCODE. The families whose HTTP status carries REST meaning raise
+  a standard code instead and carry the number as `hint.code`, see "HTTP
+  status".
 - **Class 99 is custom.** Errors a rule author raises, from `throw_error` or
   from a failing validation rule, carry a `99xxx` code minted by that author.
   A validation rule that core itself ships, marked `"source_module":
@@ -52,17 +56,21 @@ identity of our own in two classes PostgreSQL leaves empty:
   is not custom: it fails with a class 90 catalog code like every other error
   of ours. The split between the two classes is a naming convention that
   keeps admin-minted numbers clear of the catalog's, not a trust boundary:
-  the marker is an ordinary JSON key that a dictionary administrator can
+  the marker is an ordinary JSON key that a data dictionary administrator can
   write, and nothing guards it at runtime, because that administrator already
   writes the rule, its message and its logic.
 
-Both use digits only. PL/pgSQL accepts any five uppercase alphanumerics as an
-ERRCODE; a handler catches a whole class with `WHEN SQLSTATE '90000'` or
-`WHEN SQLSTATE '99000'`.
+All use digits only. PL/pgSQL accepts any five uppercase alphanumerics as an
+ERRCODE; a handler catches a whole class with `WHEN SQLSTATE '90000'`,
+`WHEN SQLSTATE '91000'` or `WHEN SQLSTATE '99000'`. A class covers only the
+first two characters, so a handler meant for every catalog error names both
+`'90000'` and `'91000'`.
 
 ### Class 90 layout
 
-Blocks of one hundred, one per domain, so a code says where it comes from:
+Blocks of one hundred, one per domain, so a code says where it comes from.
+The ten blocks 900xx to 909xx fill class 90; 910xx, the first block after
+them, is SQLSTATE class 91, and further blocks continue there:
 
 | Block | Domain |
 |---|---|
@@ -89,7 +97,7 @@ in `hint.code` the same way. A validation rule raises its
 code as the SQLSTATE itself, so a platform rule must not take a number from
 those three blocks (the check at save time accepts any `90xxx` code) - it
 takes one from a block whose wire is the number, and that is why the
-dictionary's own immutability rules are 902xx rather than 901xx.
+data dictionary's own immutability rules are 902xx rather than 901xx.
 
 ### Class 99
 
@@ -374,12 +382,12 @@ written or moved to another queue and when the mapped table is renamed; a
 1. A `hint` that starts with `{` is parsed as a JSON object; if it does not
    parse, it is shown as text. Any other hint is suggestion text, PostgreSQL's own or an install-time error's, and is
    shown as-is, the same way the `hint` key inside the object is.
-2. The translation key is `code` when it is class 90 or 99, else `hint.code`
+2. The translation key is `code` when it is class 90, 91 or 99, else `hint.code`
    when present, else the SQLSTATE. Class 99 keys are scoped by
    `hint.entity` when it is present; a `throw_error` evaluated outside a
    trigger, through `evaluate_json_logic` over RPC, carries none and is
    keyed by code alone. A
-   code outside classes 90 and 99 with no `hint.code` is PostgreSQL's or
+   code outside classes 90, 91 and 99 with no `hint.code` is PostgreSQL's or
    PostgREST's own error and falls back to a translation of the SQLSTATE
    plus, where present, the constraint name.
 3. Fill `${name}` placeholders in the message and hint templates from the
@@ -476,7 +484,7 @@ the JSON hint that fill their `${name}` placeholders.
 | `90218` | `90218` | `Cannot rename core system field ${field_name}` | - | `field_name` | The label column is exempt. A rollup field is not core and may be renamed. |
 | `90219` | `90219` | `Cannot change format of core system field ${field_name}` | - | `field_name` | A rollup field is not core; its format change goes through 90223 and 90268 instead. |
 | `90220` | `90220` | `Cannot change default value of core system field ${field_name}` | - | `field_name` | The label column is exempt; id, audit and core columns are not. A rollup field is not core. |
-| `90285` | `90285` | `Cannot change reference_delete_mode of core system field ${field_name}` | - | `field_name` | The foreign key of a core column is written by hand in the migrations, some in a form the dictionary does not generate: the one of `modules.view_permission` is deferred. A changed delete mode would have the dictionary drop that constraint and build the generated form in its place. |
+| `90285` | `90285` | `Cannot change reference_delete_mode of core system field ${field_name}` | - | `field_name` | The foreign key of a core column is written by hand in the migrations, some in a form the data dictionary does not generate: the one of `modules.view_permission` is deferred. A changed delete mode would have the data dictionary drop that constraint and build the generated form in its place. |
 | `90286` | `90286` | `Cannot change reference_table of core system field ${field_name}` | - | `field_name` | As 90285, for the entity the field points at. Renaming `users`, `roles` or `permissions` would re-point the core fields that point at them, so the rename is refused with this code, naming one of those fields. |
 | `90289` | `90289` | `reference_table of field ${field_name} on ${table} is set when the field is created and cannot be changed` | `Create a new field that references the other entity instead.` | `table`, `field_name` | Any field, as 90286 is for a core one. The stored values are keys of the entity the field names; pointed at another entity they would reference whichever of its rows carry the same keys. Converting a field into or out of a reference or parent sets or clears `reference_table`, so it is refused as well. The rename of the referenced entity is the one change that carries to the field. Unmanaged entities are held to it too. |
 | `90221` | `90221` | `Cannot change table_name of a field` | - | - | Except as the cascade of a table rename. |
@@ -489,10 +497,10 @@ the JSON hint that fill their `${name}` placeholders.
 | `90228` | `90228` | `label_parent ${label_parent} must not be self-referential (the identity spine must be acyclic)` | - | `label_parent` | |
 | `90229` | `90229` | `label_parent ${label_parent} must not target junction entity ${table}` | - | `label_parent`, `table` | |
 | `90230` | `90230` | `label_parent on ${table} via ${label_parent} would create a cycle in the identity spine` | - | `table`, `label_parent` | |
-| `90231` | `90231` | `Table ${table} is not an entity` | - | `table` | `fix_id_sequence` on a name no entity has. The answer an administrator gets; everyone else gets 90106. Also `create_entity_policies`, which only dictionary code and migrations call. |
+| `90231` | `90231` | `Table ${table} is not an entity` | - | `table` | `fix_id_sequence` on a name no entity has. The answer an administrator gets; everyone else gets 90106. Also `create_entity_policies`, which only data dictionary code and migrations call. |
 | `90232` | `90232` | `Table ${table} is busy, try again` | `Another transaction is writing to ${table}. Retry when it has finished.` | `table` | `fix_id_sequence` waited 2 s for its table lock. Safe to retry. |
 | `90233` | `90233` | `id_type is set when an entity is created and cannot be changed` | - | - | Platform rule on `entities`. Every key and every foreign key pointing at one was built from it. |
-| `90234` | `90234` | `id_type ${id_type} is reserved for system tables and cannot be used for entity ${table}` | - | `id_type`, `table` | `computed` describes the system tables whose key is a generated column; the dictionary cannot build one. Raised when a managed entity is created or switched to managed. |
+| `90234` | `90234` | `id_type ${id_type} is reserved for system tables and cannot be used for entity ${table}` | - | `id_type`, `table` | `computed` describes the system tables whose key is a generated column; the data dictionary cannot build one. Raised when a managed entity is created or switched to managed. |
 | `90235` | `90235` | `Table ${table} cannot be adopted: its key column ${id_column} is ${actual_type}, but id_type ${id_type} needs ${expected_type}` | `Change the table's key column to ${expected_type}, or declare the entity with the id_type that matches it.` | `table`, `id_column`, `actual_type`, `id_type`, `expected_type` | Registering an entity onto an existing table, or switching `managed` on for one, when the key column does not match `id_type`. `actual_type` is `missing` when there is no key column. |
 | `90236` | `90236` | `The key ${column} of ${table} cannot be changed` | - | `column`, `table` | A record key is set once. Writing the unchanged key back passes. Also raised by the generated write routine of an is_a or has_a entity, naming the entity: on any UPDATE that changes the key, whether the statement or a rule changes it, and on the insert of a has_a record whose rules change the key of the base record it attaches to. |
 | `90237` | `90237` | `Id ${id} does not carry the prefix ${prefix} of ${table}` | - | `id`, `prefix`, `table` | An insert into a typeid or typenumber entity that brings its own id with another prefix, a former prefix of the entity included. Also an is_a insert whose id lacks the is_a entity's prefix, a direct insert into an is_a root with a subtype's prefix, and a has_a insert that creates its base record with an id lacking the base's prefix. |
@@ -513,8 +521,8 @@ the JSON hint that fill their `${name}` placeholders.
 | `90252` | `90252` | `Entity ${table} cannot become unmanaged while ${dependents} are based on it` | - | `table`, `dependents` | Switching `managed` off on a base; its dependents' views and write routines are built on its table. |
 | `90253` | `90253` | `id_column is set when an entity is created and cannot be changed` | - | - | Platform rule on `entities`, for every key type. The key column is created under this name; changing the row would rename no column, so the entity would describe a key that does not exist. Writing the unchanged value back passes. |
 | `90254` | `90254` | `Records of ${base} already carry the prefix ${prefix}` | `The prefix names the type of a record. Choose a prefix no record of the family carries.` | `table`, `base`, `prefix` | Creating an is_a entity whose prefix rows of its root still carry: a prefix the root gave up is free among entities, but the root's rows keep it, and the dispatch would hand them to the new subtype, which has no part for them. `base` is the root. |
-| `90255` | `90255` | `Record ${id} of ${table} has no part in ${subtype}, the type its id names` | - | `id`, `table`, `subtype` | An update or delete through the root, or through the view of a supertype, of a record whose id names a subtype that holds no part for it. Only a write past the dictionary can leave such a record. A part the caller may not read is not this error: that record is skipped, like any row RLS hides. |
-| `90256` | `90256` | `This change drops ${views}, and with them ${dependents}, which the dictionary did not create` | `Drop those objects, make the change, then create them again.` | `views`, `dependents` | Any change that rebuilds an is_a/has_a family (a field of any level added, changed or deleted, a searchable change, a rename, a root prefix change, rules added to or removed from a level) or deletes a family entity (itself, or through a module delete) drops the family's views, and PostgreSQL would drop what is built on them with them. Refused while such an object exists. `views` and `dependents` are comma-separated strings; a dependent is described as `view <name>`, `function <signature>`, `policy <name> on table <name>` and so on. What the dictionary builds on the views itself does not count. A plain entity's delete still drops what is built on its table. |
+| `90255` | `90255` | `Record ${id} of ${table} has no part in ${subtype}, the type its id names` | - | `id`, `table`, `subtype` | An update or delete through the root, or through the view of a supertype, of a record whose id names a subtype that holds no part for it. Only a write past the data dictionary can leave such a record. A part the caller may not read is not this error: that record is skipped, like any row RLS hides. |
+| `90256` | `90256` | `This change drops ${views}, and with them ${dependents}, which the data dictionary did not create` | `Drop those objects, make the change, then create them again.` | `views`, `dependents` | Any change that rebuilds an is_a/has_a family (a field of any level added, changed or deleted, a searchable change, a rename, a root prefix change, rules added to or removed from a level) or deletes a family entity (itself, or through a module delete) drops the family's views, and PostgreSQL would drop what is built on them with them. Refused while such an object exists. `views` and `dependents` are comma-separated strings; a dependent is described as `view <name>`, `function <signature>`, `policy <name> on table <name>` and so on. What the data dictionary builds on the views itself does not count. A plain entity's delete still drops what is built on its table. |
 | `90257` | `90257` | `Field ${field_name} on ${table} cannot be required while its delete mode is clear` | - | `table`, `field_name` | `ON DELETE SET NULL` would make every delete of the referenced record fail on this field. Refused when the combination is set, so a field that already has it stays editable. |
 | `90258` | `90258` | `Field ${field_name} on ${table} is required` | - | `table`, `field_name` | A write left a required field missing: `NULL` for `reference`, `date`, `time`, `date-time` and `uuid`, blank or whitespace-only text, an empty enum, JSON `{}`, `[]`, `null` or `""`, an empty `binary`, a `rating` of 0. Raised by the field's required check, so every writer gets it. Explicit `NULL` on a `NOT NULL` column stays PostgreSQL's 23502, because `NOT NULL` runs before any check. |
 | `90259` | `90259` | `Field ${field_name} on ${table} cannot be required while rows have no value for it` | - | `table`, `field_name` | Changing a field to required while rows are missing a value, or adding a required field with no usable default, or a parent field whose default is the current user, to a table with rows. |
@@ -536,7 +544,7 @@ the JSON hint that fill their `${name}` placeholders.
 | `90275` | `90275` | `Field ${field_name} cannot be renamed while ${rule} on ${table} names it` | - | `field_name`, `table`, `rule` | A rename rewrites no rule, and a rule that reads the old name would decide on null. `table` is the entity the rule belongs to, which is the field's entity or an is_a or has_a entity below it; `rule` is its place there: `computed_fields[0]`, `validation_rules[2]`, `select_rule`, or `<field>.input_type_rule`. A computed field also names the field it writes. Change the rule, then rename. A field read through the alias of a `set_record` in another entity's rule is not found. |
 | `90276` | `90276` | `Field name ${field_name} on ${table} is ${length} bytes long: the names generated from it fit only up to ${max} bytes` | - | `table`, `field_name`, `length`, `max` | Creating a field, or renaming one, whose longest generated name, `<relation>_<field>_not_null`, would exceed 63 bytes; `max` is 53 less the length of the relation name, which is `<entity>_ext` for an is_a or has_a entity. Also renaming a table to a longer name under which a field it has would no longer fit; `field_name` is then the longest such field. A field that exists is otherwise left alone. |
 | `90277` | `90277` | `Field ${field_name} is the label_parent of ${table} and has to stay a reference or parent field` | - | `field_name`, `table` | Changing the format of a field away from `reference` or `parent` while its entity names it as `label_parent`. Clear `label_parent` first. |
-| `90278` | `90278` | `order_column ${order_column} of ${table} names a column the table already has` | - | `order_column`, `table` | The order column is the dictionary's own: it adds the column and drops it when the entity stops naming it. A name that a field or a core column of the entity carries is refused where it is newly given, on insert and on a change of `order_column`. |
+| `90278` | `90278` | `order_column ${order_column} of ${table} names a column the table already has` | - | `order_column`, `table` | The order column is the data dictionary's own: it adds the column and drops it when the entity stops naming it. A name that a field or a core column of the entity carries is refused where it is newly given, on insert and on a change of `order_column`. |
 | `90279` | `90279` | `A task is changed or deleted by its assignee, its creator or a holder of tasks:manage_all; a member of its role may only claim it` | - | `entity`, `rule` | Platform validation rule on `tasks` (0460_tasks_files_comments.jsonc). A member of the task's role may set `assigned_user` of an unassigned task to themselves and change nothing else. A session without a user - the installer, a seed, an import, a module delete - passes. A link of the task (`tasks_links`) is held to it too, on insert and on a delete while its target exists; the delete of a target removes the links to it past the rule, as a foreign-key cascade, and a task that loses its last target stays, without targets. |
 | `90280` | `90280` | `Rollup ${field_name} on ${table}: the function of link_field ${link_field} and the guard of a rollup parent would carry one name` | - | `table`, `field_name`, `link_field` | The maintenance function of a link is `common.rollup_<child>_<link>` and the guard of a parent `common.rollup_guard_<parent>`: a child entity named `guard` with link field `x` spells the guard of an entity named `x`. Rename the child entity or the link field. |
 | `90281` | `90281` | `Rollup ${field_name} on ${table}: the function name ${name} is already used by ${used_by}` | `Rename the child entity or the link field.` | `table`, `field_name`, `name`, `used_by` | The maintenance function of a link is `common.rollup_<child>_<link>`. A name longer than 59 characters keeps 42 characters and 8 hex digits of md5, so two long links can spell one name, and a function name of 58 characters, the length of a shortened one, is not shortened and can spell another link's shortened name; building the second would drop the first one's function and triggers. `name` is the function name, `used_by` a rollup field over the other link, as `<table>.<field>`. Rollups over the same link share the function and are not refused. Checked wherever the definition is validated: when the rollup is saved, and when a rename changes the name of its function. |
@@ -644,13 +652,13 @@ spelling (`dd_record_ref_canonical`).
 
 | Code | Wire | Message | Hint | Parameters | Description |
 |---|---|---|---|---|---|
-| `91001` | `91001` | `Entity ${table} is not managed and cannot be attachable` | - | `table` | An `attach_mode` other than `none` on an unmanaged entity: the dictionary builds `attached_to` and the link entity on the entity's table. |
+| `91001` | `91001` | `Entity ${table} is not managed and cannot be attachable` | - | `table` | An `attach_mode` other than `none` on an unmanaged entity: the data dictionary builds `attached_to` and the link entity on the entity's table. |
 | `91002` | `91002` | `Entity ${table} keeps its records in a base and cannot be attachable` | `An is_a family is attachable through its root.` | `table` | An `attach_mode` on an is_a or has_a entity. The root of an is_a family declares the mode for every subtype. |
 | `91003` | `91003` | `Entity ${table} has a computed key and cannot be attachable` | - | `table` | An `attach_mode` on one of the system tables whose key is a generated column (`fields` and the junction tables). |
 | `91004` | `91004` | `Entity name ${table} is ${length} bytes long: the name of an attachable entity fits only up to ${max} bytes` | - | `table`, `length`, `max` | The link field `<entity>_id` of `<entity>_links` has to fit the field-name limit, so an attachable entity's name has at most 22 bytes. |
 | `91005` | `91005` | `The attach_mode of ${table} cannot change while it has records` | - | `table` | The records keep their targets in `attached_to` or in the link entity, which a change of mode would leave behind. The change locks the entity's table first, so a record being inserted meanwhile counts. |
 | `91006` | `91006` | `Entity ${target} stays managed while ${attachable} lists it as a target` | - | `target`, `attachable` | Unmanaging a target entity: its delete step lives on its table. `attachable` is the first entity listing it. |
-| `91007` | `91007` | `${table} is a link entity the dictionary maintains` | `Change the attachable entity it belongs to instead.` | `table` | A write of a link entity's row in `entities` or of its fields by anybody but the dictionary. |
+| `91007` | `91007` | `${table} is a link entity the data dictionary maintains` | `Change the attachable entity it belongs to instead.` | `table` | By anybody but the data dictionary: an insert or delete of a link entity's row in `entities`, a change of its `table_name`, `module_id`, `view_permission`, `edit_permission`, `managed`, `entity_type`, `attach_mode` or `link_of`, a `link_of` on any other entity, a delete, rename or format change of its `<entity>_id` field, or an `input_type` change of its `attached_to`. Every other change of a link entity and its fields passes; `protect_link_entity` says why each of these is locked. |
 | `91008` | `91008` | `The target ${target} of ${attachable} is not changed in place` | `Delete the row of entity_attachables and insert the new one.` | `target`, `attachable` | An update of an `entity_attachables` row other than the rename of one of its entities, which the foreign keys carry. |
 | `91009` | `91009` | `Entity ${attachable} has no attach_mode and cannot be switched on for ${target}` | - | `target`, `attachable` | A row of `entity_attachables` for an entity that is not attachable. |
 | `91010` | `91010` | `Entity ${target} is not managed and cannot be a target of ${attachable}` | - | `target`, `attachable` | A target carries the delete step on its table. |
@@ -665,7 +673,7 @@ spelling (`dd_record_ref_canonical`).
 | `91019` | `91019` | `Records of ${attachable} cannot be attached to ${target}` | - | `attachable`, `target` | The target's entity has not switched the attachable entity on, directly or through an is_a base. |
 | `91020` | `91020` | `Attaching ${attachable} records to ${reference} needs the edit permission of ${target}` | - | `attachable`, `reference`, `target` | `attach_permission` `edit`: the caller lacks the `edit_permission` of a level of the target. |
 | `91021` | `91021` | `No record ${reference} to link to ${target}` | - | `reference`, `target` | A link row naming an attachable record the caller cannot see. Writing a link also needs the edit permission of the attachable entity (the link entity's own, 42501) and the record's rules to pass, as for an update of it that changes nothing. |
-| `91022` | `91022` | `Entity ${table} has a field attached_to of its own, which a single or owned_shared entity keeps for its target` | `Rename the field, or use the attach mode multiple.` | `table` | Setting `attach_mode` `single` or `owned_shared` on an entity that has an ordinary field named `attached_to`: the dictionary creates that field, with its ctype, index and protection. |
+| `91022` | `91022` | `Entity ${table} has a field attached_to of its own, which a single or owned_shared entity keeps for its target` | `Rename the field, or use the attach mode multiple.` | `table` | Setting `attach_mode` `single` or `owned_shared` on an entity that has an ordinary field named `attached_to`: the data dictionary creates that field, with its ctype, index and protection. |
 | `91023` | `91023` | `Linking ${reference} needs the edit permission of its owner ${owner}` | - | `reference`, `owner` | A link row of an `owned_shared` record, whose owner (its `attached_to`) the caller may not edit: the record follows its owner, and a further target is added on the owner's behalf. |
 | `91024` | `91024` | `The records of ${target} follow those of ${attachable}, so ${attachable} cannot follow ${target}` | `Reading either would read the other without end.` | `target`, `attachable` | A `single` or `owned_shared` entity reads its target in its policies, and a target that is `single` or `owned_shared` itself reads its own targets in turn. A target from which the attachable entity is reached that way is refused, on the row of `entity_attachables` and when an entity becomes `single` or `owned_shared`: the policies of both would recurse, and no user could read either. |
 | `91025` | `91025` | `The target ${reference} of a record of ${attachable} is not changed` | `Delete the record and attach a new one.` | `reference`, `attachable` | An update that changes `attached_to` of a `single` or `owned_shared` record. A target is set on insert and never changed; an update that sends the stored value passes. |
@@ -705,7 +713,7 @@ are not listed - they are not ours to keep - except `entities_id_refentity_fkey`
 | `entities_id_refentity_fkey` | `entities` | FOREIGN KEY | `id_refentity` must name an entity; an entity cannot be deleted while entities are based on it, and an entities file must list a base before the entities based on it |
 | `type_prefix_matches_id_type` | `entities` | CHECK | a typeid, typenumber or is_a entity has a `type_prefix`, and no other entity has one |
 | `id_refentity_matches_id_type` | `entities` | CHECK | an is_a or has_a entity names its base in `id_refentity`, and no other entity names one |
-| `links_name_is_link` | `entities` | CHECK | a table name ending in `_links` is kept for the link entities the dictionary creates |
+| `links_name_is_link` | `entities` | CHECK | a table name ending in `_links` is kept for the link entities the data dictionary creates |
 | `plural_matches_table_name` | `entities` | CHECK | `plural` must equal `table_name` |
 | `select_rule_is_object` | `entities` | CHECK | `select_rule` must be a JSON object |
 | `valid_attach_mode` | `entities` | CHECK | `attach_mode` is `none`, `single`, `owned_shared` or `multiple` |
@@ -727,7 +735,7 @@ are not listed - they are not ours to keep - except `entities_id_refentity_fkey`
 | `typeid_format` | domain `common.typeid` | CHECK | a Typed Id key, or a column referencing one, holds a well-formed Typed Id |
 | `typenumber_format` | domain `common.typenumber` | CHECK | a Typed Number key, or a column referencing one, holds a well-formed Typed Number: an uppercase prefix of up to 10 letters and digits starting with a letter, a hyphen and 1 to 18 digits |
 | `<entity>_ext_<id_column>_fkey` | `<entity>_ext` | FOREIGN KEY | the record still has a part stored in `<entity>_ext`; delete it through `<entity>`. This is what a cascade into an is_a root hits for a subtype record |
-| `<table>_<field>_check` | `<table>` | CHECK | an enum field holds one of its values; also raised by the dictionary when rows do not fit a change of the values or default |
+| `<table>_<field>_check` | `<table>` | CHECK | an enum field holds one of its values; also raised by the data dictionary when rows do not fit a change of the values or default |
 | `<table>_<field>_fkey` | `<table>` | FOREIGN KEY | a reference or parent field names an existing record; its delete mode decides what deleting that record does |
 | `<table>_<field>_unique` | `<table>` | UNIQUE (index) | a `unique_value` field holds no value twice (NULL and, on a TEXT column, the empty string excepted) |
 | `<link>_attached_to_unique` | `<entity>_links` | UNIQUE (index) | a record is linked to a target once (23505) |
@@ -735,7 +743,7 @@ are not listed - they are not ours to keep - except `entities_id_refentity_fkey`
 | `fields_table_name_fkey` | `fields` | FOREIGN KEY | `table_name` must name an entity |
 | `reference_requires_table` | `fields` | CHECK | a `reference` or `parent` field must name a `reference_table` |
 | `reference_table_requires_reference_format` | `fields` | CHECK | `reference_table` is only allowed on a `reference` or `parent` field |
-| `rollup_is_object` | `fields` | CHECK | `rollup` must be a JSON object (its keys are checked by the dictionary, 90261-90269) |
+| `rollup_is_object` | `fields` | CHECK | `rollup` must be a JSON object (its keys are checked by the data dictionary, 90261-90269) |
 | `valid_ctype` | `fields` | CHECK | `ctype` is empty, `id`, `label`, `audit`, `core`, `rollup`, `computed`, `computed_label` or `attached_to` |
 | `valid_cube_type` | `fields` | CHECK | `cube_type` is `auto`, `dimension`, `measure` or `disabled` |
 | `valid_default_value` | `fields` | CHECK | `default_value` is at most 200 characters and carries no semicolon, control character or SQL comment |

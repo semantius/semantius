@@ -110,7 +110,7 @@ SELECT is_empty(
 --
 -- jsonlogic sits next to jsonata as a custom format, but it is stored like json:
 -- a JsonLogic rule is a JSON value that evaluate_json_logic() walks as jsonb,
--- while a JSONata expression is source text. The dictionary's own rule columns
+-- while a JSONata expression is source text. The data dictionary's own rule columns
 -- carry the format so a UI can offer a rule editor instead of a raw JSON box.
 --
 -- Fixtures: ONE ephemeral entity `jl_fmt_probe` created in-tx as user3 (module
@@ -120,7 +120,7 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 -- =====================================================
--- The format is known to the dictionary
+-- The format is known to the data dictionary
 -- =====================================================
 SELECT ok(
     (SELECT enum_values ? 'jsonlogic' FROM fields WHERE table_name = 'fields' AND field_name = 'format'),
@@ -138,7 +138,7 @@ SELECT is(
 );
 
 -- =====================================================
--- The dictionary columns that hold JsonLogic use it
+-- The data dictionary columns that hold JsonLogic use it
 -- =====================================================
 SELECT set_eq(
     $$SELECT id FROM fields WHERE format = 'jsonlogic' AND table_name IN ('entities', 'fields')$$,
@@ -301,7 +301,7 @@ SELECT is(
 -- html, uri, uri-reference, uri-template, iri, iri-reference, email-like and
 -- host-like names (idn-email, hostname, idn-hostname), ipv4, ipv6, regex,
 -- json-pointer, json-pointer-uri-fragment, relative-json-pointer, byte and
--- password map to a TEXT column, like text: the dictionary stores the string and gives the format
+-- password map to a TEXT column, like text: the data dictionary stores the string and gives the format
 -- to get_schema, and a client (SemSchema) checks the syntax. The column takes
 -- any string, a required field refuses a blank one, and a default is the
 -- column's default.

@@ -27,7 +27,7 @@ CREATE UNIQUE INDEX idx_raci_one_accountable
 -- One assignment per (process, role, letter), and one gate per (process,
 -- entity, kind, state). Neither key starts with a reference column (raci and
 -- to_state are a plain enum and text, and must stay so for this to hold): the
--- dictionary gives every reference its own index idx_<table>_<field>, and
+-- data dictionary gives every reference its own index idx_<table>_<field>, and
 -- builds it again whenever a fields edit rebuilds that reference's foreign
 -- key, so a unique index that started with process_id would repeat
 -- idx_raci_assignments_process_id or idx_process_gates_process_id. The gate
@@ -40,7 +40,7 @@ ALTER TABLE process_gates
     ADD CONSTRAINT process_gates_process_entity_gate_state_key
     UNIQUE (to_state, entity, gate_kind, process_id);
 
--- process_gates.entity is a reference to entities, which the dictionary
+-- process_gates.entity is a reference to entities, which the data dictionary
 -- creates as a nullable TEXT column with its index idx_process_gates_entity.
 -- A gate without an entity means nothing, so the column is NOT NULL. Like
 -- raci_events.entity it has no default: an insert that leaves it out is
@@ -53,7 +53,7 @@ CREATE INDEX idx_process_gates_emit   ON process_gates(entity) WHERE emits_event
 -- reference columns default to nullable in the DD model; target_role_id is mandatory
 ALTER TABLE raci_events ALTER COLUMN target_role_id SET NOT NULL;
 
--- raci_events.entity is a reference to entities, which the dictionary creates
+-- raci_events.entity is a reference to entities, which the data dictionary creates
 -- as a nullable TEXT column with its index idx_raci_events_entity. An event
 -- without an entity means nothing, so the column is NOT NULL. Like
 -- target_role_id it has no default: an insert that leaves it out is refused
@@ -61,7 +61,7 @@ ALTER TABLE raci_events ALTER COLUMN target_role_id SET NOT NULL;
 -- key violation for a value nobody wrote. The lookups of a record's events
 -- name the record, most of them with its entity, so they have an index of
 -- their own on both. record_id comes first: entity is a reference and has the
--- dictionary's idx_raci_events_entity, which an index starting with entity
+-- data dictionary's idx_raci_events_entity, which an index starting with entity
 -- would repeat.
 ALTER TABLE raci_events ALTER COLUMN entity SET NOT NULL;
 
