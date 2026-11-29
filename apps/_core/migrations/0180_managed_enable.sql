@@ -201,6 +201,54 @@ COMMENT ON FUNCTION dd_check_id_field(TEXT, TEXT, TEXT, TEXT) IS
 'Raises 90239 when an entity about to become managed has an id field row whose format differs from the one its id_type gives the key. Called by enable_dd_table before it changes anything.';
 
 -- =====================================================
+-- HELPER FUNCTION: dd_check_audit_fields
+-- =====================================================
+-- Refuses to switch an entity to managed when it has a field row or a column
+-- named created_by or updated_by that is not the audit field the database
+-- records (90298): a field written while the entity was unmanaged, or a column
+-- of the table being adopted. enable_dd_table keeps a field row that exists and
+-- a column that exists, so a lookalike would silently stand in for the audit
+-- field - a text column of names, or a reference nothing fills - and the
+-- stamping trigger would then write user ids into it, or fail on its type.
+-- Like dd_check_id_field, the difference is reported rather than fixed.
+CREATE OR REPLACE FUNCTION dd_check_audit_fields(p_table_name TEXT)
+RETURNS VOID AS $$
+DECLARE
+    v_field TEXT;
+BEGIN
+    SELECT f.field_name INTO v_field
+      FROM fields f
+     WHERE f.table_name = p_table_name
+       AND f.field_name IN ('created_by', 'updated_by')
+       AND NOT (f.format = 'reference' AND f.reference_table = 'users' AND f.ctype = 'audit')
+     ORDER BY f.field_name
+     LIMIT 1;
+    IF v_field IS NULL THEN
+        SELECT a.attname INTO v_field
+          FROM pg_catalog.pg_attribute a
+         WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', p_table_name))
+           AND a.attname IN ('created_by', 'updated_by')
+           AND a.attnum > 0
+           AND NOT a.attisdropped
+           AND upper(pg_catalog.format_type(a.atttypid, a.atttypmod)) <> field_data_type('reference', NULL, 'users')
+         ORDER BY a.attname
+         LIMIT 1;
+    END IF;
+    IF v_field IS NOT NULL THEN
+        RAISE EXCEPTION 'Entity ${table} cannot become managed: its ${field_name} is not the reference to users the database records'
+            USING ERRCODE = '90298',
+                  HINT = jsonb_build_object(
+                      'table', p_table_name,
+                      'field_name', v_field,
+                      'hint', 'Rename the field and its column while the entity is unmanaged, then switch managed on.')::text;
+    END IF;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_check_audit_fields(TEXT) IS
+'Raises 90298 when an entity about to become managed has a created_by or updated_by field row that is not the audit reference to users, or such a column of another type than the users key. Called by enable_dd_table before it changes anything.';
+
+-- =====================================================
 -- TRIGGER FUNCTION: ENABLE TABLE WHEN managed F→T
 -- =====================================================
 
@@ -226,6 +274,7 @@ BEGIN
     -- computed, 90239 for an id field row that describes another key type.
     v_key := dd_id_column_ddl(NEW.table_name, NEW.id_column, NEW.id_type);
     PERFORM dd_check_id_field(NEW.table_name, NEW.id_column, NEW.id_type, v_key.id_format);
+    PERFORM dd_check_audit_fields(NEW.table_name);
 
     -- A file field's bytes are in <t>_blobs, which an adopted table does not
     -- have: a value its column already holds would be metadata without a
@@ -288,14 +337,20 @@ BEGIN
         SELECT 1 FROM information_schema.tables
         WHERE table_schema = 'public' AND table_name = NEW.table_name
     ) THEN
+        -- The audit columns in their field order, as create_dd_table
+        -- (0160_dd_functions.sql) creates them.
         v_create_sql := format(
             'CREATE TABLE IF NOT EXISTS public.%I (
                 %s,
                 %I TEXT NOT NULL DEFAULT '''',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_by %s NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_by %s NULL
             )',
-            NEW.table_name, v_key.column_ddl, NEW.label_column
+            NEW.table_name, v_key.column_ddl, NEW.label_column,
+            field_data_type('reference', NULL, 'users'),
+            field_data_type('reference', NULL, 'users')
         );
         EXECUTE v_create_sql;
 
@@ -307,15 +362,6 @@ BEGIN
                 EXECUTE format('COMMENT ON TABLE %I IS %L', NEW.table_name, v_comment);
             END IF;
         END;
-
-        -- updated_at maintenance trigger
-        EXECUTE format(
-            'CREATE TRIGGER %I
-                BEFORE UPDATE ON %I
-                FOR EACH ROW
-                EXECUTE FUNCTION common.update_updated_at_column()',
-            'update_' || NEW.table_name || '_updated_at', NEW.table_name
-        );
 
         RAISE NOTICE 'Created table "%" (managed changed to true)', NEW.table_name;
     ELSE
@@ -396,13 +442,22 @@ BEGIN
     SELECT NEW.table_name, NEW.label_column, NEW.label_column_label, 'text', FALSE, 20, 'required', 'default', 'label', TRUE, '', ''
     WHERE NOT EXISTS (SELECT 1 FROM fields WHERE table_name = NEW.table_name AND field_name = NEW.label_column);
 
+    -- The audit fields as create_dd_table (0160_dd_functions.sql) inserts them:
+    -- the two dates with the column defaults, the two references with their
+    -- description and relationship label.
     INSERT INTO fields (table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode)
-    SELECT NEW.table_name, 'created_at', 'Created At', 'date-time', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, '', ''
-    WHERE NOT EXISTS (SELECT 1 FROM fields WHERE table_name = NEW.table_name AND field_name = 'created_at');
+    SELECT NEW.table_name, v.field_name, v.title, 'date-time', FALSE, v.field_order, 'disabled', 'default', 'audit', FALSE, '', ''
+      FROM (VALUES ('updated_at', 'Updated At', 999990), ('created_at', 'Created At', 999996))
+           AS v(field_name, title, field_order)
+     WHERE NOT EXISTS (SELECT 1 FROM fields f WHERE f.table_name = NEW.table_name AND f.field_name = v.field_name);
 
-    INSERT INTO fields (table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode)
-    SELECT NEW.table_name, 'updated_at', 'Updated At', 'date-time', FALSE, 999999, 'disabled', 'default', 'audit', FALSE, '', ''
-    WHERE NOT EXISTS (SELECT 1 FROM fields WHERE table_name = NEW.table_name AND field_name = 'updated_at');
+    INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+    SELECT NEW.table_name, v.field_name, v.title, v.description, 'reference', FALSE, v.field_order, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', v.relationship_label
+      FROM (VALUES
+        ('updated_by', 'Updated By', 'The user who last changed the record (set by the database)', 999994, 'last updated'),
+        ('created_by', 'Created By', 'The user who created the record (set by the database)', 999998, 'created')
+      ) AS v(field_name, title, description, field_order, relationship_label)
+     WHERE NOT EXISTS (SELECT 1 FROM fields f WHERE f.table_name = NEW.table_name AND f.field_name = v.field_name);
 
     -- ── Add any missing columns for existing field records ───────────────
     FOR v_field IN
@@ -425,6 +480,13 @@ BEGIN
             IF v_field.format = 'enum'
                AND NOT dd_constraint_exists(NEW.table_name, format('%s_%s_check', NEW.table_name, v_field.field_name)) THEN
                 PERFORM dd_replace_enum_check(v_field, NEW.table_name);
+            END IF;
+            -- The audit references get their foreign key and index whether the
+            -- column was there before or was just created with the table:
+            -- without the key, a user who wrote records could be deleted.
+            -- dd_check_audit_fields has made sure the column is one.
+            IF v_field.ctype = 'audit' AND v_field.format = 'reference' THEN
+                PERFORM apply_field_ddl(v_field);
             END IF;
             IF v_skips ? v_field.field_name THEN
                 RAISE WARNING 'Field %.% stays unenforced: %',
@@ -458,6 +520,31 @@ BEGIN
         END IF;
     END IF;
 
+    -- The audit triggers, on an adopted table as on a created one, once every
+    -- audit column exists. An updated_at trigger already there is kept: the
+    -- rollup builder may have given it arguments (0440_rollup.sql).
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
+                    WHERE t.tgrelid = pg_catalog.to_regclass(format('public.%I', NEW.table_name))
+                      AND t.tgname = 'update_' || NEW.table_name || '_updated_at') THEN
+        EXECUTE format(
+            'CREATE TRIGGER %I
+                BEFORE UPDATE ON %I
+                FOR EACH ROW
+                EXECUTE FUNCTION common.update_updated_at_column()',
+            'update_' || NEW.table_name || '_updated_at', NEW.table_name
+        );
+    END IF;
+    EXECUTE format(
+        'CREATE OR REPLACE TRIGGER a_stamp_audit
+            BEFORE INSERT OR UPDATE ON public.%I
+            FOR EACH ROW
+            EXECUTE FUNCTION common.stamp_audit_columns()',
+        NEW.table_name
+    );
+    -- apply_field_ddl above added the audit foreign keys; an entity whose
+    -- records go with their user keeps none (dd_sync_audit_fks).
+    PERFORM dd_sync_audit_fks(NEW.table_name);
+
     -- The table and trigger that hold the bytes of the entity's file fields.
     PERFORM dd_sync_file_blobs(NEW.table_name);
 
@@ -472,13 +559,14 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION enable_dd_table IS
 'AFTER UPDATE trigger on entities: when managed changes from FALSE to TRUE,
-creates the physical table and its updated_at trigger if it does not already
-exist, then secures it whatever it carried before - RLS enabled, the INSERT policy
+refuses a created_by or updated_by that is not the audit field (90298), creates
+the physical table if it does not already exist, then secures it whatever it carried before - RLS enabled, the INSERT policy
 dropped and recreated from edit_permission, the SELECT, UPDATE and DELETE policies built by
 build_select_rule_policy() (the select_rule when one is set, else view_permission,
 and for UPDATE and DELETE the edit permission as well), the request-role table and
 sequence grants issued - then adds any columns that were defined as field records
-while the table was unmanaged. An adopted table ends up configured as a table
+while the table was unmanaged, the foreign keys of created_by and updated_by, and
+the updated_at and a_stamp_audit triggers. An adopted table ends up configured as a table
 created managed would be; a table that carried policies of other names keeps them
 alongside, so access can widen, which is why 0200_audit_log.sql refuses the managed
 flip outright for the two entities whose protection is that the request role cannot
@@ -609,6 +697,7 @@ REVOKE EXECUTE ON FUNCTION dd_install_missing_checks(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION apply_field_ddl(fields) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION enable_dd_table() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_check_id_field(TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_check_audit_fields(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- COMPOSED RECORD LABELS  (label_parent + _label / <fk>_label)

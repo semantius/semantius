@@ -219,7 +219,7 @@ BEGIN
     -- a newer bundle migrated it, or it cannot reach this bundle's schema.
     -- The handler below releases the lock, and nothing has changed.
     DECLARE
-      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.beb79c299a20a783ebb69dd2cf459fc3636513c0d5c5d8b540084461176bce85","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.b6a8cfe2b486b57500c0a6142e37f58d1238df4e78a9e5447a9c14b186459166","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.dc93b1d951f78c90a5d8777a6225abb7d52bc9fc433051fe314fb7a8b71fbf24","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.43a1e5abe8f9a98f31c9230cd23496c74dc44a2471ce0b90f15e291f1cf53ef1","once":true},"0140_dd_schema.sql":{"value":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.eb27bbef562a051839c1343b244bb0986ebe4d32ad875cf5e3dec073e5237b59","once":true},"0160_dd_functions.sql":{"value":"99999999999999.6fa1c1195bd79a79084520dfa229203ba9d2dec43e55872d7f563a707d162914","once":false},"0170_dd_rename.sql":{"value":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false},"0180_managed_enable.sql":{"value":"99999999999999.5790fe76d8ec6e27b1ae07a6b8b06f56634bbf8b1075423b6caeb57a938f7581","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true},"0200_audit_log.sql":{"value":"99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43","once":false},"0210_computed_validation.sql":{"value":"99999999999999.25c829f597ef192a4f2992eb9753cc31c845361c4add03a27db45863d4af8d86","once":false},"0220_entity_insert_defaults.sql":{"value":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.238c05c2d6d8ec10fe1efbf99064c918af9478963454c18ec417dd2db99ee35f","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true},"0250_public_functions.sql":{"value":"99999999999999.e8bd2ff8c3e9d341db9157dfd924f57c18d9b6cd0d1f0c944490eaeee857e9b0","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.f6ad8eac945360e537afba968b1f400e207bed6a1965e3ed2c2a534b7e947875","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false},"0350_raci.jsonc":{"value":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true},"0370_raci.sql":{"value":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false},"0380_webhook_receiver.jsonc":{"value":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.422a845946ff350e7929a1a434ea1d3dc9f53694190b75d524aa0415367ff1aa","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false},"0450_attachables.sql":{"value":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.d30e74ff22de6bb07967c37243bbc2ee94899df5d86d0265a939b9da2901e9f9","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true},"9900_owner_hardening.sql":{"value":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false}}'::jsonb;
+      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","once":true},"0140_dd_schema.sql":{"value":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","once":true},"0160_dd_functions.sql":{"value":"99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222","once":false},"0170_dd_rename.sql":{"value":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false},"0180_managed_enable.sql":{"value":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true},"0200_audit_log.sql":{"value":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false},"0210_computed_validation.sql":{"value":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true},"0250_public_functions.sql":{"value":"99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false},"0350_raci.jsonc":{"value":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true},"0370_raci.sql":{"value":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false},"0380_webhook_receiver.jsonc":{"value":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false},"0450_attachables.sql":{"value":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true},"9900_owner_hardening.sql":{"value":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false}}'::jsonb;
       v_newest text := '99999999999999';
       v_row    record;
       v_file   text;
@@ -282,7 +282,7 @@ BEGIN
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0010_core.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.beb79c299a20a783ebb69dd2cf459fc3636513c0d5c5d8b540084461176bce85') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0010_core.sql';
       EXECUTE $pgsem__core_0010_core_sql$-- =====================================================
@@ -353,10 +353,19 @@ CREATE SCHEMA IF NOT EXISTS common;
 COMMENT ON SCHEMA common IS 'Shared database objects and functions used across multiple schemas';
 
 -- Function to automatically update updated_at timestamp
+--
+-- updated_at and updated_by move together: updated_by is recorded by
+-- common.stamp_audit_columns, which runs before the record rules, and this
+-- trigger, which runs after them, is the one that knows whether the write
+-- changed anything. A write that changed nothing keeps both. created_by and
+-- updated_by are ignored in the comparison like updated_at: a_stamp_audit has
+-- already given them the values the database records, so they can never be
+-- what makes a write a change.
 CREATE OR REPLACE FUNCTION common.update_updated_at_column()
 RETURNS TRIGGER AS $$
 DECLARE
     v_ignored TEXT[];
+    v_old     JSONB;
 BEGIN
     IF TG_NARGS > 0 THEN
         -- Generated columns are left out of the comparison. A stored or
@@ -372,9 +381,17 @@ BEGIN
         -- resolution picks the anyarray||anyarray candidate and tries to parse
         -- the literal as array syntax, raising "malformed array literal"
         -- instead of appending it as an element.
-        v_ignored := TG_ARGV || COALESCE(v_ignored, ARRAY[]::TEXT[]) || ARRAY['updated_at'];
-        IF (to_jsonb(NEW) - v_ignored) = (to_jsonb(OLD) - v_ignored) THEN
+        v_ignored := TG_ARGV || COALESCE(v_ignored, ARRAY[]::TEXT[])
+                     || ARRAY['updated_at', 'updated_by', 'created_by'];
+        v_old := to_jsonb(OLD);
+        IF (to_jsonb(NEW) - v_ignored) = (v_old - v_ignored) THEN
             NEW.updated_at := OLD.updated_at;
+            -- Guarded: a table outside the data dictionary may use this
+            -- trigger without having updated_by, and PL/pgSQL resolves the
+            -- field only when the assignment runs.
+            IF v_old ? 'updated_by' THEN
+                NEW.updated_by := OLD.updated_by;
+            END IF;
             RETURN NEW;
         END IF;
     END IF;
@@ -383,7 +400,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = common, pg_temp;
 
-COMMENT ON FUNCTION common.update_updated_at_column() IS 'Trigger function to automatically update updated_at column on row modification. Given trigger arguments, first compares NEW and OLD ignoring updated_at, any generated column and the named arguments; a row that agrees outside those columns leaves updated_at untouched rather than bumping it, so a client cannot move it by resubmitting one either, and tables that pass no arguments keep the unconditional bump.';
+COMMENT ON FUNCTION common.update_updated_at_column() IS 'Trigger function to automatically update updated_at column on row modification. Given trigger arguments, first compares NEW and OLD ignoring updated_at, updated_by, created_by, any generated column and the named arguments; a row that agrees outside those columns keeps its updated_at and updated_by rather than bumping them, so a client cannot move them by resubmitting one either, and tables that pass no arguments keep the unconditional bump.';
 
 -- Explicit: PostgreSQL grants EXECUTE to PUBLIC on every new function, and the
 -- default-privilege revoke for `common` in 0020_settings.once.sql cannot take
@@ -395,10 +412,96 @@ COMMENT ON FUNCTION common.update_updated_at_column() IS 'Trigger function to au
 -- 0180_managed_enable.sql), which runs as the owner. Both already hold
 -- EXECUTE without the PUBLIC grant.
 REVOKE EXECUTE ON FUNCTION common.update_updated_at_column() FROM PUBLIC;
+
+-- created_by and updated_by name the user who created a record and the one who
+-- last changed it, and created_at says when it was created. They are the
+-- record's audit trail, so a client does not choose them: anyone who can write
+-- a record could otherwise make it look like another user's, or older than it
+-- is. The value a write brings is replaced by the one the database records,
+-- silently, as updated_at is, so a client that saves a whole record back works
+-- unchanged.
+--
+-- A role with BYPASSRLS keeps what it sends, as at rbac.record_actor
+-- (0100_rbac_rls.sql): a migration, a seed or an import that runs as the owner
+-- may record who really wrote a row. It still gets the recorded value where it
+-- sends nothing. The same exemption lets a foreign key's ON UPDATE CASCADE
+-- through, which runs as the table's owner.
+--
+-- SECURITY INVOKER: inside a definer function current_user is the owner, and
+-- every caller would be exempt. A data dictionary function that writes rows on
+-- a caller's behalf runs as the owner, and its rows still name the caller,
+-- because it sends no value for these columns.
+CREATE OR REPLACE FUNCTION common.audit_value(p_sent anyelement, p_recorded anyelement)
+RETURNS anyelement AS $$
+    SELECT CASE
+        WHEN p_sent IS NULL OR p_sent = p_recorded THEN p_recorded
+        WHEN (SELECT r.rolbypassrls FROM pg_catalog.pg_roles r WHERE r.rolname = current_user) THEN p_sent
+        ELSE p_recorded
+    END;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+COMMENT ON FUNCTION common.audit_value(anyelement, anyelement) IS
+'The value an audit column takes: p_recorded, the value the database records, unless the write sent a different non-NULL p_sent and the current role has BYPASSRLS. Shared by common.stamp_audit_columns and the write routines of is_a and has_a entities.';
+
+REVOKE EXECUTE ON FUNCTION common.audit_value(anyelement, anyelement) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.audit_value(anyelement, anyelement) TO semantius_user;
+
+-- The trigger a_stamp_audit, BEFORE INSERT OR UPDATE on every table with the
+-- audit columns. An INSERT records the caller in created_by and updated_by and
+-- keeps the created_at it was sent, so an import keeps the dates of the
+-- records it brings. An UPDATE keeps created_at and created_by and records the
+-- caller in updated_by; update_<table>_updated_at gives updated_by back its old
+-- value when the write changed nothing, which it can only tell after the rules.
+--
+-- The name sorts before compute_validate_trigger, so computed fields and
+-- validation rules read the values the database records, not the ones a client
+-- sent. It sorts after a_auto_order_*, a_ext_write_guard, a_is_a_dispatch,
+-- a_raci_gate_on_* and a_rollup_guard, which refuse or reroute a write before
+-- anything is recorded for it.
+--
+-- The caller is rbac.user_id_or_null(): NULL in a session without a user (a
+-- migration, a seed), and on the users row of a first sign-in, which does not
+-- exist yet when it is inserted. A context that cannot be read at all (a cached
+-- user id that is not a number, which only a direct session can write) records
+-- no user either rather than aborting the write, as audit.current_user_id
+-- (0200_audit_log.sql) logs user 0 for it: the audit columns describe a write,
+-- they do not decide whether it happens.
+CREATE OR REPLACE FUNCTION common.stamp_audit_columns()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_caller BIGINT;
+BEGIN
+    BEGIN
+        v_caller := rbac.user_id_or_null();
+    EXCEPTION
+        WHEN OTHERS THEN
+            v_caller := NULL;
+    END;
+    IF TG_OP = 'INSERT' THEN
+        NEW.created_by := common.audit_value(NEW.created_by, v_caller);
+        NEW.updated_by := common.audit_value(NEW.updated_by, v_caller);
+    ELSE
+        NEW.created_at := common.audit_value(NEW.created_at, OLD.created_at);
+        NEW.created_by := common.audit_value(NEW.created_by, OLD.created_by);
+        -- An unchanged updated_by is the stored value sent back with the
+        -- rest of the record, not a value the write brings.
+        NEW.updated_by := common.audit_value(
+            CASE WHEN NEW.updated_by IS DISTINCT FROM OLD.updated_by THEN NEW.updated_by END,
+            v_caller);
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SET search_path = common, pg_temp;
+
+COMMENT ON FUNCTION common.stamp_audit_columns() IS
+'Trigger function of a_stamp_audit (BEFORE INSERT OR UPDATE): records the caller in created_by and updated_by on INSERT; keeps created_at and created_by and records the caller in updated_by on UPDATE. A value the write sends is replaced, unless the role has BYPASSRLS (common.audit_value). SECURITY INVOKER so that exemption tests the real caller.';
+
+-- No EXECUTE for anyone: a trigger function needs none to fire (see above).
+REVOKE EXECUTE ON FUNCTION common.stamp_audit_columns() FROM PUBLIC;
 $pgsem__core_0010_core_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0010_core.sql', '99999999999999.beb79c299a20a783ebb69dd2cf459fc3636513c0d5c5d8b540084461176bce85')
+        VALUES ('_core.0010_core.sql', '99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -3779,8 +3882,6 @@ CREATE TABLE modules (
     access_scope TEXT NOT NULL DEFAULT 'custom',
     settings JSONB,
     dashboard_config JSONB,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     version INTEGER NOT NULL DEFAULT 0,
     version_date TIMESTAMPTZ,
     CONSTRAINT valid_module_type CHECK (module_type IN ('domain', 'master')),
@@ -3810,8 +3911,10 @@ CREATE TABLE permissions (
     permission_name TEXT PRIMARY KEY,
     description TEXT DEFAULT '',
     module_id BIGINT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT,
     -- Two things depend on this alphabet, and only two. A scope string is split
     -- on commas and whitespace, so a name containing either could never be
     -- granted through an OAuth scope. And permission_hierarchy's key is
@@ -3838,8 +3941,10 @@ CREATE TABLE roles (
     description TEXT DEFAULT '',
     origin TEXT NOT NULL DEFAULT 'user',
     module_id BIGINT REFERENCES modules(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT,
     CONSTRAINT valid_role_origin CHECK (origin IN ('system', 'model', 'model_master', 'user')),
     CONSTRAINT valid_role_slug CHECK (slug = '' OR slug ~ '^[a-z0-9_]+$')
 );
@@ -3869,12 +3974,14 @@ CREATE TABLE users (
     display_name TEXT DEFAULT '',
     is_disabled BOOLEAN NOT NULL DEFAULT FALSE,
     settings JSONB,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     last_seen TIMESTAMPTZ,
     first_name TEXT DEFAULT '',
     last_name TEXT DEFAULT '',
     is_agent BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT,
     CONSTRAINT users_external_id_not_empty CHECK (btrim(external_id) <> '')
 );
 
@@ -3943,6 +4050,44 @@ ALTER TABLE modules ADD COLUMN default_manager_role_id BIGINT REFERENCES roles(i
 ALTER TABLE modules ADD COLUMN default_admin_role_id BIGINT REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- =====================================================
+-- AUDIT COLUMNS (after users exists)
+-- =====================================================
+-- updated_at, updated_by, created_at and created_by are the last columns of
+-- each table, in their field order (0150_dd_bootstrap.once.sql). modules gets
+-- all four here, after the columns added above; the others declare them in
+-- CREATE TABLE and get the two foreign keys here, because users is created
+-- after modules, permissions and roles.
+--
+-- The foreign keys are the ones add_dd_field gives an audit field
+-- (0160_dd_functions.sql), under the names it gives them: a user who created
+-- or last changed a row that still exists cannot be deleted.
+ALTER TABLE modules ADD COLUMN updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE modules ADD COLUMN updated_by BIGINT;
+ALTER TABLE modules ADD COLUMN created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE modules ADD COLUMN created_by BIGINT;
+
+ALTER TABLE modules
+    ADD CONSTRAINT modules_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT modules_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE permissions
+    ADD CONSTRAINT permissions_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT permissions_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE roles
+    ADD CONSTRAINT roles_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT roles_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE users
+    ADD CONSTRAINT users_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT users_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- =====================================================
 -- INDEXES
 -- =====================================================
 -- A column a unique index already covers - whole key or leading columns of a
@@ -3997,6 +4142,21 @@ CREATE INDEX idx_modules_admin_permission ON modules(admin_permission);
 CREATE INDEX idx_modules_default_viewer_role ON modules(default_viewer_role_id);
 CREATE INDEX idx_modules_default_manager_role ON modules(default_manager_role_id);
 CREATE INDEX idx_modules_default_admin_role ON modules(default_admin_role_id);
+
+-- =====================================================
+-- INDEXES - Audit columns
+-- =====================================================
+-- What a user delete looks up in every table that names a user, under the
+-- names add_dd_field gives them.
+
+CREATE INDEX idx_modules_updated_by ON modules(updated_by);
+CREATE INDEX idx_modules_created_by ON modules(created_by);
+CREATE INDEX idx_permissions_updated_by ON permissions(updated_by);
+CREATE INDEX idx_permissions_created_by ON permissions(created_by);
+CREATE INDEX idx_roles_updated_by ON roles(updated_by);
+CREATE INDEX idx_roles_created_by ON roles(created_by);
+CREATE INDEX idx_users_updated_by ON users(updated_by);
+CREATE INDEX idx_users_created_by ON users(created_by);
 -- =====================================================
 -- CREATE SCHEMA
 -- =====================================================
@@ -4020,7 +4180,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA rbac
 $pgsem__core_0060_rbac_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0060_rbac_schema.once.sql', '99999999999999.b6a8cfe2b486b57500c0a6142e37f58d1238df4e78a9e5447a9c14b186459166')
+        VALUES ('_core.0060_rbac_schema.once.sql', '99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -4057,7 +4217,7 @@ $pgsem__core_0060_rbac_schema_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0070_rbac_schema.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.dc93b1d951f78c90a5d8777a6225abb7d52bc9fc433051fe314fb7a8b71fbf24') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0070_rbac_schema.sql';
       EXECUTE $pgsem__core_0070_rbac_schema_sql$-- =====================================================
@@ -4160,6 +4320,25 @@ CREATE OR REPLACE TRIGGER update_users_updated_at
     BEFORE UPDATE ON users
     FOR EACH ROW EXECUTE FUNCTION common.update_updated_at_column('last_seen');
 
+-- created_by and updated_by, as on every data dictionary table
+-- (common.stamp_audit_columns, 0010_core.sql). The users row of a first
+-- sign-in names nobody: it is inserted before its user can be resolved.
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON modules
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON permissions
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON roles
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
 -- =====================================================
 -- IMMUTABLE KEYS
 -- =====================================================
@@ -4191,7 +4370,7 @@ CREATE OR REPLACE TRIGGER pk_immutable
 $pgsem__core_0070_rbac_schema_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0070_rbac_schema.sql', '99999999999999.dc93b1d951f78c90a5d8777a6225abb7d52bc9fc433051fe314fb7a8b71fbf24')
+        VALUES ('_core.0070_rbac_schema.sql', '99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7144,8 +7323,17 @@ CREATE TABLE IF NOT EXISTS entities (
     attach_on_target_delete TEXT NOT NULL DEFAULT ''
         CONSTRAINT valid_attach_on_target_delete CHECK (attach_on_target_delete IN ('', 'cascade', 'restrict')),
     link_of TEXT REFERENCES entities(table_name) ON DELETE CASCADE ON UPDATE CASCADE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- The audit columns, last and in their field order, with the foreign keys
+    -- add_dd_field (0160_dd_functions.sql) gives an audit field, under the
+    -- names it gives them.
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT
+        CONSTRAINT entities_updated_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT
+        CONSTRAINT entities_created_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
 
     -- Validate table_name follows PostgreSQL naming conventions. Names ending
     -- in _ext are reserved: <entity>_ext is the table that stores the own
@@ -7237,6 +7425,8 @@ CREATE INDEX idx_entities_edit_permission ON entities(edit_permission);
 -- A cascading foreign key into this same table, and the way the data dictionary
 -- finds an attachable entity's link entity.
 CREATE INDEX idx_entities_link_of ON entities(link_of);
+CREATE INDEX idx_entities_updated_by ON entities(updated_by);
+CREATE INDEX idx_entities_created_by ON entities(created_by);
 
 -- =====================================================
 -- FIELDS TABLE
@@ -7285,8 +7475,15 @@ CREATE TABLE IF NOT EXISTS fields (
     -- over the records of a child entity, maintained by the database. Empty
     -- for an ordinary field; the field's ctype is derived as 'rollup' from it.
     rollup JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- The audit columns, as on entities.
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT
+        CONSTRAINT fields_updated_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT
+        CONSTRAINT fields_created_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
 
     -- Unique constraint on table_name and field_name
     CONSTRAINT fields_table_field_unique UNIQUE (table_name, field_name),
@@ -7324,6 +7521,8 @@ WHERE is_pk;-- Ensure only one primary key per table
 CREATE INDEX idx_fields_name ON fields(field_name);
 CREATE INDEX idx_fields_is_pk ON fields(is_pk) WHERE is_pk = TRUE;
 CREATE INDEX idx_fields_reference_table ON fields(reference_table) WHERE reference_table != '';
+CREATE INDEX idx_fields_updated_by ON fields(updated_by);
+CREATE INDEX idx_fields_created_by ON fields(created_by);
 
 -- =====================================================
 -- ENTITY ATTACHABLES TABLE
@@ -7369,7 +7568,7 @@ COMMENT ON DOMAIN public."*/*" IS
 $pgsem__core_0130_dd_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.43a1e5abe8f9a98f31c9230cd23496c74dc44a2471ce0b90f15e291f1cf53ef1')
+        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7406,7 +7605,7 @@ $pgsem__core_0130_dd_schema_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0140_dd_schema.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0140_dd_schema.sql';
       EXECUTE $pgsem__core_0140_dd_schema_sql$-- =====================================================
@@ -7519,6 +7718,18 @@ CREATE OR REPLACE TRIGGER update_fields_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION common.update_updated_at_column();
 
+-- created_by and updated_by, as on every data dictionary table
+-- (common.stamp_audit_columns, 0010_core.sql).
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON entities
+    FOR EACH ROW
+    EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION common.stamp_audit_columns();
+
 -- =====================================================
 -- PROVENANCE: catalog_entity_aliases append-only guard (v0.1.2)
 -- =====================================================
@@ -7561,7 +7772,7 @@ REVOKE EXECUTE ON FUNCTION auto_set_plural() FROM PUBLIC;
 $pgsem__core_0140_dd_schema_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0140_dd_schema.sql', '99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70')
+        VALUES ('_core.0140_dd_schema.sql', '99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7790,7 +8001,7 @@ BEGIN
       ('fields', 'table_name',           'Entity',           '',                                                                       '',         'parent',    FALSE, 20,     'default',  'default', 'core',  TRUE,  NULL,                            'entities',  'cascade', 'has fields', '{}'::jsonb),
       ('fields', 'field_name',           'Field Name',           'Physical column name in database',                                       '',         'text',      FALSE, 30,     'required', 'default', 'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'format',               'Format',               '',                                   'text',     'enum',      FALSE, 40,     'required', 'default', 'core',  FALSE, to_jsonb(format_values),         '',          '',        '', '{}'::jsonb),
-      ('fields', 'title',                'Title',                '',                              '',         'text',      FALSE, 50,     'required', 'default', 'label', TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
+      ('fields', 'title',                'Title',                'Display name of the field. Left empty, it is generated from field_name (address_line_1 -> Address Line 1); on an entity''s label field, without a leading entity name (company_name on companies -> Name).', '',         'text',      FALSE, 50,     'default',  'default', 'label', TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'description',          'Description',          '',                                                                       '',         'text',      FALSE, 60,     'default',  'w',       'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'is_pk',                'Is Primary Key',       'Cannot change after the field is created',                                                                       '',         'boolean',   FALSE, 70,     'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'default_value',        'Default Value',        'Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP',                                                                       '',         'text',      FALSE, 90,     'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","file"]]},"hidden","default"]}'::jsonb),
@@ -7811,8 +8022,8 @@ BEGIN
       ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'catalog_field_code',   'Catalog Field Code',   'Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 260, 'default', 'default', 'core', FALSE, NULL,           '',          '',        '', '{}'::jsonb),
       ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'json', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{}'::jsonb),
-      ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 900000, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
-      ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 900000, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
+      ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
+      ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
 
   -- Insert edit_mode field metadata for entities table (uses edit_mode_values defined above)
   INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, enum_values, reference_table, reference_delete_mode, relationship_label)
@@ -7854,8 +8065,8 @@ VALUES
     ('entities', 'catalog_entity_code',    'Catalog Entity Code',    'Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 290, 'default', 'default', 'core', FALSE, '', '', '', NULL),
     ('entities', 'catalog_owner_module', 'Catalog Owner Module', 'For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local.', '', 'text', FALSE, 300, 'default', 'default', 'core', FALSE, '', '', '', NULL),
     ('entities', 'catalog_entity_aliases', 'Catalog Entity Aliases', 'Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target.', '[]', 'json', FALSE, 310, 'default', 'w', 'core', FALSE, '', '', '', NULL),
-    ('entities', 'created_at',     'Created At',     '',                                                       '',             'date-time', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL),
-    ('entities', 'updated_at',     'Updated At',     '',                                                       '',             'date-time', FALSE, 999999, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL);
+    ('entities', 'created_at',     'Created At',     '',                                                       '',             'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL),
+    ('entities', 'updated_at',     'Updated At',     '',                                                       '',             'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL);
 
 -- The key type, its prefix and digits, and the base of an entity. Their own
 -- INSERT because they carry an input_type_rule, which the statement above does
@@ -7938,8 +8149,8 @@ VALUES
     ('users', 'is_disabled', 'Is Disabled', 'A disabled user holds no permissions, and get_userinfo and every other request refuse them with 42501 (hint code 90013)', 'boolean', FALSE, 30, 'default', 'default', 'core', FALSE, '', '', 'false', FALSE),
     ('users', 'settings', 'Settings', '', 'json', FALSE, 35, 'default', 'w', 'core', FALSE, '', '', '', FALSE),
     ('users', 'is_agent', 'Is Agent', 'A service principal (agent) rather than a person', 'boolean', FALSE, 100, 'default', 'default', '', FALSE, '', '', 'false', FALSE),
-    ('users', 'created_at', 'Created At', '', 'date-time', FALSE, 40, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
-    ('users', 'updated_at', 'Updated At', '', 'date-time', FALSE, 50, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
+    ('users', 'created_at', 'Created At', '', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
+    ('users', 'updated_at', 'Updated At', '', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
     -- disabled, not readonly: an edit form sends a readonly field back on save,
     -- which would write the last_seen it loaded over a newer login's.
     ('users', 'last_seen', 'Last Seen', '', 'date-time', FALSE, 60, 'disabled', 'default', 'core', FALSE, '', '', '', FALSE);
@@ -7968,8 +8179,8 @@ VALUES
     ('modules', 'dashboard_config', 'Dashboard Configuration', 'Layout and widgets of the module dashboard', 'json', FALSE, 60, 'default', 'w', 'core', FALSE, '', '', NULL, ''),
     ('modules', 'version', 'Version', 'Auto-incremented version number', 'int32', FALSE, 85, 'readonly', 'default', 'core', FALSE, '', '', NULL, ''),
     ('modules', 'version_date', 'Version Date', '', 'date-time', FALSE, 86, 'readonly', 'default', 'core', FALSE, '', '', NULL, ''),
-    ('modules', 'created_at', 'Created At', '', 'date-time', FALSE, 90, 'disabled', 'default', 'audit', FALSE, '', '', NULL, ''),
-    ('modules', 'updated_at', 'Updated At', '', 'date-time', FALSE, 100, 'disabled', 'default', 'audit', FALSE, '', '', NULL, '');
+    ('modules', 'created_at', 'Created At', '', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', NULL, ''),
+    ('modules', 'updated_at', 'Updated At', '', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', NULL, '');
 
 -- Insert fields metadata for roles table (slug's unique_value matches the UNIQUE constraint on the table)
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, unique_value, enum_values, default_value)
@@ -7981,8 +8192,8 @@ VALUES
     ('roles', 'description', 'Description', '',                              'multiline', FALSE, 20, 'default',  'w',       'core',  TRUE,  '',        '',      '', FALSE, NULL, ''),
     ('roles', 'origin',      'Origin',      'How the role was created: system (platform built-in), model (scaffold role of a domain module), model_master (scaffold role of a master module) or user (created by an admin). Set on insert and never changed.', 'enum', FALSE, 25, 'readonly', 'default', 'core', FALSE, '', '', '', FALSE, '[{"value": "system", "label": "System (built-in)"}, {"value": "model", "label": "Domain module scaffold"}, {"value": "model_master", "label": "Master module scaffold"}, {"value": "user", "label": "Created by an admin"}]'::jsonb, 'user'),
     ('roles', 'module_id',   'Module',   '',   'reference', FALSE, 30, 'default',  'default', 'core',  FALSE, 'modules', 'cascade', 'contains', FALSE, NULL, ''),
-    ('roles', 'created_at',  'Created At',  '',                              'date-time', FALSE, 40, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, ''),
-    ('roles', 'updated_at',  'Updated At',  '',                              'date-time', FALSE, 50, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, '');
+    ('roles', 'created_at',  'Created At',  '',                              'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, ''),
+    ('roles', 'updated_at',  'Updated At',  '',                              'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, '');
 
 -- Insert fields metadata for permissions table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
@@ -7994,8 +8205,23 @@ VALUES
     ('permissions', 'permission_name', 'Permission Name', 'The permission itself, and the key other tables use to name it. Colon-separated segments of a-z, 0-9, - and _, each starting with a letter or digit, e.g. crm:read or service-catalog:view. No spaces, commas or dots: scope strings are split on commas and whitespace, and a dot would make permission_hierarchy ids ambiguous.',              'text',      TRUE,  1,  'required', 'default', 'id',    TRUE,  '',        '',      ''),
     ('permissions', 'description',     'Description',     '',                                    'multiline', FALSE, 20, 'default',  'w',       'core',  TRUE,  '',        '',      ''),
     ('permissions', 'module_id',       'Module',       '',   'reference', FALSE, 30, 'required', 'default', 'core',  FALSE, 'modules', 'cascade', 'contains'),
-    ('permissions', 'created_at',      'Created At',      '',                                    'date-time', FALSE, 40, 'disabled', 'default', 'audit', FALSE, '',        '',      ''),
-    ('permissions', 'updated_at',      'Updated At',      '',                                    'date-time', FALSE, 50, 'disabled', 'default', 'audit', FALSE, '',        '',      '');
+    ('permissions', 'created_at',      'Created At',      '',                                    'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '',        '',      ''),
+    ('permissions', 'updated_at',      'Updated At',      '',                                    'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '',        '',      '');
+
+-- The audit fields created_by and updated_by of the six core tables that
+-- have them (the columns and their foreign keys are in 0060_rbac_schema.once.sql
+-- and 0130_dd_schema.once.sql), as create_dd_table (0160_dd_functions.sql)
+-- inserts them for every other entity. The grant junctions record the user in
+-- assigned_by or granted_by instead (rbac.record_actor, 0100_rbac_rls.sql), and
+-- permission_hierarchy and entity_attachables are rows only the data dictionary
+-- and administrators write, through the entities whose rows they join.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+SELECT t.table_name, v.field_name, v.title, v.description, 'reference', FALSE, v.field_order, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', v.relationship_label
+  FROM (VALUES ('modules'), ('permissions'), ('roles'), ('users'), ('entities'), ('fields')) AS t(table_name)
+ CROSS JOIN (VALUES
+    ('updated_by', 'Updated By', 'The user who last changed the record (set by the database)', 999994, 'last updated'),
+    ('created_by', 'Created By', 'The user who created the record (set by the database)', 999998, 'created')
+ ) AS v(field_name, title, description, field_order, relationship_label);
 
 -- Insert fields metadata for user_roles table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, singular_label_parent, plural_label_parent)
@@ -8035,7 +8261,7 @@ VALUES
 $pgsem__core_0150_dd_bootstrap_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.eb27bbef562a051839c1343b244bb0986ebe4d32ad875cf5e3dec073e5237b59')
+        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -8072,7 +8298,7 @@ $pgsem__core_0150_dd_bootstrap_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0160_dd_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.6fa1c1195bd79a79084520dfa229203ba9d2dec43e55872d7f563a707d162914') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0160_dd_functions.sql';
       EXECUTE $pgsem__core_0160_dd_functions_sql$-- =====================================================
@@ -9853,6 +10079,7 @@ DECLARE
     v_derived    BOOLEAN := NEW.id_type IN ('is_a', 'has_a');
     v_rel        TEXT := dd_relation(NEW.table_name, NEW.id_type);
     v_name       TEXT;
+    v_actor_type TEXT;
 BEGIN
     -- Skip DDL execution if table is not managed
     IF NOT NEW.managed THEN
@@ -9873,6 +10100,14 @@ BEGIN
     -- Raises 90234 for id_type computed, before anything is created.
     v_key := dd_id_column_ddl(NEW.table_name, NEW.id_column, NEW.id_type);
 
+    -- The four audit columns follow the key and the label, in their field
+    -- order: updated_at, updated_by, created_at, created_by. created_by and
+    -- updated_by are created here rather than by their field rows below so
+    -- that they sit in that order; the rows then add their foreign keys,
+    -- indexes and comments (add_dd_field skips only the ADD COLUMN for a column
+    -- that exists). They take the type of the users key, as any reference does.
+    v_actor_type := field_data_type('reference', NULL, 'users');
+
     IF v_derived THEN
         -- An is_a or has_a entity is the view <entity> over the table
         -- <entity>_ext and its bases. Neither name may be taken: unlike a
@@ -9891,11 +10126,15 @@ BEGIN
         v_create_sql := format(
             'CREATE TABLE public.%I (
                 %s,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_by %s NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_by %s NULL
             )',
             v_rel,
-            v_key.column_ddl
+            v_key.column_ddl,
+            v_actor_type,
+            v_actor_type
         );
     ELSE
         v_existed := to_regclass(format('public.%I', NEW.table_name)) IS NOT NULL;
@@ -9903,12 +10142,16 @@ BEGIN
             'CREATE TABLE IF NOT EXISTS public.%I (
                 %s,
                 %I TEXT NOT NULL DEFAULT '''',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_by %s NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_by %s NULL
             )',
             NEW.table_name,
             v_key.column_ddl,
-            NEW.label_column
+            NEW.label_column,
+            v_actor_type,
+            v_actor_type
         );
     END IF;
 
@@ -9992,8 +10235,8 @@ BEGIN
         END IF;
     END IF;
 
-    -- Insert field records for id, label, created_at, and updated_at columns.
-    -- All four are core fields (ctype id, label or audit) that cannot be deleted, and cannot
+    -- Insert field records for the id, the label and the four audit columns.
+    -- All six are core fields (ctype id, label or audit) that cannot be deleted, and cannot
     -- be renamed except the label column, which validate_field_rename_and_format
     -- lets through; ctype is set
     -- here by privileged DD code (the fields_ctype_lock trigger forbids users from setting it).
@@ -10002,15 +10245,38 @@ BEGIN
     -- root's. This INSERT is also what builds its view: the statement-level
     -- field triggers end in the family refresh (dd_refresh_family), so the
     -- view exists before the label triggers on entities fire.
+    --
+    -- The audit fields come last in the field order, the most recent change
+    -- first. created_by and updated_by are references to users whose delete
+    -- mode is restrict: a user who wrote a record that still exists is
+    -- disabled, not deleted, so the record keeps naming them.
+    -- dd_sync_audit_fks drops their foreign keys on an entity whose records go
+    -- with their user, for the reason given there.
     INSERT INTO fields (table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, input_type_rule)
     SELECT *
       FROM (VALUES
         (NEW.table_name, NEW.id_column, 'Id', v_key.id_format, TRUE, 10, v_key.input_type, 'default', 'id', FALSE, '', '', v_key.input_type_rule),
         (NEW.table_name, NEW.label_column, NEW.label_column_label, 'text', FALSE, 20, 'required', 'default', 'label', TRUE, '', '', '{}'::jsonb),
-        (NEW.table_name, 'created_at', 'Created At', 'date-time', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb),
-        (NEW.table_name, 'updated_at', 'Updated At', 'date-time', FALSE, 999999, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb)
+        (NEW.table_name, 'updated_at', 'Updated At', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb),
+        (NEW.table_name, 'created_at', 'Created At', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb)
       ) AS v(table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, input_type_rule)
      WHERE NOT (v_derived AND v.ctype = 'label');
+
+    -- The two references in a statement of their own, which names the
+    -- columns only they set: the rows above keep the column defaults.
+    INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+    VALUES
+        (NEW.table_name, 'updated_by', 'Updated By', 'The user who last changed the record (set by the database)', 'reference', FALSE, 999994, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', 'last updated'),
+        (NEW.table_name, 'created_by', 'Created By', 'The user who created the record (set by the database)', 'reference', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', 'created');
+
+    -- After the field rows, which complete the columns it writes.
+    EXECUTE format(
+        'CREATE TRIGGER a_stamp_audit
+            BEFORE INSERT OR UPDATE ON public.%I
+            FOR EACH ROW
+            EXECUTE FUNCTION common.stamp_audit_columns()',
+        v_rel
+    );
 
     -- entities.searchable needs no write here. The INSERT above is a statement
     -- of its own even inside this trigger, so handle_field_searchable_insert_trigger
@@ -11353,6 +11619,113 @@ CREATE OR REPLACE TRIGGER delete_field_trigger
     EXECUTE FUNCTION delete_dd_field();
 
 -- =====================================================
+-- AUDIT FOREIGN KEYS OF AN ENTITY WHOSE RECORDS GO WITH THEIR USER
+-- =====================================================
+-- created_by and updated_by refuse the deletion of a user who wrote a record
+-- that still exists (ON DELETE RESTRICT). An entity with a reference or parent
+-- field to users that cascades - user_bookmarks.user_id - has records that go
+-- with their user, and a user who wrote such a record themselves is named in
+-- its created_by too. Deleting that user both cascades to the record and
+-- checks the record's created_by, and PostgreSQL runs the foreign keys of the
+-- delete in the order of their internal trigger names, which follow object
+-- ids: whether the cascade removed the record before the check found it would
+-- depend on the order the constraints happened to be created in. Such an
+-- entity keeps created_by and updated_by without foreign keys, so the delete
+-- always goes through. What that gives up: a record of such an entity written
+-- by someone else keeps that user's id after the user is deleted.
+--
+-- Checking at commit instead (DEFERRABLE INITIALLY DEFERRED) is no way out: a
+-- deferred key leaves a pending trigger event behind every write, and
+-- PostgreSQL refuses ALTER TABLE on a table with pending events, which the
+-- data dictionary runs inside transactions that have written records.
+--
+-- Run after every change of a fields row that references users, so the keys
+-- follow when such a cascading field is added, removed or changes its delete
+-- mode, and by enable_dd_table (0180_managed_enable.sql) after the managed flip.
+CREATE OR REPLACE FUNCTION dd_sync_audit_fks(p_table_name TEXT)
+RETURNS VOID AS $$
+DECLARE
+    v_entity  entities%ROWTYPE;
+    v_rel     TEXT;
+    v_owned   BOOLEAN;
+    v_fk      TEXT;
+    v_users_k TEXT;
+    f         RECORD;
+BEGIN
+    SELECT * INTO v_entity FROM entities WHERE table_name = p_table_name;
+    IF NOT FOUND OR NOT v_entity.managed THEN
+        RETURN;
+    END IF;
+    v_rel := dd_relation(p_table_name, v_entity.id_type);
+    IF pg_catalog.to_regclass(format('public.%I', v_rel)) IS NULL THEN
+        RETURN;
+    END IF;
+    SELECT id_column INTO v_users_k FROM entities WHERE table_name = 'users';
+
+    v_owned := EXISTS (
+        SELECT 1 FROM fields x
+         WHERE x.table_name = p_table_name
+           AND x.format IN ('reference', 'parent')
+           AND x.reference_table = 'users'
+           AND x.reference_delete_mode = 'cascade');
+
+    FOR f IN
+        SELECT x.field_name FROM fields x
+         WHERE x.table_name = p_table_name
+           AND x.ctype = 'audit'
+           AND x.format = 'reference'
+           AND x.reference_table = 'users'
+           AND EXISTS (SELECT 1 FROM pg_catalog.pg_attribute att
+                        WHERE att.attrelid = pg_catalog.to_regclass(format('public.%I', v_rel))
+                          AND att.attname = x.field_name
+                          AND att.attnum > 0
+                          AND NOT att.attisdropped)
+         ORDER BY x.field_name
+    LOOP
+        v_fk := format('%s_%s_fkey', v_rel, f.field_name);
+        IF v_owned THEN
+            EXECUTE format('ALTER TABLE public.%I DROP CONSTRAINT IF EXISTS %I', v_rel, v_fk);
+        ELSIF NOT dd_constraint_exists(v_rel, v_fk) THEN
+            EXECUTE format(
+                'ALTER TABLE public.%I ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES public.users(%I) ON DELETE RESTRICT ON UPDATE CASCADE',
+                v_rel, v_fk, f.field_name, v_users_k);
+        END IF;
+    END LOOP;
+END;
+-- SECURITY INVOKER: both callers, dd_sync_audit_fks_trigger and
+-- enable_dd_table, are definers already and own the tables it alters.
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_sync_audit_fks(TEXT) IS
+'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference or parent field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
+
+CREATE OR REPLACE FUNCTION dd_sync_audit_fks_trigger()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        IF OLD.reference_table = 'users' THEN
+            PERFORM dd_sync_audit_fks(OLD.table_name);
+        END IF;
+        RETURN OLD;
+    END IF;
+    IF NEW.reference_table = 'users' THEN
+        PERFORM dd_sync_audit_fks(NEW.table_name);
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_sync_audit_fks_trigger() IS
+'AFTER row trigger on fields: runs dd_sync_audit_fks for the entity of a field that references users.';
+
+-- After add_field_trigger and update_field_trigger, which create the field's
+-- own foreign key.
+CREATE OR REPLACE TRIGGER zz_sync_audit_fks_trigger
+    AFTER INSERT OR UPDATE OF format, reference_table, reference_delete_mode OR DELETE ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION dd_sync_audit_fks_trigger();
+
+-- =====================================================
 -- TRIGGER FUNCTION: DELETE TABLE ON DELETE
 -- =====================================================
 
@@ -12485,7 +12858,7 @@ BEGIN
     END IF;
 
     IF (TG_OP = 'INSERT' OR OLD.field_name IS DISTINCT FROM NEW.field_name)
-       AND NEW.field_name NOT IN (v_entity.id_column, 'created_at', 'updated_at')
+       AND NEW.field_name NOT IN (v_entity.id_column, 'created_at', 'updated_at', 'created_by', 'updated_by')
        AND (v_entity.id_type IN ('is_a', 'has_a')
             OR EXISTS (SELECT 1 FROM entities d WHERE d.id_refentity = NEW.table_name)) THEN
         SELECT f.table_name
@@ -12575,8 +12948,10 @@ COMMENT ON FUNCTION dd_family_columns(TEXT) IS
 'The data columns of an entity''s record (dd_family_fields without the key and audit fields) that exist physically, with the depth and physical relation of the level that stores each. Used by the family view and write-routine generators.';
 
 -- The view of a derived entity. Its key is t_ext's, so PostgREST sees the
--- primary key and links references to the view; created_at is the entity's
--- own level's, updated_at the latest of all levels, and search_vector the
+-- primary key and links references to the view; created_at and created_by are
+-- the entity's own level's, updated_at the latest of all levels and updated_by
+-- that same level's, so the two always describe one write (on a tie the level
+-- nearest the entity's own wins), and search_vector the
 -- concatenation of the levels that have one - a full-text search over it
 -- spans every level but cannot use the GIN indexes. The column defaults and
 -- comments are copied from the physical columns, so an insert through the view
@@ -12592,6 +12967,7 @@ DECLARE
     v_n       INTEGER;
     v_from    TEXT := '';
     v_updated TEXT := '';
+    v_upd_by  TEXT := '';
     v_search  TEXT := '';
     v_cols    TEXT;
     v_comment TEXT;
@@ -12614,6 +12990,7 @@ BEGIN
         END IF;
         v_updated := v_updated || CASE WHEN v_updated = '' THEN '' ELSE ', ' END
                      || format('l%s.updated_at', r.depth);
+        v_upd_by := v_upd_by || format(' WHEN l%s.updated_at THEN l%s.updated_by', r.depth, r.depth);
         IF EXISTS (SELECT 1 FROM pg_catalog.pg_attribute att
                     WHERE att.attrelid = pg_catalog.to_regclass(format('public.%I', r.rel))
                       AND att.attname = 'search_vector' AND NOT att.attisdropped) THEN
@@ -12627,14 +13004,20 @@ BEGIN
       INTO v_cols
       FROM dd_family_columns(p_table_name) c;
 
+    -- The audit columns in their field order: updated_at, updated_by,
+    -- created_at, created_by.
     EXECUTE format(
         'CREATE VIEW public.%I WITH (security_invoker = true) AS
-            SELECT l%s.%I, %sl%s.created_at, GREATEST(%s) AS updated_at%s
+            SELECT l%s.%I, %sGREATEST(%s) AS updated_at,
+                   CASE GREATEST(%s)%s END AS updated_by,
+                   l%s.created_at, l%s.created_by%s
               FROM %s',
         p_table_name,
         v_n, v_entity.id_column,
         coalesce(v_cols, ''),
-        v_n, v_updated,
+        v_updated,
+        v_updated, v_upd_by,
+        v_n, v_n,
         CASE WHEN v_search = '' THEN '' ELSE format(', %s AS search_vector', v_search) END,
         v_from);
 
@@ -12648,9 +13031,8 @@ BEGIN
                 UNION ALL
                 SELECT v_entity.id_column, dd_relation(p_table_name, v_entity.id_type)
                 UNION ALL
-                SELECT 'created_at', dd_relation(p_table_name, v_entity.id_type)
-                UNION ALL
-                SELECT 'updated_at', dd_relation(p_table_name, v_entity.id_type)) x
+                SELECT a.column_name, dd_relation(p_table_name, v_entity.id_type)
+                  FROM unnest(ARRAY['updated_at', 'updated_by', 'created_at', 'created_by']) AS a(column_name)) x
           JOIN pg_catalog.pg_attribute att
             ON att.attrelid = pg_catalog.to_regclass(format('public.%I', x.rel))
            AND att.attname = x.column_name
@@ -12893,7 +13275,10 @@ BEGIN
         END IF;
 
         -- The statements on this level's relation.
-        v_insert := format('INSERT INTO public.%I (%I%s, created_at, updated_at) VALUES (v_new.%I%s, v_new.created_at, v_new.updated_at)',
+        -- Every level gets the audit values of the record; its a_stamp_audit
+        -- records the caller in each, so only a BYPASSRLS session's own values
+        -- survive, as on a table.
+        v_insert := format('INSERT INTO public.%I (%I%s, updated_at, updated_by, created_at, created_by) VALUES (v_new.%I%s, v_new.updated_at, v_new.updated_by, v_new.created_at, v_new.created_by)',
             r.rel, v_k,
             (SELECT coalesce(string_agg(format(', %I', x), ''), '') FROM unnest(v_cols) x),
             v_k,
@@ -13052,11 +13437,23 @@ DECLARE
     v_base   public.%3$I;
     v_attach boolean := false;
     v_routed boolean := false;
-    v_held   jsonb;%14$s
+    v_held   jsonb;
+    v_caller bigint;%14$s
 BEGIN
     IF p_op = 'insert' THEN
+        -- The audit values the database records, before the rules, which read
+        -- them as they do on a table (a_stamp_audit, 0010_core.sql).
+        v_caller := rbac.user_id_or_null();
+        v_new.created_by := common.audit_value(v_new.created_by, v_caller);
+        v_new.updated_by := common.audit_value(v_new.updated_by, v_caller);
 %4$s
     ELSIF p_op = 'update' THEN%16$s
+        v_caller := rbac.user_id_or_null();
+        v_new.created_at := common.audit_value(v_new.created_at, p_old.created_at);
+        v_new.created_by := common.audit_value(v_new.created_by, p_old.created_by);
+        v_new.updated_by := common.audit_value(
+            CASE WHEN v_new.updated_by IS DISTINCT FROM p_old.updated_by THEN v_new.updated_by END,
+            v_caller);
         -- The root's gates hold its state columns before the rules run, as
         -- its a_raci_gate_on_ trigger does for a write to the root table.
         v_held := common.raci_held_state(%3$L, to_jsonb(v_new), v_old);
@@ -14356,6 +14753,8 @@ REVOKE EXECUTE ON FUNCTION update_dd_table_comment() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION add_dd_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION update_dd_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION delete_dd_field() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_sync_audit_fks(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_sync_audit_fks_trigger() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION delete_dd_table() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION update_search_vector_column(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION update_table_searchable_flag(TEXT) FROM PUBLIC;
@@ -14373,7 +14772,7 @@ REVOKE EXECUTE ON FUNCTION update_entity_policies() FROM PUBLIC;
 $pgsem__core_0160_dd_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0160_dd_functions.sql', '99999999999999.6fa1c1195bd79a79084520dfa229203ba9d2dec43e55872d7f563a707d162914')
+        VALUES ('_core.0160_dd_functions.sql', '99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -15394,7 +15793,7 @@ $pgsem__core_0170_dd_rename_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0180_managed_enable.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.5790fe76d8ec6e27b1ae07a6b8b06f56634bbf8b1075423b6caeb57a938f7581') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0180_managed_enable.sql';
       EXECUTE $pgsem__core_0180_managed_enable_sql$-- =====================================================
@@ -15600,6 +15999,54 @@ COMMENT ON FUNCTION dd_check_id_field(TEXT, TEXT, TEXT, TEXT) IS
 'Raises 90239 when an entity about to become managed has an id field row whose format differs from the one its id_type gives the key. Called by enable_dd_table before it changes anything.';
 
 -- =====================================================
+-- HELPER FUNCTION: dd_check_audit_fields
+-- =====================================================
+-- Refuses to switch an entity to managed when it has a field row or a column
+-- named created_by or updated_by that is not the audit field the database
+-- records (90298): a field written while the entity was unmanaged, or a column
+-- of the table being adopted. enable_dd_table keeps a field row that exists and
+-- a column that exists, so a lookalike would silently stand in for the audit
+-- field - a text column of names, or a reference nothing fills - and the
+-- stamping trigger would then write user ids into it, or fail on its type.
+-- Like dd_check_id_field, the difference is reported rather than fixed.
+CREATE OR REPLACE FUNCTION dd_check_audit_fields(p_table_name TEXT)
+RETURNS VOID AS $$
+DECLARE
+    v_field TEXT;
+BEGIN
+    SELECT f.field_name INTO v_field
+      FROM fields f
+     WHERE f.table_name = p_table_name
+       AND f.field_name IN ('created_by', 'updated_by')
+       AND NOT (f.format = 'reference' AND f.reference_table = 'users' AND f.ctype = 'audit')
+     ORDER BY f.field_name
+     LIMIT 1;
+    IF v_field IS NULL THEN
+        SELECT a.attname INTO v_field
+          FROM pg_catalog.pg_attribute a
+         WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', p_table_name))
+           AND a.attname IN ('created_by', 'updated_by')
+           AND a.attnum > 0
+           AND NOT a.attisdropped
+           AND upper(pg_catalog.format_type(a.atttypid, a.atttypmod)) <> field_data_type('reference', NULL, 'users')
+         ORDER BY a.attname
+         LIMIT 1;
+    END IF;
+    IF v_field IS NOT NULL THEN
+        RAISE EXCEPTION 'Entity ${table} cannot become managed: its ${field_name} is not the reference to users the database records'
+            USING ERRCODE = '90298',
+                  HINT = jsonb_build_object(
+                      'table', p_table_name,
+                      'field_name', v_field,
+                      'hint', 'Rename the field and its column while the entity is unmanaged, then switch managed on.')::text;
+    END IF;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_check_audit_fields(TEXT) IS
+'Raises 90298 when an entity about to become managed has a created_by or updated_by field row that is not the audit reference to users, or such a column of another type than the users key. Called by enable_dd_table before it changes anything.';
+
+-- =====================================================
 -- TRIGGER FUNCTION: ENABLE TABLE WHEN managed F→T
 -- =====================================================
 
@@ -15625,6 +16072,7 @@ BEGIN
     -- computed, 90239 for an id field row that describes another key type.
     v_key := dd_id_column_ddl(NEW.table_name, NEW.id_column, NEW.id_type);
     PERFORM dd_check_id_field(NEW.table_name, NEW.id_column, NEW.id_type, v_key.id_format);
+    PERFORM dd_check_audit_fields(NEW.table_name);
 
     -- A file field's bytes are in <t>_blobs, which an adopted table does not
     -- have: a value its column already holds would be metadata without a
@@ -15687,14 +16135,20 @@ BEGIN
         SELECT 1 FROM information_schema.tables
         WHERE table_schema = 'public' AND table_name = NEW.table_name
     ) THEN
+        -- The audit columns in their field order, as create_dd_table
+        -- (0160_dd_functions.sql) creates them.
         v_create_sql := format(
             'CREATE TABLE IF NOT EXISTS public.%I (
                 %s,
                 %I TEXT NOT NULL DEFAULT '''',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_by %s NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_by %s NULL
             )',
-            NEW.table_name, v_key.column_ddl, NEW.label_column
+            NEW.table_name, v_key.column_ddl, NEW.label_column,
+            field_data_type('reference', NULL, 'users'),
+            field_data_type('reference', NULL, 'users')
         );
         EXECUTE v_create_sql;
 
@@ -15706,15 +16160,6 @@ BEGIN
                 EXECUTE format('COMMENT ON TABLE %I IS %L', NEW.table_name, v_comment);
             END IF;
         END;
-
-        -- updated_at maintenance trigger
-        EXECUTE format(
-            'CREATE TRIGGER %I
-                BEFORE UPDATE ON %I
-                FOR EACH ROW
-                EXECUTE FUNCTION common.update_updated_at_column()',
-            'update_' || NEW.table_name || '_updated_at', NEW.table_name
-        );
 
         RAISE NOTICE 'Created table "%" (managed changed to true)', NEW.table_name;
     ELSE
@@ -15795,13 +16240,22 @@ BEGIN
     SELECT NEW.table_name, NEW.label_column, NEW.label_column_label, 'text', FALSE, 20, 'required', 'default', 'label', TRUE, '', ''
     WHERE NOT EXISTS (SELECT 1 FROM fields WHERE table_name = NEW.table_name AND field_name = NEW.label_column);
 
+    -- The audit fields as create_dd_table (0160_dd_functions.sql) inserts them:
+    -- the two dates with the column defaults, the two references with their
+    -- description and relationship label.
     INSERT INTO fields (table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode)
-    SELECT NEW.table_name, 'created_at', 'Created At', 'date-time', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, '', ''
-    WHERE NOT EXISTS (SELECT 1 FROM fields WHERE table_name = NEW.table_name AND field_name = 'created_at');
+    SELECT NEW.table_name, v.field_name, v.title, 'date-time', FALSE, v.field_order, 'disabled', 'default', 'audit', FALSE, '', ''
+      FROM (VALUES ('updated_at', 'Updated At', 999990), ('created_at', 'Created At', 999996))
+           AS v(field_name, title, field_order)
+     WHERE NOT EXISTS (SELECT 1 FROM fields f WHERE f.table_name = NEW.table_name AND f.field_name = v.field_name);
 
-    INSERT INTO fields (table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode)
-    SELECT NEW.table_name, 'updated_at', 'Updated At', 'date-time', FALSE, 999999, 'disabled', 'default', 'audit', FALSE, '', ''
-    WHERE NOT EXISTS (SELECT 1 FROM fields WHERE table_name = NEW.table_name AND field_name = 'updated_at');
+    INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+    SELECT NEW.table_name, v.field_name, v.title, v.description, 'reference', FALSE, v.field_order, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', v.relationship_label
+      FROM (VALUES
+        ('updated_by', 'Updated By', 'The user who last changed the record (set by the database)', 999994, 'last updated'),
+        ('created_by', 'Created By', 'The user who created the record (set by the database)', 999998, 'created')
+      ) AS v(field_name, title, description, field_order, relationship_label)
+     WHERE NOT EXISTS (SELECT 1 FROM fields f WHERE f.table_name = NEW.table_name AND f.field_name = v.field_name);
 
     -- ── Add any missing columns for existing field records ───────────────
     FOR v_field IN
@@ -15824,6 +16278,13 @@ BEGIN
             IF v_field.format = 'enum'
                AND NOT dd_constraint_exists(NEW.table_name, format('%s_%s_check', NEW.table_name, v_field.field_name)) THEN
                 PERFORM dd_replace_enum_check(v_field, NEW.table_name);
+            END IF;
+            -- The audit references get their foreign key and index whether the
+            -- column was there before or was just created with the table:
+            -- without the key, a user who wrote records could be deleted.
+            -- dd_check_audit_fields has made sure the column is one.
+            IF v_field.ctype = 'audit' AND v_field.format = 'reference' THEN
+                PERFORM apply_field_ddl(v_field);
             END IF;
             IF v_skips ? v_field.field_name THEN
                 RAISE WARNING 'Field %.% stays unenforced: %',
@@ -15857,6 +16318,31 @@ BEGIN
         END IF;
     END IF;
 
+    -- The audit triggers, on an adopted table as on a created one, once every
+    -- audit column exists. An updated_at trigger already there is kept: the
+    -- rollup builder may have given it arguments (0440_rollup.sql).
+    IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
+                    WHERE t.tgrelid = pg_catalog.to_regclass(format('public.%I', NEW.table_name))
+                      AND t.tgname = 'update_' || NEW.table_name || '_updated_at') THEN
+        EXECUTE format(
+            'CREATE TRIGGER %I
+                BEFORE UPDATE ON %I
+                FOR EACH ROW
+                EXECUTE FUNCTION common.update_updated_at_column()',
+            'update_' || NEW.table_name || '_updated_at', NEW.table_name
+        );
+    END IF;
+    EXECUTE format(
+        'CREATE OR REPLACE TRIGGER a_stamp_audit
+            BEFORE INSERT OR UPDATE ON public.%I
+            FOR EACH ROW
+            EXECUTE FUNCTION common.stamp_audit_columns()',
+        NEW.table_name
+    );
+    -- apply_field_ddl above added the audit foreign keys; an entity whose
+    -- records go with their user keeps none (dd_sync_audit_fks).
+    PERFORM dd_sync_audit_fks(NEW.table_name);
+
     -- The table and trigger that hold the bytes of the entity's file fields.
     PERFORM dd_sync_file_blobs(NEW.table_name);
 
@@ -15871,13 +16357,14 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION enable_dd_table IS
 'AFTER UPDATE trigger on entities: when managed changes from FALSE to TRUE,
-creates the physical table and its updated_at trigger if it does not already
-exist, then secures it whatever it carried before - RLS enabled, the INSERT policy
+refuses a created_by or updated_by that is not the audit field (90298), creates
+the physical table if it does not already exist, then secures it whatever it carried before - RLS enabled, the INSERT policy
 dropped and recreated from edit_permission, the SELECT, UPDATE and DELETE policies built by
 build_select_rule_policy() (the select_rule when one is set, else view_permission,
 and for UPDATE and DELETE the edit permission as well), the request-role table and
 sequence grants issued - then adds any columns that were defined as field records
-while the table was unmanaged. An adopted table ends up configured as a table
+while the table was unmanaged, the foreign keys of created_by and updated_by, and
+the updated_at and a_stamp_audit triggers. An adopted table ends up configured as a table
 created managed would be; a table that carried policies of other names keeps them
 alongside, so access can widen, which is why 0200_audit_log.sql refuses the managed
 flip outright for the two entities whose protection is that the request role cannot
@@ -16008,6 +16495,7 @@ REVOKE EXECUTE ON FUNCTION dd_install_missing_checks(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION apply_field_ddl(fields) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION enable_dd_table() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_check_id_field(TEXT, TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_check_audit_fields(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- COMPOSED RECORD LABELS  (label_parent + _label / <fk>_label)
@@ -16816,7 +17304,7 @@ GRANT EXECUTE ON FUNCTION dd_spine_parent(TEXT) TO semantius_user;
 $pgsem__core_0180_managed_enable_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0180_managed_enable.sql', '99999999999999.5790fe76d8ec6e27b1ae07a6b8b06f56634bbf8b1075423b6caeb57a938f7581')
+        VALUES ('_core.0180_managed_enable.sql', '99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -17091,7 +17579,7 @@ $pgsem__core_0190_audit_log_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0200_audit_log.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0200_audit_log.sql';
       EXECUTE $pgsem__core_0200_audit_log_sql$-- =====================================================
@@ -17223,8 +17711,11 @@ CREATE OR REPLACE FUNCTION audit.insert_update_delete_trigger()
     LANGUAGE plpgsql
 AS $$
 DECLARE
-    -- TG_ARGV is NULL, not empty, when the trigger has no arguments.
-    v_ignored        TEXT[] := ARRAY['updated_at'] || COALESCE(TG_ARGV, '{}'::TEXT[]);
+    -- TG_ARGV is NULL, not empty, when the trigger has no arguments. The audit
+    -- columns the database records itself are not a change of the record:
+    -- updated_at and updated_by move with every write that changed something,
+    -- and created_by never moves. Who wrote a change is user_id of the log row.
+    v_ignored        TEXT[] := ARRAY['updated_at', 'updated_by', 'created_by'] || COALESCE(TG_ARGV, '{}'::TEXT[]);
     record_jsonb     JSONB  := to_jsonb(NEW);
     old_record_jsonb JSONB  := to_jsonb(OLD);
     pkey_cols        TEXT[];
@@ -17236,7 +17727,7 @@ BEGIN
     -- This trigger is AFTER UPDATE only, so NEW and OLD always both exist and
     -- carry final generated values - a last_seen-only write leaves
     -- search_vector recomputed to the same value, so it drops out here too. A
-    -- row that agrees with itself outside updated_at and the ignored columns
+    -- row that agrees with itself outside the audit columns and the ignored columns
     -- changed nothing auditable, so it is not logged: audit.enable_tracking's
     -- comment states what that means for the tables that opt a column in.
     IF (record_jsonb - v_ignored) = (old_record_jsonb - v_ignored) THEN
@@ -17289,7 +17780,8 @@ $$;
 
 COMMENT ON FUNCTION audit.insert_update_delete_trigger IS
 'Row-level AFTER UPDATE trigger function that logs updates to audit_record_logs.
-Skips rows that change nothing outside updated_at and its own trigger arguments
+Skips rows that change nothing outside updated_at, updated_by, created_by and its
+own trigger arguments
 (see audit.enable_tracking), writing no row for them. Captures the JWT user_id,
 the writing connection (db_role, is_superuser, client_addr) and the primary key
 value for the rows it does log. INSERT and DELETE are logged by
@@ -17564,7 +18056,8 @@ COMMENT ON FUNCTION audit.enable_tracking IS
 'Creates audit triggers on the given table: audit_i and audit_d statement-level for
 INSERT and DELETE, audit_i_u_d row-level for UPDATE, audit_t for truncate.
 Raises an exception if the table has no primary key. p_ignored_columns names
-columns whose change alone (alongside updated_at, always ignored) does not make
+columns whose change alone (alongside updated_at, updated_by and created_by,
+always ignored) does not make
 an UPDATE auditable: a row that changes only those columns writes no audit row
 at all, on this or any other table - a genuine no-op UPDATE always writes none,
 listed columns or not.';
@@ -18030,7 +18523,7 @@ REVOKE EXECUTE ON FUNCTION manage_audit_log() FROM PUBLIC;
 $pgsem__core_0200_audit_log_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0200_audit_log.sql', '99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43')
+        VALUES ('_core.0200_audit_log.sql', '99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -18067,7 +18560,7 @@ $pgsem__core_0200_audit_log_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0210_computed_validation.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.25c829f597ef192a4f2992eb9753cc31c845361c4add03a27db45863d4af8d86') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0210_computed_validation.sql';
       EXECUTE $pgsem__core_0210_computed_validation_sql$-- =====================================================
@@ -18414,6 +18907,19 @@ BEGIN
                 IF v_file_owner IS NOT NULL THEN
                     RAISE EXCEPTION '${rule} on ${table} computes the file field ${field_name}, whose value is the file''s metadata'
                         USING ERRCODE = '90293',
+                              HINT = jsonb_build_object('rule', v_place, 'table', NEW.table_name,
+                                                        'field_name', split_part(v_item ->> 'name', '.', 1))::text;
+                END IF;
+                -- The audit fields are recorded by the database
+                -- (common.stamp_audit_columns, 0010_core.sql), before the
+                -- rules run. A rule's result would replace the recorded value,
+                -- and created_by would name whoever the rule chose. Every
+                -- entity and every level above it has these four, so the name
+                -- decides, also for an entity whose fields rows do not exist
+                -- yet because this row creates it.
+                IF split_part(v_item ->> 'name', '.', 1) IN ('created_at', 'updated_at', 'created_by', 'updated_by') THEN
+                    RAISE EXCEPTION '${rule} on ${table} computes ${field_name}, which the database records itself'
+                        USING ERRCODE = '90297',
                               HINT = jsonb_build_object('rule', v_place, 'table', NEW.table_name,
                                                         'field_name', split_part(v_item ->> 'name', '.', 1))::text;
                 END IF;
@@ -18922,6 +19428,9 @@ $TRIG$, v_rules_name,
     -- stands where it does. Pinned by 0657_test_computed_trigger_order.sql.
     --   INSERT  a_auto_order_<table>   the order column, so the rules see it
     --           a_rollup_guard         the rollup columns, so the rules see them
+    --           a_stamp_audit          created_by and updated_by
+    --                                  (0010_core.sql), so the rules see the
+    --                                  values the database records
     --           a_typeid_assign        a typeid key, so the rules see it
     --           a_typenumber_assign    a typenumber key, so the rules see it
     --           compute_validate_trigger
@@ -18941,6 +19450,8 @@ $TRIG$, v_rules_name,
     --           a_raci_gate_on_<table> a held state, so the rules judge the
     --                                  state that will be stored
     --           a_rollup_guard         as on INSERT
+    --           a_stamp_audit          as on INSERT, and keeps created_at
+    --                                  and created_by
     --           compute_validate_trigger
     --           d_attach_check         a target keeps its stored value
     --           e_file_blobs           as on INSERT, before updated_at
@@ -18955,7 +19466,8 @@ $TRIG$, v_rules_name,
     --                                  writes are skipped, a change only a
     --                                  computed field made still bumps it; a
     --                                  rule reads the previous updated_at, and
-    --                                  the new one as $now
+    --                                  the new one as $now; a write that
+    --                                  changed nothing keeps updated_by too
     --           zz_key_check_update    a key a rule changed
     --   DELETE  a_has_a_guard          on a has_a base: a base record with
     --                                  extensions is refused before anything
@@ -19116,7 +19628,8 @@ CREATE OR REPLACE TRIGGER zz_derive_computed_ctype
 -- =====================================================
 -- A backfill recalculates stored values after a rule or a rollup definition
 -- changed. Nobody edited those records, so it must not look as if somebody had:
--- no updated_at, no audit row, no queue message, no RACI event, on the table it
+-- no updated_at or updated_by, no audit row, no queue message, no RACI event,
+-- on the table it
 -- writes and on every table the write reaches, which is the rest of an is_a or
 -- has_a family and any rollup parent above it (a moved line amount moves the
 -- order's subtotal, and through a computed field its total).
@@ -19170,6 +19683,7 @@ BEGIN
            AND t.tgenabled = 'O'
            AND (p_rewrite
                 OR t.tgfoid = ANY (ARRAY[to_regproc('common.update_updated_at_column'),
+                                         to_regproc('common.stamp_audit_columns'),
                                          to_regproc('audit.insert_update_delete_trigger'),
                                          to_regproc('public.queue_build_record_json'),
                                          to_regproc('public.raci_emit_trigger_fn')]::oid[]))
@@ -19182,7 +19696,7 @@ END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_backfill_mute(TEXT, BOOLEAN) IS
-'Disables the updated_at, audit UPDATE, queue and RACI event triggers on the tables a backfill of the entity can write - with p_rewrite every plainly enabled trigger of the entity''s own relation - and returns the statements that enable them again.';
+'Disables the updated_at, a_stamp_audit, audit UPDATE, queue and RACI event triggers on the tables a backfill of the entity can write - with p_rewrite every plainly enabled trigger of the entity''s own relation - and returns the statements that enable them again.';
 
 REVOKE EXECUTE ON FUNCTION dd_backfill_mute(TEXT, BOOLEAN) FROM PUBLIC;
 
@@ -19216,7 +19730,7 @@ REVOKE EXECUTE ON FUNCTION computed_values(JSONB, JSONB) FROM PUBLIC;
 -- otherwise refuse every later rule change on the entity. The context matches the
 -- generated function with $mode = 'update' and $old = the record, so an
 -- insert-only stamp such as {"if": [{"==": [{"var": "$mode"}, "insert"]},
--- {"var": "$user_id"}, {"var": "$old.created_by"}]} returns what it already holds.
+-- {"var": "$user_id"}, {"var": "$old.submitted_by"}]} returns what it already holds.
 -- A rule that stamps $user_id or $now unconditionally moves on this pass, as it
 -- does on any other update.
 --
@@ -20076,7 +20590,7 @@ REVOKE EXECUTE ON FUNCTION manage_select_rule_policy() FROM PUBLIC;
 $pgsem__core_0210_computed_validation_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0210_computed_validation.sql', '99999999999999.25c829f597ef192a4f2992eb9753cc31c845361c4add03a27db45863d4af8d86')
+        VALUES ('_core.0210_computed_validation.sql', '99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -20113,7 +20627,7 @@ $pgsem__core_0210_computed_validation_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0220_entity_insert_defaults.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0220_entity_insert_defaults.sql';
       EXECUTE $pgsem__core_0220_entity_insert_defaults_sql$-- =====================================================
@@ -20121,7 +20635,8 @@ $pgsem__core_0210_computed_validation_sql$;
 -- =====================================================
 -- What an entity gets for a field the caller leaves blank: singular from
 -- table_name, singular_label from singular, and label_column_label (the label
--- field's title) from label_column. A value the caller supplies is kept.
+-- field's title) from label_column. A field left without a title gets one from
+-- its field_name. A value the caller supplies is kept.
 -- plural is set by auto_set_plural (0140_dd_schema.sql).
 
 -- =====================================================
@@ -20268,10 +20783,60 @@ CREATE OR REPLACE TRIGGER set_entity_defaults_trigger
 
 COMMENT ON TRIGGER set_entity_defaults_trigger ON entities IS
 'Fills singular, singular_label and label_column_label when the caller leaves them blank.';
+
+-- =====================================================
+-- TRIGGER FUNCTION: set_field_defaults
+-- =====================================================
+-- A field written with an empty title gets one from its field_name, on insert
+-- and on update, so no field is ever shown without a name. The entity's label
+-- field takes dd_label_field_title, the same title an emptied
+-- label_column_label gets in set_entity_defaults: clearing the title on either
+-- side gives one result, and dd_label_title_from_field (0160_dd_functions.sql)
+-- copies it to the entity. A rename keeps a title that is not empty, because
+-- the caller may have chosen it.
+--
+-- BEFORE, so the AFTER triggers on fields (the column comment the data
+-- dictionary writes, the label title copy) see the final title. No BEFORE
+-- trigger on fields reads title, so the name order among them does not matter.
+--
+-- The entity is read as the caller. A caller who may write the field but not
+-- see its entity gets the plain snake_to_label title, which is still a title.
+CREATE OR REPLACE FUNCTION public.set_field_defaults()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_title TEXT;
+BEGIN
+    SELECT public.dd_label_field_title(NEW.field_name, e.singular, e.table_name)
+      INTO v_title
+      FROM entities e
+     WHERE e.table_name = NEW.table_name
+       AND e.label_column = NEW.field_name;
+
+    NEW.title := coalesce(v_title, public.snake_to_label(NEW.field_name));
+    RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION public.set_field_defaults() IS
+'Trigger function that fills an empty fields.title on insert or update: dd_label_field_title for the entity''s label field, snake_to_label(field_name) for any other.';
+
+REVOKE EXECUTE ON FUNCTION public.set_field_defaults() FROM PUBLIC;
+
+CREATE OR REPLACE TRIGGER set_field_defaults_trigger
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    WHEN (NEW.title IS NULL OR NEW.title = '')
+    EXECUTE FUNCTION public.set_field_defaults();
+
+COMMENT ON TRIGGER set_field_defaults_trigger ON fields IS
+'Fills the title of a field when the caller leaves it empty.';
 $pgsem__core_0220_entity_insert_defaults_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0220_entity_insert_defaults.sql', '20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53')
+        VALUES ('_core.0220_entity_insert_defaults.sql', '99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -20308,7 +20873,7 @@ $pgsem__core_0220_entity_insert_defaults_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0230_entity_order_column.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.238c05c2d6d8ec10fe1efbf99064c918af9478963454c18ec417dd2db99ee35f') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0230_entity_order_column.sql';
       EXECUTE $pgsem__core_0230_entity_order_column_sql$-- =====================================================
@@ -20334,8 +20899,8 @@ $pgsem__core_0220_entity_insert_defaults_sql$;
 -- Auto-assign rule (matching the requirement): on INSERT, when the order column
 -- has no value (0 / NULL), set it to MAX(order_column) + 10 over the rows whose
 -- order is below 900000 (so values pinned at/above the 900,000 ceiling — e.g. the
--- created_at/updated_at audit columns at 999998/999999 — never inflate the
--- running max), or 10 for the first record.
+-- audit fields at 999990 to 999998 — never inflate the running max), or 10 for
+-- the first record.
 --
 
 -- =====================================================
@@ -20501,14 +21066,14 @@ CREATE OR REPLACE TRIGGER zz_entity_order_column_update_trigger
 --
 -- On the fields table the auto-assign scopes MAX(field_order) per table_name, so a
 -- new field lands at that entity's max (below the 900000 ceiling) + 10 — the pinned
--- created_at/updated_at audit columns at 999998/999999 never inflate the max.
+-- audit fields at 999990 to 999998 never inflate the max.
 CREATE OR REPLACE TRIGGER a_auto_order_fields
     BEFORE INSERT ON public.fields
     FOR EACH ROW EXECUTE FUNCTION auto_set_order_value('field_order');
 $pgsem__core_0230_entity_order_column_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0230_entity_order_column.sql', '99999999999999.238c05c2d6d8ec10fe1efbf99064c918af9478963454c18ec417dd2db99ee35f')
+        VALUES ('_core.0230_entity_order_column.sql', '99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -20753,7 +21318,7 @@ $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0250_public_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.e8bd2ff8c3e9d341db9157dfd924f57c18d9b6cd0d1f0c944490eaeee857e9b0') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0250_public_functions.sql';
       EXECUTE $pgsem__core_0250_public_functions_sql$-- =====================================================
@@ -21607,7 +22172,10 @@ GRANT EXECUTE ON FUNCTION public.has_permission(TEXT) TO semantius_user;
 -- Returns schemas for all entities that form the "cube" for a given module:
 --   1. All entities that directly belong to the module.
 --   2. All entities referenced via the reference_table field of any field
---      that belongs to one of those module entities.
+--      that belongs to one of those module entities the caller sees. Every
+--      entity references users through created_by and updated_by, so
+--      without that condition the cube of a module the caller sees nothing
+--      of would still hold users.
 -- Entities are sorted alphabetically and deduplicated. Tables the caller does
 -- not see in the catalog (dd_entity_viewable) are silently skipped.
 -- Returns a JSON array of schemas in the same format as get_schema().
@@ -21643,6 +22211,7 @@ BEGIN
             JOIN modules m ON m.id = fe.module_id
             WHERE m.module_slug = p_module_name
               AND f.reference_table != ''
+              AND dd_entity_viewable(fe.table_name)
         )
         ORDER BY e.table_name
     LOOP
@@ -21660,7 +22229,7 @@ END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION public.get_module_cubes IS
-'Returns a JSON array of schemas (same format as get_schema()) for the distinct set of entities that form the logical cube for a given module: all entities belonging to the module plus all entities referenced via reference_table from fields of those entities. The p_module_name parameter is matched against modules.module_slug (URL-safe identifier), not modules.module_name; the parameter name is preserved for PostgREST RPC wire compatibility. Tables the caller does not see in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level) are silently skipped.';
+'Returns a JSON array of schemas (same format as get_schema()) for the distinct set of entities that form the logical cube for a given module: all entities belonging to the module plus all entities referenced via reference_table from fields of those entities the caller sees. The p_module_name parameter is matched against modules.module_slug (URL-safe identifier), not modules.module_name; the parameter name is preserved for PostgREST RPC wire compatibility. Tables the caller does not see in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level) are silently skipped.';
 
 -- Revoke default PUBLIC execute, then grant only to semantius_user
 REVOKE EXECUTE ON FUNCTION public.get_module_cubes(TEXT) FROM PUBLIC;
@@ -21778,7 +22347,7 @@ GRANT EXECUTE ON FUNCTION public.fix_id_sequence(TEXT) TO semantius_user;
 $pgsem__core_0250_public_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0250_public_functions.sql', '99999999999999.e8bd2ff8c3e9d341db9157dfd924f57c18d9b6cd0d1f0c944490eaeee857e9b0')
+        VALUES ('_core.0250_public_functions.sql', '99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -22525,7 +23094,7 @@ $pgsem__core_0280_apikeys_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0290_ensure_entities.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.f6ad8eac945360e537afba968b1f400e207bed6a1965e3ed2c2a534b7e947875') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0290_ensure_entities.sql';
       EXECUTE $pgsem__core_0290_ensure_entities_sql$-- =====================================================
@@ -22778,7 +23347,7 @@ DECLARE
     -- Keys the export carries but nothing writes: computed by the platform or
     -- implied by the document's structure.
     c_entity_ignored CONSTANT TEXT[] := ARRAY['searchable', 'is_child', 'plural', 'id',
-        'created_at', 'updated_at', 'module_id', 'search_vector'];
+        'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector'];
     -- id_column and id_type are create-only because the key column is named
     -- and typed from them when the table is created (rules 90253 and 90233
     -- refuse a change), and id_refentity because
@@ -22792,9 +23361,9 @@ DECLARE
     c_entity_deferred CONSTANT TEXT[] := ARRAY['label_parent', 'computed_fields',
         'validation_rules', 'select_rule'];
     c_field_ignored CONSTANT TEXT[] := ARRAY['id', 'table_name', 'created_at', 'updated_at',
-        'search_vector'];
+        'created_by', 'updated_by', 'search_vector'];
     c_field_create_only CONSTANT TEXT[] := ARRAY['ctype', 'catalog_field_code'];
-    c_module_ignored CONSTANT TEXT[] := ARRAY['id', 'created_at', 'updated_at', 'version',
+    c_module_ignored CONSTANT TEXT[] := ARRAY['id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'version',
         'version_date', 'search_vector', 'default_viewer_role_id', 'default_manager_role_id',
         'default_admin_role_id'];
     c_module_create_only CONSTANT TEXT[] := ARRAY['module_type', 'catalog_module_code'];
@@ -22804,9 +23373,9 @@ DECLARE
         'admin_permission', 'default_viewer_role_slug', 'default_manager_role_slug',
         'default_admin_role_slug'];
     c_permission_ignored CONSTANT TEXT[] := ARRAY['module_id', 'created_at', 'updated_at',
-        'search_vector'];
+        'created_by', 'updated_by', 'search_vector'];
     c_role_ignored CONSTANT TEXT[] := ARRAY['id', 'module_id', 'created_at', 'updated_at',
-        'search_vector'];
+        'created_by', 'updated_by', 'search_vector'];
     c_role_create_only CONSTANT TEXT[] := ARRAY['origin', 'slug'];
 
     v_entity_keys     TEXT[];
@@ -23058,6 +23627,10 @@ BEGIN
             END IF;
             IF v_field -> 'field_order' = '0'::jsonb THEN
                 RAISE EXCEPTION 'ensure_entities: field %.%: field_order 0 is replaced by a trigger; give a position or omit it',
+                    v_table, v_field ->> 'field_name' USING ERRCODE = '22023';
+            END IF;
+            IF v_field ? 'title' AND coalesce(v_field ->> 'title', '') = '' THEN
+                RAISE EXCEPTION 'ensure_entities: field %.%: an empty title is derived by a trigger; omit it instead',
                     v_table, v_field ->> 'field_name' USING ERRCODE = '22023';
             END IF;
             IF v_field ? 'enum_values' AND jsonb_typeof(v_field -> 'enum_values') NOT IN ('array', 'null') THEN
@@ -23570,7 +24143,7 @@ REVOKE EXECUTE ON FUNCTION public.ensure_entities(JSONB) FROM PUBLIC;
 $pgsem__core_0290_ensure_entities_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0290_ensure_entities.sql', '99999999999999.f6ad8eac945360e537afba968b1f400e207bed6a1965e3ed2c2a534b7e947875')
+        VALUES ('_core.0290_ensure_entities.sql', '99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -28167,7 +28740,7 @@ $pgsem__core_0400_dashboard_jsonc$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0410_user_bookmarks.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.422a845946ff350e7929a1a434ea1d3dc9f53694190b75d524aa0415367ff1aa') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0410_user_bookmarks.jsonc';
       EXECUTE $pgsem__core_0410_user_bookmarks_jsonc$SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$// User bookmarks: personal bookmarks (favorites) saved by users. Each bookmark
@@ -28220,8 +28793,11 @@ $pgsem__core_0400_dashboard_jsonc$;
           {"code": "90207", "message": "A bookmark can only be written by an authenticated user", "source_module": "platform",
            "jsonlogic": {"or": [{"==": [{"var": "$mode"}, "delete"]}, {"!=": [{"var": "$user_id"}, null]}]}}
         ],
-        // id, title (the label column), created_at and updated_at are created
-        // by the data dictionary.
+        // id, title (the label column) and the audit fields (updated_at,
+        // updated_by, created_at, created_by) are created by the data
+        // dictionary. A bookmark's created_by is always its user_id, and
+        // user_id cascades, so created_by and updated_by carry no foreign key
+        // here (dd_sync_audit_fks, 0160_dd_functions.sql).
         "fields": [
           {"field_name": "user_id", "title": "User", "description": "Owner of this bookmark (auto-assigned to current user)",
            "format": "reference", "field_order": 10, "input_type": "hidden", "width": "default", "searchable": false,
@@ -28244,7 +28820,7 @@ $pgsem_jsonc$));
 $pgsem__core_0410_user_bookmarks_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0410_user_bookmarks.jsonc', '99999999999999.422a845946ff350e7929a1a434ea1d3dc9f53694190b75d524aa0415367ff1aa')
+        VALUES ('_core.0410_user_bookmarks.jsonc', '99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31828,7 +32404,7 @@ $pgsem__core_0450_attachables_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0460_tasks_files_comments.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.d30e74ff22de6bb07967c37243bbc2ee94899df5d86d0265a939b9da2901e9f9') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0460_tasks_files_comments.jsonc';
       EXECUTE $pgsem__core_0460_tasks_files_comments_jsonc$SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$// Tasks, files and comments: three attachable entities (0450_attachables.sql)
@@ -31842,8 +32418,8 @@ $pgsem__core_0450_attachables_sql$;
 //
 // They are seen with public:read and written with public:write, which the
 // User role holds, so the records' own rules decide: the select_rule of a task,
-// the target a file or a comment follows. created_by is set to the current
-// user on insert and kept on update.
+// the target a file or a comment follows. Who created a task, a file or a
+// comment is its created_by, which every entity has and the database records.
 //
 // The size of a file (b_file_size) and the caller's open tasks (my_tasks())
 // are in 0470_tasks_files_comments.sql.
@@ -31883,7 +32459,6 @@ $pgsem__core_0450_attachables_sql$;
           {"in": [{"var": "assigned_role"}, {"var": "$role_ids"}]}
         ]},
         "computed_fields": [
-          {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}},
           // Set when the task becomes done, kept while it stays done, cleared
           // when it leaves done.
           {"name": "completed_at", "jsonlogic": {"if": [{"==": [{"var": "status"}, "done"]},
@@ -31920,8 +32495,9 @@ $pgsem__core_0450_attachables_sql$;
              ]}
            ]}}
         ],
-        // id, title (the label column), created_at and updated_at are created
-        // by the data dictionary.
+        // id, title (the label column) and the audit fields (updated_at,
+        // updated_by, created_at, created_by) are created by the data
+        // dictionary.
         "fields": [
           {"field_name": "description", "title": "Description", "description": "What the task is about",
            "format": "multiline", "field_order": 30, "input_type": "default", "width": "w", "searchable": true},
@@ -31941,9 +32517,6 @@ $pgsem__core_0450_attachables_sql$;
           {"field_name": "assigned_role", "title": "Assigned Role", "description": "The role whose members may claim the task while it has no assignee, and who see it",
            "format": "reference", "field_order": 90, "input_type": "default", "width": "default",
            "reference_table": "roles", "reference_delete_mode": "clear", "relationship_label": "queues"},
-          {"field_name": "created_by", "title": "Created By", "description": "Who created the task (set by the database)",
-           "format": "reference", "field_order": 100, "input_type": "readonly", "width": "default",
-           "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "created"},
           {"field_name": "completed_at", "title": "Completed At", "description": "When the task became done (set by the database)",
            "format": "date-time", "field_order": 110, "input_type": "readonly", "width": "default"}
         ]
@@ -31973,19 +32546,13 @@ $pgsem__core_0450_attachables_sql$;
         "attach_mode": "owned_shared",
         "attach_permission": "edit",
         "attach_on_target_delete": "cascade",
-        "computed_fields": [
-          {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}}
-        ],
-        // id, name (the label column), attached_to, created_at and updated_at
-        // are created by the data dictionary.
+        // id, name (the label column), attached_to and the audit fields are
+        // created by the data dictionary.
         "fields": [
           {"field_name": "size", "title": "Size", "description": "The size of the file in bytes (set by the database)",
            "format": "int64", "field_order": 40, "input_type": "readonly", "width": "default"},
           {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256; the bytes are written as content, in base64, and downloaded through content_url",
-           "format": "file", "field_order": 50, "input_type": "default", "width": "w"},
-          {"field_name": "created_by", "title": "Created By", "description": "Who uploaded the file (set by the database)",
-           "format": "reference", "field_order": 60, "input_type": "readonly", "width": "default",
-           "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "uploaded"}
+           "format": "file", "field_order": 50, "input_type": "default", "width": "w"}
         ]
       }
     },
@@ -32014,17 +32581,13 @@ $pgsem__core_0450_attachables_sql$;
         "attach_permission": "view",
         "attach_on_target_delete": "cascade",
         "computed_fields": [
-          {"name": "label", "jsonlogic": {"substr": [{"var": "body"}, 0, 80]}},
-          {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}}
+          {"name": "label", "jsonlogic": {"substr": [{"var": "body"}, 0, 80]}}
         ],
         // id, label (the label column, the first 80 characters of the body),
-        // attached_to, created_at and updated_at are created by the data dictionary.
+        // attached_to and the audit fields are created by the data dictionary.
         "fields": [
           {"field_name": "body", "title": "Body", "description": "The comment",
-           "format": "multiline", "field_order": 30, "input_type": "required", "width": "w", "searchable": true},
-          {"field_name": "created_by", "title": "Created By", "description": "Who wrote the comment (set by the database)",
-           "format": "reference", "field_order": 40, "input_type": "readonly", "width": "default",
-           "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "wrote"}
+           "format": "multiline", "field_order": 30, "input_type": "required", "width": "w", "searchable": true}
         ]
       }
     }
@@ -32034,7 +32597,7 @@ $pgsem_jsonc$));
 $pgsem__core_0460_tasks_files_comments_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0460_tasks_files_comments.jsonc', '99999999999999.d30e74ff22de6bb07967c37243bbc2ee94899df5d86d0265a939b9da2901e9f9')
+        VALUES ('_core.0460_tasks_files_comments.jsonc', '99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -32890,7 +33453,7 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_pending$
 DECLARE
-  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.beb79c299a20a783ebb69dd2cf459fc3636513c0d5c5d8b540084461176bce85","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.b6a8cfe2b486b57500c0a6142e37f58d1238df4e78a9e5447a9c14b186459166","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.dc93b1d951f78c90a5d8777a6225abb7d52bc9fc433051fe314fb7a8b71fbf24","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.43a1e5abe8f9a98f31c9230cd23496c74dc44a2471ce0b90f15e291f1cf53ef1","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.eb27bbef562a051839c1343b244bb0986ebe4d32ad875cf5e3dec073e5237b59","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.6fa1c1195bd79a79084520dfa229203ba9d2dec43e55872d7f563a707d162914","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.5790fe76d8ec6e27b1ae07a6b8b06f56634bbf8b1075423b6caeb57a938f7581","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.25c829f597ef192a4f2992eb9753cc31c845361c4add03a27db45863d4af8d86","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.238c05c2d6d8ec10fe1efbf99064c918af9478963454c18ec417dd2db99ee35f","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.e8bd2ff8c3e9d341db9157dfd924f57c18d9b6cd0d1f0c944490eaeee857e9b0","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.f6ad8eac945360e537afba968b1f400e207bed6a1965e3ed2c2a534b7e947875","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.422a845946ff350e7929a1a434ea1d3dc9f53694190b75d524aa0415367ff1aa","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.d30e74ff22de6bb07967c37243bbc2ee94899df5d86d0265a939b9da2901e9f9","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false,"final":true}]'::jsonb;
+  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false,"final":true}]'::jsonb;
   f       jsonb;
   v_app   text;
   v_ran   boolean := false;
@@ -32956,7 +33519,7 @@ AS $pgsem_status$
 DECLARE
   v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0430_required_field_description.once.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.0480_reference_table_write_once.once.sql', '_core.9900_owner_hardening.sql'];
   v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql', '_core.0430_required_field_description.once.sql', '_core.0480_reference_table_write_once.once.sql']::text[];
-  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.beb79c299a20a783ebb69dd2cf459fc3636513c0d5c5d8b540084461176bce85","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","_core.0046_typeid.once.sql":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0060_rbac_schema.once.sql":"99999999999999.b6a8cfe2b486b57500c0a6142e37f58d1238df4e78a9e5447a9c14b186459166","_core.0070_rbac_schema.sql":"99999999999999.dc93b1d951f78c90a5d8777a6225abb7d52bc9fc433051fe314fb7a8b71fbf24","_core.0080_rbac_functions.sql":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","_core.0130_dd_schema.once.sql":"99999999999999.43a1e5abe8f9a98f31c9230cd23496c74dc44a2471ce0b90f15e291f1cf53ef1","_core.0140_dd_schema.sql":"99999999999999.ecebbb6574734e54fa5be860761b9647ca923290829eac63df466135f157cb70","_core.0150_dd_bootstrap.once.sql":"99999999999999.eb27bbef562a051839c1343b244bb0986ebe4d32ad875cf5e3dec073e5237b59","_core.0160_dd_functions.sql":"99999999999999.6fa1c1195bd79a79084520dfa229203ba9d2dec43e55872d7f563a707d162914","_core.0170_dd_rename.sql":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","_core.0180_managed_enable.sql":"99999999999999.5790fe76d8ec6e27b1ae07a6b8b06f56634bbf8b1075423b6caeb57a938f7581","_core.0190_audit_log.once.sql":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","_core.0200_audit_log.sql":"99999999999999.d22ac80e97e746a7d40dccc58c38a35a7f42f19468483ba8c804c8acb92a2a43","_core.0210_computed_validation.sql":"99999999999999.25c829f597ef192a4f2992eb9753cc31c845361c4add03a27db45863d4af8d86","_core.0220_entity_insert_defaults.sql":"20261123164322.bd169fb2dff659178a48614b88744e497033e2706f21b8bfa55bdb7e07a43a53","_core.0230_entity_order_column.sql":"99999999999999.238c05c2d6d8ec10fe1efbf99064c918af9478963454c18ec417dd2db99ee35f","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","_core.0250_public_functions.sql":"99999999999999.e8bd2ff8c3e9d341db9157dfd924f57c18d9b6cd0d1f0c944490eaeee857e9b0","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.f6ad8eac945360e537afba968b1f400e207bed6a1965e3ed2c2a534b7e947875","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","_core.0350_raci.jsonc":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","_core.0360_raci_setup.once.sql":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","_core.0370_raci.sql":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","_core.0380_webhook_receiver.jsonc":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.422a845946ff350e7929a1a434ea1d3dc9f53694190b75d524aa0415367ff1aa","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","_core.0450_attachables.sql":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","_core.0460_tasks_files_comments.jsonc":"99999999999999.d30e74ff22de6bb07967c37243bbc2ee94899df5d86d0265a939b9da2901e9f9","_core.0470_tasks_files_comments.sql":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","_core.0480_reference_table_write_once.once.sql":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","_core.9900_owner_hardening.sql":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561"}'::jsonb;
+  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","_core.0046_typeid.once.sql":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0060_rbac_schema.once.sql":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","_core.0070_rbac_schema.sql":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","_core.0080_rbac_functions.sql":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","_core.0130_dd_schema.once.sql":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","_core.0140_dd_schema.sql":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","_core.0150_dd_bootstrap.once.sql":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","_core.0160_dd_functions.sql":"99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222","_core.0170_dd_rename.sql":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","_core.0180_managed_enable.sql":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","_core.0190_audit_log.once.sql":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","_core.0200_audit_log.sql":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","_core.0210_computed_validation.sql":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","_core.0220_entity_insert_defaults.sql":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","_core.0230_entity_order_column.sql":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","_core.0250_public_functions.sql":"99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","_core.0350_raci.jsonc":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","_core.0360_raci_setup.once.sql":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","_core.0370_raci.sql":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","_core.0380_webhook_receiver.jsonc":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","_core.0450_attachables.sql":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","_core.0460_tasks_files_comments.jsonc":"99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32","_core.0470_tasks_files_comments.sql":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","_core.0480_reference_table_write_once.once.sql":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","_core.9900_owner_hardening.sql":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561"}'::jsonb;
 BEGIN
   extversion := semantius.version();
   db_version := NULL;

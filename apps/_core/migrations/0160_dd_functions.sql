@@ -1776,6 +1776,7 @@ DECLARE
     v_derived    BOOLEAN := NEW.id_type IN ('is_a', 'has_a');
     v_rel        TEXT := dd_relation(NEW.table_name, NEW.id_type);
     v_name       TEXT;
+    v_actor_type TEXT;
 BEGIN
     -- Skip DDL execution if table is not managed
     IF NOT NEW.managed THEN
@@ -1796,6 +1797,14 @@ BEGIN
     -- Raises 90234 for id_type computed, before anything is created.
     v_key := dd_id_column_ddl(NEW.table_name, NEW.id_column, NEW.id_type);
 
+    -- The four audit columns follow the key and the label, in their field
+    -- order: updated_at, updated_by, created_at, created_by. created_by and
+    -- updated_by are created here rather than by their field rows below so
+    -- that they sit in that order; the rows then add their foreign keys,
+    -- indexes and comments (add_dd_field skips only the ADD COLUMN for a column
+    -- that exists). They take the type of the users key, as any reference does.
+    v_actor_type := field_data_type('reference', NULL, 'users');
+
     IF v_derived THEN
         -- An is_a or has_a entity is the view <entity> over the table
         -- <entity>_ext and its bases. Neither name may be taken: unlike a
@@ -1814,11 +1823,15 @@ BEGIN
         v_create_sql := format(
             'CREATE TABLE public.%I (
                 %s,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_by %s NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_by %s NULL
             )',
             v_rel,
-            v_key.column_ddl
+            v_key.column_ddl,
+            v_actor_type,
+            v_actor_type
         );
     ELSE
         v_existed := to_regclass(format('public.%I', NEW.table_name)) IS NOT NULL;
@@ -1826,12 +1839,16 @@ BEGIN
             'CREATE TABLE IF NOT EXISTS public.%I (
                 %s,
                 %I TEXT NOT NULL DEFAULT '''',
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_by %s NULL,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_by %s NULL
             )',
             NEW.table_name,
             v_key.column_ddl,
-            NEW.label_column
+            NEW.label_column,
+            v_actor_type,
+            v_actor_type
         );
     END IF;
 
@@ -1915,8 +1932,8 @@ BEGIN
         END IF;
     END IF;
 
-    -- Insert field records for id, label, created_at, and updated_at columns.
-    -- All four are core fields (ctype id, label or audit) that cannot be deleted, and cannot
+    -- Insert field records for the id, the label and the four audit columns.
+    -- All six are core fields (ctype id, label or audit) that cannot be deleted, and cannot
     -- be renamed except the label column, which validate_field_rename_and_format
     -- lets through; ctype is set
     -- here by privileged DD code (the fields_ctype_lock trigger forbids users from setting it).
@@ -1925,15 +1942,38 @@ BEGIN
     -- root's. This INSERT is also what builds its view: the statement-level
     -- field triggers end in the family refresh (dd_refresh_family), so the
     -- view exists before the label triggers on entities fire.
+    --
+    -- The audit fields come last in the field order, the most recent change
+    -- first. created_by and updated_by are references to users whose delete
+    -- mode is restrict: a user who wrote a record that still exists is
+    -- disabled, not deleted, so the record keeps naming them.
+    -- dd_sync_audit_fks drops their foreign keys on an entity whose records go
+    -- with their user, for the reason given there.
     INSERT INTO fields (table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, input_type_rule)
     SELECT *
       FROM (VALUES
         (NEW.table_name, NEW.id_column, 'Id', v_key.id_format, TRUE, 10, v_key.input_type, 'default', 'id', FALSE, '', '', v_key.input_type_rule),
         (NEW.table_name, NEW.label_column, NEW.label_column_label, 'text', FALSE, 20, 'required', 'default', 'label', TRUE, '', '', '{}'::jsonb),
-        (NEW.table_name, 'created_at', 'Created At', 'date-time', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb),
-        (NEW.table_name, 'updated_at', 'Updated At', 'date-time', FALSE, 999999, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb)
+        (NEW.table_name, 'updated_at', 'Updated At', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb),
+        (NEW.table_name, 'created_at', 'Created At', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', '{}'::jsonb)
       ) AS v(table_name, field_name, title, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, input_type_rule)
      WHERE NOT (v_derived AND v.ctype = 'label');
+
+    -- The two references in a statement of their own, which names the
+    -- columns only they set: the rows above keep the column defaults.
+    INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+    VALUES
+        (NEW.table_name, 'updated_by', 'Updated By', 'The user who last changed the record (set by the database)', 'reference', FALSE, 999994, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', 'last updated'),
+        (NEW.table_name, 'created_by', 'Created By', 'The user who created the record (set by the database)', 'reference', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', 'created');
+
+    -- After the field rows, which complete the columns it writes.
+    EXECUTE format(
+        'CREATE TRIGGER a_stamp_audit
+            BEFORE INSERT OR UPDATE ON public.%I
+            FOR EACH ROW
+            EXECUTE FUNCTION common.stamp_audit_columns()',
+        v_rel
+    );
 
     -- entities.searchable needs no write here. The INSERT above is a statement
     -- of its own even inside this trigger, so handle_field_searchable_insert_trigger
@@ -3276,6 +3316,113 @@ CREATE OR REPLACE TRIGGER delete_field_trigger
     EXECUTE FUNCTION delete_dd_field();
 
 -- =====================================================
+-- AUDIT FOREIGN KEYS OF AN ENTITY WHOSE RECORDS GO WITH THEIR USER
+-- =====================================================
+-- created_by and updated_by refuse the deletion of a user who wrote a record
+-- that still exists (ON DELETE RESTRICT). An entity with a reference or parent
+-- field to users that cascades - user_bookmarks.user_id - has records that go
+-- with their user, and a user who wrote such a record themselves is named in
+-- its created_by too. Deleting that user both cascades to the record and
+-- checks the record's created_by, and PostgreSQL runs the foreign keys of the
+-- delete in the order of their internal trigger names, which follow object
+-- ids: whether the cascade removed the record before the check found it would
+-- depend on the order the constraints happened to be created in. Such an
+-- entity keeps created_by and updated_by without foreign keys, so the delete
+-- always goes through. What that gives up: a record of such an entity written
+-- by someone else keeps that user's id after the user is deleted.
+--
+-- Checking at commit instead (DEFERRABLE INITIALLY DEFERRED) is no way out: a
+-- deferred key leaves a pending trigger event behind every write, and
+-- PostgreSQL refuses ALTER TABLE on a table with pending events, which the
+-- data dictionary runs inside transactions that have written records.
+--
+-- Run after every change of a fields row that references users, so the keys
+-- follow when such a cascading field is added, removed or changes its delete
+-- mode, and by enable_dd_table (0180_managed_enable.sql) after the managed flip.
+CREATE OR REPLACE FUNCTION dd_sync_audit_fks(p_table_name TEXT)
+RETURNS VOID AS $$
+DECLARE
+    v_entity  entities%ROWTYPE;
+    v_rel     TEXT;
+    v_owned   BOOLEAN;
+    v_fk      TEXT;
+    v_users_k TEXT;
+    f         RECORD;
+BEGIN
+    SELECT * INTO v_entity FROM entities WHERE table_name = p_table_name;
+    IF NOT FOUND OR NOT v_entity.managed THEN
+        RETURN;
+    END IF;
+    v_rel := dd_relation(p_table_name, v_entity.id_type);
+    IF pg_catalog.to_regclass(format('public.%I', v_rel)) IS NULL THEN
+        RETURN;
+    END IF;
+    SELECT id_column INTO v_users_k FROM entities WHERE table_name = 'users';
+
+    v_owned := EXISTS (
+        SELECT 1 FROM fields x
+         WHERE x.table_name = p_table_name
+           AND x.format IN ('reference', 'parent')
+           AND x.reference_table = 'users'
+           AND x.reference_delete_mode = 'cascade');
+
+    FOR f IN
+        SELECT x.field_name FROM fields x
+         WHERE x.table_name = p_table_name
+           AND x.ctype = 'audit'
+           AND x.format = 'reference'
+           AND x.reference_table = 'users'
+           AND EXISTS (SELECT 1 FROM pg_catalog.pg_attribute att
+                        WHERE att.attrelid = pg_catalog.to_regclass(format('public.%I', v_rel))
+                          AND att.attname = x.field_name
+                          AND att.attnum > 0
+                          AND NOT att.attisdropped)
+         ORDER BY x.field_name
+    LOOP
+        v_fk := format('%s_%s_fkey', v_rel, f.field_name);
+        IF v_owned THEN
+            EXECUTE format('ALTER TABLE public.%I DROP CONSTRAINT IF EXISTS %I', v_rel, v_fk);
+        ELSIF NOT dd_constraint_exists(v_rel, v_fk) THEN
+            EXECUTE format(
+                'ALTER TABLE public.%I ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES public.users(%I) ON DELETE RESTRICT ON UPDATE CASCADE',
+                v_rel, v_fk, f.field_name, v_users_k);
+        END IF;
+    END LOOP;
+END;
+-- SECURITY INVOKER: both callers, dd_sync_audit_fks_trigger and
+-- enable_dd_table, are definers already and own the tables it alters.
+$$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_sync_audit_fks(TEXT) IS
+'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference or parent field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
+
+CREATE OR REPLACE FUNCTION dd_sync_audit_fks_trigger()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OP = 'DELETE' THEN
+        IF OLD.reference_table = 'users' THEN
+            PERFORM dd_sync_audit_fks(OLD.table_name);
+        END IF;
+        RETURN OLD;
+    END IF;
+    IF NEW.reference_table = 'users' THEN
+        PERFORM dd_sync_audit_fks(NEW.table_name);
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_sync_audit_fks_trigger() IS
+'AFTER row trigger on fields: runs dd_sync_audit_fks for the entity of a field that references users.';
+
+-- After add_field_trigger and update_field_trigger, which create the field's
+-- own foreign key.
+CREATE OR REPLACE TRIGGER zz_sync_audit_fks_trigger
+    AFTER INSERT OR UPDATE OF format, reference_table, reference_delete_mode OR DELETE ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION dd_sync_audit_fks_trigger();
+
+-- =====================================================
 -- TRIGGER FUNCTION: DELETE TABLE ON DELETE
 -- =====================================================
 
@@ -4408,7 +4555,7 @@ BEGIN
     END IF;
 
     IF (TG_OP = 'INSERT' OR OLD.field_name IS DISTINCT FROM NEW.field_name)
-       AND NEW.field_name NOT IN (v_entity.id_column, 'created_at', 'updated_at')
+       AND NEW.field_name NOT IN (v_entity.id_column, 'created_at', 'updated_at', 'created_by', 'updated_by')
        AND (v_entity.id_type IN ('is_a', 'has_a')
             OR EXISTS (SELECT 1 FROM entities d WHERE d.id_refentity = NEW.table_name)) THEN
         SELECT f.table_name
@@ -4498,8 +4645,10 @@ COMMENT ON FUNCTION dd_family_columns(TEXT) IS
 'The data columns of an entity''s record (dd_family_fields without the key and audit fields) that exist physically, with the depth and physical relation of the level that stores each. Used by the family view and write-routine generators.';
 
 -- The view of a derived entity. Its key is t_ext's, so PostgREST sees the
--- primary key and links references to the view; created_at is the entity's
--- own level's, updated_at the latest of all levels, and search_vector the
+-- primary key and links references to the view; created_at and created_by are
+-- the entity's own level's, updated_at the latest of all levels and updated_by
+-- that same level's, so the two always describe one write (on a tie the level
+-- nearest the entity's own wins), and search_vector the
 -- concatenation of the levels that have one - a full-text search over it
 -- spans every level but cannot use the GIN indexes. The column defaults and
 -- comments are copied from the physical columns, so an insert through the view
@@ -4515,6 +4664,7 @@ DECLARE
     v_n       INTEGER;
     v_from    TEXT := '';
     v_updated TEXT := '';
+    v_upd_by  TEXT := '';
     v_search  TEXT := '';
     v_cols    TEXT;
     v_comment TEXT;
@@ -4537,6 +4687,7 @@ BEGIN
         END IF;
         v_updated := v_updated || CASE WHEN v_updated = '' THEN '' ELSE ', ' END
                      || format('l%s.updated_at', r.depth);
+        v_upd_by := v_upd_by || format(' WHEN l%s.updated_at THEN l%s.updated_by', r.depth, r.depth);
         IF EXISTS (SELECT 1 FROM pg_catalog.pg_attribute att
                     WHERE att.attrelid = pg_catalog.to_regclass(format('public.%I', r.rel))
                       AND att.attname = 'search_vector' AND NOT att.attisdropped) THEN
@@ -4550,14 +4701,20 @@ BEGIN
       INTO v_cols
       FROM dd_family_columns(p_table_name) c;
 
+    -- The audit columns in their field order: updated_at, updated_by,
+    -- created_at, created_by.
     EXECUTE format(
         'CREATE VIEW public.%I WITH (security_invoker = true) AS
-            SELECT l%s.%I, %sl%s.created_at, GREATEST(%s) AS updated_at%s
+            SELECT l%s.%I, %sGREATEST(%s) AS updated_at,
+                   CASE GREATEST(%s)%s END AS updated_by,
+                   l%s.created_at, l%s.created_by%s
               FROM %s',
         p_table_name,
         v_n, v_entity.id_column,
         coalesce(v_cols, ''),
-        v_n, v_updated,
+        v_updated,
+        v_updated, v_upd_by,
+        v_n, v_n,
         CASE WHEN v_search = '' THEN '' ELSE format(', %s AS search_vector', v_search) END,
         v_from);
 
@@ -4571,9 +4728,8 @@ BEGIN
                 UNION ALL
                 SELECT v_entity.id_column, dd_relation(p_table_name, v_entity.id_type)
                 UNION ALL
-                SELECT 'created_at', dd_relation(p_table_name, v_entity.id_type)
-                UNION ALL
-                SELECT 'updated_at', dd_relation(p_table_name, v_entity.id_type)) x
+                SELECT a.column_name, dd_relation(p_table_name, v_entity.id_type)
+                  FROM unnest(ARRAY['updated_at', 'updated_by', 'created_at', 'created_by']) AS a(column_name)) x
           JOIN pg_catalog.pg_attribute att
             ON att.attrelid = pg_catalog.to_regclass(format('public.%I', x.rel))
            AND att.attname = x.column_name
@@ -4816,7 +4972,10 @@ BEGIN
         END IF;
 
         -- The statements on this level's relation.
-        v_insert := format('INSERT INTO public.%I (%I%s, created_at, updated_at) VALUES (v_new.%I%s, v_new.created_at, v_new.updated_at)',
+        -- Every level gets the audit values of the record; its a_stamp_audit
+        -- records the caller in each, so only a BYPASSRLS session's own values
+        -- survive, as on a table.
+        v_insert := format('INSERT INTO public.%I (%I%s, updated_at, updated_by, created_at, created_by) VALUES (v_new.%I%s, v_new.updated_at, v_new.updated_by, v_new.created_at, v_new.created_by)',
             r.rel, v_k,
             (SELECT coalesce(string_agg(format(', %I', x), ''), '') FROM unnest(v_cols) x),
             v_k,
@@ -4975,11 +5134,23 @@ DECLARE
     v_base   public.%3$I;
     v_attach boolean := false;
     v_routed boolean := false;
-    v_held   jsonb;%14$s
+    v_held   jsonb;
+    v_caller bigint;%14$s
 BEGIN
     IF p_op = 'insert' THEN
+        -- The audit values the database records, before the rules, which read
+        -- them as they do on a table (a_stamp_audit, 0010_core.sql).
+        v_caller := rbac.user_id_or_null();
+        v_new.created_by := common.audit_value(v_new.created_by, v_caller);
+        v_new.updated_by := common.audit_value(v_new.updated_by, v_caller);
 %4$s
     ELSIF p_op = 'update' THEN%16$s
+        v_caller := rbac.user_id_or_null();
+        v_new.created_at := common.audit_value(v_new.created_at, p_old.created_at);
+        v_new.created_by := common.audit_value(v_new.created_by, p_old.created_by);
+        v_new.updated_by := common.audit_value(
+            CASE WHEN v_new.updated_by IS DISTINCT FROM p_old.updated_by THEN v_new.updated_by END,
+            v_caller);
         -- The root's gates hold its state columns before the rules run, as
         -- its a_raci_gate_on_ trigger does for a write to the root table.
         v_held := common.raci_held_state(%3$L, to_jsonb(v_new), v_old);
@@ -6279,6 +6450,8 @@ REVOKE EXECUTE ON FUNCTION update_dd_table_comment() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION add_dd_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION update_dd_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION delete_dd_field() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_sync_audit_fks(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_sync_audit_fks_trigger() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION delete_dd_table() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION update_search_vector_column(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION update_table_searchable_flag(TEXT) FROM PUBLIC;

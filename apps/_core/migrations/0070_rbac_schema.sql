@@ -98,6 +98,25 @@ CREATE OR REPLACE TRIGGER update_users_updated_at
     BEFORE UPDATE ON users
     FOR EACH ROW EXECUTE FUNCTION common.update_updated_at_column('last_seen');
 
+-- created_by and updated_by, as on every data dictionary table
+-- (common.stamp_audit_columns, 0010_core.sql). The users row of a first
+-- sign-in names nobody: it is inserted before its user can be resolved.
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON modules
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON permissions
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON roles
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION common.stamp_audit_columns();
+
 -- =====================================================
 -- IMMUTABLE KEYS
 -- =====================================================

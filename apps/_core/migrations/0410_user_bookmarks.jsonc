@@ -48,8 +48,11 @@
           {"code": "90207", "message": "A bookmark can only be written by an authenticated user", "source_module": "platform",
            "jsonlogic": {"or": [{"==": [{"var": "$mode"}, "delete"]}, {"!=": [{"var": "$user_id"}, null]}]}}
         ],
-        // id, title (the label column), created_at and updated_at are created
-        // by the data dictionary.
+        // id, title (the label column) and the audit fields (updated_at,
+        // updated_by, created_at, created_by) are created by the data
+        // dictionary. A bookmark's created_by is always its user_id, and
+        // user_id cascades, so created_by and updated_by carry no foreign key
+        // here (dd_sync_audit_fks, 0160_dd_functions.sql).
         "fields": [
           {"field_name": "user_id", "title": "User", "description": "Owner of this bookmark (auto-assigned to current user)",
            "format": "reference", "field_order": 10, "input_type": "hidden", "width": "default", "searchable": false,

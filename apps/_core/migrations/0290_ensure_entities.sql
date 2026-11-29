@@ -248,7 +248,7 @@ DECLARE
     -- Keys the export carries but nothing writes: computed by the platform or
     -- implied by the document's structure.
     c_entity_ignored CONSTANT TEXT[] := ARRAY['searchable', 'is_child', 'plural', 'id',
-        'created_at', 'updated_at', 'module_id', 'search_vector'];
+        'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector'];
     -- id_column and id_type are create-only because the key column is named
     -- and typed from them when the table is created (rules 90253 and 90233
     -- refuse a change), and id_refentity because
@@ -262,9 +262,9 @@ DECLARE
     c_entity_deferred CONSTANT TEXT[] := ARRAY['label_parent', 'computed_fields',
         'validation_rules', 'select_rule'];
     c_field_ignored CONSTANT TEXT[] := ARRAY['id', 'table_name', 'created_at', 'updated_at',
-        'search_vector'];
+        'created_by', 'updated_by', 'search_vector'];
     c_field_create_only CONSTANT TEXT[] := ARRAY['ctype', 'catalog_field_code'];
-    c_module_ignored CONSTANT TEXT[] := ARRAY['id', 'created_at', 'updated_at', 'version',
+    c_module_ignored CONSTANT TEXT[] := ARRAY['id', 'created_at', 'updated_at', 'created_by', 'updated_by', 'version',
         'version_date', 'search_vector', 'default_viewer_role_id', 'default_manager_role_id',
         'default_admin_role_id'];
     c_module_create_only CONSTANT TEXT[] := ARRAY['module_type', 'catalog_module_code'];
@@ -274,9 +274,9 @@ DECLARE
         'admin_permission', 'default_viewer_role_slug', 'default_manager_role_slug',
         'default_admin_role_slug'];
     c_permission_ignored CONSTANT TEXT[] := ARRAY['module_id', 'created_at', 'updated_at',
-        'search_vector'];
+        'created_by', 'updated_by', 'search_vector'];
     c_role_ignored CONSTANT TEXT[] := ARRAY['id', 'module_id', 'created_at', 'updated_at',
-        'search_vector'];
+        'created_by', 'updated_by', 'search_vector'];
     c_role_create_only CONSTANT TEXT[] := ARRAY['origin', 'slug'];
 
     v_entity_keys     TEXT[];
@@ -528,6 +528,10 @@ BEGIN
             END IF;
             IF v_field -> 'field_order' = '0'::jsonb THEN
                 RAISE EXCEPTION 'ensure_entities: field %.%: field_order 0 is replaced by a trigger; give a position or omit it',
+                    v_table, v_field ->> 'field_name' USING ERRCODE = '22023';
+            END IF;
+            IF v_field ? 'title' AND coalesce(v_field ->> 'title', '') = '' THEN
+                RAISE EXCEPTION 'ensure_entities: field %.%: an empty title is derived by a trigger; omit it instead',
                     v_table, v_field ->> 'field_name' USING ERRCODE = '22023';
             END IF;
             IF v_field ? 'enum_values' AND jsonb_typeof(v_field -> 'enum_values') NOT IN ('array', 'null') THEN

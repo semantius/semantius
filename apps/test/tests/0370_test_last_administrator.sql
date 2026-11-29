@@ -67,7 +67,15 @@ SELECT throws_like(
     'update or delete on table "roles" violates %foreign key constraint "modules_default_admin_role_id_fkey" on table "modules"',
     'a module referencing the Administrator role blocks the delete on its own');
 
+-- Cleared as the owner without a user. As user3, every module row would name
+-- user3 in updated_by, and a user who changed a record that still exists
+-- cannot be deleted (ON DELETE RESTRICT): the deletes of user3 below would be
+-- refused by that foreign key before the guard is reached.
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT set_config('request.jwt.claim.role', '', true);
 UPDATE modules SET default_admin_role_id = NULL WHERE default_admin_role_id = 2;
+SELECT authenticate_as('user3');
 
 SELECT throws_ok(
     $$DELETE FROM roles WHERE id = 2$$,

@@ -11,7 +11,7 @@
 --   5. a definition that is refused, and what it names
 BEGIN;
 
-SELECT plan(131);
+SELECT plan(132);
 
 -- =====================================================
 -- PART 1: ensure_entities
@@ -298,6 +298,10 @@ SELECT throws_ok(
     $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "field_order": 0}]}}]}')$$,
     '22023', 'ensure_entities: field ee_items.zeta: field_order 0 is replaced by a trigger; give a position or omit it',
     'field_order 0 is refused (a trigger would replace it)');
+SELECT throws_ok(
+    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "title": ""}]}}]}')$$,
+    '22023', 'ensure_entities: field ee_items.zeta: an empty title is derived by a trigger; omit it instead',
+    'an empty field title is refused (a trigger would derive one)');
 SELECT throws_ok(
     $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "singular": "", "fields": []}}]}')$$,
     '22023', 'ensure_entities: entity ee_items: an empty singular is derived by a trigger; omit it instead',

@@ -48,20 +48,20 @@ SELECT has_table('public', 'employee_territories', 'employee_territories table s
 SELECT has_table('public', 'order_details', 'order_details table should exist');
 
 -- =====================================================
--- FIELD SETS (auto-created id / label / created_at / updated_at + declared fields)
+-- FIELD SETS (auto-created id / label / the four audit fields + declared fields)
 -- =====================================================
 
 -- Test 13
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'categories'$$,
-    ARRAY['id', 'category_name', 'created_at', 'updated_at', 'description'],
-    'categories should have exactly id, category_name, created_at, updated_at, description'
+    ARRAY['id', 'category_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'description'],
+    'categories should have exactly id, category_name, the audit fields, description'
 );
 
 -- Test 14
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'customers'$$,
-    ARRAY['id', 'company_name', 'created_at', 'updated_at', 'customer_id', 'contact_name',
+    ARRAY['id', 'company_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'customer_id', 'contact_name',
           'contact_title', 'address', 'city', 'region', 'postal_code', 'country', 'phone', 'fax'],
     'customers should have the expected field set'
 );
@@ -69,7 +69,7 @@ SELECT set_eq(
 -- Test 15
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'employees'$$,
-    ARRAY['id', 'last_name', 'created_at', 'updated_at', 'first_name', 'title', 'title_of_courtesy',
+    ARRAY['id', 'last_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'first_name', 'title', 'title_of_courtesy',
           'birth_date', 'hire_date', 'address', 'city', 'region', 'postal_code', 'country',
           'home_phone', 'extension', 'notes', 'photo_path', 'reports_to'],
     'employees should have the expected field set'
@@ -78,7 +78,7 @@ SELECT set_eq(
 -- Test 16
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'suppliers'$$,
-    ARRAY['id', 'company_name', 'created_at', 'updated_at', 'contact_name', 'contact_title',
+    ARRAY['id', 'company_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'contact_name', 'contact_title',
           'address', 'city', 'region', 'postal_code', 'country', 'phone', 'fax', 'homepage',
           'product_count'],
     'suppliers should have the expected field set'
@@ -87,7 +87,7 @@ SELECT set_eq(
 -- Test 17
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'products'$$,
-    ARRAY['id', 'product_name', 'created_at', 'updated_at', 'quantity_per_unit', 'unit_price',
+    ARRAY['id', 'product_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'quantity_per_unit', 'unit_price',
           'units_in_stock', 'units_on_order', 'reorder_level', 'discontinued', 'supplier_id', 'category_id'],
     'products should have the expected field set'
 );
@@ -95,21 +95,21 @@ SELECT set_eq(
 -- Test 18
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'regions'$$,
-    ARRAY['id', 'region_description', 'created_at', 'updated_at'],
+    ARRAY['id', 'region_description', 'created_at', 'updated_at', 'created_by', 'updated_by'],
     'regions should have exactly the auto-created fields'
 );
 
 -- Test 19
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'shippers'$$,
-    ARRAY['id', 'company_name', 'created_at', 'updated_at', 'phone'],
-    'shippers should have exactly id, company_name, created_at, updated_at, phone'
+    ARRAY['id', 'company_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'phone'],
+    'shippers should have exactly id, company_name, the audit fields, phone'
 );
 
 -- Test 20
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'orders'$$,
-    ARRAY['id', 'label', 'created_at', 'updated_at', 'ship_name', 'status', 'ship_address', 'ship_city',
+    ARRAY['id', 'label', 'created_at', 'updated_at', 'created_by', 'updated_by', 'ship_name', 'status', 'ship_address', 'ship_city',
           'ship_region', 'ship_postal_code', 'ship_country', 'freight', 'order_date', 'required_date',
           'shipped_date', 'customer_id', 'employee_id', 'ship_via', 'subtotal', 'total'],
     'orders should have the expected field set'
@@ -118,21 +118,21 @@ SELECT set_eq(
 -- Test 21
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'territories'$$,
-    ARRAY['id', 'territory_description', 'created_at', 'updated_at', 'territory_id', 'region_id'],
-    'territories should have exactly id, territory_description, created_at, updated_at, territory_id, region_id'
+    ARRAY['id', 'territory_description', 'created_at', 'updated_at', 'created_by', 'updated_by', 'territory_id', 'region_id'],
+    'territories should have exactly id, territory_description, the audit fields, territory_id, region_id'
 );
 
 -- Test 22
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'employee_territories'$$,
-    ARRAY['id', 'label', 'created_at', 'updated_at', 'employee_id', 'territory_id'],
-    'employee_territories should have exactly id, label, created_at, updated_at, employee_id, territory_id'
+    ARRAY['id', 'label', 'created_at', 'updated_at', 'created_by', 'updated_by', 'employee_id', 'territory_id'],
+    'employee_territories should have exactly id, label, the audit fields, employee_id, territory_id'
 );
 
 -- Test 23
 SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'order_details'$$,
-    ARRAY['id', 'label', 'created_at', 'updated_at', 'order_id', 'product_id', 'unit_price', 'quantity', 'discount', 'amount'],
+    ARRAY['id', 'label', 'created_at', 'updated_at', 'created_by', 'updated_by', 'order_id', 'product_id', 'unit_price', 'quantity', 'discount', 'amount'],
     'order_details should have the expected field set'
 );
 
@@ -289,12 +289,14 @@ SELECT is(
     'employees_reports_to_fkey should be ON DELETE SET NULL (clear)'
 );
 
--- Test 42: all orders FKs are ON DELETE RESTRICT
+-- Test 42: all orders FKs are ON DELETE RESTRICT, the two audit references
+-- to users among them
 SELECT set_eq(
     $$SELECT conname::text FROM pg_constraint
       WHERE contype = 'f' AND conrelid = 'public.orders'::regclass AND confdeltype = 'r'$$,
-    ARRAY['orders_customer_id_fkey', 'orders_employee_id_fkey', 'orders_ship_via_fkey'],
-    'orders should have exactly three RESTRICT foreign keys'
+    ARRAY['orders_customer_id_fkey', 'orders_employee_id_fkey', 'orders_ship_via_fkey',
+          'orders_created_by_fkey', 'orders_updated_by_fkey'],
+    'orders should have exactly five RESTRICT foreign keys'
 );
 
 -- Test 43: unique index for the customer code
@@ -305,10 +307,13 @@ SELECT has_index('public', 'customers', 'customers_customer_id_unique',
 SELECT has_index('public', 'territories', 'territories_territory_id_unique',
     'Unique index territories_territory_id_unique should exist for text territory codes');
 
--- Test 45: one idx_<table>_<fk> index per FK field
+-- Test 45: one idx_<table>_<fk> index per FK field. The indexes of
+-- created_by and updated_by, which every entity has, are pinned by
+-- 0572_test_audit_actor_fields.sql.
 SELECT set_eq(
     $$SELECT indexname::text FROM pg_indexes
       WHERE schemaname = 'public' AND indexname LIKE 'idx\_%'
+        AND indexname !~ '_(created|updated)_by$'
         AND tablename IN (SELECT table_name FROM entities
                           WHERE module_id = (SELECT id FROM modules WHERE module_slug = 'nwind'))$$,
     ARRAY['idx_employees_reports_to', 'idx_products_supplier_id', 'idx_products_category_id',
@@ -386,10 +391,13 @@ SELECT set_eq(
     'Every Northwind entity should have a generated _label() function'
 );
 
--- Test 52: a <fk>_label companion exists for every reference/parent field
+-- Test 52: a <fk>_label companion exists for every reference/parent field.
+-- created_by_label and updated_by_label, which every entity has, are pinned by
+-- 0572_test_audit_actor_fields.sql.
 SELECT set_eq(
     $$SELECT proname || '(' || proargtypes[0]::regtype::text || ')' FROM pg_proc
       WHERE pronamespace = 'public'::regnamespace AND proname LIKE '%\_label' AND proname <> '_label'
+        AND proname NOT IN ('created_by_label', 'updated_by_label')
         AND proargtypes[0]::regtype::text IN (SELECT table_name FROM entities
               WHERE module_id = (SELECT id FROM modules WHERE module_slug = 'nwind'))$$,
     ARRAY['reports_to_label(employees)', 'supplier_id_label(products)', 'category_id_label(products)',

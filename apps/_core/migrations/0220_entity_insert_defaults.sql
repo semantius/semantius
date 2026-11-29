@@ -3,7 +3,8 @@
 -- =====================================================
 -- What an entity gets for a field the caller leaves blank: singular from
 -- table_name, singular_label from singular, and label_column_label (the label
--- field's title) from label_column. A value the caller supplies is kept.
+-- field's title) from label_column. A field left without a title gets one from
+-- its field_name. A value the caller supplies is kept.
 -- plural is set by auto_set_plural (0140_dd_schema.sql).
 
 -- =====================================================
@@ -150,3 +151,53 @@ CREATE OR REPLACE TRIGGER set_entity_defaults_trigger
 
 COMMENT ON TRIGGER set_entity_defaults_trigger ON entities IS
 'Fills singular, singular_label and label_column_label when the caller leaves them blank.';
+
+-- =====================================================
+-- TRIGGER FUNCTION: set_field_defaults
+-- =====================================================
+-- A field written with an empty title gets one from its field_name, on insert
+-- and on update, so no field is ever shown without a name. The entity's label
+-- field takes dd_label_field_title, the same title an emptied
+-- label_column_label gets in set_entity_defaults: clearing the title on either
+-- side gives one result, and dd_label_title_from_field (0160_dd_functions.sql)
+-- copies it to the entity. A rename keeps a title that is not empty, because
+-- the caller may have chosen it.
+--
+-- BEFORE, so the AFTER triggers on fields (the column comment the data
+-- dictionary writes, the label title copy) see the final title. No BEFORE
+-- trigger on fields reads title, so the name order among them does not matter.
+--
+-- The entity is read as the caller. A caller who may write the field but not
+-- see its entity gets the plain snake_to_label title, which is still a title.
+CREATE OR REPLACE FUNCTION public.set_field_defaults()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_title TEXT;
+BEGIN
+    SELECT public.dd_label_field_title(NEW.field_name, e.singular, e.table_name)
+      INTO v_title
+      FROM entities e
+     WHERE e.table_name = NEW.table_name
+       AND e.label_column = NEW.field_name;
+
+    NEW.title := coalesce(v_title, public.snake_to_label(NEW.field_name));
+    RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION public.set_field_defaults() IS
+'Trigger function that fills an empty fields.title on insert or update: dd_label_field_title for the entity''s label field, snake_to_label(field_name) for any other.';
+
+REVOKE EXECUTE ON FUNCTION public.set_field_defaults() FROM PUBLIC;
+
+CREATE OR REPLACE TRIGGER set_field_defaults_trigger
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    WHEN (NEW.title IS NULL OR NEW.title = '')
+    EXECUTE FUNCTION public.set_field_defaults();
+
+COMMENT ON TRIGGER set_field_defaults_trigger ON fields IS
+'Fills the title of a field when the caller leaves it empty.';

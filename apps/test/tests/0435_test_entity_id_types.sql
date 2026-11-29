@@ -637,7 +637,7 @@ UPDATE entities SET managed = true WHERE table_name = 'idt_hand_big';
 SELECT is(
     (SELECT string_agg(field_name || '=' || format || '/' || input_type || '/' || input_type_rule::text, ', ' ORDER BY field_name)
        FROM fields WHERE table_name = 'idt_hand_big'),
-    'created_at=date-time/disabled/{}, id=int64/default/{}, label=text/required/{}, updated_at=date-time/disabled/{}',
+    'created_at=date-time/disabled/{}, created_by=reference/disabled/{}, id=int64/default/{}, label=text/required/{}, updated_at=date-time/disabled/{}, updated_by=reference/disabled/{}',
     'switching managed off and on again leaves the field rows as they were');
 
 -- The managed-flip path builds the key from id_type too.
@@ -742,7 +742,7 @@ SELECT is(
 
 SELECT is(
     (SELECT string_agg(field_name || ':' || ctype, ', ' ORDER BY field_order) FROM fields WHERE table_name = 'fam_emails'),
-    'id:id, sender:, created_at:audit, updated_at:audit',
+    'id:id, sender:, updated_at:audit, updated_by:audit, created_at:audit, created_by:audit',
     'is_a: the entity''s own field rows have no label field');
 
 SELECT ok(
@@ -1061,7 +1061,7 @@ UPDATE fields SET default_value = '7', description = 'How good' WHERE table_name
 SELECT is(
     (SELECT string_agg(attname, ', ' ORDER BY attnum) FROM pg_attribute
       WHERE attrelid = 'public.fam_suppliers'::regclass AND attnum > 0),
-    'id, label, city, country, rating, tier, created_at, updated_at, search_vector',
+    'id, label, city, country, rating, tier, updated_at, updated_by, created_at, created_by, search_vector',
     'has_a: the view shows added and renamed fields of every level, base first');
 SELECT ok(
     (SELECT pg_get_expr(d.adbin, d.adrelid) FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum

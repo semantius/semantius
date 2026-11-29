@@ -284,7 +284,7 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   security hides. The flag is in the definition, so the decision is on record.
 - **Saving a computed rule or a rollup definition rewrites stored values with no
   record audit row.** Applying it to existing records is a recalculation, so it
-  moves no `updated_at` and writes no audit row, queue message or RACI event. An
+  moves no `updated_at` or `updated_by` and writes no audit row, queue message or RACI event. An
   administrator who may edit the data dictionary can therefore change the values of
   those columns, and only those, without an entry in `audit_record_logs`. The
   rule is in the data dictionary, so the decision is on record. The triggers are

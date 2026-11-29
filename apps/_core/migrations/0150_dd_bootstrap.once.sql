@@ -187,7 +187,7 @@ BEGIN
       ('fields', 'table_name',           'Entity',           '',                                                                       '',         'parent',    FALSE, 20,     'default',  'default', 'core',  TRUE,  NULL,                            'entities',  'cascade', 'has fields', '{}'::jsonb),
       ('fields', 'field_name',           'Field Name',           'Physical column name in database',                                       '',         'text',      FALSE, 30,     'required', 'default', 'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'format',               'Format',               '',                                   'text',     'enum',      FALSE, 40,     'required', 'default', 'core',  FALSE, to_jsonb(format_values),         '',          '',        '', '{}'::jsonb),
-      ('fields', 'title',                'Title',                '',                              '',         'text',      FALSE, 50,     'required', 'default', 'label', TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
+      ('fields', 'title',                'Title',                'Display name of the field. Left empty, it is generated from field_name (address_line_1 -> Address Line 1); on an entity''s label field, without a leading entity name (company_name on companies -> Name).', '',         'text',      FALSE, 50,     'default',  'default', 'label', TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'description',          'Description',          '',                                                                       '',         'text',      FALSE, 60,     'default',  'w',       'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'is_pk',                'Is Primary Key',       'Cannot change after the field is created',                                                                       '',         'boolean',   FALSE, 70,     'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'default_value',        'Default Value',        'Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP',                                                                       '',         'text',      FALSE, 90,     'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","file"]]},"hidden","default"]}'::jsonb),
@@ -208,8 +208,8 @@ BEGIN
       ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'catalog_field_code',   'Catalog Field Code',   'Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 260, 'default', 'default', 'core', FALSE, NULL,           '',          '',        '', '{}'::jsonb),
       ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'json', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{}'::jsonb),
-      ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 900000, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
-      ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 900000, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
+      ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
+      ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
 
   -- Insert edit_mode field metadata for entities table (uses edit_mode_values defined above)
   INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, enum_values, reference_table, reference_delete_mode, relationship_label)
@@ -251,8 +251,8 @@ VALUES
     ('entities', 'catalog_entity_code',    'Catalog Entity Code',    'Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 290, 'default', 'default', 'core', FALSE, '', '', '', NULL),
     ('entities', 'catalog_owner_module', 'Catalog Owner Module', 'For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local.', '', 'text', FALSE, 300, 'default', 'default', 'core', FALSE, '', '', '', NULL),
     ('entities', 'catalog_entity_aliases', 'Catalog Entity Aliases', 'Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target.', '[]', 'json', FALSE, 310, 'default', 'w', 'core', FALSE, '', '', '', NULL),
-    ('entities', 'created_at',     'Created At',     '',                                                       '',             'date-time', FALSE, 999998, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL),
-    ('entities', 'updated_at',     'Updated At',     '',                                                       '',             'date-time', FALSE, 999999, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL);
+    ('entities', 'created_at',     'Created At',     '',                                                       '',             'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL),
+    ('entities', 'updated_at',     'Updated At',     '',                                                       '',             'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL);
 
 -- The key type, its prefix and digits, and the base of an entity. Their own
 -- INSERT because they carry an input_type_rule, which the statement above does
@@ -335,8 +335,8 @@ VALUES
     ('users', 'is_disabled', 'Is Disabled', 'A disabled user holds no permissions, and get_userinfo and every other request refuse them with 42501 (hint code 90013)', 'boolean', FALSE, 30, 'default', 'default', 'core', FALSE, '', '', 'false', FALSE),
     ('users', 'settings', 'Settings', '', 'json', FALSE, 35, 'default', 'w', 'core', FALSE, '', '', '', FALSE),
     ('users', 'is_agent', 'Is Agent', 'A service principal (agent) rather than a person', 'boolean', FALSE, 100, 'default', 'default', '', FALSE, '', '', 'false', FALSE),
-    ('users', 'created_at', 'Created At', '', 'date-time', FALSE, 40, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
-    ('users', 'updated_at', 'Updated At', '', 'date-time', FALSE, 50, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
+    ('users', 'created_at', 'Created At', '', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
+    ('users', 'updated_at', 'Updated At', '', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
     -- disabled, not readonly: an edit form sends a readonly field back on save,
     -- which would write the last_seen it loaded over a newer login's.
     ('users', 'last_seen', 'Last Seen', '', 'date-time', FALSE, 60, 'disabled', 'default', 'core', FALSE, '', '', '', FALSE);
@@ -365,8 +365,8 @@ VALUES
     ('modules', 'dashboard_config', 'Dashboard Configuration', 'Layout and widgets of the module dashboard', 'json', FALSE, 60, 'default', 'w', 'core', FALSE, '', '', NULL, ''),
     ('modules', 'version', 'Version', 'Auto-incremented version number', 'int32', FALSE, 85, 'readonly', 'default', 'core', FALSE, '', '', NULL, ''),
     ('modules', 'version_date', 'Version Date', '', 'date-time', FALSE, 86, 'readonly', 'default', 'core', FALSE, '', '', NULL, ''),
-    ('modules', 'created_at', 'Created At', '', 'date-time', FALSE, 90, 'disabled', 'default', 'audit', FALSE, '', '', NULL, ''),
-    ('modules', 'updated_at', 'Updated At', '', 'date-time', FALSE, 100, 'disabled', 'default', 'audit', FALSE, '', '', NULL, '');
+    ('modules', 'created_at', 'Created At', '', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', NULL, ''),
+    ('modules', 'updated_at', 'Updated At', '', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', NULL, '');
 
 -- Insert fields metadata for roles table (slug's unique_value matches the UNIQUE constraint on the table)
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, unique_value, enum_values, default_value)
@@ -378,8 +378,8 @@ VALUES
     ('roles', 'description', 'Description', '',                              'multiline', FALSE, 20, 'default',  'w',       'core',  TRUE,  '',        '',      '', FALSE, NULL, ''),
     ('roles', 'origin',      'Origin',      'How the role was created: system (platform built-in), model (scaffold role of a domain module), model_master (scaffold role of a master module) or user (created by an admin). Set on insert and never changed.', 'enum', FALSE, 25, 'readonly', 'default', 'core', FALSE, '', '', '', FALSE, '[{"value": "system", "label": "System (built-in)"}, {"value": "model", "label": "Domain module scaffold"}, {"value": "model_master", "label": "Master module scaffold"}, {"value": "user", "label": "Created by an admin"}]'::jsonb, 'user'),
     ('roles', 'module_id',   'Module',   '',   'reference', FALSE, 30, 'default',  'default', 'core',  FALSE, 'modules', 'cascade', 'contains', FALSE, NULL, ''),
-    ('roles', 'created_at',  'Created At',  '',                              'date-time', FALSE, 40, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, ''),
-    ('roles', 'updated_at',  'Updated At',  '',                              'date-time', FALSE, 50, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, '');
+    ('roles', 'created_at',  'Created At',  '',                              'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, ''),
+    ('roles', 'updated_at',  'Updated At',  '',                              'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, '');
 
 -- Insert fields metadata for permissions table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
@@ -391,8 +391,23 @@ VALUES
     ('permissions', 'permission_name', 'Permission Name', 'The permission itself, and the key other tables use to name it. Colon-separated segments of a-z, 0-9, - and _, each starting with a letter or digit, e.g. crm:read or service-catalog:view. No spaces, commas or dots: scope strings are split on commas and whitespace, and a dot would make permission_hierarchy ids ambiguous.',              'text',      TRUE,  1,  'required', 'default', 'id',    TRUE,  '',        '',      ''),
     ('permissions', 'description',     'Description',     '',                                    'multiline', FALSE, 20, 'default',  'w',       'core',  TRUE,  '',        '',      ''),
     ('permissions', 'module_id',       'Module',       '',   'reference', FALSE, 30, 'required', 'default', 'core',  FALSE, 'modules', 'cascade', 'contains'),
-    ('permissions', 'created_at',      'Created At',      '',                                    'date-time', FALSE, 40, 'disabled', 'default', 'audit', FALSE, '',        '',      ''),
-    ('permissions', 'updated_at',      'Updated At',      '',                                    'date-time', FALSE, 50, 'disabled', 'default', 'audit', FALSE, '',        '',      '');
+    ('permissions', 'created_at',      'Created At',      '',                                    'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '',        '',      ''),
+    ('permissions', 'updated_at',      'Updated At',      '',                                    'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '',        '',      '');
+
+-- The audit fields created_by and updated_by of the six core tables that
+-- have them (the columns and their foreign keys are in 0060_rbac_schema.once.sql
+-- and 0130_dd_schema.once.sql), as create_dd_table (0160_dd_functions.sql)
+-- inserts them for every other entity. The grant junctions record the user in
+-- assigned_by or granted_by instead (rbac.record_actor, 0100_rbac_rls.sql), and
+-- permission_hierarchy and entity_attachables are rows only the data dictionary
+-- and administrators write, through the entities whose rows they join.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+SELECT t.table_name, v.field_name, v.title, v.description, 'reference', FALSE, v.field_order, 'disabled', 'default', 'audit', FALSE, 'users', 'restrict', v.relationship_label
+  FROM (VALUES ('modules'), ('permissions'), ('roles'), ('users'), ('entities'), ('fields')) AS t(table_name)
+ CROSS JOIN (VALUES
+    ('updated_by', 'Updated By', 'The user who last changed the record (set by the database)', 999994, 'last updated'),
+    ('created_by', 'Created By', 'The user who created the record (set by the database)', 999998, 'created')
+ ) AS v(field_name, title, description, field_order, relationship_label);
 
 -- Insert fields metadata for user_roles table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, singular_label_parent, plural_label_parent)

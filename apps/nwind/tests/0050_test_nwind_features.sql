@@ -208,8 +208,8 @@ SELECT is(
 SELECT set_eq(
     $$SELECT s->'table'->>'table_name' FROM public.get_module_cubes('nwind') AS s$$,
     ARRAY['categories', 'customers', 'employees', 'suppliers', 'products', 'regions',
-          'shippers', 'orders', 'territories', 'employee_territories', 'order_details'],
-    'get_module_cubes(''nwind'') should return exactly the 11 Northwind tables'
+          'shippers', 'orders', 'territories', 'employee_territories', 'order_details', 'users'],
+    'get_module_cubes(''nwind'') should return exactly the 11 Northwind tables and users, which their audit fields reference'
 );
 
 -- Test 25

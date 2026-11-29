@@ -177,8 +177,8 @@ SELECT is(
 -- Test 18: field count
 SELECT is(
     (SELECT COUNT(*)::integer FROM fields WHERE table_name = 'processes'),
-    8,
-    'processes should have 8 registered fields'
+    10,
+    'processes should have 10 registered fields'
 );
 
 -- Test 19: Insert a process (admin can)
@@ -243,8 +243,8 @@ SELECT throws_ok(
 -- Test 23: field count
 SELECT is(
     (SELECT COUNT(*)::integer FROM fields WHERE table_name = 'raci_assignments'),
-    9,
-    'raci_assignments should have 9 registered fields'
+    11,
+    'raci_assignments should have 11 registered fields'
 );
 
 -- Insert the RACI matrix for make_offer
@@ -396,8 +396,8 @@ SELECT is(
 -- Test 32: field count
 SELECT is(
     (SELECT COUNT(*)::integer FROM fields WHERE table_name = 'process_gates'),
-    10,
-    'process_gates should have 10 registered fields'
+    12,
+    'process_gates should have 12 registered fields'
 );
 
 -- =====================================================
@@ -450,8 +450,8 @@ SELECT ok(
 -- Test 37: field count
 SELECT is(
     (SELECT COUNT(*)::integer FROM fields WHERE table_name = 'raci_events'),
-    10,
-    'raci_events should have 10 registered fields'
+    12,
+    'raci_events should have 12 registered fields'
 );
 
 -- =====================================================

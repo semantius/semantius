@@ -134,11 +134,11 @@ a queue consumer wants to know when a total changed. The cost is that a parent
 rule testing the writer's permission blocks child writes by users who cannot
 edit the parent, and that queue traffic grows with child writes.
 
-Two things do **not** happen. `updated_at` is not bumped and no audit row is
-written when a child write changes nothing but rollup columns: a moved total is
-not an edit of the parent record. The trigger that keeps `updated_at` therefore
-carries the rollup columns as arguments, which also means a write that changes
-nothing does not move `updated_at` (the behavior
+Two things do **not** happen. `updated_at` and `updated_by` do not move and no
+audit row is written when a child write changes nothing but rollup columns: a
+moved total is not an edit of the parent record. The trigger that keeps
+`updated_at` therefore carries the rollup columns as arguments, which also means
+a write that changes nothing does not move `updated_at` or `updated_by` (the behavior
 `common.update_updated_at_column` describes for tables that opt in). When a
 real column of the parent changes, the audit row still carries the rollup
 columns in `record` and `old_record`; only the gate ignores them.
@@ -233,7 +233,7 @@ dollar tag derived from the body itself, so no literal can end it early.
   table, row locks on the rows that change, no rewrite. The guard recomputes
   each changed row once more.
 - **A backfill is a recalculation, not an edit.** Unlike a child write, it moves
-  no `updated_at` and writes no audit row, queue message or RACI event, on the
+  no `updated_at` or `updated_by` and writes no audit row, queue message or RACI event, on the
   parent or on any rollup parent above it. Those tables take no other writes
   until its transaction commits. Saving a computed rule applies it to existing
   records the same way, and a record that cannot take its new value refuses the

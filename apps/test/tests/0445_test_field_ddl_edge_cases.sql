@@ -263,7 +263,7 @@ UPDATE entities SET managed = TRUE WHERE table_name = 'fd_flip';
 SELECT is(
     (SELECT string_agg(conname || ':' || confdeltype::text, ', ' ORDER BY conname) FROM pg_constraint
       WHERE conrelid = 'fd_flip'::regclass AND contype = 'f'),
-    'fd_flip_par_c_fkey:c, fd_flip_ref_r_fkey:r, fd_flip_ref_u_fkey:r',
+    'fd_flip_created_by_fkey:r, fd_flip_par_c_fkey:c, fd_flip_ref_r_fkey:r, fd_flip_ref_u_fkey:r, fd_flip_updated_by_fkey:r',
     'the flip gives a reference its restrict action and a parent its cascade action');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fd_flip_en_check' AND contype = 'c'),
     'and an enum its check');

@@ -139,14 +139,14 @@ UPDATE entities SET computed_fields = '[{"name": "later", "jsonlogic": {"+": [{"
 INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('cb_orders', 'later', 'Later', 'int32', 30);
 SELECT is((SELECT later FROM cb_orders WHERE label = 'A'), 7, 'a field added after the rule that names it is filled in at once');
 
-INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('cb_orders', 'created_by', 'Created By', 'int64', 40);
+INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('cb_orders', 'submitted_by', 'Submitted By', 'int64', 40);
 UPDATE entities
-   SET computed_fields = '[{"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}}]'
+   SET computed_fields = '[{"name": "submitted_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.submitted_by"}]}}]'
  WHERE table_name = 'cb_orders';
-SELECT is((SELECT created_by FROM cb_orders WHERE label = 'A'), 0::bigint,
+SELECT is((SELECT submitted_by FROM cb_orders WHERE label = 'A'), 0::bigint,
     'an insert-only stamp does not stamp existing records with the administrator who saved the rule');
 INSERT INTO cb_orders (label, base) VALUES ('C', 1);
-SELECT is((SELECT created_by FROM cb_orders WHERE label = 'C'), rbac.user_id_or_null(), 'and stamps a new record');
+SELECT is((SELECT submitted_by FROM cb_orders WHERE label = 'C'), rbac.user_id_or_null(), 'and stamps a new record');
 
 -- =====================================================
 -- PART 4: A record that cannot take its new value

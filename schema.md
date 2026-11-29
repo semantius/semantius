@@ -163,7 +163,7 @@ Comments on a record, seen and changed by whoever may see and change the record.
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 320 |
-| computed_fields | Computed Fields | [{"name":"label","jsonlogic":{"substr":[{"var":"body"},0,80]}},{"name":"created_by","jsonlogic":{"if":[{"==":[{"var":"$mode"},"insert"]},{"var":"$user_id"},{"var":"$old.created_by"}]}}] |
+| computed_fields | Computed Fields | [{"name":"label","jsonlogic":{"substr":[{"var":"body"},0,80]}}] |
 | validation_rules | Validation Rules | - |
 | select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
@@ -182,7 +182,6 @@ Comments on a record, seen and changed by whoever may see and change the record.
 | `label` (computed_label) | text | Label | - | string | false | - | 20 | required | default | computed_label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `attached_to` (attached_to) | reference-polymorph | Attached to | The record this one is attached to, as its record reference <table_name>:<key>. Set when the record is created and never changed. | string | false | - | 25 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `body` | multiline | Body | The comment | string | false | - | 30 | required | w | - | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `created_by` (computed) | reference | Created By | Who wrote the comment (set by the database) | integer | false | - | 40 | readonly | default | computed | false | - | 2 | users | clear | wrote | - | - | false | auto | - | - | - |
 
 ---
 
@@ -437,7 +436,7 @@ Catalog of the fields that make up a table
 | `table_name` (core) | parent | Entity | - | string | false | - | 20 | default | default | core | true | - | 2 | entities | cascade | has fields | - | - | false | auto | - | - | - |
 | `field_name` (core) | text | Field Name | Physical column name in database | string | false | - | 30 | required | default | core | true | - | 2 | - | - | - | - | - | false | auto | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - | - |
 | `format` (core) | enum | Format | - | string | false | text | 40 | required | default | core | false | ["json","file","html","text","multiline","markdown","code","jsonata","jsonlogic","reference","parent","reference-polymorph","enum","color","icon","rating","date","time","date-time","duration","uri","uri-reference","iri","iri-reference","uri-template","url","email","idn-email","hostname","idn-hostname","ipv4","ipv6","regex","uuid","json-pointer","json-pointer-uri-fragment","relative-json-pointer","byte","binary","password","int32","int64","float","double","string","number","integer","boolean","object","array"] | 2 | - | - | - | - | - | false | auto | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - | - |
-| `title` (label) | text | Title | - | string | false | - | 50 | required | default | label | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `title` (label) | text | Title | Display name of the field. Left empty, it is generated from field_name (address_line_1 -> Address Line 1); on an entity's label field, without a leading entity name (company_name on companies -> Name). | string | false | - | 50 | default | default | label | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `description` (core) | text | Description | - | string | false | - | 60 | default | w | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `is_pk` (core) | boolean | Is Primary Key | Cannot change after the field is created | boolean | false | - | 70 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `default_value` (core) | text | Default Value | Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP | string | false | - | 90 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"format"},["boolean","file"]]},"hidden","default"]} | - | - |
@@ -494,7 +493,7 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 310 |
-| computed_fields | Computed Fields | [{"name":"created_by","jsonlogic":{"if":[{"==":[{"var":"$mode"},"insert"]},{"var":"$user_id"},{"var":"$old.created_by"}]}}] |
+| computed_fields | Computed Fields | - |
 | validation_rules | Validation Rules | - |
 | select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
@@ -514,7 +513,6 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 | `attached_to` (attached_to) | reference-polymorph | Attached to | The record this one is attached to, as its record reference <table_name>:<key>. Set when the record is created and never changed. | string | false | - | 25 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `size` | int64 | Size | The size of the file in bytes (set by the database) | integer | false | - | 40 | readonly | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `content` | file | Content | The file: its file_name, content_type, size and sha256; the bytes are written as content, in base64, and downloaded through content_url | json | false | - | 50 | default | w | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `created_by` (computed) | reference | Created By | Who uploaded the file (set by the database) | integer | false | - | 60 | readonly | default | computed | false | - | 2 | users | clear | uploaded | - | - | false | auto | - | - | - |
 
 ---
 
@@ -1245,7 +1243,7 @@ Work to do, for a user or for the members of a role, attached to any number of r
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_workflow |
 | name_sort | Name Sort | 300 |
-| computed_fields | Computed Fields | [{"name":"created_by","jsonlogic":{"if":[{"==":[{"var":"$mode"},"insert"]},{"var":"$user_id"},{"var":"$old.created_by"}]}},{"name":"completed_at","jsonlogic":{"if":[{"==":[{"var":"status"},"done"]},{"if":[{"==":[{"var":"$old.status"},"done"]},{"var":"$old.completed_at"},{"var":"$now"}]},null]}}] |
+| computed_fields | Computed Fields | [{"name":"completed_at","jsonlogic":{"if":[{"==":[{"var":"status"},"done"]},{"if":[{"==":[{"var":"$old.status"},"done"]},{"var":"$old.completed_at"},{"var":"$now"}]},null]}}] |
 | validation_rules | Validation Rules | [{"code":"90279","message":"A task is changed or deleted by its assignee, its creator or a holder of tasks:manage_all; a member of its role may only claim it","jsonlogic":{"or":[{"==":[{"var":"$user_id"},null]},{"==":[{"var":"$mode"},"insert"]},{"has_permission":"tasks:manage_all"},{"==":[{"var":"$old.assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"$old.created_by"},{"var":"$user_id"}]},{"and":[{"==":[{"var":"$mode"},"update"]},{"==":[{"var":"$old.assigned_user"},null]},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"in":[{"var":"$old.assigned_role"},{"var":"$role_ids"}]},{"!":{"value_changed":"title"}},{"!":{"value_changed":"description"}},{"!":{"value_changed":"status"}},{"!":{"value_changed":"priority"}},{"!":{"value_changed":"due_at"}},{"!":{"value_changed":"snoozed_until"}},{"!":{"value_changed":"assigned_role"}}]}]},"source_module":"platform"}] |
 | select_rule | Select Rule | {"or":[{"has_permission":"tasks:view_all"},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"created_by"},{"var":"$user_id"}]},{"in":[{"var":"assigned_role"},{"var":"$role_ids"}]}]} |
 | catalog_entity_code | Catalog Entity Code | - |
@@ -1269,7 +1267,6 @@ Work to do, for a user or for the members of a role, attached to any number of r
 | `snoozed_until` | date-time | Snoozed Until | The task is left out of the open tasks until then | string | false | - | 70 | default | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `assigned_user` | reference | Assigned User | Who does the task; empty while it waits in its role's queue | integer | false | - | 80 | default | default | - | false | - | 2 | users | clear | is assigned | - | - | false | auto | - | - | - |
 | `assigned_role` | reference | Assigned Role | The role whose members may claim the task while it has no assignee, and who see it | integer | false | - | 90 | default | default | - | false | - | 2 | roles | clear | queues | - | - | false | auto | - | - | - |
-| `created_by` (computed) | reference | Created By | Who created the task (set by the database) | integer | false | - | 100 | readonly | default | computed | false | - | 2 | users | clear | created | - | - | false | auto | - | - | - |
 | `completed_at` (computed) | date-time | Completed At | When the task became done (set by the database) | string | false | - | 110 | readonly | default | computed | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 
 ---

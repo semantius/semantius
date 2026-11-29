@@ -119,8 +119,8 @@ export function effectiveEnumValues(
  * True when the database supplies the value, so the column is optional on insert
  * and should be wrapped in Kysely's `Generated<T>`: a key the database generates
  * (id_type auto_increment, uuid, typeid or typenumber; a caller may still
- * supply one), the created_at/updated_at bookkeeping columns, and any field
- * carrying a catalog default_value.
+ * supply one), the audit columns the database records (created_at, updated_at,
+ * created_by, updated_by), and any field carrying a catalog default_value.
  */
 function isGenerated(field: FieldRecord, idType?: string): boolean {
   if (field.is_pk) {
@@ -129,6 +129,9 @@ function isGenerated(field: FieldRecord, idType?: string): boolean {
   }
   if (field.field_name === "created_at" || field.field_name === "updated_at") {
     return true; // DEFAULT now()
+  }
+  if (field.field_name === "created_by" || field.field_name === "updated_by") {
+    return true; // recorded by the a_stamp_audit trigger
   }
   return (field.default_value ?? "") !== "";
 }

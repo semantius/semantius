@@ -21,8 +21,8 @@
 -- Auto-assign rule (matching the requirement): on INSERT, when the order column
 -- has no value (0 / NULL), set it to MAX(order_column) + 10 over the rows whose
 -- order is below 900000 (so values pinned at/above the 900,000 ceiling — e.g. the
--- created_at/updated_at audit columns at 999998/999999 — never inflate the
--- running max), or 10 for the first record.
+-- audit fields at 999990 to 999998 — never inflate the running max), or 10 for
+-- the first record.
 --
 
 -- =====================================================
@@ -188,7 +188,7 @@ CREATE OR REPLACE TRIGGER zz_entity_order_column_update_trigger
 --
 -- On the fields table the auto-assign scopes MAX(field_order) per table_name, so a
 -- new field lands at that entity's max (below the 900000 ceiling) + 10 — the pinned
--- created_at/updated_at audit columns at 999998/999999 never inflate the max.
+-- audit fields at 999990 to 999998 never inflate the max.
 CREATE OR REPLACE TRIGGER a_auto_order_fields
     BEFORE INSERT ON public.fields
     FOR EACH ROW EXECUTE FUNCTION auto_set_order_value('field_order');

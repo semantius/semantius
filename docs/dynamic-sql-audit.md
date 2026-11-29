@@ -173,6 +173,8 @@ path, with the reason and the test that pins the reason.
 | `create_dd_table` | label column | `entities.label_column` (CHECK `valid_label_column`) | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
 | `create_dd_table` | table comment | `entities.plural_label`, `entities.description` (free text) through `dd_table_comment` | `%L` | `0535_test_identifier_hardening.sql` (part 5) |
 | `create_dd_table` | trigger name `update_<relation>_updated_at` | `entities.table_name` through `dd_relation`, which adds `_ext` for an is_a or has_a entity (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0535_test_identifier_hardening.sql` (part 2) |
+| `create_dd_table` | type of `updated_by` and `created_by` | `field_data_type('reference', NULL, 'users')`: the catalog type of the users key, from `format_type` | catalog | not needed: no caller text reaches the statement |
+| `create_dd_table` | relation of the trigger `a_stamp_audit` | `entities.table_name` through `dd_relation`, as above | `%I` | `0535_test_identifier_hardening.sql` (part 2) |
 | `create_dd_table` | sequence name | `pg_get_serial_sequence`, which returns a quoted, schema-qualified name | catalog | not needed: no caller text reaches the statement |
 | `update_dd_table_comment` | relation, and the view name of the entity | `entities.table_name` through `dd_relation`, which adds `_ext` for an is_a or has_a entity (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0535_test_identifier_hardening.sql` (parts 1 and 4) |
 | `update_dd_table_comment` | table comment | `entities.plural_label`, `entities.description` (free text) through `dd_table_comment` | `%L` | none |
@@ -219,7 +221,7 @@ path, with the reason and the test that pins the reason.
 | `dd_build_family_view` | view name and the relations of the family | `entities.table_name` through `dd_relation`, which adds `_ext` for an is_a or has_a entity (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`), for the entity and its ancestors from `dd_ancestors` | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
 | `dd_build_family_view` | alias numbers | `dd_ancestors.depth` and its maximum | typed integer | not needed: no caller text reaches the statement |
 | `dd_build_family_view` | key column | `entities.id_column` (CHECK `valid_id_column`) | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
-| `dd_build_family_view` | column names | `fields.field_name` (CHECK `valid_field_name`) from `dd_family_columns`, which keeps only names that match a physical column exactly; also the key column and the literals `created_at`, `updated_at` | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
+| `dd_build_family_view` | column names | `fields.field_name` (CHECK `valid_field_name`) from `dd_family_columns`, which keeps only names that match a physical column exactly; also the key column and the literals `updated_at`, `updated_by`, `created_at`, `created_by` | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
 | `dd_build_family_view` | column default | `pg_catalog.pg_get_expr` of the physical column's default, which `dd_column_default` installs from `fields.default_value` | catalog | `0535_test_identifier_hardening.sql` (part 6) |
 | `dd_build_family_view` | column comment | `pg_catalog.col_description` of the physical column | catalog, `%L` | none |
 | `dd_build_family_view` | view comment | `entities.plural_label`, `entities.description` (free text) through `dd_table_comment` | `%L` | none |
@@ -294,6 +296,8 @@ path, with the reason and the test that pins the reason.
 | `common.file_blob_check` | the blob table, the record's relation, its key column, the file field | the trigger's own table; `entities.table_name` through `dd_relation` (CHECK `valid_table_name`), `entities.id_column` (CHECK `valid_id_column`); `<table>_blobs.field_name`, written only by the data dictionary from `fields.field_name` (CHECK `valid_field_name`) | `%I` | `0506_test_file_format.sql` (part 5) |
 | `delete_dd_field` | the blob table `<table>_blobs` of a file field | `fields.table_name` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
 | `delete_dd_table` | the blob table `<table>_blobs` | `entities.table_name` (CHECK `valid_table_name`) | `%I` | `0506_test_file_format.sql` (part 6) |
+| `dd_sync_audit_fks` | relation, foreign key name `<relation>_<field>_fkey`, column name | `entities.table_name` through `dd_relation`, which adds `_ext` for an is_a or has_a entity (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`); `fields.field_name` of the entity's audit references to users, which are `created_by` and `updated_by` (core fields, which no rename reaches) | `%I` | `0572_test_audit_actor_fields.sql` (part 5) |
+| `dd_sync_audit_fks` | key column of users | `entities.id_column` of `users` (CHECK `valid_id_column`) | `%I` | not needed: a core entity's key, which no caller changes |
 
 ### 0170_dd_rename.sql
 
@@ -326,6 +330,7 @@ path, with the reason and the test that pins the reason.
 | Function | Value | Source of the value | How quoted | Test |
 |---|---|---|---|---|
 | `apply_field_ddl` | table name | `fields.table_name` (foreign key to `entities.table_name`) | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
+| `dd_check_audit_fields` | relation name inside `to_regclass(format('public.%I', ...))` | `entities.table_name` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0572_test_audit_actor_fields.sql` (part 6) |
 | `apply_field_ddl` | field name | `fields.field_name` (CHECK `valid_field_name`) | `%I`, helper `dd_unique_predicate` | `0535_test_identifier_hardening.sql` (part 1) |
 | `apply_field_ddl` | column type | `field_data_type(fields.format, fields.precision, fields.reference_table)` | helper `field_data_type` | not needed: no caller text reaches the statement |
 | `apply_field_ddl` | `NULL` or `NOT NULL` clause | `is_nullable(fields.format)` selects the literal `NULL` or `NOT NULL` | allow-list | not needed: no caller text reaches the statement |
@@ -342,6 +347,8 @@ path, with the reason and the test that pins the reason.
 | `enable_dd_table` | label column | `entities.label_column` (CHECK `valid_label_column`) | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
 | `enable_dd_table` | table comment | `entities.plural_label`, `entities.description` (free text) through `dd_table_comment` | `%L` | `0535_test_identifier_hardening.sql` (part 5) |
 | `enable_dd_table` | trigger name `update_<table>_updated_at` | `entities.table_name` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0535_test_identifier_hardening.sql` (part 2) |
+| `enable_dd_table` | type of `updated_by` and `created_by` | `field_data_type('reference', NULL, 'users')`: the catalog type of the users key, from `format_type` | catalog | not needed: no caller text reaches the statement |
+| `enable_dd_table` | table of the trigger `a_stamp_audit` | `entities.table_name` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0535_test_identifier_hardening.sql` (part 2) |
 | `enable_dd_table` | policy name `<table>_insert_policy` | `entities.table_name` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0535_test_identifier_hardening.sql` (part 2) |
 | `enable_dd_table` | permission name | `entities.edit_permission` (foreign key to `permissions.permission_name`, CHECK `permission_name_shape`) | `%L` | `0537_test_dynamic_sql_values.sql` (part 1) |
 | `enable_dd_table` | sequence name | `pg_get_serial_sequence`, which returns a quoted, schema-qualified name | catalog | not needed: no caller text reaches the statement |

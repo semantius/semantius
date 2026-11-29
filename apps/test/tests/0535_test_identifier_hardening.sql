@@ -205,7 +205,7 @@ SELECT is(pg_temp.idh_value($$
                             FROM fields f WHERE f.table_name = e.table_name),
                          (SELECT count(*) FROM idh_probe WHERE note = 'kept'))
           FROM entities e WHERE e.table_name = 'idh_probe'$$),
-    $$idh_probe label '' id,label,note,created_at,updated_at 1$$,
+    $$idh_probe label '' id,label,note,updated_at,updated_by,created_at,created_by 1$$,
     'the entity the refused renames aimed at keeps its name, its columns and its row');
 
 -- =====================================================

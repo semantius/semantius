@@ -384,14 +384,14 @@ INSERT INTO txt_fmt_req (label) VALUES ('defaults');
 INSERT INTO txt_fmt_opt (label) VALUES ('defaults');
 
 SELECT is(
-    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'created_at', 'updated_at', 'search_vector']
+    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'updated_at', 'updated_by', 'created_at', 'created_by', 'search_vector']
        FROM txt_fmt_req p WHERE label = 'defaults'),
     (SELECT jsonb_object_agg(field_name, good) FROM fmt_samples),
     'a row that leaves out the required string-format fields should get their defaults'
 );
 
 SELECT is(
-    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'created_at', 'updated_at', 'search_vector']
+    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'updated_at', 'updated_by', 'created_at', 'created_by', 'search_vector']
        FROM txt_fmt_opt p WHERE label = 'defaults'),
     (SELECT jsonb_object_agg(field_name, '') FROM fmt_samples),
     'a row that leaves out the optional string-format fields should get the empty string'
@@ -409,7 +409,7 @@ SELECT lives_ok(
 );
 
 SELECT is(
-    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'created_at', 'updated_at', 'search_vector']
+    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'updated_at', 'updated_by', 'created_at', 'created_by', 'search_vector']
        FROM txt_fmt_req p WHERE label = 'written'),
     (SELECT jsonb_object_agg(field_name, alt) FROM fmt_samples),
     'a value written to a string-format field should be read back unchanged'
@@ -443,7 +443,7 @@ SELECT lives_ok(
 );
 
 SELECT is(
-    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'created_at', 'updated_at', 'search_vector']
+    (SELECT to_jsonb(p) - ARRAY['id', 'label', 'updated_at', 'updated_by', 'created_at', 'created_by', 'search_vector']
        FROM txt_fmt_req p WHERE label = 'odd'),
     (SELECT jsonb_object_agg(field_name, odd) FROM fmt_samples),
     'a value that is not valid for its string format should be read back unchanged'

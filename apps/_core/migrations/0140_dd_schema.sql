@@ -108,6 +108,18 @@ CREATE OR REPLACE TRIGGER update_fields_updated_at
     FOR EACH ROW
     EXECUTE FUNCTION common.update_updated_at_column();
 
+-- created_by and updated_by, as on every data dictionary table
+-- (common.stamp_audit_columns, 0010_core.sql).
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON entities
+    FOR EACH ROW
+    EXECUTE FUNCTION common.stamp_audit_columns();
+
+CREATE OR REPLACE TRIGGER a_stamp_audit
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION common.stamp_audit_columns();
+
 -- =====================================================
 -- PROVENANCE: catalog_entity_aliases append-only guard (v0.1.2)
 -- =====================================================

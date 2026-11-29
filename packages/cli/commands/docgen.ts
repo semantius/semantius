@@ -6,6 +6,9 @@
 import { Client } from "@postgres";
 import denoJson from "../deno.json" with { type: "json" };
 
+/** The audit fields every entity has; the schema document leaves them out. */
+const AUDIT_FIELDS = ["updated_at", "updated_by", "created_at", "created_by"];
+
 interface EntityRecord {
   table_name: string;
   singular: string;
@@ -158,7 +161,7 @@ export async function docgenCommand(databaseUrl: string): Promise<void> {
       
       // Query fields for 'entities' table to dynamically build entity metadata
       const entityFieldsResult = await client.queryObject<FieldRecord>(
-        "SELECT * FROM fields WHERE table_name = 'entities' AND field_name NOT IN ('created_at', 'updated_at') ORDER BY field_order, field_name"
+        "SELECT * FROM fields WHERE table_name = 'entities' AND field_name NOT IN ('updated_at', 'updated_by', 'created_at', 'created_by') ORDER BY field_order, field_name"
       );
       
       // Entity metadata table
@@ -196,7 +199,7 @@ export async function docgenCommand(databaseUrl: string): Promise<void> {
       // Build list of columns to display (exclude internal/redundant fields)
       // Add computed 'type' column between 'description' and 'format'
       const baseColumns = fieldMetadataResult.rows
-        .filter(f => !['id', 'table_name', 'created_at', 'updated_at'].includes(f.field_name))
+        .filter(f => !['id', 'table_name', ...AUDIT_FIELDS].includes(f.field_name))
         .map(f => f.field_name);
       
       const displayColumns: string[] = [];
@@ -224,8 +227,8 @@ export async function docgenCommand(databaseUrl: string): Promise<void> {
       
       // Build data rows dynamically
       for (const field of fieldsResult.rows) {
-        // Skip created_at and updated_at fields
-        if (field.field_name === 'created_at' || field.field_name === 'updated_at') {
+        // Skip the audit fields every entity has
+        if (AUDIT_FIELDS.includes(field.field_name)) {
           continue;
         }
         

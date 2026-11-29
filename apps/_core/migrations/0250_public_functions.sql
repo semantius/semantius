@@ -849,7 +849,10 @@ GRANT EXECUTE ON FUNCTION public.has_permission(TEXT) TO semantius_user;
 -- Returns schemas for all entities that form the "cube" for a given module:
 --   1. All entities that directly belong to the module.
 --   2. All entities referenced via the reference_table field of any field
---      that belongs to one of those module entities.
+--      that belongs to one of those module entities the caller sees. Every
+--      entity references users through created_by and updated_by, so
+--      without that condition the cube of a module the caller sees nothing
+--      of would still hold users.
 -- Entities are sorted alphabetically and deduplicated. Tables the caller does
 -- not see in the catalog (dd_entity_viewable) are silently skipped.
 -- Returns a JSON array of schemas in the same format as get_schema().
@@ -885,6 +888,7 @@ BEGIN
             JOIN modules m ON m.id = fe.module_id
             WHERE m.module_slug = p_module_name
               AND f.reference_table != ''
+              AND dd_entity_viewable(fe.table_name)
         )
         ORDER BY e.table_name
     LOOP
@@ -902,7 +906,7 @@ END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION public.get_module_cubes IS
-'Returns a JSON array of schemas (same format as get_schema()) for the distinct set of entities that form the logical cube for a given module: all entities belonging to the module plus all entities referenced via reference_table from fields of those entities. The p_module_name parameter is matched against modules.module_slug (URL-safe identifier), not modules.module_name; the parameter name is preserved for PostgREST RPC wire compatibility. Tables the caller does not see in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level) are silently skipped.';
+'Returns a JSON array of schemas (same format as get_schema()) for the distinct set of entities that form the logical cube for a given module: all entities belonging to the module plus all entities referenced via reference_table from fields of those entities the caller sees. The p_module_name parameter is matched against modules.module_slug (URL-safe identifier), not modules.module_name; the parameter name is preserved for PostgREST RPC wire compatibility. Tables the caller does not see in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level) are silently skipped.';
 
 -- Revoke default PUBLIC execute, then grant only to semantius_user
 REVOKE EXECUTE ON FUNCTION public.get_module_cubes(TEXT) FROM PUBLIC;

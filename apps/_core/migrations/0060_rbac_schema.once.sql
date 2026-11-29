@@ -29,8 +29,6 @@ CREATE TABLE modules (
     access_scope TEXT NOT NULL DEFAULT 'custom',
     settings JSONB,
     dashboard_config JSONB,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     version INTEGER NOT NULL DEFAULT 0,
     version_date TIMESTAMPTZ,
     CONSTRAINT valid_module_type CHECK (module_type IN ('domain', 'master')),
@@ -60,8 +58,10 @@ CREATE TABLE permissions (
     permission_name TEXT PRIMARY KEY,
     description TEXT DEFAULT '',
     module_id BIGINT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT,
     -- Two things depend on this alphabet, and only two. A scope string is split
     -- on commas and whitespace, so a name containing either could never be
     -- granted through an OAuth scope. And permission_hierarchy's key is
@@ -88,8 +88,10 @@ CREATE TABLE roles (
     description TEXT DEFAULT '',
     origin TEXT NOT NULL DEFAULT 'user',
     module_id BIGINT REFERENCES modules(id) ON DELETE CASCADE ON UPDATE CASCADE,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT,
     CONSTRAINT valid_role_origin CHECK (origin IN ('system', 'model', 'model_master', 'user')),
     CONSTRAINT valid_role_slug CHECK (slug = '' OR slug ~ '^[a-z0-9_]+$')
 );
@@ -119,12 +121,14 @@ CREATE TABLE users (
     display_name TEXT DEFAULT '',
     is_disabled BOOLEAN NOT NULL DEFAULT FALSE,
     settings JSONB,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     last_seen TIMESTAMPTZ,
     first_name TEXT DEFAULT '',
     last_name TEXT DEFAULT '',
     is_agent BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT,
     CONSTRAINT users_external_id_not_empty CHECK (btrim(external_id) <> '')
 );
 
@@ -193,6 +197,44 @@ ALTER TABLE modules ADD COLUMN default_manager_role_id BIGINT REFERENCES roles(i
 ALTER TABLE modules ADD COLUMN default_admin_role_id BIGINT REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- =====================================================
+-- AUDIT COLUMNS (after users exists)
+-- =====================================================
+-- updated_at, updated_by, created_at and created_by are the last columns of
+-- each table, in their field order (0150_dd_bootstrap.once.sql). modules gets
+-- all four here, after the columns added above; the others declare them in
+-- CREATE TABLE and get the two foreign keys here, because users is created
+-- after modules, permissions and roles.
+--
+-- The foreign keys are the ones add_dd_field gives an audit field
+-- (0160_dd_functions.sql), under the names it gives them: a user who created
+-- or last changed a row that still exists cannot be deleted.
+ALTER TABLE modules ADD COLUMN updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE modules ADD COLUMN updated_by BIGINT;
+ALTER TABLE modules ADD COLUMN created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE modules ADD COLUMN created_by BIGINT;
+
+ALTER TABLE modules
+    ADD CONSTRAINT modules_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT modules_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE permissions
+    ADD CONSTRAINT permissions_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT permissions_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE roles
+    ADD CONSTRAINT roles_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT roles_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE users
+    ADD CONSTRAINT users_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT users_created_by_fkey FOREIGN KEY (created_by) REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- =====================================================
 -- INDEXES
 -- =====================================================
 -- A column a unique index already covers - whole key or leading columns of a
@@ -247,6 +289,21 @@ CREATE INDEX idx_modules_admin_permission ON modules(admin_permission);
 CREATE INDEX idx_modules_default_viewer_role ON modules(default_viewer_role_id);
 CREATE INDEX idx_modules_default_manager_role ON modules(default_manager_role_id);
 CREATE INDEX idx_modules_default_admin_role ON modules(default_admin_role_id);
+
+-- =====================================================
+-- INDEXES - Audit columns
+-- =====================================================
+-- What a user delete looks up in every table that names a user, under the
+-- names add_dd_field gives them.
+
+CREATE INDEX idx_modules_updated_by ON modules(updated_by);
+CREATE INDEX idx_modules_created_by ON modules(created_by);
+CREATE INDEX idx_permissions_updated_by ON permissions(updated_by);
+CREATE INDEX idx_permissions_created_by ON permissions(created_by);
+CREATE INDEX idx_roles_updated_by ON roles(updated_by);
+CREATE INDEX idx_roles_created_by ON roles(created_by);
+CREATE INDEX idx_users_updated_by ON users(updated_by);
+CREATE INDEX idx_users_created_by ON users(created_by);
 -- =====================================================
 -- CREATE SCHEMA
 -- =====================================================

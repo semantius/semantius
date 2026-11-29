@@ -127,8 +127,11 @@ CREATE OR REPLACE FUNCTION audit.insert_update_delete_trigger()
     LANGUAGE plpgsql
 AS $$
 DECLARE
-    -- TG_ARGV is NULL, not empty, when the trigger has no arguments.
-    v_ignored        TEXT[] := ARRAY['updated_at'] || COALESCE(TG_ARGV, '{}'::TEXT[]);
+    -- TG_ARGV is NULL, not empty, when the trigger has no arguments. The audit
+    -- columns the database records itself are not a change of the record:
+    -- updated_at and updated_by move with every write that changed something,
+    -- and created_by never moves. Who wrote a change is user_id of the log row.
+    v_ignored        TEXT[] := ARRAY['updated_at', 'updated_by', 'created_by'] || COALESCE(TG_ARGV, '{}'::TEXT[]);
     record_jsonb     JSONB  := to_jsonb(NEW);
     old_record_jsonb JSONB  := to_jsonb(OLD);
     pkey_cols        TEXT[];
@@ -140,7 +143,7 @@ BEGIN
     -- This trigger is AFTER UPDATE only, so NEW and OLD always both exist and
     -- carry final generated values - a last_seen-only write leaves
     -- search_vector recomputed to the same value, so it drops out here too. A
-    -- row that agrees with itself outside updated_at and the ignored columns
+    -- row that agrees with itself outside the audit columns and the ignored columns
     -- changed nothing auditable, so it is not logged: audit.enable_tracking's
     -- comment states what that means for the tables that opt a column in.
     IF (record_jsonb - v_ignored) = (old_record_jsonb - v_ignored) THEN
@@ -193,7 +196,8 @@ $$;
 
 COMMENT ON FUNCTION audit.insert_update_delete_trigger IS
 'Row-level AFTER UPDATE trigger function that logs updates to audit_record_logs.
-Skips rows that change nothing outside updated_at and its own trigger arguments
+Skips rows that change nothing outside updated_at, updated_by, created_by and its
+own trigger arguments
 (see audit.enable_tracking), writing no row for them. Captures the JWT user_id,
 the writing connection (db_role, is_superuser, client_addr) and the primary key
 value for the rows it does log. INSERT and DELETE are logged by
@@ -468,7 +472,8 @@ COMMENT ON FUNCTION audit.enable_tracking IS
 'Creates audit triggers on the given table: audit_i and audit_d statement-level for
 INSERT and DELETE, audit_i_u_d row-level for UPDATE, audit_t for truncate.
 Raises an exception if the table has no primary key. p_ignored_columns names
-columns whose change alone (alongside updated_at, always ignored) does not make
+columns whose change alone (alongside updated_at, updated_by and created_by,
+always ignored) does not make
 an UPDATE auditable: a row that changes only those columns writes no audit row
 at all, on this or any other table - a genuine no-op UPDATE always writes none,
 listed columns or not.';

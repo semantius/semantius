@@ -9,8 +9,8 @@
 //
 // They are seen with public:read and written with public:write, which the
 // User role holds, so the records' own rules decide: the select_rule of a task,
-// the target a file or a comment follows. created_by is set to the current
-// user on insert and kept on update.
+// the target a file or a comment follows. Who created a task, a file or a
+// comment is its created_by, which every entity has and the database records.
 //
 // The size of a file (b_file_size) and the caller's open tasks (my_tasks())
 // are in 0470_tasks_files_comments.sql.
@@ -50,7 +50,6 @@
           {"in": [{"var": "assigned_role"}, {"var": "$role_ids"}]}
         ]},
         "computed_fields": [
-          {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}},
           // Set when the task becomes done, kept while it stays done, cleared
           // when it leaves done.
           {"name": "completed_at", "jsonlogic": {"if": [{"==": [{"var": "status"}, "done"]},
@@ -87,8 +86,9 @@
              ]}
            ]}}
         ],
-        // id, title (the label column), created_at and updated_at are created
-        // by the data dictionary.
+        // id, title (the label column) and the audit fields (updated_at,
+        // updated_by, created_at, created_by) are created by the data
+        // dictionary.
         "fields": [
           {"field_name": "description", "title": "Description", "description": "What the task is about",
            "format": "multiline", "field_order": 30, "input_type": "default", "width": "w", "searchable": true},
@@ -108,9 +108,6 @@
           {"field_name": "assigned_role", "title": "Assigned Role", "description": "The role whose members may claim the task while it has no assignee, and who see it",
            "format": "reference", "field_order": 90, "input_type": "default", "width": "default",
            "reference_table": "roles", "reference_delete_mode": "clear", "relationship_label": "queues"},
-          {"field_name": "created_by", "title": "Created By", "description": "Who created the task (set by the database)",
-           "format": "reference", "field_order": 100, "input_type": "readonly", "width": "default",
-           "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "created"},
           {"field_name": "completed_at", "title": "Completed At", "description": "When the task became done (set by the database)",
            "format": "date-time", "field_order": 110, "input_type": "readonly", "width": "default"}
         ]
@@ -140,19 +137,13 @@
         "attach_mode": "owned_shared",
         "attach_permission": "edit",
         "attach_on_target_delete": "cascade",
-        "computed_fields": [
-          {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}}
-        ],
-        // id, name (the label column), attached_to, created_at and updated_at
-        // are created by the data dictionary.
+        // id, name (the label column), attached_to and the audit fields are
+        // created by the data dictionary.
         "fields": [
           {"field_name": "size", "title": "Size", "description": "The size of the file in bytes (set by the database)",
            "format": "int64", "field_order": 40, "input_type": "readonly", "width": "default"},
           {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256; the bytes are written as content, in base64, and downloaded through content_url",
-           "format": "file", "field_order": 50, "input_type": "default", "width": "w"},
-          {"field_name": "created_by", "title": "Created By", "description": "Who uploaded the file (set by the database)",
-           "format": "reference", "field_order": 60, "input_type": "readonly", "width": "default",
-           "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "uploaded"}
+           "format": "file", "field_order": 50, "input_type": "default", "width": "w"}
         ]
       }
     },
@@ -181,17 +172,13 @@
         "attach_permission": "view",
         "attach_on_target_delete": "cascade",
         "computed_fields": [
-          {"name": "label", "jsonlogic": {"substr": [{"var": "body"}, 0, 80]}},
-          {"name": "created_by", "jsonlogic": {"if": [{"==": [{"var": "$mode"}, "insert"]}, {"var": "$user_id"}, {"var": "$old.created_by"}]}}
+          {"name": "label", "jsonlogic": {"substr": [{"var": "body"}, 0, 80]}}
         ],
         // id, label (the label column, the first 80 characters of the body),
-        // attached_to, created_at and updated_at are created by the data dictionary.
+        // attached_to and the audit fields are created by the data dictionary.
         "fields": [
           {"field_name": "body", "title": "Body", "description": "The comment",
-           "format": "multiline", "field_order": 30, "input_type": "required", "width": "w", "searchable": true},
-          {"field_name": "created_by", "title": "Created By", "description": "Who wrote the comment (set by the database)",
-           "format": "reference", "field_order": 40, "input_type": "readonly", "width": "default",
-           "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "wrote"}
+           "format": "multiline", "field_order": 30, "input_type": "required", "width": "w", "searchable": true}
         ]
       }
     }

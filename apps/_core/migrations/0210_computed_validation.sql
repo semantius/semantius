@@ -345,6 +345,19 @@ BEGIN
                               HINT = jsonb_build_object('rule', v_place, 'table', NEW.table_name,
                                                         'field_name', split_part(v_item ->> 'name', '.', 1))::text;
                 END IF;
+                -- The audit fields are recorded by the database
+                -- (common.stamp_audit_columns, 0010_core.sql), before the
+                -- rules run. A rule's result would replace the recorded value,
+                -- and created_by would name whoever the rule chose. Every
+                -- entity and every level above it has these four, so the name
+                -- decides, also for an entity whose fields rows do not exist
+                -- yet because this row creates it.
+                IF split_part(v_item ->> 'name', '.', 1) IN ('created_at', 'updated_at', 'created_by', 'updated_by') THEN
+                    RAISE EXCEPTION '${rule} on ${table} computes ${field_name}, which the database records itself'
+                        USING ERRCODE = '90297',
+                              HINT = jsonb_build_object('rule', v_place, 'table', NEW.table_name,
+                                                        'field_name', split_part(v_item ->> 'name', '.', 1))::text;
+                END IF;
             END IF;
             IF jsonb_typeof(v_item) = 'object' AND v_item ? 'jsonlogic' THEN
                 PERFORM dd_check_rule(NEW.table_name, v_place, v_item -> 'jsonlogic', FALSE);
@@ -850,6 +863,9 @@ $TRIG$, v_rules_name,
     -- stands where it does. Pinned by 0657_test_computed_trigger_order.sql.
     --   INSERT  a_auto_order_<table>   the order column, so the rules see it
     --           a_rollup_guard         the rollup columns, so the rules see them
+    --           a_stamp_audit          created_by and updated_by
+    --                                  (0010_core.sql), so the rules see the
+    --                                  values the database records
     --           a_typeid_assign        a typeid key, so the rules see it
     --           a_typenumber_assign    a typenumber key, so the rules see it
     --           compute_validate_trigger
@@ -869,6 +885,8 @@ $TRIG$, v_rules_name,
     --           a_raci_gate_on_<table> a held state, so the rules judge the
     --                                  state that will be stored
     --           a_rollup_guard         as on INSERT
+    --           a_stamp_audit          as on INSERT, and keeps created_at
+    --                                  and created_by
     --           compute_validate_trigger
     --           d_attach_check         a target keeps its stored value
     --           e_file_blobs           as on INSERT, before updated_at
@@ -883,7 +901,8 @@ $TRIG$, v_rules_name,
     --                                  writes are skipped, a change only a
     --                                  computed field made still bumps it; a
     --                                  rule reads the previous updated_at, and
-    --                                  the new one as $now
+    --                                  the new one as $now; a write that
+    --                                  changed nothing keeps updated_by too
     --           zz_key_check_update    a key a rule changed
     --   DELETE  a_has_a_guard          on a has_a base: a base record with
     --                                  extensions is refused before anything
@@ -1044,7 +1063,8 @@ CREATE OR REPLACE TRIGGER zz_derive_computed_ctype
 -- =====================================================
 -- A backfill recalculates stored values after a rule or a rollup definition
 -- changed. Nobody edited those records, so it must not look as if somebody had:
--- no updated_at, no audit row, no queue message, no RACI event, on the table it
+-- no updated_at or updated_by, no audit row, no queue message, no RACI event,
+-- on the table it
 -- writes and on every table the write reaches, which is the rest of an is_a or
 -- has_a family and any rollup parent above it (a moved line amount moves the
 -- order's subtotal, and through a computed field its total).
@@ -1098,6 +1118,7 @@ BEGIN
            AND t.tgenabled = 'O'
            AND (p_rewrite
                 OR t.tgfoid = ANY (ARRAY[to_regproc('common.update_updated_at_column'),
+                                         to_regproc('common.stamp_audit_columns'),
                                          to_regproc('audit.insert_update_delete_trigger'),
                                          to_regproc('public.queue_build_record_json'),
                                          to_regproc('public.raci_emit_trigger_fn')]::oid[]))
@@ -1110,7 +1131,7 @@ END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_backfill_mute(TEXT, BOOLEAN) IS
-'Disables the updated_at, audit UPDATE, queue and RACI event triggers on the tables a backfill of the entity can write - with p_rewrite every plainly enabled trigger of the entity''s own relation - and returns the statements that enable them again.';
+'Disables the updated_at, a_stamp_audit, audit UPDATE, queue and RACI event triggers on the tables a backfill of the entity can write - with p_rewrite every plainly enabled trigger of the entity''s own relation - and returns the statements that enable them again.';
 
 REVOKE EXECUTE ON FUNCTION dd_backfill_mute(TEXT, BOOLEAN) FROM PUBLIC;
 
@@ -1144,7 +1165,7 @@ REVOKE EXECUTE ON FUNCTION computed_values(JSONB, JSONB) FROM PUBLIC;
 -- otherwise refuse every later rule change on the entity. The context matches the
 -- generated function with $mode = 'update' and $old = the record, so an
 -- insert-only stamp such as {"if": [{"==": [{"var": "$mode"}, "insert"]},
--- {"var": "$user_id"}, {"var": "$old.created_by"}]} returns what it already holds.
+-- {"var": "$user_id"}, {"var": "$old.submitted_by"}]} returns what it already holds.
 -- A rule that stamps $user_id or $now unconditionally moves on this pass, as it
 -- does on any other update.
 --

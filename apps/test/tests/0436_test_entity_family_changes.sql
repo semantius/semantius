@@ -390,8 +390,10 @@ BEGIN
                 SELECT f.field_name, f.ordinality
                   FROM dd_family_fields(v_name) WITH ORDINALITY AS f
                  WHERE coalesce(f.ctype, '') NOT IN ('id', 'audit')
-                UNION ALL SELECT 'created_at', 1000000
-                UNION ALL SELECT 'updated_at', 1000001) s;
+                UNION ALL SELECT 'updated_at', 1000000
+                UNION ALL SELECT 'updated_by', 1000001
+                UNION ALL SELECT 'created_at', 1000002
+                UNION ALL SELECT 'created_by', 1000003) s;
         IF v_have IS DISTINCT FROM v_want THEN
             v_out := v_out || format(' %s has (%s), wants (%s)', v_name, coalesce(v_have, 'nothing'), v_want);
         END IF;

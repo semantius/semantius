@@ -66,10 +66,19 @@ CREATE SCHEMA IF NOT EXISTS common;
 COMMENT ON SCHEMA common IS 'Shared database objects and functions used across multiple schemas';
 
 -- Function to automatically update updated_at timestamp
+--
+-- updated_at and updated_by move together: updated_by is recorded by
+-- common.stamp_audit_columns, which runs before the record rules, and this
+-- trigger, which runs after them, is the one that knows whether the write
+-- changed anything. A write that changed nothing keeps both. created_by and
+-- updated_by are ignored in the comparison like updated_at: a_stamp_audit has
+-- already given them the values the database records, so they can never be
+-- what makes a write a change.
 CREATE OR REPLACE FUNCTION common.update_updated_at_column()
 RETURNS TRIGGER AS $$
 DECLARE
     v_ignored TEXT[];
+    v_old     JSONB;
 BEGIN
     IF TG_NARGS > 0 THEN
         -- Generated columns are left out of the comparison. A stored or
@@ -85,9 +94,17 @@ BEGIN
         -- resolution picks the anyarray||anyarray candidate and tries to parse
         -- the literal as array syntax, raising "malformed array literal"
         -- instead of appending it as an element.
-        v_ignored := TG_ARGV || COALESCE(v_ignored, ARRAY[]::TEXT[]) || ARRAY['updated_at'];
-        IF (to_jsonb(NEW) - v_ignored) = (to_jsonb(OLD) - v_ignored) THEN
+        v_ignored := TG_ARGV || COALESCE(v_ignored, ARRAY[]::TEXT[])
+                     || ARRAY['updated_at', 'updated_by', 'created_by'];
+        v_old := to_jsonb(OLD);
+        IF (to_jsonb(NEW) - v_ignored) = (v_old - v_ignored) THEN
             NEW.updated_at := OLD.updated_at;
+            -- Guarded: a table outside the data dictionary may use this
+            -- trigger without having updated_by, and PL/pgSQL resolves the
+            -- field only when the assignment runs.
+            IF v_old ? 'updated_by' THEN
+                NEW.updated_by := OLD.updated_by;
+            END IF;
             RETURN NEW;
         END IF;
     END IF;
@@ -96,7 +113,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = common, pg_temp;
 
-COMMENT ON FUNCTION common.update_updated_at_column() IS 'Trigger function to automatically update updated_at column on row modification. Given trigger arguments, first compares NEW and OLD ignoring updated_at, any generated column and the named arguments; a row that agrees outside those columns leaves updated_at untouched rather than bumping it, so a client cannot move it by resubmitting one either, and tables that pass no arguments keep the unconditional bump.';
+COMMENT ON FUNCTION common.update_updated_at_column() IS 'Trigger function to automatically update updated_at column on row modification. Given trigger arguments, first compares NEW and OLD ignoring updated_at, updated_by, created_by, any generated column and the named arguments; a row that agrees outside those columns keeps its updated_at and updated_by rather than bumping them, so a client cannot move them by resubmitting one either, and tables that pass no arguments keep the unconditional bump.';
 
 -- Explicit: PostgreSQL grants EXECUTE to PUBLIC on every new function, and the
 -- default-privilege revoke for `common` in 0020_settings.once.sql cannot take
@@ -108,3 +125,89 @@ COMMENT ON FUNCTION common.update_updated_at_column() IS 'Trigger function to au
 -- 0180_managed_enable.sql), which runs as the owner. Both already hold
 -- EXECUTE without the PUBLIC grant.
 REVOKE EXECUTE ON FUNCTION common.update_updated_at_column() FROM PUBLIC;
+
+-- created_by and updated_by name the user who created a record and the one who
+-- last changed it, and created_at says when it was created. They are the
+-- record's audit trail, so a client does not choose them: anyone who can write
+-- a record could otherwise make it look like another user's, or older than it
+-- is. The value a write brings is replaced by the one the database records,
+-- silently, as updated_at is, so a client that saves a whole record back works
+-- unchanged.
+--
+-- A role with BYPASSRLS keeps what it sends, as at rbac.record_actor
+-- (0100_rbac_rls.sql): a migration, a seed or an import that runs as the owner
+-- may record who really wrote a row. It still gets the recorded value where it
+-- sends nothing. The same exemption lets a foreign key's ON UPDATE CASCADE
+-- through, which runs as the table's owner.
+--
+-- SECURITY INVOKER: inside a definer function current_user is the owner, and
+-- every caller would be exempt. A data dictionary function that writes rows on
+-- a caller's behalf runs as the owner, and its rows still name the caller,
+-- because it sends no value for these columns.
+CREATE OR REPLACE FUNCTION common.audit_value(p_sent anyelement, p_recorded anyelement)
+RETURNS anyelement AS $$
+    SELECT CASE
+        WHEN p_sent IS NULL OR p_sent = p_recorded THEN p_recorded
+        WHEN (SELECT r.rolbypassrls FROM pg_catalog.pg_roles r WHERE r.rolname = current_user) THEN p_sent
+        ELSE p_recorded
+    END;
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+COMMENT ON FUNCTION common.audit_value(anyelement, anyelement) IS
+'The value an audit column takes: p_recorded, the value the database records, unless the write sent a different non-NULL p_sent and the current role has BYPASSRLS. Shared by common.stamp_audit_columns and the write routines of is_a and has_a entities.';
+
+REVOKE EXECUTE ON FUNCTION common.audit_value(anyelement, anyelement) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.audit_value(anyelement, anyelement) TO semantius_user;
+
+-- The trigger a_stamp_audit, BEFORE INSERT OR UPDATE on every table with the
+-- audit columns. An INSERT records the caller in created_by and updated_by and
+-- keeps the created_at it was sent, so an import keeps the dates of the
+-- records it brings. An UPDATE keeps created_at and created_by and records the
+-- caller in updated_by; update_<table>_updated_at gives updated_by back its old
+-- value when the write changed nothing, which it can only tell after the rules.
+--
+-- The name sorts before compute_validate_trigger, so computed fields and
+-- validation rules read the values the database records, not the ones a client
+-- sent. It sorts after a_auto_order_*, a_ext_write_guard, a_is_a_dispatch,
+-- a_raci_gate_on_* and a_rollup_guard, which refuse or reroute a write before
+-- anything is recorded for it.
+--
+-- The caller is rbac.user_id_or_null(): NULL in a session without a user (a
+-- migration, a seed), and on the users row of a first sign-in, which does not
+-- exist yet when it is inserted. A context that cannot be read at all (a cached
+-- user id that is not a number, which only a direct session can write) records
+-- no user either rather than aborting the write, as audit.current_user_id
+-- (0200_audit_log.sql) logs user 0 for it: the audit columns describe a write,
+-- they do not decide whether it happens.
+CREATE OR REPLACE FUNCTION common.stamp_audit_columns()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_caller BIGINT;
+BEGIN
+    BEGIN
+        v_caller := rbac.user_id_or_null();
+    EXCEPTION
+        WHEN OTHERS THEN
+            v_caller := NULL;
+    END;
+    IF TG_OP = 'INSERT' THEN
+        NEW.created_by := common.audit_value(NEW.created_by, v_caller);
+        NEW.updated_by := common.audit_value(NEW.updated_by, v_caller);
+    ELSE
+        NEW.created_at := common.audit_value(NEW.created_at, OLD.created_at);
+        NEW.created_by := common.audit_value(NEW.created_by, OLD.created_by);
+        -- An unchanged updated_by is the stored value sent back with the
+        -- rest of the record, not a value the write brings.
+        NEW.updated_by := common.audit_value(
+            CASE WHEN NEW.updated_by IS DISTINCT FROM OLD.updated_by THEN NEW.updated_by END,
+            v_caller);
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SET search_path = common, pg_temp;
+
+COMMENT ON FUNCTION common.stamp_audit_columns() IS
+'Trigger function of a_stamp_audit (BEFORE INSERT OR UPDATE): records the caller in created_by and updated_by on INSERT; keeps created_at and created_by and records the caller in updated_by on UPDATE. A value the write sends is replaced, unless the role has BYPASSRLS (common.audit_value). SECURITY INVOKER so that exemption tests the real caller.';
+
+-- No EXECUTE for anyone: a trigger function needs none to fire (see above).
+REVOKE EXECUTE ON FUNCTION common.stamp_audit_columns() FROM PUBLIC;

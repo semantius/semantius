@@ -265,6 +265,15 @@ Each holds across all of A1-A8, except for the privileged connections D4 puts ou
     only the label's moves: it follows `entities.label_column`, which only a holder of the
     entities edit permission can change, and never onto a field that carries another marker
     (`90270`). The `is_core` flag `get_schema` reports is derived from `ctype`.
+  - The audit fields of a record are the database's, not the writer's. Every entity has
+    `updated_at`, `updated_by`, `created_at` and `created_by`; the trigger `a_stamp_audit`
+    records the caller in `created_by` and `updated_by` on INSERT, keeps `created_at` and
+    `created_by` on UPDATE and records the caller in `updated_by`, before the rules run. A
+    value the writer sends is replaced, not refused, so a client that saves a whole record
+    back works; `created_at` alone may be sent on INSERT, so an import keeps its dates. Only
+    a BYPASSRLS role keeps values of its own. No computed field may target an audit field
+    (`90297`), and an entity whose own `created_by` or `updated_by` field is not the audit
+    reference to users cannot become managed (`90298`).
 - **I7 · Rule completeness.** `validation_rules` and `computed_fields` run for every affected
   row on INSERT, UPDATE and DELETE, whatever the shape of the statement, with `$mode`
   (`insert`, `update` or `delete`) and `$old` (the previous row on UPDATE and DELETE, null on
@@ -385,7 +394,13 @@ Each holds across all of A1-A8, except for the privileged connections D4 puts ou
   clauses of the writes. No separate rule on the row as it will be exists (I3).
 - **D9 · Cascades into credential and grant children are accepted.** Deleting a user removes
   its API keys and its grants, which is what deleting a user should do, and it needs
-  authority to delete the user. Deleting a role that `raci_events` rows name as
+  authority to delete the user. A user who created or last changed a record that remains
+  cannot be deleted, so that `created_by` and `updated_by` keep naming them; such a user is
+  disabled instead. An entity whose records go with their user (a reference or parent field
+  to users that cascades, such as `user_bookmarks.user_id`) keeps its audit fields without
+  that check: PostgreSQL would run the cascade and the check in an order that follows object
+  ids, so the outcome of the delete would not be fixed. A record of such an entity that
+  someone else wrote keeps that user's id after the user is deleted. Deleting a role that `raci_events` rows name as
   `target_role_id` is refused until those events are removed.
 - **D10 · The definer read helpers apply `access(row)` themselves.** `get_record_by_id`, and
   through it `set_record`, evaluate the canonical predicate. `build_schema_for_table` and the

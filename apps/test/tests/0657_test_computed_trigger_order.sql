@@ -81,11 +81,11 @@ UPDATE entities
  WHERE table_name = 'ctall';
 
 SELECT is(pg_temp.before_triggers('public.ctall', 4),
-    'a_auto_order_ctall, a_rollup_guard, a_typeid_assign, compute_validate_trigger, d_attach_check, zz_key_check_insert',
+    'a_auto_order_ctall, a_rollup_guard, a_stamp_audit, a_typeid_assign, compute_validate_trigger, d_attach_check, zz_key_check_insert',
     'order: BEFORE INSERT as listed in build_record_logic_trigger');
 
 SELECT is(pg_temp.before_triggers('public.ctall', 16),
-    'a_is_a_dispatch, a_raci_gate_on_ctall, a_rollup_guard, compute_validate_trigger, d_attach_check, pk_immutable, '
+    'a_is_a_dispatch, a_raci_gate_on_ctall, a_rollup_guard, a_stamp_audit, compute_validate_trigger, d_attach_check, pk_immutable, '
     || 'raci_gate_on_ctall, update_ctall_updated_at, zz_key_check_update',
     'order: BEFORE UPDATE as listed in build_record_logic_trigger');
 
@@ -105,18 +105,22 @@ VALUES ('ctnum', 'ctnum', 'Numbered', 'Numbereds', 1, 'public:read', 'admin', 't
     '[{"name": "id", "jsonlogic": {"var": "id"}}, {"name": "label", "jsonlogic": {"cat": ["N:", {"var": "id"}]}}]');
 
 SELECT is(pg_temp.before_triggers('public.ctnum', 4),
-    'a_typenumber_assign, compute_validate_trigger, zz_key_check_insert',
+    'a_stamp_audit, a_typenumber_assign, compute_validate_trigger, zz_key_check_insert',
     'order: BEFORE INSERT of a typenumber table, the key before the rules and checked again after them');
 
 -- The bytes of a file field are stored after the rules, under the key they
 -- leave, and the size of a file is taken from what was stored
--- (0160_dd_functions.sql, 0470_tasks_files_comments.sql).
+-- (0160_dd_functions.sql, 0470_tasks_files_comments.sql). files has no rule
+-- of its own, so it is given one here for its rule trigger to exist.
+UPDATE entities
+   SET validation_rules = '[{"code": "99657", "message": "the file has no name", "jsonlogic": {"!=": [{"var": "name"}, null]}}]'
+ WHERE table_name = 'files';
 SELECT is(pg_temp.before_triggers('public.files', 4),
-    'a_typeid_assign, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size',
+    'a_stamp_audit, a_typeid_assign, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size',
     'order: BEFORE INSERT of files, the bytes and the size after the rules and the attach step');
 
 SELECT is(pg_temp.before_triggers('public.files', 16),
-    'compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size, pk_immutable, update_files_updated_at',
+    'a_stamp_audit, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size, pk_immutable, update_files_updated_at',
     'order: BEFORE UPDATE of files, the bytes and the size after the rules and before updated_at');
 
 -- A link row's delete asks its record's rules in the attach step.

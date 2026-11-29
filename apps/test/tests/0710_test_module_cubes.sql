@@ -32,19 +32,20 @@ SELECT ok(
     'get_module_cubes(''nwind'') should return at least one row'
 );
 
--- Test 2: the cube covers exactly the 11 nwind entities (set equality)
+-- Test 2: the cube covers exactly the 11 nwind entities and users, which the
+-- created_by and updated_by of every entity reference (set equality)
 SELECT set_eq(
     $$SELECT s->'table'->>'table_name' FROM public.get_module_cubes('nwind') AS s$$,
     ARRAY['categories', 'customers', 'employee_territories', 'employees', 'order_details',
-          'orders', 'products', 'regions', 'shippers', 'suppliers', 'territories'],
-    'nwind module cube should contain exactly the 11 nwind entity schemas'
+          'orders', 'products', 'regions', 'shippers', 'suppliers', 'territories', 'users'],
+    'nwind module cube should contain exactly the 11 nwind entity schemas and users'
 );
 
--- Test 3: no entity appears twice (every reference_table is itself a module entity)
+-- Test 3: no entity appears twice (every other reference_table is itself a module entity)
 SELECT is(
     (SELECT COUNT(*)::integer FROM public.get_module_cubes('nwind')),
-    11,
-    'nwind module cube should have exactly 11 schemas (no duplicates for referenced entities)'
+    12,
+    'nwind module cube should have exactly 12 schemas (no duplicates for referenced entities)'
 );
 
 -- Test 4: get_module_cubes() does NOT match by module_name — only by module_slug.
@@ -96,18 +97,19 @@ VALUES ('cube_probe_entry', 'item_ref', 'Item', 'reference', 'cube_probe_item', 
 -- TEST: dedup + exact cardinality on the probe module
 -- =====================================================
 
--- Test 6: exactly 2 schemas
+-- Test 6: exactly 3 schemas
 SELECT is(
     (SELECT COUNT(*)::integer FROM public.get_module_cubes('cube_probe')),
-    2,
-    'cube_probe module cube should have exactly 2 schemas (cube_probe_item and cube_probe_entry)'
+    3,
+    'cube_probe module cube should have exactly 3 schemas (cube_probe_item, cube_probe_entry and users)'
 );
 
--- Test 7: the two schemas are the two module entities
+-- Test 7: the schemas are the two module entities and users, which their
+-- created_by and updated_by reference
 SELECT set_eq(
     $$SELECT s->'table'->>'table_name' FROM public.get_module_cubes('cube_probe') AS s$$,
-    ARRAY['cube_probe_item', 'cube_probe_entry'],
-    'cube_probe module cube should contain cube_probe_item and cube_probe_entry'
+    ARRAY['cube_probe_item', 'cube_probe_entry', 'users'],
+    'cube_probe module cube should contain cube_probe_item, cube_probe_entry and users'
 );
 
 -- Test 8: the referenced entity appears exactly once although it is both a module
@@ -127,13 +129,14 @@ SELECT is(
     'cube_probe_entry should appear exactly once in the cube'
 );
 
--- Test 10: the probe module is public:read, so a plain user (user1) sees both schemas as well
+-- Test 10: the probe module is public:read, so a plain user (user1) sees both
+-- schemas as well, and users through user:read
 select authenticate_as('user1');
 
 SELECT is(
     (SELECT COUNT(*)::integer FROM public.get_module_cubes('cube_probe')),
-    2,
-    'user1 should see both cube_probe schemas (module and entities are public:read)'
+    3,
+    'user1 should see both cube_probe schemas and users (module and entities are public:read)'
 );
 
 -- =====================================================
@@ -268,21 +271,21 @@ SELECT u.id, g.permission_name
   JOIN users AS u ON u.external_id = g.external_id;
 
 SELECT authenticate_as('user1');
-SELECT is(pg_temp.cubev_tables(), 'cubev_open',
+SELECT is(pg_temp.cubev_tables(), 'cubev_open, users',
     'cube visibility, neither permission: the cube holds only the entity viewed with public:read');
 
 SELECT authenticate_as('cubev_editor');
-SELECT is(pg_temp.cubev_tables(), 'cubev_guarded, cubev_open',
+SELECT is(pg_temp.cubev_tables(), 'cubev_guarded, cubev_open, users',
     'cube visibility, edit permission only: the cube holds the edited entity');
 SELECT is(pg_temp.cubev_user_tables(), 'cubev_guarded, cubev_open',
     'cube visibility, edit permission only: the user''s cubes hold the edited entity and not the is_a entity on the hidden base');
 
 SELECT authenticate_as('cubev_base_editor');
-SELECT is(pg_temp.cubev_tables(), 'cubev_guarded, cubev_open, cubev_org, cubev_root',
+SELECT is(pg_temp.cubev_tables(), 'cubev_guarded, cubev_open, cubev_org, cubev_root, users',
     'cube visibility, edit permission of the is_a entity and view permission of its base: the cube holds every entity');
 
 SELECT authenticate_as('cubev_admin');
-SELECT is(pg_temp.cubev_tables(), 'cubev_guarded, cubev_open, cubev_org, cubev_root',
+SELECT is(pg_temp.cubev_tables(), 'cubev_guarded, cubev_open, cubev_org, cubev_root, users',
     'cube visibility, admin without the entities'' permissions: the cube holds every entity');
 
 SELECT * FROM finish();

@@ -1460,7 +1460,7 @@ VALUES ('gs_notes', 'org_id', 'Organization', 'reference', 'gs_orgs', 'restrict'
 SELECT is(
     (SELECT string_agg(k, ', ' ORDER BY n)
        FROM json_object_keys(public.get_schema('gs_orgs') -> 'properties') WITH ORDINALITY AS t(k, n)),
-    'id, label, _label, city, vat, created_at, updated_at',
+    'id, label, _label, city, vat, updated_at, updated_by, updated_by_label, created_at, created_by, created_by_label',
     'family schema: the key, the root''s fields, the own fields, then the audit fields');
 
 SELECT is(
@@ -1529,7 +1529,7 @@ SELECT is(
     (SELECT string_agg((e ->> 'table') || ':' || (SELECT string_agg(k, '/') FROM jsonb_object_keys(e -> 'properties') k),
                        ', ' ORDER BY e ->> 'table')
        FROM jsonb_array_elements((public.get_schema('gs_parties')::jsonb) -> 'extensions') e),
-    'gs_clients:credit/created_at/updated_at, gs_vendors:rating/created_at/updated_at',
+    'gs_clients:credit/created_at/created_by/updated_at/updated_by, gs_vendors:rating/created_at/created_by/updated_at/updated_by',
     'family schema: a has_a base lists its extensions with their own fields');
 
 SELECT ok(

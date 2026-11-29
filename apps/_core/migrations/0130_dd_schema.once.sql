@@ -100,8 +100,17 @@ CREATE TABLE IF NOT EXISTS entities (
     attach_on_target_delete TEXT NOT NULL DEFAULT ''
         CONSTRAINT valid_attach_on_target_delete CHECK (attach_on_target_delete IN ('', 'cascade', 'restrict')),
     link_of TEXT REFERENCES entities(table_name) ON DELETE CASCADE ON UPDATE CASCADE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- The audit columns, last and in their field order, with the foreign keys
+    -- add_dd_field (0160_dd_functions.sql) gives an audit field, under the
+    -- names it gives them.
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT
+        CONSTRAINT entities_updated_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT
+        CONSTRAINT entities_created_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
 
     -- Validate table_name follows PostgreSQL naming conventions. Names ending
     -- in _ext are reserved: <entity>_ext is the table that stores the own
@@ -193,6 +202,8 @@ CREATE INDEX idx_entities_edit_permission ON entities(edit_permission);
 -- A cascading foreign key into this same table, and the way the data dictionary
 -- finds an attachable entity's link entity.
 CREATE INDEX idx_entities_link_of ON entities(link_of);
+CREATE INDEX idx_entities_updated_by ON entities(updated_by);
+CREATE INDEX idx_entities_created_by ON entities(created_by);
 
 -- =====================================================
 -- FIELDS TABLE
@@ -241,8 +252,15 @@ CREATE TABLE IF NOT EXISTS fields (
     -- over the records of a child entity, maintained by the database. Empty
     -- for an ordinary field; the field's ctype is derived as 'rollup' from it.
     rollup JSONB NOT NULL DEFAULT '{}'::jsonb,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- The audit columns, as on entities.
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT
+        CONSTRAINT fields_updated_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT
+        CONSTRAINT fields_created_by_fkey REFERENCES users(id)
+        ON DELETE RESTRICT ON UPDATE CASCADE,
 
     -- Unique constraint on table_name and field_name
     CONSTRAINT fields_table_field_unique UNIQUE (table_name, field_name),
@@ -280,6 +298,8 @@ WHERE is_pk;-- Ensure only one primary key per table
 CREATE INDEX idx_fields_name ON fields(field_name);
 CREATE INDEX idx_fields_is_pk ON fields(is_pk) WHERE is_pk = TRUE;
 CREATE INDEX idx_fields_reference_table ON fields(reference_table) WHERE reference_table != '';
+CREATE INDEX idx_fields_updated_by ON fields(updated_by);
+CREATE INDEX idx_fields_created_by ON fields(created_by);
 
 -- =====================================================
 -- ENTITY ATTACHABLES TABLE

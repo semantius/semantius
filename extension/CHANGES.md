@@ -53,6 +53,31 @@ installs the core schema as ordinary objects.
   and a child write that only moves a total neither bumps the parent's
   `updated_at` nor writes an audit row. Errors `90261`-`90269`;
   `docs/rollup-fields.md`.
+- **`created_by` and `updated_by` on every entity.** Next to `updated_at` and
+  `created_at`, every entity and the core tables `modules`, `roles`,
+  `permissions`, `users`, `entities` and `fields` get two references to
+  `users` (ctype `audit`) that the database records: the caller on INSERT, the
+  caller in `updated_by` on an UPDATE that changes something, and `created_at`
+  and `created_by` kept on UPDATE. A value a client sends is replaced; only a
+  BYPASSRLS role keeps its own. A change of these columns alone writes no audit
+  row. A user who created or last changed a record that remains cannot be
+  deleted (`ON DELETE RESTRICT`), except through an entity whose records go
+  with their user (a cascading reference to users, such as
+  `user_bookmarks.user_id`), whose audit fields carry no foreign key.
+  The four audit fields come last, at field orders 999990 (`updated_at`),
+  999994 (`updated_by`), 999996 (`created_at`) and 999998 (`created_by`), in
+  that physical order too. `tasks`, `files` and `comments` drop their own
+  computed `created_by` for it. Errors `90297` (a computed field targets an
+  audit field) and `90298` (a lookalike `created_by` or `updated_by` refuses the
+  managed flip). **Clients that embed `users` through PostgREST must name the
+  relationship**: every table has at least two foreign keys to `users`, so
+  `select=*,users(*)` fails with `PGRST201`. Use the column as a hint,
+  `users!created_by(display_name)`, aliases to embed both
+  (`creator:users!created_by(...),editor:users!updated_by(...)`), or the
+  `created_by_label` and `updated_by_label` companions, which need no
+  embedding. On the view of an is_a or has_a entity `updated_by` is computed
+  from its levels and cannot be embedded. `get_module_cubes` includes `users`
+  and follows references only from the module entities the caller sees.
 - **A computed rule applies to existing records when it is saved.** Adding or
   changing an entity's `computed_fields` recomputes the records whose value
   moves, and a record that cannot take its new value refuses the save (`90908`).

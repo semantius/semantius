@@ -11,6 +11,8 @@
 --     left blank, and the label field is created with label_column_label
 --   * label_column_label and the label field's title stay equal: a change of
 --     either is copied to the other, and an unchanged value writes nothing
+--   * a field written with an empty title gets snake_to_label(field_name),
+--     the label field dd_label_field_title (set_field_defaults)
 -- Caller-supplied values are always preserved verbatim, except plural, which
 -- is always forced to table_name (a wrong caller value is ignored).
 --
@@ -19,7 +21,7 @@
 
 BEGIN;
 
-SELECT plan(46);
+SELECT plan(53);
 
 SELECT authenticate_as('user3');  -- admin: may insert into entities
 
@@ -170,6 +172,41 @@ UPDATE entities SET label_column = 'offer_code' WHERE table_name = 'tdef_offers'
 SELECT is((SELECT label_column_label FROM entities WHERE table_name = 'tdef_offers'), 'Code', 'a repointed label_column takes the title of the field it names');
 
 -- =====================================================
+-- TEST 7: a field left without a title gets one from its field_name
+-- =====================================================
+
+INSERT INTO fields (table_name, field_name, format, field_order)
+VALUES ('tdef_companies', 'address_line_1', 'text', 30);
+SELECT is((SELECT title FROM fields WHERE table_name = 'tdef_companies' AND field_name = 'address_line_1'), 'Address Line 1', 'an omitted field title is generated from field_name');
+
+-- Only the label field loses the entity name.
+INSERT INTO fields (table_name, field_name, title, format, field_order)
+VALUES ('tdef_companies', 'company_phone', '', 'text', 40);
+SELECT is((SELECT title FROM fields WHERE table_name = 'tdef_companies' AND field_name = 'company_phone'), 'Company Phone', 'an empty field title is generated from field_name, entity name included');
+
+INSERT INTO fields (table_name, field_name, title, format, field_order)
+VALUES ('tdef_companies', 'company_fax', NULL, 'text', 45);
+SELECT is((SELECT title FROM fields WHERE table_name = 'tdef_companies' AND field_name = 'company_fax'), 'Company Fax', 'a NULL field title is generated from field_name');
+
+INSERT INTO fields (table_name, field_name, title, format, field_order)
+VALUES ('tdef_companies', 'tax_number', 'VAT No.', 'text', 50);
+SELECT is((SELECT title FROM fields WHERE table_name = 'tdef_companies' AND field_name = 'tax_number'), 'VAT No.', 'a given field title is kept');
+
+UPDATE fields SET title = '' WHERE table_name = 'tdef_companies' AND field_name = 'tax_number';
+SELECT is((SELECT title FROM fields WHERE table_name = 'tdef_companies' AND field_name = 'tax_number'), 'Tax Number', 'a title emptied by an update is generated again');
+
+-- The label field gets the title an emptied label_column_label would get, and
+-- the entity follows.
+UPDATE fields SET title = 'Company' WHERE table_name = 'tdef_companies' AND field_name = 'company_name';
+UPDATE fields SET title = ''        WHERE table_name = 'tdef_companies' AND field_name = 'company_name';
+SELECT is(
+    (SELECT title FROM fields WHERE table_name = 'tdef_companies' AND field_name = 'company_name')
+    || ' | ' || (SELECT label_column_label FROM entities WHERE table_name = 'tdef_companies'),
+    'Name | Name',
+    'an emptied label field title is the label title default, copied to label_column_label'
+);
+
+-- =====================================================
 -- Data dictionary metadata for the entities entity's own fields
 -- =====================================================
 -- singular is auto-derived, so it must not be a required input; module is
@@ -184,6 +221,11 @@ SELECT is(
     (SELECT input_type FROM fields WHERE table_name = 'entities' AND field_name = 'module_id'),
     'required',
     'entities.module_id is a required input'
+);
+SELECT is(
+    (SELECT input_type FROM fields WHERE table_name = 'fields' AND field_name = 'title'),
+    'default',
+    'fields.title is not a required input (generated from field_name)'
 );
 
 -- The core tables got their copy in the bootstrap.

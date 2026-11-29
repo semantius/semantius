@@ -288,11 +288,11 @@ SELECT is(
     'No fields rows for rn_parents after rename'
 );
 
--- Exact count: id, parent_name, family_ref, full_title, created_at, updated_at = 6
+-- Exact count: id, parent_name, family_ref, full_title and the four audit fields = 8
 SELECT is(
     (SELECT count(*)::integer FROM fields WHERE table_name = 'rn_eltern'),
-    6,
-    'Exactly 6 fields rows should reference rn_eltern after rename'
+    8,
+    'Exactly 8 fields rows should reference rn_eltern after rename'
 );
 
 -- 4d2. fields.id (generated PK = table_name.field_name) must also update
@@ -304,8 +304,8 @@ SELECT is(
 
 SELECT is(
     (SELECT count(*)::integer FROM fields WHERE id LIKE 'rn_eltern.%'),
-    6,
-    'Exactly 6 fields.id should start with rn_eltern. after rename'
+    8,
+    'Exactly 8 fields.id should start with rn_eltern. after rename'
 );
 
 -- 4e. Cross-table reference_table updated (children.parent_ref → rn_eltern)
