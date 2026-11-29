@@ -27,6 +27,7 @@ DECLARE
     v_derived   BOOLEAN := NEW.id_type IN ('is_a', 'has_a');
     v_trg_old   NAME;
     v_trg_new   NAME;
+    v_has_files BOOLEAN := FALSE;
 BEGIN
     IF OLD.table_name IS DISTINCT FROM NEW.table_name THEN
         -- Mark that a cascade rename is in progress (transaction-local)
@@ -45,6 +46,28 @@ BEGIN
                                   HINT = jsonb_build_object('relation', v_name)::text;
                     END IF;
                 END LOOP;
+            END IF;
+
+            -- Every stored file's value names the entity that owns its field
+            -- (common.file_blobs), so that a client asks get_file_url for a
+            -- link with the value alone. A rename would leave the old name in
+            -- each of them, and get_file_url answers a name that no longer
+            -- exists with the NULL it gives a caller without access, so the
+            -- links would fail without saying why. Rewriting the values here
+            -- would turn this catalog change into an update of every record,
+            -- through its rules, its audit log and its updated_at. So the
+            -- rename waits until the entity stores no file. Its own blob
+            -- table is the whole set: a subtype's own file names the subtype.
+            IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I)', OLD.table_name || '_blobs')
+                    INTO v_has_files;
+            END IF;
+            IF v_has_files THEN
+                RAISE EXCEPTION 'Entity ${table} cannot be renamed while files are stored in it'
+                    USING ERRCODE = '90299',
+                          HINT = jsonb_build_object(
+                              'table', OLD.table_name,
+                              'hint', 'Remove the stored files first, or delete the file fields.')::text;
             END IF;
 
             -- The pending checks of the entity's files (its blob table's
@@ -106,8 +129,8 @@ BEGIN
             -- <table>_blobs, its key <table>_blobs_pkey, its unique index
             -- <table>_blobs_key, its policy, its foreign key and its NOT NULL
             -- constraints (PostgreSQL 18). e_file_blobs and zz_blob_check keep
-            -- their fixed names and find the table by the entity's name. URLs
-            -- signed before name the old entity and answer 404.
+            -- their fixed names and find the table by the entity's name. The
+            -- table is empty: the rename was refused above otherwise.
             IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
                 EXECUTE format('ALTER TABLE public.%I RENAME TO %I', OLD.table_name || '_blobs', NEW.table_name || '_blobs');
                 EXECUTE format('ALTER INDEX public.%I RENAME TO %I', OLD.table_name || '_blobs_pkey', NEW.table_name || '_blobs_pkey');
@@ -354,6 +377,7 @@ NOT NULL constraints (PG18+ named pg_constraint rows; no-op on PG<=17),
 unique indexes, compute_validate and rule functions, select_rule and row move functions, and queue event triggers.
 For an is_a or has_a entity the physical table is <entity>_ext and its view is renamed with it;
 the generated family routines are dropped under the old name for the family refresh to rebuild.
+Refuses the rename while files are stored in the entity''s <entity>_blobs (90299): each stored value names its entity.
 Sets a transaction-local session variable so the cascaded update to fields.table_name is
 allowed by update_dd_field without raising an exception.';
 
@@ -731,6 +755,7 @@ DECLARE
     v_old_notnull TEXT;
     v_new_notnull TEXT;
     v_rel         TEXT;
+    v_has_files   BOOLEAN;
 BEGIN
     -- Resolve parent entity's managed flag, and the physical relation that
     -- holds the column: <entity>_ext for an is_a or has_a entity, whose view
@@ -771,6 +796,28 @@ BEGIN
         END IF;
 
         IF v_is_managed THEN
+            -- Every stored file's value names its field (common.file_blobs), so
+            -- that a client asks get_file_url for a link with the value alone;
+            -- a rename would leave the old name in each of them, which
+            -- get_file_url answers with the NULL it gives a caller without
+            -- access. Rewriting the values would update every record through
+            -- its rules, its audit log and its updated_at, so a file field is
+            -- renamed only while it holds no file, and no row of <t>_blobs
+            -- has to follow it. update_dd_field rebuilds e_file_blobs with the
+            -- new name once this row is written.
+            IF OLD.format = 'file'
+               AND to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I WHERE field_name = $1)', OLD.table_name || '_blobs')
+                    INTO v_has_files USING OLD.field_name;
+                IF v_has_files THEN
+                    RAISE EXCEPTION 'File field ${field_name} on ${table} cannot be renamed while files are stored in it'
+                        USING ERRCODE = '90299',
+                              HINT = jsonb_build_object(
+                                  'table', OLD.table_name, 'field_name', OLD.field_name,
+                                  'hint', 'Remove the stored files first, or delete the file fields.')::text;
+                END IF;
+            END IF;
+
             -- Rename the physical column
             EXECUTE format(
                 'ALTER TABLE %I RENAME COLUMN %I TO %I',
@@ -854,15 +901,6 @@ BEGIN
                     v_rel, v_old_notnull, v_new_notnull);
                 RAISE NOTICE 'Renamed NOT NULL constraint "%" to "%"', v_old_notnull, v_new_notnull;
             END IF;
-
-            -- A file field's bytes follow it; update_dd_field rebuilds
-            -- e_file_blobs with the new name once this row is written. URLs
-            -- signed before name the old field and answer 404.
-            IF OLD.format = 'file'
-               AND to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
-                EXECUTE format('UPDATE public.%I SET field_name = $1 WHERE field_name = $2', OLD.table_name || '_blobs')
-                    USING NEW.field_name, OLD.field_name;
-            END IF;
         END IF;
     END IF;
 
@@ -923,7 +961,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION validate_field_rename_and_format IS
 'BEFORE UPDATE trigger on fields.
-Renames the physical column (and associated constraints/indexes, and a file field''s rows in <entity>_blobs) when field_name changes.
+Renames the physical column (and associated constraints/indexes) when field_name changes, and refuses the rename of a file field while files are stored in it (90299).
 Rejects format changes into or out of file (90290) and those that would alter the underlying PostgreSQL data type (90223).';
 
 -- Apply trigger BEFORE UPDATE on fields

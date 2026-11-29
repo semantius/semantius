@@ -11,7 +11,7 @@
 --   7. A reference to an entity the caller may not see
 BEGIN;
 
-SELECT plan(198);
+SELECT plan(197);
 
 -- =====================================================
 -- PART 1: get_schema()
@@ -1311,25 +1311,15 @@ SELECT is(
 -- =====================================================
 -- TEST: the download URL of a file field
 -- =====================================================
--- A file field has the computed column <f>_url (rebuild_entity_label_functions),
--- reported like _label and <fk>_label: a read-only property right after its
--- field, of ctype file_url, absent from the fields catalog. Its inputMode is
--- disabled, so that a form does not submit it (a readonly value is submitted).
-SELECT is(
-    (SELECT (public.get_schema('files')::jsonb -> 'properties' -> 'content_url')
-              - 'title' - 'description' - 'field_order'),
-    '{"type": "string", "format": "uri-reference", "inputMode": "disabled", "width": "default",
-      "ctype": "file_url", "is_core": false, "searchable": false, "writable": false, "selectable": true,
-      "source": {"field": "content"}}'::jsonb,
-    'get_schema(files) reports content_url, the signed download URL of the file field content'
-);
-
-SELECT is(
-    (SELECT k FROM json_object_keys(public.get_schema('files')::json -> 'properties') WITH ORDINALITY AS t(k, n)
-      WHERE n = (SELECT n + 1 FROM json_object_keys(public.get_schema('files')::json -> 'properties') WITH ORDINALITY AS u(k, n)
-                  WHERE k = 'content')),
-    'content_url',
-    'and places it right after its field'
+-- A file field has the computed column <f>_url (rebuild_entity_label_functions,
+-- 0507_test_file_downloads.sql), which signs a URL for each row it is selected
+-- for. get_schema does not report it, so a client that selects every property
+-- does not sign a URL for every record of every list; it selects <f>_url by
+-- name, or calls get_file_url with the entity, id and field of the file's value.
+SELECT ok(
+    (SELECT public.get_schema('files')::jsonb -> 'properties' ? 'content')
+    AND NOT (SELECT public.get_schema('files')::jsonb -> 'properties' ? 'content_url'),
+    'get_schema(files) reports the file field content and not its signed download URL content_url'
 );
 
 -- =====================================================

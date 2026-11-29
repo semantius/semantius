@@ -15,7 +15,7 @@
 --   7. An is_a and a has_a entity, written through their views
 BEGIN;
 
-SELECT plan(46);
+SELECT plan(48);
 
 -- The default expression of a column as PostgreSQL stores it, NULL when there is none.
 CREATE FUNCTION pg_temp.cu_default(p_table TEXT, p_column TEXT) RETURNS TEXT LANGUAGE sql AS $$
@@ -116,8 +116,9 @@ SELECT lives_ok($$SELECT public.get_user_cubes()$$,
 -- PART 4: A field added to a table that already has rows
 -- =====================================================
 -- A default never changes records that already exist: the current-user default is
--- set only once the column exists, so the rows stay empty, and a field that cannot
--- stay empty there is refused as one without a default is.
+-- set only once the column exists, so the rows stay empty. A required field is
+-- added all the same, and those rows refuse an update until they get a value; a
+-- parent, whose column is NOT NULL, cannot hold them and is refused.
 SELECT authenticate_as('user3');
 
 INSERT INTO fields (table_name, field_name, title, format, input_type, reference_table, reference_delete_mode, default_value)
@@ -129,10 +130,14 @@ INSERT INTO cu_notes (label) VALUES ('n5');
 SELECT is((SELECT editor_id FROM cu_notes WHERE label = 'n5'), current_setting('cu.user3')::bigint,
     'and a later insert gets the signed-in user');
 
-SELECT throws_ok(
+SELECT lives_ok(
     $$INSERT INTO fields (table_name, field_name, title, format, input_type, reference_table, reference_delete_mode, default_value)
       VALUES ('cu_notes', 'approver_id', 'Approver', 'reference', 'required', 'users', 'restrict', 'CURRENT_USER')$$,
-    '90259', NULL, 'a required one is refused there: the existing rows would have no value');
+    'a required one is added there');
+SELECT is((SELECT count(*)::int FROM cu_notes WHERE approver_id IS NOT NULL), 0,
+    'and the existing rows stay empty, not stamped with whoever saved the field');
+SELECT throws_ok($$UPDATE cu_notes SET label = label || '!'$$, '90258', NULL,
+    'so they refuse an update until they get a value');
 SELECT throws_ok(
     $$INSERT INTO fields (table_name, field_name, title, format, input_type, reference_table, reference_delete_mode, default_value)
       VALUES ('cu_notes', 'boss_id', 'Boss', 'parent', 'default', 'users', 'cascade', 'CURRENT_USER')$$,

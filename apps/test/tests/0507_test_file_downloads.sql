@@ -18,7 +18,7 @@
 -- Fixture entities use the 'dl' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(47);
+SELECT plan(46);
 
 SELECT authenticate_as('user3');
 
@@ -143,6 +143,11 @@ SELECT ok(current_setting('dl.url') ~ ('^/rpc/get_file[?]entity=dl_doc&id=' || c
                                        || '&field=pdf&v=2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
                                        || '&expires=[0-9]+&kid=1&sig=[0-9a-f]{64}$'),
     'get_file_url returns the path of get_file with entity, id, field, v, expires, kid and sig');
+
+SELECT is(pg_temp.fetch((SELECT get_file_url(d.pdf ->> 'entity', d.pdf ->> 'id', d.pdf ->> 'field') FROM dl_doc d WHERE label = 'd1'))
+          || pg_temp.fetch((SELECT get_file_url(b.att ->> 'entity', b.att ->> 'id', b.att ->> 'field') FROM dl_bug b)),
+    'helloabc'::bytea,
+    'the entity, id and field a file''s value holds are the arguments of get_file_url, for a subtype record''s root file too');
 
 SELECT ok(get_file_url('dl_secret', current_setting('dl.s1'), 'pdf') IS NULL
           AND get_file_url('dl_doc', '999999', 'pdf') IS NULL
@@ -361,10 +366,11 @@ DELETE FROM dl_doc WHERE label = 'd3';
 SELECT is(catch_error_hint(format('SELECT pg_temp.fetch(%L)', current_setting('dl.d3'))) ->> 'code', '90295',
     'a URL of a record deleted since answers 90295');
 
-SELECT set_config('dl.before', get_file_url('dl_doc', current_setting('dl.d1'), 'pdf'), true);
+-- A file field and an entity are renamed only while they store no file
+-- (90299, 0506_test_file_format.sql), so no URL outlives a rename with a file
+-- behind it.
+UPDATE dl_doc SET pdf = '{}';
 UPDATE fields SET field_name = 'paper' WHERE table_name = 'dl_doc' AND field_name = 'pdf';
-SELECT is(catch_error_hint(format('SELECT pg_temp.fetch(%L)', current_setting('dl.before'))) ->> 'code', '90295',
-    'a URL signed before a field rename answers 90295');
 
 SELECT ok(to_regprocedure('public.paper_url(public.dl_doc)') IS NOT NULL
           AND to_regprocedure('public.pdf_url(public.dl_doc)') IS NULL,
@@ -374,10 +380,8 @@ DELETE FROM fields WHERE table_name = 'dl_doc' AND field_name = 'img';
 SELECT ok(to_regprocedure('public.img_url(public.dl_doc)') IS NULL,
     '<f>_url goes with its field');
 
-SELECT set_config('dl.before', get_file_url('dl_doc', current_setting('dl.d1'), 'paper'), true);
 UPDATE entities SET table_name = 'dl_paper' WHERE table_name = 'dl_doc';
-SELECT is(catch_error_hint(format('SELECT pg_temp.fetch(%L)', current_setting('dl.before'))) ->> 'code', '90295',
-    'a URL signed before an entity rename answers 90295');
+UPDATE dl_paper SET paper = '{"content": "YWJj"}' WHERE label = 'd1';
 
 SELECT is(pg_temp.q((SELECT d.paper_url FROM dl_paper d WHERE label = 'd1'), 'entity'), 'dl_paper',
     'an entity rename rebuilds <f>_url, which signs for the new name');

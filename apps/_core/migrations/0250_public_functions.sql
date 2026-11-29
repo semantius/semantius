@@ -522,9 +522,16 @@ BEGIN
     -- Build properties object from fields
     -- Each field becomes a property with JSON Schema attributes (dd_schema_properties).
     -- Derived composed-label columns are surfaced as ORDINARY properties, discriminated only by
-    -- ctype (_label / fk_label / file_url) and ordered so each <fk>_label or <f>_url sits
-    -- immediately after its field. They
-    -- are read-only computed columns (writable:false) and absent from the fields catalog / read_field.
+    -- ctype (_label / fk_label) and ordered so each <fk>_label sits immediately after its
+    -- field. They are read-only computed columns (writable:false) and absent from the fields
+    -- catalog / read_field.
+    --
+    -- The computed column <f>_url of a file field is not reported. It signs a
+    -- download URL for each row, which runs the read check of get_record_by_id
+    -- per record, and a client that selects every property reported here would
+    -- pay that on every list it reads. A client selects <f>_url by name when it
+    -- needs a link, or calls get_file_url with the entity, id and field the
+    -- file's value holds (common.file_blobs).
     WITH family AS (
         SELECT f.*, f.ordinality AS ord
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
@@ -571,30 +578,6 @@ BEGIN
           -- collision-aware: a real column owning the <fk>_label name wins, so add no phantom
           AND NOT EXISTS (SELECT 1 FROM family f2
                           WHERE f2.field_name = f.field_name || '_label')
-        UNION ALL
-        -- The signed download URL of each file field, the computed column
-        -- <f>_url that rebuild_entity_label_functions generates; a real column
-        -- of that name wins, as for <fk>_label.
-        SELECT
-            f.field_name || '_url',
-            (f.ord::numeric * 1000 + 1) AS sort_order,
-            jsonb_build_object(
-                'type', 'string', 'format', 'uri-reference',
-                'title', f.title,
-                'description', 'Signed download URL of the file, valid for 5 to 15 minutes',
-                -- disabled, not readonly: a form submits a readonly value (as
-                -- HTML does) and never a disabled one, and <f>_url is no column
-                -- a write can take.
-                'inputMode', 'disabled', 'width', 'default',
-                'field_order', f.field_order,
-                'ctype', 'file_url', 'is_core', false, 'searchable', false,
-                'writable', false, 'selectable', true,
-                'source', jsonb_build_object('field', f.field_name)
-            )
-        FROM family f
-        WHERE f.format = 'file'
-          AND NOT EXISTS (SELECT 1 FROM family f2
-                          WHERE f2.field_name = f.field_name || '_url')
     ),
     field_props AS (
         SELECT * FROM public.dd_schema_properties(p_table_name, FALSE)

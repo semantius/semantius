@@ -26,7 +26,7 @@
 -- A change that existing rows would violate is refused.
 BEGIN;
 
-SELECT plan(51);
+SELECT plan(52);
 
 -- Authenticate as admin user so we can create entities/fields
 SELECT authenticate_as('user3');
@@ -481,20 +481,24 @@ SELECT lives_ok(
     'an enum made optional accepts the empty string'
 );
 
--- Optional -> required is refused while a row holds ''
-SELECT throws_ok(
+-- Optional -> required goes through while a row holds '': the row keeps it, as a
+-- missing value rather than one outside the list, and refuses an update until a
+-- value is chosen
+SELECT lives_ok(
     $$UPDATE fields SET input_type = 'required'
       WHERE table_name = 'enum_default_test' AND field_name = 'priority'$$,
-    '90259',
-    NULL,
-    'making an enum required is refused while rows hold the empty string'
+    'making an enum required goes through while a row holds the empty string'
 );
 
--- ... and goes through once no row does; '' is rejected afterwards
-DELETE FROM enum_default_test WHERE label = 'row_priority_empty';
+SELECT throws_ok(
+    $$UPDATE enum_default_test SET label = 'row_priority_still_empty' WHERE label = 'row_priority_empty'$$,
+    '90258',
+    NULL,
+    'and that row refuses an update until it gets a value'
+);
 
-UPDATE fields SET input_type = 'required'
-WHERE table_name = 'enum_default_test' AND field_name = 'priority';
+-- '' is rejected afterwards
+DELETE FROM enum_default_test WHERE label = 'row_priority_empty';
 
 SELECT throws_ok(
     $$INSERT INTO enum_default_test (label, priority) VALUES ('row_priority_empty2', '')$$,

@@ -142,7 +142,7 @@
         "fields": [
           {"field_name": "size", "title": "Size", "description": "The size of the file in bytes (set by the database)",
            "format": "int64", "field_order": 40, "input_type": "readonly", "width": "default"},
-          {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256; the bytes are written as content, in base64, and downloaded through content_url",
+          {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256, and the entity, id and field that get_file_url takes; the bytes are written as content, in base64, and downloaded through content_url or get_file_url",
            "format": "file", "field_order": 50, "input_type": "default", "width": "w"}
         ]
       }

@@ -1,7 +1,8 @@
 -- File fields (0160_dd_functions.sql, FILE FIELDS): the table <t>_blobs and
 -- the trigger e_file_blobs, what a write of a file field does, who may write
--- and read the bytes, and how the bytes follow the record, the field and the
--- entity. The downloads are 0507_test_file_downloads.sql.
+-- and read the bytes, how the bytes follow the record, and when the field and
+-- the entity may be renamed or deleted. The downloads are
+-- 0507_test_file_downloads.sql.
 --   PART 1  the table and the trigger come with the first file field
 --   PART 2  writing a file field
 --   PART 3  a rule that writes the key, required, no default
@@ -25,7 +26,7 @@
 -- Fixture entities use the 'ff' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(77);
+SELECT plan(81);
 
 -- The arguments of a table's e_file_blobs trigger, comma-separated.
 CREATE FUNCTION pg_temp.blob_args(p_rel regclass) RETURNS text LANGUAGE sql AS $$
@@ -97,12 +98,17 @@ SELECT is((SELECT string_agg(attname, ', ' ORDER BY attnum) FROM pg_attribute
 -- =====================================================
 INSERT INTO ff_doc (label, code, pdf)
 VALUES ('d1', 'C1', '{"file_name": "a.txt", "content_type": "text/plain", "note": "kept",
-                      "size": 99, "sha256": "bogus", "content": "aGVsbG8="}');
+                      "size": 99, "sha256": "bogus", "entity": "other", "id": "0", "field": "other",
+                      "content": "aGVsbG8="}');
 
 SELECT is((SELECT pdf FROM ff_doc WHERE label = 'd1'),
-    '{"file_name": "a.txt", "content_type": "text/plain", "note": "kept", "size": 5,
-      "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"}'::jsonb,
-    'the field keeps every key sent but content, with the size and sha256 of the stored bytes in place of the client''s');
+    (SELECT jsonb_build_object('entity', 'ff_doc', 'id', id::text, 'field', 'pdf') FROM ff_doc WHERE label = 'd1')
+    || '{"file_name": "a.txt", "content_type": "text/plain", "note": "kept", "size": 5,
+         "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"}'::jsonb,
+    'the field keeps every key sent but content, with the size and sha256 of the stored bytes and the entity, id and field of the file in place of the client''s');
+
+-- The stored value, which the writes below that send the file back keep.
+SELECT set_config('ff.d1pdf', (SELECT pdf::text FROM ff_doc WHERE label = 'd1'), true);
 
 SELECT is((SELECT encode(b.content, 'escape') || '|' || b.size || '|' || b.sha256 FROM ff_doc_blobs b JOIN ff_doc d ON d.id = b.record_id
             WHERE d.label = 'd1' AND b.field_name = 'pdf'),
@@ -112,10 +118,22 @@ SELECT is((SELECT encode(b.content, 'escape') || '|' || b.size || '|' || b.sha25
 SELECT is((SELECT scan FROM ff_doc WHERE label = 'd1'), '{}'::jsonb,
     'a file field left out of the insert is {} and has no file');
 
+-- A file stored before its value carried entity, id and field, made here by
+-- taking the three off with e_file_blobs disabled.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+ALTER TABLE ff_doc DISABLE TRIGGER e_file_blobs;
+UPDATE ff_doc SET pdf = pdf - ARRAY['entity', 'id', 'field'] WHERE label = 'd1';
+ALTER TABLE ff_doc ENABLE TRIGGER e_file_blobs;
+SELECT authenticate_as('user3');
+
 UPDATE ff_doc SET label = 'd1' WHERE label = 'd1';
 SELECT is((SELECT pdf ->> 'sha256' FROM ff_doc WHERE label = 'd1'),
     '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824',
     'an update that leaves the field out keeps the file');
+
+SELECT is((SELECT pdf FROM ff_doc WHERE label = 'd1'), current_setting('ff.d1pdf')::jsonb,
+    'and fills in the entity, id and field of a file stored without them');
 
 UPDATE ff_doc SET pdf = pdf WHERE label = 'd1';
 SELECT is((SELECT count(*)::int FROM ff_doc_blobs b JOIN ff_doc d ON d.id = b.record_id
@@ -123,6 +141,10 @@ SELECT is((SELECT count(*)::int FROM ff_doc_blobs b JOIN ff_doc d ON d.id = b.re
               AND d.pdf ->> 'note' = 'kept'),
     1,
     'an update that sends the field back as stored keeps bytes and metadata');
+
+UPDATE ff_doc SET pdf = (pdf - ARRAY['entity', 'id']) || '{"field": "other"}' WHERE label = 'd1';
+SELECT is((SELECT pdf FROM ff_doc WHERE label = 'd1'), current_setting('ff.d1pdf')::jsonb,
+    'the stored file sent back without its entity and id, or with another field, is not refused for missing content, and the three are written again');
 
 SELECT throws_ok($$UPDATE ff_doc SET pdf = '{"file_name": "b.txt"}' WHERE label = 'd1'$$,
     '90294', NULL,
@@ -142,7 +164,7 @@ SELECT is((SELECT string_agg(b.field_name || ' ' || b.size, ', ' ORDER BY b.fiel
     'pdf 5, scan 0',
     'two file fields in one write, one of them a file of no bytes');
 
-SELECT is((SELECT pdf FROM ff_doc WHERE label = 'd1'),
+SELECT is((SELECT pdf - ARRAY['entity', 'id', 'field'] FROM ff_doc WHERE label = 'd1'),
     '{"size": 5, "sha256": "486ea46224d1bb4fb680f34f7c9ad96a8f24ec88be73ea8e5a6c65260e9cb8a7"}'::jsonb,
     'a new file replaces the metadata as well: only what was sent with it is kept');
 
@@ -317,13 +339,18 @@ SELECT is((SELECT count(*)::int FROM ff_doc_blobs b WHERE NOT EXISTS (SELECT 1 F
     'a deleted record''s files go with it');
 SELECT authenticate_as('user3');
 
+SELECT throws_ok($$UPDATE fields SET field_name = 'scan2' WHERE table_name = 'ff_doc' AND field_name = 'scan'$$,
+    '90299', NULL,
+    'a file field cannot be renamed while files are stored in it: each stored value names its field');
+
+UPDATE ff_doc SET scan = '{}' WHERE label = 'd4';
 UPDATE fields SET field_name = 'scan2' WHERE table_name = 'ff_doc' AND field_name = 'scan';
-SELECT is((SELECT string_agg(b.field_name, ', ' ORDER BY b.field_name) FROM ff_doc_blobs b JOIN ff_doc d ON d.id = b.record_id
-            WHERE d.label = 'd4'),
-    'pdf, scan2',
-    'a renamed file field keeps its files under the new name');
 SELECT is(pg_temp.blob_args('public.ff_doc'), 'id,pdf,scan2,',
-    'and e_file_blobs is rebuilt with it');
+    'it is renamed once it holds no file, and e_file_blobs is rebuilt with it');
+
+UPDATE ff_doc SET scan2 = '{"content": "aGVsbG8="}' WHERE label = 'd4';
+SELECT is((SELECT scan2 ->> 'field' FROM ff_doc WHERE label = 'd4'), 'scan2',
+    'a file stored after the rename names the new field');
 
 DELETE FROM fields WHERE table_name = 'ff_doc' AND field_name = 'scan2';
 SELECT is((SELECT string_agg(DISTINCT field_name, ', ') FROM ff_doc_blobs), 'pdf',
@@ -331,6 +358,11 @@ SELECT is((SELECT string_agg(DISTINCT field_name, ', ') FROM ff_doc_blobs), 'pdf
 SELECT is(pg_temp.blob_args('public.ff_doc'), 'id,pdf,',
     'and e_file_blobs keeps the other file fields');
 
+SELECT throws_ok($$UPDATE entities SET table_name = 'ff_paper' WHERE table_name = 'ff_doc'$$,
+    '90299', NULL,
+    'an entity cannot be renamed while files are stored in it: each stored value names its entity');
+
+UPDATE ff_doc SET pdf = '{}';
 UPDATE entities SET table_name = 'ff_paper' WHERE table_name = 'ff_doc';
 SELECT is(pg_temp.blob_objects('public.ff_paper_blobs'),
     'ff_paper_blobs_key, ff_paper_blobs_pkey, ff_paper_blobs_record_id_fkey, ff_paper_blobs_select_policy, zz_blob_check',
@@ -344,11 +376,10 @@ SELECT is((SELECT string_agg(conname, ', ' ORDER BY conname) FROM pg_constraint
     'and its NOT NULL constraints');
 SELECT ok(to_regclass('public.ff_doc_blobs') IS NULL AND pg_temp.blob_args('public.ff_paper') = 'id,pdf,',
     'the old name is gone, and e_file_blobs keeps its fixed name');
-SELECT is((SELECT b.content FROM ff_paper_blobs b JOIN ff_paper d ON d.id = b.record_id WHERE d.label = 'd4'),
-    'abc'::bytea,
-    'and the files are where they were');
 
 INSERT INTO ff_paper (label, pdf) VALUES ('d5', '{"content": "aGk="}');
+SELECT is((SELECT pdf ->> 'entity' FROM ff_paper WHERE label = 'd5'), 'ff_paper',
+    'a file stored after the rename names the new entity');
 SELECT lives_ok($$INSERT INTO ff_paper (label, pdf) VALUES ('d6', '{"content": "aGk="}')$$,
     'a renamed entity takes new files');
 
@@ -393,9 +424,11 @@ SELECT is(pg_temp.blob_args('public.ff_case') || ' ' || pg_temp.blob_args('publi
 
 INSERT INTO ff_bug (label, att, shot) VALUES ('b1', '{"content": "YWJj"}', '{"content": "aGVsbG8="}');
 
-SELECT is((SELECT (att - 'sha256')::text || ' ' || (shot - 'sha256')::text FROM ff_bug WHERE label = 'b1'),
-    '{"size": 3} {"size": 5}',
-    'a write through the view stores the root''s and the subtype''s files');
+SELECT is((SELECT (att - ARRAY['sha256', 'id'])::text || ' ' || (shot - ARRAY['sha256', 'id'])::text || ' '
+                   || (att ->> 'id' = id AND shot ->> 'id' = id)::text
+             FROM ff_bug WHERE label = 'b1'),
+    '{"size": 3, "field": "att", "entity": "ff_case"} {"size": 5, "field": "shot", "entity": "ff_bug"} true',
+    'a write through the view stores the root''s and the subtype''s files, each naming the entity that owns its field');
 
 SELECT is((SELECT encode((SELECT content FROM ff_case_blobs WHERE record_id = b.id), 'escape') || ' ' ||
                   encode((SELECT content FROM ff_bug_blobs WHERE record_id = b.id), 'escape')

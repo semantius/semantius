@@ -12,7 +12,7 @@
 --   7. The markdown, reference-polymorph and file formats
 BEGIN;
 
-SELECT plan(68);
+SELECT plan(70);
 
 -- =====================================================
 -- PART 1: The field format list
@@ -566,9 +566,8 @@ SELECT is(
 -- A time has no zero value: midnight is a time of day like any other. So the
 -- column is nullable, as a date column is, and NULL means that no time was
 -- given. A time field with no default_value therefore takes a row that leaves
--- it out. A required one cannot be added to a table that has rows unless it
--- brings a default, as for every required field: the rows that are there
--- would have no value for it.
+-- it out. A required one added to a table that has rows leaves those rows
+-- without a time unless it brings a default, as for every required field.
 INSERT INTO fields (table_name, field_name, title, format, input_type, field_order)
 VALUES ('tm_fmt_bare', 't_open', 'Opens', 'time', 'default', 30);
 
@@ -579,11 +578,16 @@ SELECT lives_ok(
 
 INSERT INTO tm_fmt_rows (label) VALUES ('first'), ('second');
 
-SELECT throws_ok(
+SELECT lives_ok(
     $$INSERT INTO fields (table_name, field_name, title, format, input_type, field_order)
       VALUES ('tm_fmt_rows', 't_close', 'Closes', 'time', 'required', 30)$$,
-    '90259', NULL,
-    'a required time field without a default_value should be refused on a table that has rows'
+    'a required time field without a default_value should be added to a table that has rows'
+);
+
+SELECT is(
+    (SELECT count(*)::int FROM tm_fmt_rows WHERE t_close IS NULL),
+    2,
+    'and the rows that were there should have no time for it'
 );
 
 SELECT lives_ok(
@@ -677,8 +681,8 @@ SELECT is(
 );
 
 -- A required uuid is one that has to be given: NULL is refused with the error
--- of every required field, and the field cannot be added to a table that has
--- rows, which would have no value for it.
+-- of every required field. Added to a table that has rows, it leaves those
+-- rows without one, and each refuses an update until it gets one.
 INSERT INTO fields (table_name, field_name, title, format, input_type, field_order)
 VALUES ('zf_req', 'uid', 'Uuid', 'uuid', 'required', 30);
 
@@ -693,11 +697,16 @@ SELECT lives_ok(
     'a required uuid field should take a row that gives one'
 );
 
-SELECT throws_ok(
+SELECT lives_ok(
     $$INSERT INTO fields (table_name, field_name, title, format, input_type, field_order)
       VALUES ('zf_rows', 'uid_req', 'Required Uuid', 'uuid', 'required', 60)$$,
-    '90259', NULL,
-    'a required uuid field without a default_value should be refused on a table that has rows'
+    'a required uuid field without a default_value should be added to a table that has rows'
+);
+
+SELECT is(
+    COALESCE(catch_error($$UPDATE zf_rows SET label = 'renamed' WHERE label = 'first'$$) ->> 'code', 'no error'),
+    '90258',
+    'and a row that was there should refuse an update until it gets a UUID'
 );
 
 -- =====================================================

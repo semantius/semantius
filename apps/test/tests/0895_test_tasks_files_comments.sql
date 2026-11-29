@@ -158,9 +158,10 @@ VALUES ('tfc a.bin', '{"file_name": "a.bin", "content_type": "application/octet-
         current_setting('tfc.case'));
 SELECT is((SELECT size || ' ' || created_by FROM files WHERE name = 'tfc a.bin'), '3 1001',
     'a file''s size is the length of its contents, and it records its uploader');
-SELECT is((SELECT (content - 'sha256')::text FROM files WHERE name = 'tfc a.bin'),
-    '{"size": 3, "file_name": "a.bin", "content_type": "application/octet-stream"}',
-    'content keeps the metadata the client sent and the size, not the bytes');
+SELECT is((SELECT (content - ARRAY['sha256', 'id'])::text || ' ' || (content ->> 'id' = id)::text
+             FROM files WHERE name = 'tfc a.bin'),
+    '{"size": 3, "field": "content", "entity": "files", "file_name": "a.bin", "content_type": "application/octet-stream"} true',
+    'content keeps the metadata the client sent, the size, and the entity, id and field of the file, not the bytes');
 UPDATE files SET content = '{"file_name": "a.bin", "content": "AQIDBAU="}' WHERE name = 'tfc a.bin';
 SELECT is((SELECT size FROM files WHERE name = 'tfc a.bin'), 5::bigint, 'the size follows the contents');
 SELECT is((SELECT b.content FROM files f JOIN files_blobs b ON b.record_id = f.id AND b.field_name = 'content'

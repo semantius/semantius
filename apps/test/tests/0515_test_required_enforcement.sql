@@ -7,7 +7,7 @@
 -- raising function as the writer. Fixtures that need the owner use RESET ROLE.
 BEGIN;
 
-SELECT plan(148);
+SELECT plan(165);
 
 SELECT authenticate_as('user3');
 
@@ -158,14 +158,14 @@ INSERT INTO entities (table_name, singular_label, plural_label, module_id) VALUE
 INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('rq_flip', 'v', 'V', 'text', 'default');
 INSERT INTO rq_flip (label, v) VALUES ('blank', '');
 
-SELECT throws_ok($$UPDATE fields SET input_type = 'required' WHERE table_name = 'rq_flip' AND field_name = 'v'$$,
-    '90259', NULL, 'changing to required is refused while rows have a missing value');
-SELECT is((SELECT input_type FROM fields WHERE table_name = 'rq_flip' AND field_name = 'v'), 'default', 'and the field stays as it was');
-
-UPDATE rq_flip SET v = 'x';
-UPDATE fields SET input_type = 'required' WHERE table_name = 'rq_flip' AND field_name = 'v';
-SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_flip_v_assert'), 'changing to required adds the check once the rows are clean');
+SELECT lives_ok($$UPDATE fields SET input_type = 'required' WHERE table_name = 'rq_flip' AND field_name = 'v'$$,
+    'changing to required goes through while a row has a missing value');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_flip_v_assert'), 'and adds the check');
 SELECT is((SELECT convalidated FROM pg_constraint WHERE conname = 'rq_flip_v_assert'), FALSE, 'the check goes on NOT VALID, so nothing scans under the lock');
+SELECT is((SELECT v FROM rq_flip WHERE label = 'blank'), '', 'the row with the missing value is left as it is and stays readable');
+SELECT throws_ok($$UPDATE rq_flip SET label = 'blank2' WHERE label = 'blank'$$, '90258', NULL,
+    'an update of its other columns is refused until the value is filled in');
+SELECT lives_ok($$UPDATE rq_flip SET v = 'x' WHERE label = 'blank'$$, 'an update that fills the value goes through');
 SELECT throws_ok($$INSERT INTO rq_flip (label) VALUES ('x')$$, '90258', NULL, 'and it enforces new writes at once');
 
 CREATE TEMP TABLE rq_oid ON COMMIT DROP AS SELECT oid AS o FROM pg_constraint WHERE conname = 'rq_flip_v_assert';
@@ -186,21 +186,24 @@ UPDATE fields SET input_type = 'required' WHERE table_name = 'rq_flip' AND field
 UPDATE fields SET input_type_rule = '{"if": [{"var": "label"}, "required", "hidden"]}' WHERE table_name = 'rq_flip' AND field_name = 'v';
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_flip_v_assert'), 'adding a rule drops the check');
 INSERT INTO rq_flip (label, v) VALUES ('empty', '');
-SELECT throws_ok($$UPDATE fields SET input_type_rule = '{}' WHERE table_name = 'rq_flip' AND field_name = 'v'$$,
-    '90259', NULL, 'removing the rule is refused while rows have a missing value');
+SELECT lives_ok($$UPDATE fields SET input_type_rule = '{}' WHERE table_name = 'rq_flip' AND field_name = 'v'$$,
+    'removing the rule goes through while a row has a missing value');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_flip_v_assert'), 'and adds the check');
 DELETE FROM rq_flip WHERE label = 'empty';
-UPDATE fields SET input_type_rule = '{}' WHERE table_name = 'rq_flip' AND field_name = 'v';
-SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_flip_v_assert'), 'removing the rule adds the check once the rows are clean');
 
 -- =====================================================
 -- GROUP 7: adding a required field to a table with rows
 -- =====================================================
-SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('rq_flip', 'n1', 'N', 'text', 'required')$$,
-    '90259', NULL, 'a required field with no default is refused on a table with rows');
-SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type, default_value) VALUES ('rq_flip', 'n2', 'N', 'text', 'required', '   ')$$,
-    '90259', NULL, 'a default that is itself missing does not help');
+SELECT lives_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('rq_flip', 'n1', 'N', 'text', 'required')$$,
+    'a required field with no default is added to a table with rows');
+SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_flip_n1_assert'), 'and gets its check');
+SELECT is((SELECT count(*)::int FROM rq_flip WHERE n1 = ''), (SELECT count(*)::int FROM rq_flip),
+    'the rows that were there hold the missing value');
+SELECT throws_ok($$UPDATE rq_flip SET label = label || '!'$$, '90258', NULL, 'and refuse an update until it is filled in');
+SELECT lives_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type, default_value) VALUES ('rq_flip', 'n2', 'N', 'text', 'required', '   ')$$,
+    'so is one whose default is itself a missing value');
 SELECT lives_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type, default_value) VALUES ('rq_flip', 'n3', 'N', 'text', 'required', 'filled')$$,
-    'a required field with a real default is accepted, because every row takes it');
+    'a required field with a real default is accepted, and every row takes it');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_flip_n3_assert'), 'and it gets its check');
 
 -- =====================================================
@@ -482,6 +485,52 @@ SELECT lives_ok($$INSERT INTO rq_cr_part (id, part_src) SELECT id, 'p' FROM rq_c
     'has_a: attaching it when the rule yields a value is accepted');
 SELECT is((SELECT part_v FROM rq_cr_part WHERE label = 'root'), 'p', 'has_a: and the field holds the computed value');
 SELECT throws_ok($$UPDATE rq_cr_part SET part_src = '' WHERE label = 'root'$$, '90258', NULL, 'has_a: an update after which the rule yields no value is refused');
+
+-- =====================================================
+-- GROUP 15: entities the platform inserts rows into
+-- =====================================================
+-- A first sign-in inserts a users row with the identity provider's claims and
+-- nothing else, and the platform writes the rows of user_roles, role_permissions,
+-- raci_events and the catalog the same way. A required field of the admin's there
+-- must take a value from its default, or the platform's own insert fails.
+SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('users', 'rq_badge', 'Badge', 'text', 'required')$$,
+    '90216', NULL, 'a required field on users without a default is refused');
+SELECT is(catch_error_hint($$INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('users', 'rq_badge', 'Badge', 'text', 'required')$$) - 'hint',
+    '{"table": "users", "field_name": "rq_badge"}'::jsonb, '90216 names the table and the field in its hint');
+SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('users', 'rq_photo', 'Photo', 'file', 'required')$$,
+    '90216', NULL, 'and so is a required file, which no default fills');
+SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type, reference_table, reference_delete_mode, default_value)
+                   VALUES ('users', 'rq_mentor', 'Mentor', 'reference', 'required', 'users', 'restrict', 'CURRENT_USER')$$,
+    '90216', NULL, 'the current-user default does not count: a first sign-in has no signed-in user');
+SELECT lives_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type, default_value) VALUES ('users', 'rq_team', 'Team', 'text', 'required', 'none')$$,
+    'a default that meets the requirement is accepted');
+SELECT throws_ok($$UPDATE fields SET default_value = '' WHERE table_name = 'users' AND field_name = 'rq_team'$$,
+    '90216', NULL, 'and cannot be taken away');
+SELECT lives_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type, input_type_rule)
+                  VALUES ('users', 'rq_ruled', 'Ruled', 'text', 'required', '{"if": [{"var": "email"}, "required", "hidden"]}')$$,
+    'a field with an input_type_rule is accepted: it gets no check, and the form requires it');
+
+INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('users', 'rq_nick', 'Nick', 'text', 'default');
+SELECT throws_ok($$UPDATE fields SET input_type = 'required' WHERE table_name = 'users' AND field_name = 'rq_nick'$$,
+    '90216', NULL, 'an existing field on users cannot be made required without a default either');
+
+SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('raci_events', 'rq_note', 'Note', 'text', 'required')$$,
+    '90216', NULL, 'the same holds on raci_events, which a gated state change inserts into');
+SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('roles', 'rq_code', 'Code', 'text', 'required')$$,
+    '90216', NULL, 'and on roles, which a .jsonc file inserts into');
+SELECT lives_ok($$UPDATE fields SET description = 'The process' WHERE table_name = 'raci_events' AND field_name = 'process_id'$$,
+    'the platform''s own required fields there are not affected');
+
+-- A field that already breaks the rule stays editable. The check this puts on
+-- raci_events matters to no row here: nothing below writes one.
+RESET ROLE;
+INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES ('raci_events', 'rq_old', 'Old', 'text', 'default');
+ALTER TABLE fields DISABLE TRIGGER validate_required_platform_insert_trigger;
+UPDATE fields SET input_type = 'required' WHERE table_name = 'raci_events' AND field_name = 'rq_old';
+ALTER TABLE fields ENABLE TRIGGER validate_required_platform_insert_trigger;
+SELECT authenticate_as('user3');
+SELECT lives_ok($$UPDATE fields SET description = 'd' WHERE table_name = 'raci_events' AND field_name = 'rq_old'$$,
+    'a field that already breaks the rule stays editable');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -1230,14 +1230,29 @@ COMMENT ON FUNCTION dd_column_default(TEXT, TEXT, TEXT, JSONB, TEXT, TEXT) IS
 -- metadata and nothing else: no field, the label included, gets special
 -- treatment here.
 --
+-- A field can become required while rows are missing its value: added with a
+-- default that is itself a missing value, or changed to required. Those rows are
+-- left as they are and stay readable, and each UPDATE of one fails until the value
+-- is filled in, whatever columns it changes, because a CHECK judges the whole row.
+-- That includes the updates the platform makes on someone else's behalf: the
+-- sign-in refresh of a users row, a rollup total written to its parent, an is_a
+-- write routine, a delete mode clear on another field, the ON UPDATE CASCADE of an
+-- entity or permission rename, the module version bump, and the computed and
+-- rollup backfills. Filling in the value, or making the field optional again, lets
+-- them through. Refusing the change instead would make a field impossible to
+-- require on a table whose rows cannot all be filled first, a file field among
+-- them, since no default counts as a file.
+--
+-- Where the platform inserts the rows itself, a missing value would refuse the
+-- platform rather than a writer who can supply it, so there the field needs a
+-- default that meets the rule (validate_required_platform_insert).
+--
 -- Everything below has to be safe on a live database with no maintenance window,
 -- which decides the shape of it:
 --   * Adding a CHECK takes ACCESS EXCLUSIVE, and validating it scans the table
 --     while holding that lock. So the check always goes on NOT VALID, which takes
 --     the lock only for a moment, and any search for missing values runs first as
 --     a plain read that blocks nobody.
---   * A row that is already missing a value stays readable. An UPDATE of it fails
---     until the value is filled in.
 --   * The name sorts before <rel>_<field>_check on purpose. PostgreSQL runs CHECK
 --     constraints in name order, so an empty required enum raises 90258 before its
 --     own check returns 23514.
@@ -1366,15 +1381,18 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION dd_field_has_missing(fields, TEXT) IS
 'Whether any row is missing a value for a required field. A plain read: call it before the transaction locks the table.';
 
--- Whether a new column's default already meets the field's condition. Every existing
--- row takes that default, so this answers for all of them without reading one, which
--- is what makes adding a column to a large table cheap.
+-- Whether the column's default meets the field's condition. A row that leaves the
+-- field out takes that default, so this answers for every such row without reading
+-- one: the rows of a table whose column was just added (apply_field_ddl), and the
+-- rows the platform inserts without the field (dd_platform_insert_breaks).
 --
 -- The current-user default is the exception: a default never changes records that
 -- already exist, and this one would stamp every existing row with whoever saves the
 -- field. The column is added without it and the default is set afterwards, so the
--- existing rows get no value at all. That fails a required field's condition, and a
--- parent field, whose column is NOT NULL, cannot take the rows in any case.
+-- existing rows get no value at all, and a row the platform inserts may have no
+-- signed-in user to take, as at a first sign-in. That fails a required field's
+-- condition, and a parent field, whose column is NOT NULL, cannot take the rows in
+-- any case.
 CREATE OR REPLACE FUNCTION dd_required_default_ok(p_field fields)
 RETURNS BOOLEAN AS $$
 DECLARE
@@ -1398,7 +1416,7 @@ END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_required_default_ok(fields) IS
-'Whether the rows of a table take a value from a new column''s default that meets the field''s condition. False for the current-user default on a required or parent field: existing rows never take that default.';
+'Whether a row that leaves the field out takes a value from the column''s default that meets the field''s condition. False for the current-user default on a required or parent field: existing rows never take that default, and a platform insert may have no signed-in user.';
 
 -- The lock_timeout makes a busy table give up instead of queueing live traffic behind
 -- this ALTER: a waiting ACCESS EXCLUSIVE request blocks every session that arrives
@@ -1464,6 +1482,11 @@ COMMENT ON FUNCTION dd_required_skip_reason(fields, TEXT) IS
 -- The refusal comes from the plain read before the ALTER, in the sentence PostgreSQL
 -- itself uses and carrying the constraint's name, because that name is the token
 -- docs/error-contract.md promises a client for a 23514.
+--
+-- A required enum leaves '' out of its list, yet a row holding '' is not holding a
+-- value outside it: it is missing its value, and a field may become required while
+-- rows are (REQUIRED FIELDS above). Such a row keeps its '' and refuses an update
+-- until a value is chosen.
 CREATE OR REPLACE FUNCTION dd_check_enum_values_cover_rows(p_field fields, p_rel TEXT)
 RETURNS VOID AS $$
 DECLARE
@@ -1473,7 +1496,9 @@ DECLARE
 BEGIN
     SELECT string_agg(quote_literal(value), ', ') INTO v_list
       FROM jsonb_array_elements_text(enum_value_list(effective_enum_values(p_field.input_type, p_field.enum_values))) AS value;
-    EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I WHERE %I NOT IN (%s))', p_rel, p_field.field_name, v_list) INTO v_found;
+    EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I WHERE %I NOT IN (%s)%s)', p_rel, p_field.field_name, v_list,
+                   CASE WHEN p_field.input_type = 'required' THEN format(' AND %I <> %L', p_field.field_name, '') ELSE '' END)
+      INTO v_found;
     IF v_found THEN
         RAISE EXCEPTION 'check constraint "%" of relation "%" is violated by some row', v_name, p_rel
             USING ERRCODE = '23514', CONSTRAINT = v_name, TABLE = p_rel;
@@ -1554,6 +1579,71 @@ CREATE OR REPLACE TRIGGER validate_required_delete_mode_trigger
     FOR EACH ROW
     WHEN (NEW.format IN ('reference', 'parent') AND NEW.reference_delete_mode = 'clear')
     EXECUTE FUNCTION validate_required_delete_mode();
+
+-- Whether a required field would refuse rows the platform inserts itself. A writer
+-- refused for a missing value can send it; the platform cannot, so there a missing
+-- value breaks the platform: a new user could not sign in, a permission or a role
+-- could not be created, a migrate would stop. The entities and the inserts that
+-- write them without fields of an admin's choosing:
+--   * users: the first sign-in (rbac.get_userinfo in 0080_rbac_functions.sql),
+--     which has only the identity provider's claims;
+--   * user_roles: the default role every new user gets, and the administrator role
+--     of the first one (0100_rbac_rls.sql);
+--   * role_permissions: every new permission granted to the administrator role
+--     (0080_rbac_functions.sql), and the grants of a .jsonc file;
+--   * raci_events: the events a gated state change emits (0370_raci.sql);
+--   * modules, roles, permissions, permission_hierarchy, entities, fields and
+--     entity_attachables: the rows of a .jsonc file (ensure_entities), and the
+--     field and entity rows the data dictionary writes for its own columns.
+-- Those inserts supply the platform's own fields, which carry a ctype (id, core,
+-- label, audit, and the rule-filled computed, computed_label and rollup), and on
+-- raci_events, whose fields come from a .jsonc file and carry none, the columns its
+-- insert names. Any other field is the admin's, and must take a value from its
+-- default when it is left out. A new insert of a field without a default belongs in
+-- this list and in the exemptions beside it.
+CREATE OR REPLACE FUNCTION dd_platform_insert_breaks(p_field fields)
+RETURNS BOOLEAN AS $$
+BEGIN
+    IF dd_required_test(p_field) IS NULL
+       OR p_field.table_name NOT IN ('users', 'user_roles', 'role_permissions', 'raci_events',
+                                     'modules', 'roles', 'permissions', 'permission_hierarchy',
+                                     'entities', 'fields', 'entity_attachables')
+       OR coalesce(p_field.ctype, '') <> ''
+       OR (p_field.table_name = 'raci_events'
+           AND p_field.field_name IN ('process_id', 'entity', 'record_id', 'raci', 'target_role_id', 'status', 'acted_at')) THEN
+        RETURN FALSE;
+    END IF;
+    RETURN NOT dd_required_default_ok(p_field);
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_platform_insert_breaks(fields) IS
+'Whether a required field would refuse rows the platform inserts itself: an admin''s field, on an entity the platform writes rows of, whose default does not meet the requirement.';
+
+-- Refused only when the field is new or comes to break the rule, so that a field
+-- already in that state stays editable, as the delete mode guard above does.
+CREATE OR REPLACE FUNCTION validate_required_platform_insert()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF dd_platform_insert_breaks(NEW)
+       AND (TG_OP = 'INSERT' OR NOT dd_platform_insert_breaks(OLD)) THEN
+        RAISE EXCEPTION 'Field ${field_name} on ${table} cannot be required without a default that fills it: the platform creates ${table} records that leave it out'
+            USING ERRCODE = '90216',
+                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                            'hint', 'Give the field a default that meets the requirement, or require it in the form with an input_type_rule.')::text;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION validate_required_platform_insert() IS
+'BEFORE INSERT/UPDATE guard on fields: refuses a required field on an entity the platform inserts rows into when its default would leave those rows without a value (90216).';
+
+CREATE OR REPLACE TRIGGER validate_required_platform_insert_trigger
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    WHEN (NEW.input_type = 'required')
+    EXECUTE FUNCTION validate_required_platform_insert();
 
 -- Whether a field carries CURRENT_USER or $user_id as its default where the token
 -- cannot work. Only a reference or parent field to users holds the signed-in
@@ -2141,7 +2231,8 @@ CREATE OR REPLACE TRIGGER fields_ctype_lock
 -- FILE FIELDS: <t>_blobs
 -- =====================================================
 -- A field of format file is a JSONB column <f> that holds the metadata of one
--- file: every key the client sent but content, plus size and sha256. The bytes
+-- file: every key the client sent but content, plus size and sha256, and
+-- entity, id and field, the arguments get_file_url takes. The bytes
 -- are kept out of the record's row, so no read or write of the record touches
 -- them: not a client's select=*, not a row policy, not the audit log. They are
 -- in the table <t>_blobs of the entity <t> that owns the field (its
@@ -2155,6 +2246,14 @@ CREATE OR REPLACE TRIGGER fields_ctype_lock
 -- always belongs to stored bytes, so changing only a file name sends content
 -- again. A replaced file changes sha256, so the record changes with it, even
 -- when name and size stay.
+--
+-- entity, id and field let a client ask get_file_url for a download link with
+-- the value alone, without the record it was read from. They name the entity
+-- that owns the field (a subtype record's file of a root field names the
+-- root), the record's key as text, and the field. Because every stored value
+-- carries the two names, an entity or a file field is not renamed while files
+-- are stored in it (90299, rename_dd_table and
+-- validate_field_rename_and_format).
 --
 -- <t>_blobs is generated (dd_sync_file_blobs), never written by hand:
 --   id          generated record_id || '.' || field_name, the key, as the
@@ -2219,6 +2318,15 @@ COMMENT ON FUNCTION dd_file_blobs_check_now(TEXT) IS
 -- sha256. <t>_blobs is found from the table's own name, so an entity rename
 -- leaves no stale argument.
 --
+-- entity, id and field are always this trigger's, never the client's, like
+-- size and sha256. A write that sends the stored file back keeps its bytes
+-- whether it carries the three, lacks them or carries others: a client that
+-- rebuilds the value from the keys it knows is not refused for missing
+-- content (90294). The three are written again with every write of the
+-- record, also one that leaves the field out, so a record stored before they
+-- existed gets them with its next write. The key is final here, and cannot
+-- change later (pk_immutable).
+--
 -- An insert that conflicts with a stored row in a unique constraint of the
 -- relation (an upsert, or a plain insert that will fail) leaves every <f>
 -- untouched: the BEFORE INSERT trigger fires before PostgreSQL detects the
@@ -2237,6 +2345,9 @@ DECLARE
     v_patch    JSONB := '{}'::jsonb;
     v_field    TEXT;
     v_value    JSONB;
+    v_stored   JSONB;
+    v_ref      JSONB;
+    v_bare     JSONB;
     v_size     BIGINT;
     v_sha      TEXT;
     v_conflict BOOLEAN := FALSE;
@@ -2280,7 +2391,23 @@ BEGIN
     FOR i IN 1 .. TG_NARGS - 1 LOOP
         v_field := TG_ARGV[i];
         v_value := v_new -> v_field;
-        CONTINUE WHEN TG_OP = 'UPDATE' AND v_value IS NOT DISTINCT FROM v_old -> v_field;
+        v_ref := jsonb_build_object('entity', v_entity, 'id', v_new ->> v_key, 'field', v_field);
+
+        IF TG_OP = 'UPDATE' THEN
+            v_stored := v_old -> v_field;
+            -- The stored file sent back, compared without the three keys this
+            -- trigger writes; jsonb_typeof first, because - raises on a scalar.
+            IF NOT public.dd_file_is_empty(v_stored)
+               AND jsonb_typeof(v_stored) = 'object' AND jsonb_typeof(v_value) = 'object'
+               AND (v_value - ARRAY['entity', 'id', 'field']) = (v_stored - ARRAY['entity', 'id', 'field']) THEN
+                v_bare := v_value - ARRAY['entity', 'id', 'field'];
+                IF v_value <> (v_bare || v_ref) THEN
+                    v_patch := v_patch || jsonb_build_object(v_field, v_bare || v_ref);
+                END IF;
+                CONTINUE;
+            END IF;
+            CONTINUE WHEN v_value IS NOT DISTINCT FROM v_stored;
+        END IF;
 
         IF public.dd_file_is_empty(v_value) THEN
             IF TG_OP = 'UPDATE' THEN
@@ -2308,18 +2435,27 @@ BEGIN
             INTO v_size, v_sha
             USING NEW, v_field, v_value ->> 'content';
         v_patch := v_patch || jsonb_build_object(v_field,
-            (v_value - 'content' - 'size' - 'sha256') || jsonb_build_object('size', v_size, 'sha256', v_sha));
+            (v_value - ARRAY['content', 'size', 'sha256', 'entity', 'id', 'field'])
+            || jsonb_build_object('size', v_size, 'sha256', v_sha) || v_ref);
     END LOOP;
 
+    -- Through EXECUTE, not as a PL/pgSQL expression: jsonb_populate_record
+    -- keeps the row type's column names in its call state and looks them up
+    -- again only when the type's oid changes, which a column rename does not,
+    -- and PL/pgSQL keeps an expression's state for the whole transaction. After
+    -- a file field is renamed in a transaction that wrote the table before, the
+    -- field's new name would match no column it knows, and the client's value,
+    -- content and all, would stay in the row. A dynamic statement starts from
+    -- the current names.
     IF v_patch <> '{}'::jsonb THEN
-        NEW := jsonb_populate_record(NEW, v_patch);
+        EXECUTE 'SELECT * FROM jsonb_populate_record($1, $2)' INTO NEW USING NEW, v_patch;
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION common.file_blobs() IS
-'BEFORE INSERT OR UPDATE trigger e_file_blobs of an entity with file fields (arguments: the key column, then the file fields): stores the base64 content of each file field that was set in <entity>_blobs and persists the field without content, with size and sha256; deletes the stored file of a field set to {}, [], null or ""; refuses any other value (90294). An insert that conflicts with a stored row in a unique constraint leaves the fields untouched for the update half of an upsert.';
+'BEFORE INSERT OR UPDATE trigger e_file_blobs of an entity with file fields (arguments: the key column, then the file fields): stores the base64 content of each file field that was set in <entity>_blobs and persists the field without content, with size, sha256, and the entity, id and field get_file_url takes; deletes the stored file of a field set to {}, [], null or ""; refuses any other value (90294). The stored file sent back, with or without entity, id and field, keeps its bytes, and every write of the record writes the three again. An insert that conflicts with a stored row in a unique constraint leaves the fields untouched for the update half of an upsert.';
 
 REVOKE EXECUTE ON FUNCTION common.file_blobs() FROM PUBLIC;
 
@@ -2571,19 +2707,27 @@ BEGIN
     END IF;
 
     -- Decided before the ALTER below locks the table. Every existing row takes the
-    -- column's default, so the default answers for all of them. The current-user
-    -- default is the exception, which dd_required_default_ok answers for.
+    -- column's default, so the default answers for all of them. A required field
+    -- whose default is a missing value is added all the same: those rows keep it,
+    -- and each refuses an update until it is filled in (REQUIRED FIELDS above). A
+    -- parent column cannot do that: it is NOT NULL, and the current-user default,
+    -- which existing rows never take, leaves them no value the column can hold.
     IF dd_relation_has_rows(v_rel) THEN
-        IF NOT dd_required_default_ok(NEW) THEN
+        IF NEW.format = 'parent'
+           AND dd_is_current_user_default(NEW.format, NEW.reference_table, NEW.default_value) THEN
             RAISE EXCEPTION 'Field ${field_name} on ${table} cannot be required while rows have no value for it'
                 USING ERRCODE = '90259',
                       HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name)::text;
         END IF;
+        -- The '' a required enum without a default gives the rows is their missing
+        -- value, not a value outside the list (dd_check_enum_values_cover_rows).
         IF NEW.format = 'enum'
            AND jsonb_typeof(NEW.enum_values) = 'array'
            AND jsonb_array_length(NEW.enum_values) > 0
            AND NOT enum_value_list(effective_enum_values(NEW.input_type, NEW.enum_values))
-                   @> to_jsonb(effective_enum_default(NEW.default_value, NEW.input_type, NEW.enum_values)) THEN
+                   @> to_jsonb(effective_enum_default(NEW.default_value, NEW.input_type, NEW.enum_values))
+           AND NOT (NEW.input_type = 'required'
+                    AND effective_enum_default(NEW.default_value, NEW.input_type, NEW.enum_values) = '') THEN
             RAISE EXCEPTION 'check constraint "%" of relation "%" is violated by some row',
                     format('%s_%s_check', v_rel, NEW.field_name), v_rel
                 USING ERRCODE = '23514',
@@ -2940,18 +3084,16 @@ BEGIN
         RETURN NEW;
     END IF;
 
-    -- The searches come first, as plain reads, before anything below locks the table.
-    -- The old condition is built under the new name so that a rename alone does not
-    -- look like a change: it must never be refused because of what old rows hold.
+    -- Becoming required does not depend on what the rows hold: a row already missing
+    -- the value keeps it and refuses an update until it is filled in (REQUIRED FIELDS
+    -- above), so nothing is searched for. The old condition is built under the new
+    -- name so that a rename alone does not look like a change and does not give a
+    -- field the check that adoption or migrate left off.
     v_old_as_renamed := OLD;
     v_old_as_renamed.field_name := NEW.field_name;
     v_required_changed := dd_required_test(v_old_as_renamed) IS DISTINCT FROM dd_required_test(NEW);
-    IF v_required_changed AND dd_field_has_missing(NEW, v_rel) THEN
-        RAISE EXCEPTION 'Field ${field_name} on ${table} cannot be required while rows have no value for it'
-            USING ERRCODE = '90259',
-                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name)::text;
-    END IF;
 
+    -- The search comes first, as a plain read, before anything below locks the table.
     v_enum_changed := (OLD.format = 'enum' OR NEW.format = 'enum')
         AND (OLD.enum_values IS DISTINCT FROM NEW.enum_values
              OR OLD.format <> NEW.format
@@ -3189,8 +3331,9 @@ BEGIN
         END;
     END IF;
 
-    -- A renamed file field: validate_field_rename_and_format moved its rows in
-    -- <t>_blobs to the new name, and e_file_blobs is rebuilt with it.
+    -- A renamed file field holds no file (validate_field_rename_and_format
+    -- refuses the rename of one that does, 90299), and e_file_blobs is rebuilt
+    -- with its new name.
     IF NEW.format = 'file' AND OLD.field_name IS DISTINCT FROM NEW.field_name THEN
         PERFORM dd_sync_file_blobs(NEW.table_name);
     END IF;
@@ -6386,6 +6529,8 @@ REVOKE EXECUTE ON FUNCTION dd_required_skip_reason(fields, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_check_enum_values_cover_rows(fields, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_replace_enum_check(fields, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION validate_required_delete_mode() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_platform_insert_breaks(fields) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION validate_required_platform_insert() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_default_token_misplaced(fields) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION validate_current_user_default() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_date_word_misplaced(fields) FROM PUBLIC;
@@ -6422,6 +6567,7 @@ BEGIN
             dd_add_required_check(fields, TEXT),
             dd_drop_required_check(TEXT, TEXT),
             dd_required_skip_reason(fields, TEXT),
+            dd_platform_insert_breaks(fields),
             dd_check_enum_values_cover_rows(fields, TEXT),
             dd_replace_enum_check(fields, TEXT),
             common.dd_raise_required(OID, TEXT),
