@@ -120,7 +120,7 @@ SELECT is(dd_record_ref_canonical('rrf_tkx:' || (SELECT id FROM rrf_tkx)),
     'rrf_tkt:' || (SELECT id FROM rrf_tkx),
     'typenumber has_a: an extension record is named by its base record');
 
-SELECT is(dd_record_ref_canonical('rrf_tkt:rrft-1'), NULL,
+SELECT is(dd_record_ref_canonical('rrf_tkt:rr_ft-1'), NULL,
     'typenumber: a key that is no Typed Number gives no reference');
 
 -- =====================================================

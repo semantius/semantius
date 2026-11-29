@@ -2,7 +2,7 @@
 -- of an is_a record
 BEGIN;
 
-SELECT plan(60);
+SELECT plan(69);
 
 -- Authenticate as admin user
 SELECT authenticate_as('user3');
@@ -595,6 +595,107 @@ SELECT is(
     (SELECT count(*)::int FROM fts_items WHERE search_vector @@ websearch_to_tsquery('simple', 'omega')),
     0,
     'family search: the root''s own vector holds only the root''s fields');
+
+-- =====================================================
+-- A field written without searchable
+-- =====================================================
+-- set_field_searchable_default (0220_entity_insert_defaults.sql): a text or
+-- multiline field is searchable unless the caller says otherwise, any other
+-- format is not, and a rollup never is.
+
+SELECT is(
+    (SELECT column_default FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'fields' AND column_name = 'searchable'),
+    NULL,
+    'searchable default: fields.searchable has no column default, so a value left out reaches the trigger');
+
+INSERT INTO entities (table_name, singular_label, plural_label, module_id)
+VALUES ('fts_defaults', 'Default', 'Defaults', 1),
+       ('fts_def_lines', 'Default Line', 'Default Lines', 1);
+
+-- Left out of the column list, as PostgREST writes a key the request omits.
+INSERT INTO fields (table_name, field_name, title, format, field_order)
+VALUES ('fts_defaults', 'note_text', 'Note Text', 'text', 30),
+       ('fts_defaults', 'note_long', 'Note Long', 'multiline', 40),
+       ('fts_defaults', 'note_md', 'Note Md', 'markdown', 50),
+       ('fts_defaults', 'qty', 'Qty', 'integer', 60),
+       ('fts_defaults', 'due', 'Due', 'date', 70);
+-- DEFAULT, as ensure_entities writes a key the document omits, next to an
+-- explicit false.
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable)
+VALUES ('fts_defaults', 'note_kw', 'Note Kw', 'text', 80, DEFAULT),
+       ('fts_defaults', 'note_off', 'Note Off', 'text', 90, FALSE);
+
+SELECT is(
+    (SELECT jsonb_object_agg(field_name, searchable) FROM fields
+      WHERE table_name = 'fts_defaults' AND (field_name LIKE 'note%' OR field_name IN ('label', 'qty', 'due'))),
+    '{"label": true, "note_text": true, "note_long": true, "note_kw": true,
+      "note_md": false, "qty": false, "due": false, "note_off": false}'::jsonb,
+    'searchable default: text and multiline fields are searchable, other formats are not, an explicit false is kept');
+
+INSERT INTO fts_defaults (label, note_text, note_long) VALUES ('row', 'Kestrelword', 'Ospreyword');
+
+SELECT is(
+    (SELECT count(*)::int FROM fts_defaults WHERE search_vector @@ to_tsquery('simple', 'kestrelword & ospreyword')),
+    1,
+    'searchable default: the defaulted text and multiline fields are in search_vector');
+
+SELECT throws_ok(
+    $$UPDATE fields SET searchable = NULL WHERE table_name = 'fts_defaults' AND field_name = 'note_text'$$,
+    '23502', NULL,
+    'searchable default: the column stays NOT NULL, an update to NULL is refused');
+
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('fts_def_lines', 'parent_id', 'Parent', 'parent', 10, 'fts_defaults', 'cascade');
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable)
+VALUES ('fts_def_lines', 'note', 'Note', 'text', 20, FALSE);
+
+SELECT lives_ok(
+    $$INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
+      VALUES ('fts_defaults', 'first_note', 'First Note', 'text', 100,
+              '{"link_field": "fts_def_lines.parent_id", "function": "min", "value_field": "note"}')$$,
+    'searchable default: a text rollup written without searchable is accepted');
+
+SELECT is(
+    (SELECT searchable FROM fields WHERE table_name = 'fts_defaults' AND field_name = 'first_note'),
+    FALSE,
+    'searchable default: and it is not searchable, which a rollup cannot be (90261)');
+
+-- ensure_entities runs as the migration runner, not as a request role.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+
+SELECT public.ensure_entities('{
+    "version": 1,
+    "entities": [{"entity": {
+        "table_name": "fts_ens", "module_name": "_core", "singular": "fts_ens",
+        "singular_label": "Ens", "plural_label": "Enses",
+        "fields": [{"field_name": "summary", "title": "Summary", "format": "text", "field_order": 30}]
+    }}]
+}'::jsonb);
+
+SELECT is(
+    (SELECT searchable FROM fields WHERE table_name = 'fts_ens' AND field_name = 'summary'),
+    TRUE,
+    'searchable default: a text field an ensure_entities document lists without searchable is searchable');
+
+-- The built-in .jsonc files state searchable on every text field: on a fresh
+-- install they run before the column lost its default, on an upgrade after.
+SELECT is(
+    (SELECT count(*) FILTER (WHERE NOT searchable)::int FROM fields
+      WHERE (table_name, field_name) IN (
+            ('webhook_receivers', 'description'), ('webhook_receivers', 'secret'),
+            ('webhook_receivers', 'header_name'), ('webhook_receivers', 'header_value'),
+            ('webhook_receiver_logs', 'message_id'), ('webhook_receiver_logs', 'error_message'),
+            ('processes', 'process_key'), ('processes', 'description'),
+            ('process_gates', 'to_state'), ('process_gates', 'state_column'))),
+    10,
+    'searchable default: the built-in webhook and RACI text fields, a secret among them, are not searchable');
+
+SELECT is(
+    (SELECT searchable FROM fields WHERE table_name = 'tasks_links' AND field_name = 'label'),
+    FALSE,
+    'searchable default: the label of a link table stays out of search, it is always empty');
 
 SELECT * FROM finish();
 ROLLBACK;

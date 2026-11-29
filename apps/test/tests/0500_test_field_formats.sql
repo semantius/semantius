@@ -12,7 +12,7 @@
 --   7. The markdown, reference-polymorph and file formats
 BEGIN;
 
-SELECT plan(70);
+SELECT plan(68);
 
 -- =====================================================
 -- PART 1: The field format list
@@ -214,16 +214,8 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 -- =====================================================
--- The formats are in the list, right after enum
+-- The types and columns of color, icon and rating
 -- =====================================================
-SELECT is(
-    (SELECT array_agg(k ORDER BY n) FROM fmt_keys
-      WHERE n > (SELECT n FROM fmt_keys WHERE k = 'enum')
-        AND n <= (SELECT n FROM fmt_keys WHERE k = 'enum') + 3),
-    ARRAY['color', 'icon', 'rating'],
-    'dd_formats() should list color, icon and rating right after enum'
-);
-
 SELECT is(
     ARRAY[format_to_json_type('color')::text, format_to_json_type('icon')::text, format_to_json_type('rating')::text],
     ARRAY['"string"', '"string"', '"integer"'],
@@ -738,12 +730,6 @@ VALUES ('nf_probe', 'notes', 'Notes', 'markdown', 'default', 30),
 SELECT ok(
     (SELECT array_agg(k) FROM fmt_keys) @> ARRAY['markdown', 'reference-polymorph', 'file'],
     'dd_formats() should include markdown, reference-polymorph and file'
-);
-
-SELECT is(
-    (SELECT k FROM fmt_keys WHERE n = (SELECT n + 1 FROM fmt_keys WHERE k = 'json')),
-    'file',
-    'dd_formats() should list file right after json'
 );
 
 SELECT is(

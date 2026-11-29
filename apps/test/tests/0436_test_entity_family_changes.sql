@@ -761,8 +761,10 @@ SELECT is(pg_temp.fc_with_column(ARRAY['fcc_orgs', 'fcc_orgs_ext', 'fcc_banks', 
 
 SELECT * FROM pg_temp.fc_checks('after a middle-level field delete', 'fcc_');
 
--- Searchable on the root.
-UPDATE fields SET searchable = FALSE WHERE table_name = 'fcc_parties' AND field_name = 'label';
+-- Searchable on the root. The text fields of every level were created
+-- searchable along with the label; all of them are switched off first.
+UPDATE fields SET searchable = FALSE
+ WHERE table_name IN ('fcc_parties', 'fcc_orgs', 'fcc_banks', 'fcc_persons', 'fcc_vendors') AND searchable;
 
 SELECT is(pg_temp.fc_with_column(ARRAY['fcc_parties', 'fcc_orgs', 'fcc_banks', 'fcc_persons', 'fcc_vendors'], 'search_vector'),
     '',
@@ -811,15 +813,18 @@ SELECT throws_ok($$INSERT INTO fields (table_name, field_name, title, format, fi
 SELECT is(pg_temp.fc_snapshot('fcc_parties'), (SELECT v FROM fc_marks WHERE k = 'before clash'),
     'the refused field leaves every view, routine and trigger of the family as it was');
 
+-- The notes are not searchable: a searchable one would also log the rebuild of
+-- its table's search_vector, which drops an existing vector first on the plain
+-- table and the root but not on a part that has none.
 INSERT INTO entities (table_name, singular_label, plural_label, module_id) VALUES ('fcx_plain', 'Plain', 'Plains', 1);
 INSERT INTO fc_marks SELECT 'audit start', coalesce(max(id), 0)::TEXT FROM audit_ddl_logs;
-INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('fcx_plain', 'pnote', 'Note', 'text', 40);
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable) VALUES ('fcx_plain', 'pnote', 'Note', 'text', 40, FALSE);
 INSERT INTO fc_marks SELECT 'audit plain', coalesce(max(id), 0)::TEXT FROM audit_ddl_logs;
-INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('fcc_parties', 'rnote', 'Note', 'text', 90);
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable) VALUES ('fcc_parties', 'rnote', 'Note', 'text', 90, FALSE);
 INSERT INTO fc_marks SELECT 'audit root', coalesce(max(id), 0)::TEXT FROM audit_ddl_logs;
-INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('fcc_orgs', 'onote', 'Note', 'text', 90);
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable) VALUES ('fcc_orgs', 'onote', 'Note', 'text', 90, FALSE);
 INSERT INTO fc_marks SELECT 'audit org', coalesce(max(id), 0)::TEXT FROM audit_ddl_logs;
-INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('fcc_banks', 'bnote', 'Note', 'text', 90);
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable) VALUES ('fcc_banks', 'bnote', 'Note', 'text', 90, FALSE);
 INSERT INTO fc_marks SELECT 'audit bank', coalesce(max(id), 0)::TEXT FROM audit_ddl_logs;
 
 SELECT is(pg_temp.fc_ddl_log('audit plain', 'audit root', 'fcc_parties'),
@@ -1170,9 +1175,18 @@ SELECT is(pg_temp.sqlstate_of($$UPDATE fcc_parties SET city = 'Nowhere' WHERE la
 SELECT is(pg_temp.sqlstate_of($$DELETE FROM fcc_parties WHERE label = 'B5'$$), '90255',
     'a delete through the root of a record whose subtype part is missing is refused, not skipped');
 
+-- The copy names the stored columns: search_vector, generated from the
+-- searchable text fields, cannot be written.
 RESET ROLE;
 ALTER TABLE public.fcc_banks_ext DISABLE TRIGGER a_ext_write_guard;
-INSERT INTO public.fcc_banks_ext SELECT * FROM fc_saved_part;
+DO $$
+BEGIN
+    EXECUTE (SELECT format('INSERT INTO public.fcc_banks_ext (%1$s) SELECT %1$s FROM fc_saved_part',
+                           string_agg(quote_ident(attname), ', ' ORDER BY attnum))
+               FROM pg_attribute
+              WHERE attrelid = 'public.fcc_banks_ext'::regclass AND attnum > 0
+                AND NOT attisdropped AND attgenerated = '');
+END $$;
 ALTER TABLE public.fcc_banks_ext ENABLE TRIGGER a_ext_write_guard;
 SELECT authenticate_as('user3');
 

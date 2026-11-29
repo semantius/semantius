@@ -29,9 +29,9 @@
           {"field_name": "module_id", "title": "Module", "format": "reference", "field_order": 20, "input_type": "default",
            "description": "Owning module", "reference_table": "modules", "reference_delete_mode": "clear"},
           {"field_name": "process_key", "title": "Process Key", "format": "text", "field_order": 30, "input_type": "required",
-           "description": "Stable snake_case identifier, unique within module", "reference_table": "", "reference_delete_mode": ""},
+           "description": "Stable snake_case identifier, unique within module", "searchable": false, "reference_table": "", "reference_delete_mode": ""},
           {"field_name": "description", "title": "Description", "format": "multiline", "field_order": 40, "input_type": "default",
-           "description": "", "reference_table": "", "reference_delete_mode": ""},
+           "description": "", "searchable": false, "reference_table": "", "reference_delete_mode": ""},
           {"field_name": "ordering", "title": "Ordering", "format": "integer", "field_order": 50, "input_type": "default",
            "description": "", "reference_table": "", "reference_delete_mode": ""}
         ]
@@ -124,12 +124,12 @@
            "reference_table": "", "reference_delete_mode": ""},
           {"field_name": "to_state", "title": "To State", "format": "text", "field_order": 40, "input_type": "default",
            "description": "Target lifecycle state (empty for non-state-targeted gates)", "default_value": "", "enum_values": null,
-           "reference_table": "", "reference_delete_mode": ""},
+           "searchable": false, "reference_table": "", "reference_delete_mode": ""},
           // state_column names the column of the governed table that holds the
           // lifecycle state (default status).
           {"field_name": "state_column", "title": "State Column", "format": "text", "field_order": 50, "input_type": "default",
            "description": "Column that holds the lifecycle state in the governed table", "default_value": "status", "enum_values": null,
-           "reference_table": "", "reference_delete_mode": ""},
+           "searchable": false, "reference_table": "", "reference_delete_mode": ""},
           // emits_events: the generic emit trigger inserts raci_events for the
           // consulted and informed actors when a row transitions to to_state.
           {"field_name": "emits_events", "title": "Emits Events", "format": "boolean", "field_order": 60, "input_type": "default",

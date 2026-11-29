@@ -10,7 +10,7 @@
 -- Fixture entities use the 'atx' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(98);
+SELECT plan(99);
 
 SELECT authenticate_as('user3');
 
@@ -102,14 +102,24 @@ SELECT is(
     '["single", "atx_case", "atx_order"]'::jsonb,
     'get_schema reports the attach mode and the targets of an attachable entity');
 
-SELECT is((get_schema('atx_order')::jsonb) -> 'attachables', '["atx_doc", "atx_note", "atx_todo"]'::jsonb,
-    'get_schema reports the attachable entities of a target entity');
+SELECT is((get_schema('atx_order')::jsonb) -> 'attachables',
+    '[{"entity_name": "atx_doc",  "singular_label": "Doc",  "plural_label": "Docs",
+       "icon_name": "", "view_permission": "public:read", "edit_permission": "admin"},
+      {"entity_name": "atx_note", "singular_label": "Note", "plural_label": "Notes",
+       "icon_name": "", "view_permission": "public:read", "edit_permission": "admin"},
+      {"entity_name": "atx_todo", "singular_label": "Todo", "plural_label": "Todos",
+       "icon_name": "", "view_permission": "public:read", "edit_permission": "admin"}]'::jsonb,
+    'get_schema reports the attachable entities of a target entity, with their labels, icon and permissions');
 
-SELECT is((get_schema('atx_bug')::jsonb) -> 'attachables', '["atx_note", "atx_todo"]'::jsonb,
+SELECT is(jsonb_path_query_array((get_schema('atx_bug')::jsonb) -> 'attachables', '$[*].entity_name'),
+    '["atx_note", "atx_todo"]'::jsonb,
     'an is_a subtype reports the attachable entities its base admits');
 
 SELECT ok(NOT ((get_schema('atx_order')::jsonb) ? 'attach_mode'),
     'an entity that is not attachable reports no attach mode');
+
+SELECT is((get_schema('atx_note')::jsonb) -> 'attachables', '[]'::jsonb,
+    'an entity nothing can be attached to reports an empty attachables list');
 
 -- =====================================================
 -- PART 2: what is refused

@@ -24,7 +24,7 @@
 
 BEGIN;
 
-SELECT plan(53);
+SELECT plan(54);
 
 -- =====================================================
 -- Helpers and fixtures
@@ -287,14 +287,19 @@ SELECT is(pg_temp.kc_each($$INSERT INTO fields (table_name, field_name, title, f
 -- =====================================================
 -- The prefix may change on a typeid or typenumber entity, and the digits on a
 -- typenumber entity, where both are read when a new key is generated; each
--- within its own grammar (valid_type_prefix). An is_a entity's prefix names
+-- within its own grammar (valid_type_prefix), and a lowercase prefix of
+-- letters only is in both. An is_a entity's prefix names
 -- the type of its records, whose keys carry it (90245), and it numbers with
 -- its root's digits; every other key type has neither
 -- (type_prefix_matches_id_type, valid_type_digits).
 
-SELECT is(pg_temp.kc_each($$UPDATE entities SET type_prefix = 'kcpfx' WHERE table_name = %1$L$$),
+SELECT is(pg_temp.kc_each($$UPDATE entities SET type_prefix = 'kc_pfx' WHERE table_name = %1$L$$),
     'auto_increment=23514, bigint=23514, text=23514, uuid=23514, typeid=00000, typenumber=23514, is_a=90245, has_a=23514, computed=23514',
-    'type_prefix: a Typed Id prefix fits only a typeid entity, which may change it');
+    'type_prefix: a Typed Id prefix with an underscore fits only a typeid entity, which may change it');
+
+SELECT is(pg_temp.kc_each($$UPDATE entities SET type_prefix = 'kcpfx' WHERE table_name = %1$L$$),
+    'auto_increment=23514, bigint=23514, text=23514, uuid=23514, typeid=00000, typenumber=00000, is_a=90245, has_a=23514, computed=23514',
+    'type_prefix: a lowercase prefix of letters only fits a typeid and a typenumber entity');
 
 SELECT is(pg_temp.kc_each($$UPDATE entities SET type_prefix = 'KCPFX' WHERE table_name = %1$L$$),
     'auto_increment=23514, bigint=23514, text=23514, uuid=23514, typeid=23514, typenumber=00000, is_a=90245, has_a=23514, computed=23514',

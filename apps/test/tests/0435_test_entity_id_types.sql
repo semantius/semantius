@@ -931,10 +931,11 @@ VALUES ('fam_partners', 'city', 'City', 'text', 30, FALSE);
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, id_refentity)
 VALUES ('fam_customers', 'Customer', 'Customers', 1, 'has_a', 'fam_partners'),
        ('fam_suppliers', 'Supplier', 'Suppliers', 1, 'has_a', 'fam_partners');
-INSERT INTO fields (table_name, field_name, title, format, field_order)
-VALUES ('fam_customers', 'credit_limit', 'Credit Limit', 'int32', 30),
-       ('fam_customers', 'segment', 'Segment', 'text', 40),
-       ('fam_suppliers', 'rating', 'Rating', 'int32', 30);
+-- segment starts unsearchable: the searchable part below turns it on.
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable)
+VALUES ('fam_customers', 'credit_limit', 'Credit Limit', 'int32', 30, DEFAULT),
+       ('fam_customers', 'segment', 'Segment', 'text', 40, FALSE),
+       ('fam_suppliers', 'rating', 'Rating', 'int32', 30, DEFAULT);
 
 SELECT is(
     (SELECT input_type || ' ' || input_type_rule::text FROM fields WHERE table_name = 'fam_customers' AND field_name = 'id'),
@@ -1055,7 +1056,9 @@ SELECT throws_ok(
 
 -- Field DDL reaches the views; defaults and comments are set on <entity>_ext
 -- and copied to the view.
-INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('fam_partners', 'country', 'Country', 'text', 50);
+-- Not searchable: the searchable part below needs a record whose only
+-- searchable field is the label.
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable) VALUES ('fam_partners', 'country', 'Country', 'text', 50, FALSE);
 UPDATE fields SET field_name = 'tier' WHERE table_name = 'fam_suppliers' AND field_name = 'segment';
 UPDATE fields SET default_value = '7', description = 'How good' WHERE table_name = 'fam_suppliers' AND field_name = 'rating';
 SELECT is(

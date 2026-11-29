@@ -656,7 +656,7 @@ INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_
 VALUES ('ru_ticket', 'Ticket', 'Tickets', 1, 'public:read', 'admin', 'typenumber', 'RUT');
 INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
 VALUES ('ru_child', 'ticket_ref', 'Ticket', 'reference', 110, 'ru_ticket', 'clear');
-SELECT throws_ok(pg_temp.ru_def('{"link_field": "ru_child.parent_id", "function": "count", "filter": {"==": [{"var": "ticket_ref"}, "rut-1"]}}', 'int64'),
+SELECT throws_ok(pg_temp.ru_def('{"link_field": "ru_child.parent_id", "function": "count", "filter": {"==": [{"var": "ticket_ref"}, "ru_t-1"]}}', 'int64'),
     '90265', NULL, '90265: a malformed Typed Number literal against a Typed Number column');
 SELECT throws_ok(pg_temp.ru_def('{"link_field": "ru_child.parent_id", "function": "count", "filter": {"==": [{"var": "ticket_ref"}, 1]}}', 'int64'),
     '90265', NULL, '90265: a number against a Typed Number column');

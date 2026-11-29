@@ -17,9 +17,9 @@ DDL audit trail for schema change events
 | plural | Plural | audit_ddl_logs |
 | singular_label | Singular Label | Audit DDL Log |
 | plural_label | Plural Label | Audit Logs Database |
+| module_id | Module | 1 |
 | icon_name | Icon | file-code |
 | description | Description | DDL audit trail for schema change events |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -39,20 +39,20 @@ DDL audit trail for schema change events
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 510 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 1 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `event_time` (core) | date-time | Event Time | Start of the transaction that ran the command | string | false | - | 10 | readonly | default | core | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -75,9 +75,9 @@ DML audit trail for entity table records
 | plural | Plural | audit_record_logs |
 | singular_label | Singular Label | Audit Record Log |
 | plural_label | Plural Label | Audit Logs |
+| module_id | Module | 1 |
 | icon_name | Icon | history |
 | description | Description | DML audit trail for entity table records |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -97,20 +97,20 @@ DML audit trail for entity table records
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 500 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 1 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `record_id` (core) | uuid | Record UUID | Deterministic UUID computed from table OID and primary key values | string | false | - | 10 | readonly | default | core | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -141,9 +141,9 @@ Comments on a record, seen and changed by whoever may see and change the record.
 | plural | Plural | comments |
 | singular_label | Singular Label | Comment |
 | plural_label | Plural Label | Comments |
+| module_id | Module | 1 |
 | icon_name | Icon | message-square |
 | description | Description | Comments on a record, seen and changed by whoever may see and change the record. |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -163,20 +163,20 @@ Comments on a record, seen and changed by whoever may see and change the record.
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 320 |
-| computed_fields | Computed Fields | [{"name":"label","jsonlogic":{"substr":[{"var":"body"},0,80]}}] |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | single |
 | attach_permission | Attach Permission | view |
 | attach_on_target_delete | Attach On Target Delete | cascade |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | [{"name":"label","jsonlogic":{"substr":[{"var":"body"},0,80]}}] |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | string | Id | - | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `label` (computed_label) | text | Label | - | string | false | - | 20 | required | default | computed_label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -196,9 +196,9 @@ User-configured dashboard layouts and configurations
 | plural | Plural | dashboards |
 | singular_label | Singular Label | Dashboard |
 | plural_label | Plural Label | Dashboards |
+| module_id | Module | 1 |
 | icon_name | Icon | layout-dashboard |
 | description | Description | User-configured dashboard layouts and configurations |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -218,20 +218,20 @@ User-configured dashboard layouts and configurations
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `config` | json | Configuration | - | json | false | - | 10 | default | w | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -253,9 +253,9 @@ Catalog of tables in Semantius
 | plural | Plural | entities |
 | singular_label | Singular Label | Entity |
 | plural_label | Plural Label | Entities |
+| module_id | Module | 1 |
 | icon_name | Icon | table |
 | description | Description | Catalog of tables in Semantius |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `table_name` |
@@ -275,58 +275,58 @@ Catalog of tables in Semantius
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 220 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | [{"code":"90201","message":"catalog_entity_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_entity_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_entity_code"},""]}]},true]},"source_module":"platform"},{"code":"90233","message":"id_type is set when an entity is created and cannot be changed","jsonlogic":{"if":[{"value_changed":"id_type"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90253","message":"id_column is set when an entity is created and cannot be changed","jsonlogic":{"if":[{"value_changed":"id_column"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90245","message":"type_prefix of an is_a entity is set when it is created","jsonlogic":{"if":[{"and":[{"==":[{"var":"id_type"},"is_a"]},{"value_changed":"type_prefix"}]},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"}] |
-| select_rule | Select Rule | {"or":[{"has_permission":"admin"},{"and":[{"or":[{"has_permission":{"var":"view_permission"}},{"has_permission":{"var":"edit_permission"}}]},{"or":[{"!":[{"var":"id_refentity"}]},{"set_record":["base","entities",{"var":"id_refentity"},{"!!":[{"var":"base"}]}]}]}]}]} |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | [{"code":"90201","message":"catalog_entity_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_entity_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_entity_code"},""]}]},true]},"source_module":"platform"},{"code":"90233","message":"id_type is set when an entity is created and cannot be changed","jsonlogic":{"if":[{"value_changed":"id_type"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90253","message":"id_column is set when an entity is created and cannot be changed","jsonlogic":{"if":[{"value_changed":"id_column"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90245","message":"type_prefix of an is_a entity is set when it is created","jsonlogic":{"if":[{"and":[{"==":[{"var":"id_type"},"is_a"]},{"value_changed":"type_prefix"}]},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"}] |
+| select_rule | Select Rule | {"or":[{"has_permission":"admin"},{"and":[{"or":[{"has_permission":{"var":"view_permission"}},{"has_permission":{"var":"edit_permission"}}]},{"or":[{"!":[{"var":"id_refentity"}]},{"set_record":["base","entities",{"var":"id_refentity"},{"!!":[{"var":"base"}]}]}]}]}]} |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
-| `table_name` 🔑 (id) | text | Table Name | Physical table name in database | string | true | - | 10 | required | default | id | true | - | 2 | - | - | - | - | - | false | auto | {"if":[{"var":"link_of"},"readonly","required"]} | - | - |
+| `table_name` 🔑 (id) | text | Table Name | Physical table name in database | string | true | - | 10 | required | default | id | true | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","required"]} | - |
 | `singular` (core) | text | Singular | Singular form of table name (auto-derived from table_name when blank on insert) | string | false | - | 20 | default | default | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `plural` (core) | text | Plural | Plural form of table name, auto-assigned to table_name | string | false | - | 30 | readonly | default | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `singular_label` (label) | text | Singular Label | Human-readable singular label for UI/reports (e.g. Customer) | string | false | - | 40 | default | default | label | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `plural_label` (core) | text | Plural Label | Human-readable plural label for UI/reports (e.g. Customers) | string | false | - | 50 | default | default | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `module_id` (core) | reference | Module | - | integer | false | - | 55 | required | default | core | false | - | 2 | modules | cascade | contains | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","required"]} | - |
 | `icon_name` (core) | icon | Icon | - | string | false | - | 60 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `description` (core) | text | Description | - | string | false | - | 70 | default | w | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `module_id` (core) | reference | Module | - | integer | false | - | 80 | required | default | core | false | - | 2 | modules | cascade | contains | - | - | false | auto | {"if":[{"var":"link_of"},"readonly","required"]} | - | - |
-| `view_permission` (core) | reference | View Permission | Permission required to SELECT from this table, and, next to the edit permission, to UPDATE and DELETE; a select_rule, when set, takes its place, and on fields the row of the field's entity in entities does. A holder of it, of the edit permission or of admin sees this entity in the catalog: its entities and fields rows and its schema, for an is_a or has_a entity only when it sees every base as well | string | false | public:read | 90 | default | default | core | false | - | 2 | permissions | restrict | gates viewing | - | - | false | auto | {"if":[{"var":"link_of"},"readonly","default"]} | - | - |
-| `edit_permission` (core) | reference | Edit Permission | Permission required to INSERT, UPDATE and DELETE rows of this table; UPDATE and DELETE also need the view permission, or the select_rule when one is set, or on fields the row of the field's entity in entities. A holder of it sees this entity in the catalog, as a holder of the view permission does | string | false | admin | 100 | default | default | core | false | - | 2 | permissions | restrict | gates editing | - | - | false | auto | {"if":[{"var":"link_of"},"readonly","default"]} | - | - |
+| `view_permission` (core) | reference | View Permission | Permission required to SELECT from this table, and, next to the edit permission, to UPDATE and DELETE; a select_rule, when set, takes its place, and on fields the row of the field's entity in entities does. A holder of it, of the edit permission or of admin sees this entity in the catalog: its entities and fields rows and its schema, for an is_a or has_a entity only when it sees every base as well | string | false | public:read | 90 | default | default | core | false | - | 2 | permissions | restrict | gates viewing | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","default"]} | - |
+| `edit_permission` (core) | reference | Edit Permission | Permission required to INSERT, UPDATE and DELETE rows of this table; UPDATE and DELETE also need the view permission, or the select_rule when one is set, or on fields the row of the field's entity in entities. A holder of it sees this entity in the catalog, as a holder of the view permission does | string | false | admin | 100 | default | default | core | false | - | 2 | permissions | restrict | gates editing | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","default"]} | - |
 | `id_column` (core) | text | Id Column | Name of primary key column | string | false | id | 110 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `id_type` (core) | enum | Id Type | Key type of the table, chosen once when the entity is created. auto_increment: a 64-bit number the database assigns (the default). bigint: a 64-bit number the caller supplies. text: a text key the caller supplies. uuid: a time-ordered UUIDv7 the database assigns. typeid: a prefixed, sortable Typed Id such as acct_01h455vb4pex5vsknk084sn02q, assigned by the database. typenumber: a prefixed number a person can read and type, such as TASK-125, assigned by the database from a counter of the entity. is_a: a subtype of the typeid, typenumber or is_a entity named in id_refentity; each record is exactly one type, shares the key of its base record and carries the subtype's own prefix. has_a: an optional extension of the typeid or typenumber entity named in id_refentity; a base record has at most one, and it takes the base record's key. computed: system tables whose key is generated from other columns; not available for new entities. | string | false | auto_increment | 120 | required | default | core | false | [{"label":"Auto-increment number","value":"auto_increment"},{"label":"Number (supplied by the caller)","value":"bigint"},{"label":"Text (supplied by the caller)","value":"text"},{"label":"UUIDv7","value":"uuid"},{"label":"Typed Id","value":"typeid"},{"label":"Typed auto-increment number","value":"typenumber"},{"label":"Subtype of another entity (is_a)","value":"is_a"},{"label":"Extension of another entity (has_a)","value":"has_a"},{"label":"Computed (system tables only)","value":"computed"}] | 2 | - | - | - | - | - | false | auto | {"if":[{"var":"created_at"},"readonly","required"]} | - | - |
-| `type_prefix` (core) | text | Type Prefix | Prefix of the keys of a typeid, typenumber or is_a entity, which says what kind of record a key belongs to. For typeid: up to 63 lowercase letters and underscores, starting and ending with a letter (acct gives acct_01h455vb4pex5vsknk084sn02q). For typenumber: a letter and up to 9 more letters or digits, in either case (TASK gives TASK-125, inc gives inc-7); the case is kept, so INC and inc are two prefixes. An is_a entity takes the kind of its root. Unique among entities. A typeid or typenumber entity may change it later: new ids take the new prefix, existing ids keep theirs, and an id with a prefix the entity gave up is refused on insert. An is_a entity keeps the prefix it was created with, because the prefix is what says which subtype a record is. | string | false | - | 130 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"id_type"},["typeid","typenumber","is_a"]]},"required","hidden"]} | - | - |
-| `type_digits` (core) | int32 | Type Digits | Minimum number of digits of the number in a typenumber key, filled with leading zeros (0 to 18; 0 = no padding): 7 gives INC-0000042. A longer number is never cut. The is_a subtypes of a typenumber entity count with counters of their own (INC-00001, CHG-00001) and use its digits. A change applies to new numbers only, and an id a caller supplies must have the current width, so a re-import of ids written before a change is refused, as with a changed prefix. Numbers have gaps, since an insert that is rolled back has used its number up, and they are given when a record is inserted, not when it commits, so their order is not the order in which records were committed. | integer | false | 0 | 135 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"==":[{"var":"id_type"},"typenumber"]},"default","hidden"]} | - | - |
-| `id_refentity` (core) | reference | Base Entity | The entity an is_a or has_a entity is based on, whose key its records share. An is_a entity is based on a typeid, typenumber or is_a entity, a has_a entity on a typeid or typenumber entity. Set when the entity is created and never changed; empty for every other key type. | string | false | - | 140 | hidden | default | core | false | - | 2 | entities | restrict | is the base of | - | - | false | auto | {"if":[{"in":[{"var":"id_type"},["is_a","has_a"]]},{"if":[{"var":"created_at"},"readonly","required"]},"hidden"]} | - | - |
+| `id_type` (core) | enum | Id Type | Key type of the table, chosen once when the entity is created. auto_increment: a 64-bit number the database assigns (the default). bigint: a 64-bit number the caller supplies. text: a text key the caller supplies. uuid: a time-ordered UUIDv7 the database assigns. typeid: a prefixed, sortable Typed Id such as acct_01h455vb4pex5vsknk084sn02q, assigned by the database. typenumber: a prefixed number a person can read and type, such as TASK-125, assigned by the database from a counter of the entity. is_a: a subtype of the typeid, typenumber or is_a entity named in id_refentity; each record is exactly one type, shares the key of its base record and carries the subtype's own prefix. has_a: an optional extension of the typeid or typenumber entity named in id_refentity; a base record has at most one, and it takes the base record's key. computed: system tables whose key is generated from other columns; not available for new entities. | string | false | auto_increment | 120 | required | default | core | false | [{"label":"Auto-increment number","value":"auto_increment"},{"label":"Number (supplied by the caller)","value":"bigint"},{"label":"Text (supplied by the caller)","value":"text"},{"label":"UUIDv7","value":"uuid"},{"label":"Typed Id","value":"typeid"},{"label":"Typed auto-increment number","value":"typenumber"},{"label":"Subtype of another entity (is_a)","value":"is_a"},{"label":"Extension of another entity (has_a)","value":"has_a"},{"label":"Computed (system tables only)","value":"computed"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"created_at"},"readonly","required"]} | - |
+| `type_prefix` (core) | text | Type Prefix | Prefix of the keys of a typeid, typenumber or is_a entity, which says what kind of record a key belongs to. For typeid: up to 63 lowercase letters and underscores, starting and ending with a letter (acct gives acct_01h455vb4pex5vsknk084sn02q). For typenumber: a letter and up to 9 more letters or digits, in either case (TASK gives TASK-125, inc gives inc-7); the case is kept, so INC and inc are two prefixes. An is_a entity takes the kind of its root. Unique among entities. A typeid or typenumber entity may change it later: new ids take the new prefix, existing ids keep theirs, and an id with a prefix the entity gave up is refused on insert. An is_a entity keeps the prefix it was created with, because the prefix is what says which subtype a record is. | string | false | - | 130 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"id_type"},["typeid","typenumber","is_a"]]},"required","hidden"]} | - |
+| `type_digits` (core) | int32 | Type Digits | Minimum number of digits of the number in a typenumber key, filled with leading zeros (0 to 18; 0 = no padding): 7 gives INC-0000042. A longer number is never cut. The is_a subtypes of a typenumber entity count with counters of their own (INC-00001, CHG-00001) and use its digits. A change applies to new numbers only, and an id a caller supplies must have the current width, so a re-import of ids written before a change is refused, as with a changed prefix. Numbers have gaps, since an insert that is rolled back has used its number up, and they are given when a record is inserted, not when it commits, so their order is not the order in which records were committed. | integer | false | 0 | 135 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"==":[{"var":"id_type"},"typenumber"]},"default","hidden"]} | - |
+| `id_refentity` (core) | reference | Base Entity | The entity an is_a or has_a entity is based on, whose key its records share. An is_a entity is based on a typeid, typenumber or is_a entity, a has_a entity on a typeid or typenumber entity. Set when the entity is created and never changed; empty for every other key type. | string | false | - | 140 | hidden | default | core | false | - | 2 | entities | restrict | is the base of | - | - | false | auto | - | {"if":[{"in":[{"var":"id_type"},["is_a","has_a"]]},{"if":[{"var":"created_at"},"readonly","required"]},"hidden"]} | - |
 | `label_column` (core) | text | Label Column | Name of label/display column | string | false | label | 150 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `label_column_label` (core) | text | Label Column Label | Title of the label field. Give it when the entity is created; left empty, it is derived from label_column without the entity's own name (company_name on companies gives Name, region_description on regions gives Description), except that a column ending in _number, _no, _id or _code keeps it (offer_number gives Offer Number). Always equal to the label field's title: changing either one changes both. | string | false | - | 155 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `label_parent` (core) | text | Label Parent | Names the reference/parent FK that is this entity's identity spine for the composed _label. Empty = intrinsic/self-identifying (composed label = local label). | string | false | - | 160 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `order_column` (core) | text | Order Column | Store a fixed row order in this column | string | false | - | 170 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `managed` (core) | boolean | Managed | When disabled, changes to this entity and its fields run no DDL | boolean | false | true | 180 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"var":"link_of"},"readonly","default"]} | - | - |
+| `managed` (core) | boolean | Managed | When disabled, changes to this entity and its fields run no DDL | boolean | false | true | 180 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","default"]} | - |
 | `searchable` (core) | boolean | Searchable | Auto-computed: true when any field of the entity's record is searchable, the fields of its is_a or has_a bases included | boolean | false | - | 190 | disabled | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `is_child` (core) | boolean | Is Child | Auto-computed from the parent fields | boolean | false | - | 200 | disabled | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `edit_mode` (core) | enum | Edit Mode | - | string | false | auto | 210 | default | default | core | false | ["auto","sidebar","modal","page"] | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `cube_mode` (core) | enum | Cube Mode | - | string | false | auto | 220 | default | default | core | false | ["disabled","auto"] | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `edit_mode` (core) | enum | Edit Mode | - | string | false | auto | 210 | default | s | core | false | ["auto","sidebar","modal","page"] | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `cube_mode` (core) | enum | Cube Mode | - | string | false | auto | 220 | default | s | core | false | ["disabled","auto"] | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `audit_log` (core) | boolean | Audit Log | When enabled, DML operations on this table are logged to audit_record_logs | boolean | false | false | 230 | default | default | core | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `entity_type` (core) | enum | Entity Type | What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities with no payload fields of its own; the platform labels its rows by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default). | string | false | unclassified | 240 | required | s | core | false | [{"label":"Operational workflow","value":"operational_workflow"},{"label":"Operational record","value":"operational_record"},{"label":"Catalog","value":"catalog"},{"label":"Junction","value":"junction"},{"label":"Computed","value":"computed"},{"label":"Unclassified","value":"unclassified"}] | 2 | - | - | - | - | - | false | auto | {"if":[{"var":"link_of"},"readonly","required"]} | - | - |
+| `entity_type` (core) | enum | Entity Type | What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities with no payload fields of its own; the platform labels its rows by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default). | string | false | unclassified | 240 | required | s | core | false | [{"label":"Operational workflow","value":"operational_workflow"},{"label":"Operational record","value":"operational_record"},{"label":"Catalog","value":"catalog"},{"label":"Junction","value":"junction"},{"label":"Computed","value":"computed"},{"label":"Unclassified","value":"unclassified"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","required"]} | - |
 | `name_sort` (core) | text | Name Sort | Sort key that orders entities in navigation | string | false | - | 250 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `computed_fields` (core) | jsonlogic | Computed Fields | JsonLogic derivations evaluated on every write | json | false | [] | 260 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `validation_rules` (core) | jsonlogic | Validation Rules | JsonLogic invariants that must hold for the write to succeed | json | false | [] | 270 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `select_rule` (core) | jsonlogic | Select Rule | JsonLogic rule for the per-row SELECT, UPDATE and DELETE RLS policies | json | false | - | 280 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `catalog_entity_code` (core) | text | Catalog Entity Code | Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec. | string | false | - | 290 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `catalog_owner_module` (core) | text | Catalog Owner Module | For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local. | string | false | - | 300 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `catalog_entity_aliases` (core) | json | Catalog Entity Aliases | Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target. | json | false | [] | 310 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `attach_mode` (core) | enum | Attach Mode | Whether and how the records of this entity are attached to records of other entities, its target entities (entity_attachables). none (the default): not attachable. single: each record is attached to exactly one target record, held in attached_to, and whoever may see and change that record may see and change it (a comment). owned_shared: one target record owns it, held in attached_to, and decides who sees and changes it; further target records in the link entity <entity>_links only show it (a file). multiple: any number of equal target records in <entity>_links, or none, under the entity's own permissions (a task). Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records. | string | false | none | 320 | required | default | core | false | [{"label":"Not attachable","value":"none"},{"label":"Single (one target, which decides access)","value":"single"},{"label":"Owned and shared (one owner, further targets)","value":"owned_shared"},{"label":"Multiple (any number of targets)","value":"multiple"}] | 2 | - | - | - | - | - | false | auto | {"if":[{"var":"link_of"},"readonly","required"]} | - | - |
-| `attach_permission` (core) | enum | Attach Permission | What attaching a record needs on the target record: view, to see it; edit, to see it and to hold the edit permission of its entity. Adding or removing a link also needs edit rights on the attachable record. Required on an attachable entity. | string | false | - | 330 | hidden | default | core | false | [{"label":"View the target","value":"view"},{"label":"Edit the target","value":"edit"}] | 2 | - | - | - | - | - | false | auto | {"if":[{"!=":[{"var":"attach_mode"},"none"]},"required","hidden"]} | - | - |
-| `attach_on_target_delete` (core) | enum | Attach On Target Delete | What deleting the target record held in attached_to does to the records attached to it: cascade deletes them too, as a foreign key cascade does, past their own row-level security; restrict refuses the delete while records are attached. Required for single and owned_shared. A target held in the link entity loses only the link; a multiple record that loses its last target stays, without targets. | string | false | - | 340 | hidden | default | core | false | [{"label":"Cascade (delete the attached records)","value":"cascade"},{"label":"Restrict (block the delete)","value":"restrict"}] | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"attach_mode"},["single","owned_shared"]]},"required","hidden"]} | - | - |
+| `attach_mode` (core) | enum | Attach Mode | Whether and how the records of this entity are attached to records of other entities, its target entities (entity_attachables). none (the default): not attachable. single: each record is attached to exactly one target record, held in attached_to, and whoever may see and change that record may see and change it (a comment). owned_shared: one target record owns it, held in attached_to, and decides who sees and changes it; further target records in the link entity <entity>_links only show it (a file). multiple: any number of equal target records in <entity>_links, or none, under the entity's own permissions (a task). Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records. | string | false | none | 320 | required | default | core | false | [{"label":"Not attachable","value":"none"},{"label":"Single (one target, which decides access)","value":"single"},{"label":"Owned and shared (one owner, further targets)","value":"owned_shared"},{"label":"Multiple (any number of targets)","value":"multiple"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","required"]} | - |
+| `attach_permission` (core) | enum | Attach Permission | What attaching a record needs on the target record: view, to see it; edit, to see it and to hold the edit permission of its entity. Adding or removing a link also needs edit rights on the attachable record. Required on an attachable entity. | string | false | - | 330 | hidden | default | core | false | [{"label":"View the target","value":"view"},{"label":"Edit the target","value":"edit"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"!=":[{"var":"attach_mode"},"none"]},"required","hidden"]} | - |
+| `attach_on_target_delete` (core) | enum | Attach On Target Delete | What deleting the target record held in attached_to does to the records attached to it: cascade deletes them too, as a foreign key cascade does, past their own row-level security; restrict refuses the delete while records are attached. Required for single and owned_shared. A target held in the link entity loses only the link; a multiple record that loses its last target stays, without targets. | string | false | - | 340 | hidden | default | core | false | [{"label":"Cascade (delete the attached records)","value":"cascade"},{"label":"Restrict (block the delete)","value":"restrict"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"attach_mode"},["single","owned_shared"]]},"required","hidden"]} | - |
 | `link_of` (core) | reference | Link Of | The attachable entity whose link entity <entity>_links this is, empty for every other entity. The data dictionary creates, renames and drops a link entity with its attachable entity, and nobody else may change it. | string | false | - | 350 | readonly | default | core | false | - | 2 | entities | cascade | has the link entity | - | - | false | auto | - | - | - |
+| `catalog_entity_aliases` (core) | json | Catalog Entity Aliases | Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target. | json | false | [] | 999950 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `computed_fields` (core) | jsonlogic | Computed Fields | JsonLogic derivations evaluated on every write | json | false | [] | 999960 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `validation_rules` (core) | jsonlogic | Validation Rules | JsonLogic invariants that must hold for the write to succeed | json | false | [] | 999970 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `select_rule` (core) | jsonlogic | Select Rule | JsonLogic rule for the per-row SELECT, UPDATE and DELETE RLS policies | json | false | - | 999980 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 
 ---
 
@@ -341,9 +341,9 @@ The target entities whose records the records of an attachable entity can be att
 | plural | Plural | entity_attachables |
 | singular_label | Singular Label | Entity Attachable |
 | plural_label | Plural Label | Entity Attachables |
+| module_id | Module | 1 |
 | icon_name | Icon | paperclip |
 | description | Description | The target entities whose records the records of an attachable entity can be attached to |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -363,20 +363,20 @@ The target entities whose records the records of an attachable entity can be att
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | junction |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | text | Id | Generated identifier (target.attachable) | string | true | - | 1 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `target` (core) | parent | Target | The target entity, whose records the records of the attachable entity can be attached to. An is_a base admits the records of its subtypes. Removing it is refused while records are attached there. | string | false | - | 10 | required | default | core | false | - | 2 | entities | cascade | accepts attachments of | Attachable | Attachables | false | auto | - | - | - |
@@ -395,9 +395,9 @@ Catalog of the fields that make up a table
 | plural | Plural | fields |
 | singular_label | Singular Label | Field |
 | plural_label | Plural Label | Fields |
+| module_id | Module | 1 |
 | icon_name | Icon | columns-3 |
 | description | Description | Catalog of the fields that make up a table |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -417,45 +417,45 @@ Catalog of the fields that make up a table
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | [{"code":"90202","message":"catalog_field_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_field_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_field_code"},""]}]},true]},"source_module":"platform"}] |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | [{"code":"90202","message":"catalog_field_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_field_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_field_code"},""]}]},true]},"source_module":"platform"}] |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | text | Id | Generated identifier (table_name.field_name) | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `table_name` (core) | parent | Entity | - | string | false | - | 20 | default | default | core | true | - | 2 | entities | cascade | has fields | - | - | false | auto | - | - | - |
-| `field_name` (core) | text | Field Name | Physical column name in database | string | false | - | 30 | required | default | core | true | - | 2 | - | - | - | - | - | false | auto | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - | - |
-| `format` (core) | enum | Format | - | string | false | text | 40 | required | default | core | false | ["json","file","html","text","multiline","markdown","code","jsonata","jsonlogic","reference","parent","reference-polymorph","enum","color","icon","rating","date","time","date-time","duration","uri","uri-reference","iri","iri-reference","uri-template","url","email","idn-email","hostname","idn-hostname","ipv4","ipv6","regex","uuid","json-pointer","json-pointer-uri-fragment","relative-json-pointer","byte","binary","password","int32","int64","float","double","string","number","integer","boolean","object","array"] | 2 | - | - | - | - | - | false | auto | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - | - |
+| `field_name` (core) | text | Field Name | Physical column name in database | string | false | - | 30 | required | default | core | true | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - |
+| `format` (core) | enum | Format | - | string | false | text | 40 | required | default | core | false | ["text","number","boolean","date","date-time","reference","enum","multiline","file","markdown","html","time","duration","parent","email","url","integer","rating","color","icon","reference-polymorph","json","code","jsonata","jsonlogic","uuid","password","uri","uri-reference","iri","iri-reference","uri-template","idn-email","hostname","idn-hostname","ipv4","ipv6","regex","json-pointer","json-pointer-uri-fragment","relative-json-pointer","byte","binary","int32","int64","float","double","string","object","array"] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - |
 | `title` (label) | text | Title | Display name of the field. Left empty, it is generated from field_name (address_line_1 -> Address Line 1); on an entity's label field, without a leading entity name (company_name on companies -> Name). | string | false | - | 50 | default | default | label | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `description` (core) | text | Description | - | string | false | - | 60 | default | w | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `is_pk` (core) | boolean | Is Primary Key | Cannot change after the field is created | boolean | false | - | 70 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `default_value` (core) | text | Default Value | Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP | string | false | - | 90 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"format"},["boolean","file"]]},"hidden","default"]} | - | - |
+| `default_value` (core) | text | Default Value | Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP | string | false | - | 90 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"format"},["boolean","file"]]},"hidden","default"]} | - |
 | `field_order` (core) | int32 | Field Order | - | integer | false | - | 100 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `input_type` (core) | enum | Input Type | How the UI presents the field for input; input_type_rule can override it per record. On a required field with no input_type_rule, the database also refuses a missing value; a number, boolean or duration always has one, except a rating of 0. | string | false | default | 110 | required | default | core | false | ["default","required","readonly","disabled","hidden"] | 2 | - | - | - | - | - | false | auto | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},"attached_to"]}]},"readonly","required"]} | - | - |
+| `input_type` (core) | enum | Input Type | How the UI presents the field for input; input_type_rule can override it per record. On a required field with no input_type_rule, the database also refuses a missing value; a number, boolean or duration always has one, except a rating of 0. | string | false | default | 110 | required | default | core | false | ["default","required","readonly","disabled","hidden"] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},"attached_to"]}]},"readonly","required"]} | - |
 | `width` (core) | enum | Width | default (automatic), s (small), m (medium), w (wide) | string | false | default | 120 | required | default | core | false | [{"label":"Automatic","value":"default"},{"label":"Small","value":"s"},{"label":"Medium","value":"m"},{"label":"Wide","value":"w"}] | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `ctype` (core) | enum | Column Type | Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity's computed_fields rules writes, computed_label the label column when such a rule writes it, and attached_to the field holding the record reference of an attachable record's target, set on insert and never changed. A form shows rollup, computed and computed_label fields disabled. Derived, never set by hand. | string | false | - | 130 | default | default | core | false | [{"label":"Regular field","value":""},{"label":"Primary key","value":"id"},{"label":"Display label","value":"label"},{"label":"Audit column","value":"audit"},{"label":"System column","value":"core"},{"label":"Rollup (aggregated by the database)","value":"rollup"},{"label":"Computed (by a rule of the entity)","value":"computed"},{"label":"Computed display label (by a rule of the entity)","value":"computed_label"},{"label":"Attached to (the target record)","value":"attached_to"}] | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `searchable` (core) | boolean | Searchable | - | boolean | false | - | 150 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"format"},["string","text","multiline","markdown","html","code"]]},"default","hidden"]} | - | - |
-| `enum_values` (core) | json | Enum Values | JSON array in display order. Each entry is a value or a {"value", "label"} object with an optional "description", "color" and "icon", e.g. ["active", {"value": "on_hold", "label": "On hold", "color": "amber"}] | json | false | - | 160 | hidden | w | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"==":[{"var":"format"},"enum"]},"required","hidden"]} | - | - |
-| `precision` (core) | int32 | Precision | Decimal scale (digits after the decimal point) used when generating NUMERIC columns for number formats | integer | false | 2 | 170 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"==":[{"var":"format"},"number"]},"required","hidden"]} | - | - |
-| `reference_table` (core) | text | Reference Table | Entity this field references, by table name. Required for reference and parent fields, empty for all others, and must name an existing entity. Set when the field is created and never changed afterward, except that renaming the entity updates it. | string | false | - | 180 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"format"},["reference","parent"]]},{"if":[{"var":"created_at"},"readonly","required"]},"hidden"]} | - | - |
-| `reference_delete_mode` (core) | enum | Reference Delete Mode | What happens to this record when the referenced record is deleted: restrict (the delete is blocked), clear (this field is set to NULL) or cascade (this record is deleted too). Ignored on fields that are not a reference or parent; on a reference or parent, empty acts as restrict. | string | false | - | 190 | hidden | default | core | false | [{"label":"Not set","value":""},{"label":"Restrict (block the delete)","value":"restrict"},{"label":"Clear (set this field to empty)","value":"clear"},{"label":"Cascade (delete this record too)","value":"cascade"}] | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]} | - | - |
-| `relationship_label` (core) | text | Relationship Label | Verb describing what the referenced entity does to/with this entity (e.g. employs, heads). Used for ER diagram and navigation labels. | string | false | has | 200 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]} | - | - |
-| `singular_label_parent` (core) | text | Singular Label Parent | Custom singular label for this entity's records where the parent entity lists them, when format is parent; overrides this entity's singular_label there when set | string | false | - | 210 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]} | - | - |
-| `plural_label_parent` (core) | text | Plural Label Parent | Custom plural label for this entity's records where the parent entity lists them, when format is parent; overrides this entity's plural_label there when set | string | false | - | 220 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]} | - | - |
-| `unique_value` (core) | boolean | Unique Value | When enabled, values in this column must be unique. NULL and empty strings are not checked. | boolean | false | - | 230 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | {"if":[{"in":[{"var":"format"},["boolean","multiline","markdown","html","code","json","file","jsonlogic","object","array"]]},"hidden","default"]} | - | - |
+| `searchable` (core) | boolean | Searchable | Whether the field's text is part of the entity's full-text search (search_vector). Left out on insert, it is true for a text or multiline field and false for any other. The label field an entity is created with is searchable, except on a link table, whose label stays empty. Changing the searchable fields of an entity rewrites its table. | boolean | false | - | 150 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"format"},["string","text","multiline","markdown","html","code"]]},"default","hidden"]} | - |
+| `enum_values` (core) | json | Enum Values | JSON array in display order. Each entry is a value or a {"value", "label"} object with an optional "description", "color" and "icon", e.g. ["active", {"value": "on_hold", "label": "On hold", "color": "amber"}] | json | false | - | 160 | hidden | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"==":[{"var":"format"},"enum"]},"required","hidden"]} | - |
+| `precision` (core) | int32 | Precision | Decimal scale (digits after the decimal point) used when generating NUMERIC columns for number formats | integer | false | 2 | 170 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"==":[{"var":"format"},"number"]},"required","hidden"]} | - |
+| `reference_table` (core) | text | Reference Table | Entity this field references, by table name. Required for reference and parent fields, empty for all others, and must name an existing entity. Set when the field is created and never changed afterward, except that renaming the entity updates it. | string | false | - | 180 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"format"},["reference","parent"]]},{"if":[{"var":"created_at"},"readonly","required"]},"hidden"]} | - |
+| `reference_delete_mode` (core) | enum | Reference Delete Mode | What happens to this record when the referenced record is deleted: restrict (the delete is blocked), clear (this field is set to NULL) or cascade (this record is deleted too). Ignored on fields that are not a reference or parent; on a reference or parent, empty acts as restrict. | string | false | - | 190 | hidden | default | core | false | [{"label":"Not set","value":""},{"label":"Restrict (block the delete)","value":"restrict"},{"label":"Clear (set this field to empty)","value":"clear"},{"label":"Cascade (delete this record too)","value":"cascade"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]} | - |
+| `relationship_label` (core) | text | Relationship Label | Verb describing what the referenced entity does to/with this entity (e.g. employs, heads). Used for ER diagram and navigation labels. | string | false | has | 200 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]} | - |
+| `singular_label_parent` (core) | text | Singular Label Parent | Custom singular label for this entity's records where the parent entity lists them, when format is parent; overrides this entity's singular_label there when set | string | false | - | 210 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]} | - |
+| `plural_label_parent` (core) | text | Plural Label Parent | Custom plural label for this entity's records where the parent entity lists them, when format is parent; overrides this entity's plural_label there when set | string | false | - | 220 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]} | - |
+| `unique_value` (core) | boolean | Unique Value | When enabled, values in this column must be unique. NULL and empty strings are not checked. | boolean | false | - | 230 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"format"},["boolean","multiline","markdown","html","code","json","file","jsonlogic","object","array"]]},"hidden","default"]} | - |
 | `cube_type` (core) | enum | Cube Type | Role of the field in the generated OLAP cube (dimension or measure); auto lets the platform choose, disabled leaves the field out | string | false | auto | 240 | required | default | core | false | ["auto","dimension","measure","disabled"] | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `input_type_rule` (core) | jsonlogic | Input Type Rule | JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule. | json | false | - | 250 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `catalog_field_code` (core) | text | Catalog Field Code | Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec. | string | false | - | 260 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `input_type_rule` (core) | jsonlogic | Input Type Rule | JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule. | json | false | - | 265 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `rollup` (core) | json | Rollup | Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field's column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup. | json | false | - | 270 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 
 ---
@@ -471,9 +471,9 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 | plural | Plural | files |
 | singular_label | Singular Label | File |
 | plural_label | Plural Label | Files |
+| module_id | Module | 1 |
 | icon_name | Icon | paperclip |
 | description | Description | Files owned by one record and shown on further ones; the bytes are stored apart from the record, in files_blobs. |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -493,20 +493,20 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 310 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | owned_shared |
 | attach_permission | Attach Permission | edit |
 | attach_on_target_delete | Attach On Target Delete | cascade |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | string | Id | - | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `name` (label) | text | Name | - | string | false | - | 20 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -527,9 +527,9 @@ Further target records of Files
 | plural | Plural | files_links |
 | singular_label | Singular Label | File Link |
 | plural_label | Plural Label | File Links |
+| module_id | Module | 1 |
 | icon_name | Icon | link |
 | description | Description | Further target records of Files |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -549,20 +549,20 @@ Further target records of Files
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | junction |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | files |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `label` (label) | text | Label | - | string | false | - | 20 | default | default | label | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -582,9 +582,9 @@ Groups of related tables and permissions
 | plural | Plural | modules |
 | singular_label | Singular Label | Module |
 | plural_label | Plural Label | Modules |
+| module_id | Module | 1 |
 | icon_name | Icon | blocks |
 | description | Description | Groups of related tables and permissions |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -604,20 +604,20 @@ Groups of related tables and permissions
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 200 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | [{"code":"90701","message":"catalog_module_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_module_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_module_code"},""]}]},true]},"source_module":"platform"},{"code":"90702","message":"module_slug must be lowercase, start with a letter or digit, and contain only a-z, 0-9, '-' and '_'","jsonlogic":{"or":[{"==":[{"var":"module_slug"},""]},{"is_match":[{"var":"module_slug"},"^[a-z0-9][a-z0-9_-]*$"]}]},"source_module":"platform"}] |
-| select_rule | Select Rule | {"or":[{"has_permission":"admin"},{"has_permission":{"var":"view_permission"}}]} |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | [{"code":"90701","message":"catalog_module_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_module_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_module_code"},""]}]},true]},"source_module":"platform"},{"code":"90702","message":"module_slug must be lowercase, start with a letter or digit, and contain only a-z, 0-9, '-' and '_'","jsonlogic":{"or":[{"==":[{"var":"module_slug"},""]},{"is_match":[{"var":"module_slug"},"^[a-z0-9][a-z0-9_-]*$"]}]},"source_module":"platform"}] |
+| select_rule | Select Rule | {"or":[{"has_permission":"admin"},{"has_permission":{"var":"view_permission"}}]} |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 1 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `module_name` (label) | text | Name | - | string | false | - | 10 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -654,9 +654,9 @@ Defines permission inclusion (including permission implies included permissions)
 | plural | Plural | permission_hierarchy |
 | singular_label | Singular Label | Permission Hierarchy |
 | plural_label | Plural Label | Permission Hierarchy |
+| module_id | Module | 1 |
 | icon_name | Icon | list-tree |
 | description | Description | Defines permission inclusion (including permission implies included permissions) |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -676,20 +676,20 @@ Defines permission inclusion (including permission implies included permissions)
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | junction |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | [{"code":"90205","message":"permission_hierarchy.origin is set on INSERT and cannot be changed","jsonlogic":{"if":[{"value_changed":"origin"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"}] |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | [{"code":"90205","message":"permission_hierarchy.origin is set on INSERT and cannot be changed","jsonlogic":{"if":[{"value_changed":"origin"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"}] |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | text | Id | Generated identifier (including_permission_name.included_permission_name) | string | true | - | 1 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `including_permission_name` (core) | parent | Including Permission | The broader permission: holding it implies the included permission (e.g. crm:manage includes crm:read). | string | false | - | 10 | default | default | core | false | - | 2 | permissions | cascade | includes | Includes | Includes | false | auto | - | - | - |
@@ -709,9 +709,9 @@ System permissions that can be assigned to roles and organized via hierarchy
 | plural | Plural | permissions |
 | singular_label | Singular Label | Permission |
 | plural_label | Plural Label | Permissions |
+| module_id | Module | 1 |
 | icon_name | Icon | key-round |
 | description | Description | System permissions that can be assigned to roles and organized via hierarchy |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `permission_name` |
@@ -731,20 +731,20 @@ System permissions that can be assigned to roles and organized via hierarchy
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 130 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `permission_name` 🔑 (id) | text | Name | The permission itself, and the key other tables use to name it. Colon-separated segments of a-z, 0-9, - and _, each starting with a letter or digit, e.g. crm:read or service-catalog:view. No spaces, commas or dots: scope strings are split on commas and whitespace, and a dot would make permission_hierarchy ids ambiguous. | string | true | - | 1 | required | default | id | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `description` (core) | multiline | Description | - | string | false | - | 20 | default | w | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
@@ -763,9 +763,9 @@ Governance registry: maps entity transitions to processes
 | plural | Plural | process_gates |
 | singular_label | Singular Label | Process Gate |
 | plural_label | Plural Label | Process Gates |
+| module_id | Module | 1 |
 | icon_name | Icon | shield |
 | description | Description | Governance registry: maps entity transitions to processes |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -785,20 +785,20 @@ Governance registry: maps entity transitions to processes
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | [{"name":"name","jsonlogic":{"var":"gate_kind"}}] |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | [{"name":"name","jsonlogic":{"var":"gate_kind"}}] |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `name` (computed_label) | text | Name | Display label — mirrors the gate kind (computed) | string | false | - | 5 | required | default | computed_label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -822,9 +822,9 @@ RACI process catalog
 | plural | Plural | processes |
 | singular_label | Singular Label | Process |
 | plural_label | Plural Label | Processes |
+| module_id | Module | 1 |
 | icon_name | Icon | workflow |
 | description | Description | RACI process catalog |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -844,20 +844,20 @@ RACI process catalog
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 400 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `name` (label) | text | Name | - | string | false | - | 10 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -879,9 +879,9 @@ Maps table DML events to queues
 | plural | Plural | queue_table_events |
 | singular_label | Singular Label | Queue Table Event |
 | plural_label | Plural Label | Queue Table Events |
+| module_id | Module | 1 |
 | icon_name | Icon | layers |
 | description | Description | Maps table DML events to queues |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -901,20 +901,20 @@ Maps table DML events to queues
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `queue_id` | parent | Queue | - | integer | false | - | 5 | default | default | - | false | - | 2 | queues | cascade | has events | - | - | false | auto | - | - | - |
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -935,9 +935,9 @@ Message queues backed by pgmq
 | plural | Plural | queues |
 | singular_label | Singular Label | Queue |
 | plural_label | Plural Label | Queues |
+| module_id | Module | 1 |
 | icon_name | Icon | inbox |
 | description | Description | Message queues backed by pgmq |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -957,20 +957,20 @@ Message queues backed by pgmq
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 420 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `queue_name` (label) | text | Name | - | string | false | - | 20 | required | default | label | true | - | 2 | - | - | has | - | - | true | auto | - | - | - |
@@ -990,9 +990,9 @@ RACI matrix rows assigning roles to processes
 | plural | Plural | raci_assignments |
 | singular_label | Singular Label | RACI Assignment |
 | plural_label | Plural Label | RACI Assignments |
+| module_id | Module | 1 |
 | icon_name | Icon | grid-3x3 |
 | description | Description | RACI matrix rows assigning roles to processes |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1012,20 +1012,20 @@ RACI matrix rows assigning roles to processes
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | [{"name":"name","jsonlogic":{"var":"raci"}}] |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | [{"name":"name","jsonlogic":{"var":"raci"}}] |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `name` (computed_label) | text | Name | Display label — mirrors the raci value (computed) | string | false | - | 5 | required | default | computed_label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -1048,9 +1048,9 @@ Notify/consult audit log for RACI-governed record transitions
 | plural | Plural | raci_events |
 | singular_label | Singular Label | RACI Event |
 | plural_label | Plural Label | RACI Events |
+| module_id | Module | 1 |
 | icon_name | Icon | bell-ring |
 | description | Description | Notify/consult audit log for RACI-governed record transitions |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1070,20 +1070,20 @@ Notify/consult audit log for RACI-governed record transitions
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_workflow |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `process_id` | parent | Process | - | integer | false | - | 10 | required | default | - | false | - | 2 | processes | cascade | has | - | - | false | auto | - | - | - |
@@ -1107,9 +1107,9 @@ Many-to-many mapping between roles and permissions
 | plural | Plural | role_permissions |
 | singular_label | Singular Label | Role Permission |
 | plural_label | Plural Label | Role Permissions |
+| module_id | Module | 1 |
 | icon_name | Icon | shield-check |
 | description | Description | Many-to-many mapping between roles and permissions |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1129,20 +1129,20 @@ Many-to-many mapping between roles and permissions
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | junction |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | text | Id | Generated identifier (role_id.permission_name) | string | true | - | 1 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `role_id` (core) | parent | Role | - | integer | false | - | 10 | default | default | core | false | - | 2 | roles | cascade | has permissions | Permission | Permissions | false | auto | - | - | - |
@@ -1163,9 +1163,9 @@ Groups of permissions that can be assigned to users
 | plural | Plural | roles |
 | singular_label | Singular Label | Role |
 | plural_label | Plural Label | Roles |
+| module_id | Module | 1 |
 | icon_name | Icon | shield-user |
 | description | Description | Groups of permissions that can be assigned to users |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1185,20 +1185,20 @@ Groups of permissions that can be assigned to users
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 120 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | [{"code":"90203","message":"roles.origin is set on INSERT and cannot be changed","jsonlogic":{"if":[{"value_changed":"origin"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90204","message":"system role slugs cannot be changed after creation","jsonlogic":{"if":[{"and":[{"value_changed":"slug"},{"==":[{"var":"origin"},"system"]}]},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90206","message":"catalog_role_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_role_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_role_code"},""]}]},true]},"source_module":"platform"}] |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | [{"code":"90203","message":"roles.origin is set on INSERT and cannot be changed","jsonlogic":{"if":[{"value_changed":"origin"},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90204","message":"system role slugs cannot be changed after creation","jsonlogic":{"if":[{"and":[{"value_changed":"slug"},{"==":[{"var":"origin"},"system"]}]},{"==":[{"var":"$old"},null]},true]},"source_module":"platform"},{"code":"90206","message":"catalog_role_code is write-once: it cannot be changed once set","jsonlogic":{"if":[{"value_changed":"catalog_role_code"},{"or":[{"==":[{"var":"$old"},null]},{"==":[{"var":"$old.catalog_role_code"},""]}]},true]},"source_module":"platform"}] |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 1 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `role_name` (label) | text | Name | - | string | false | - | 10 | required | default | label | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
@@ -1221,9 +1221,9 @@ Work to do, for a user or for the members of a role, attached to any number of r
 | plural | Plural | tasks |
 | singular_label | Singular Label | Task |
 | plural_label | Plural Label | Tasks |
+| module_id | Module | 1 |
 | icon_name | Icon | list-checks |
 | description | Description | Work to do, for a user or for the members of a role, attached to any number of records. A user's open tasks are their inbox (my_tasks()). |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -1243,20 +1243,20 @@ Work to do, for a user or for the members of a role, attached to any number of r
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_workflow |
 | name_sort | Name Sort | 300 |
-| computed_fields | Computed Fields | [{"name":"completed_at","jsonlogic":{"if":[{"==":[{"var":"status"},"done"]},{"if":[{"==":[{"var":"$old.status"},"done"]},{"var":"$old.completed_at"},{"var":"$now"}]},null]}}] |
-| validation_rules | Validation Rules | [{"code":"90279","message":"A task is changed or deleted by its assignee, its creator or a holder of tasks:manage_all; a member of its role may only claim it","jsonlogic":{"or":[{"==":[{"var":"$user_id"},null]},{"==":[{"var":"$mode"},"insert"]},{"has_permission":"tasks:manage_all"},{"==":[{"var":"$old.assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"$old.created_by"},{"var":"$user_id"}]},{"and":[{"==":[{"var":"$mode"},"update"]},{"==":[{"var":"$old.assigned_user"},null]},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"in":[{"var":"$old.assigned_role"},{"var":"$role_ids"}]},{"!":{"value_changed":"title"}},{"!":{"value_changed":"description"}},{"!":{"value_changed":"status"}},{"!":{"value_changed":"priority"}},{"!":{"value_changed":"due_at"}},{"!":{"value_changed":"snoozed_until"}},{"!":{"value_changed":"assigned_role"}}]}]},"source_module":"platform"}] |
-| select_rule | Select Rule | {"or":[{"has_permission":"tasks:view_all"},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"created_by"},{"var":"$user_id"}]},{"in":[{"var":"assigned_role"},{"var":"$role_ids"}]}]} |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | multiple |
 | attach_permission | Attach Permission | view |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | [{"name":"completed_at","jsonlogic":{"if":[{"==":[{"var":"status"},"done"]},{"if":[{"==":[{"var":"$old.status"},"done"]},{"var":"$old.completed_at"},{"var":"$now"}]},null]}}] |
+| validation_rules | Validation Rules | [{"code":"90279","message":"A task is changed or deleted by its assignee, its creator or a holder of tasks:manage_all; a member of its role may only claim it","jsonlogic":{"or":[{"==":[{"var":"$user_id"},null]},{"==":[{"var":"$mode"},"insert"]},{"has_permission":"tasks:manage_all"},{"==":[{"var":"$old.assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"$old.created_by"},{"var":"$user_id"}]},{"and":[{"==":[{"var":"$mode"},"update"]},{"==":[{"var":"$old.assigned_user"},null]},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"in":[{"var":"$old.assigned_role"},{"var":"$role_ids"}]},{"!":{"value_changed":"title"}},{"!":{"value_changed":"description"}},{"!":{"value_changed":"status"}},{"!":{"value_changed":"priority"}},{"!":{"value_changed":"due_at"}},{"!":{"value_changed":"snoozed_until"}},{"!":{"value_changed":"assigned_role"}}]}]},"source_module":"platform"}] |
+| select_rule | Select Rule | {"or":[{"has_permission":"tasks:view_all"},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"created_by"},{"var":"$user_id"}]},{"in":[{"var":"assigned_role"},{"var":"$role_ids"}]}]} |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | string | Id | - | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `title` (label) | text | Title | - | string | false | - | 20 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -1282,9 +1282,9 @@ Further target records of Tasks
 | plural | Plural | tasks_links |
 | singular_label | Singular Label | Task Link |
 | plural_label | Plural Label | Task Links |
+| module_id | Module | 1 |
 | icon_name | Icon | link |
 | description | Description | Further target records of Tasks |
-| module_id | Module | 1 |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -1304,20 +1304,20 @@ Further target records of Tasks
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | junction |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | tasks |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `label` (label) | text | Label | - | string | false | - | 20 | default | default | label | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -1337,9 +1337,9 @@ Manage and order your favorites for quick access to frequently used apps and rec
 | plural | Plural | user_bookmarks |
 | singular_label | Singular Label | User Bookmark |
 | plural_label | Plural Label | Favorites |
+| module_id | Module | 1 |
 | icon_name | Icon | bookmark |
 | description | Description | Manage and order your favorites for quick access to frequently used apps and records. |
-| module_id | Module | 1 |
 | view_permission | View Permission | `user:read` |
 | edit_permission | Edit Permission | `user:read` |
 | id_column | Id Column | `id` |
@@ -1359,20 +1359,20 @@ Manage and order your favorites for quick access to frequently used apps and rec
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | [{"name":"user_id","jsonlogic":{"if":[{"==":[{"var":"$mode"},"insert"]},{"var":"$user_id"},{"var":"$old.user_id"}]}}] |
-| validation_rules | Validation Rules | [{"code":"90207","message":"A bookmark can only be written by an authenticated user","jsonlogic":{"or":[{"==":[{"var":"$mode"},"delete"]},{"!=":[{"var":"$user_id"},null]}]},"source_module":"platform"}] |
-| select_rule | Select Rule | {"==":[{"var":"user_id"},{"var":"$user_id"}]} |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | [{"name":"user_id","jsonlogic":{"if":[{"==":[{"var":"$mode"},"insert"]},{"var":"$user_id"},{"var":"$old.user_id"}]}}] |
+| validation_rules | Validation Rules | [{"code":"90207","message":"A bookmark can only be written by an authenticated user","jsonlogic":{"or":[{"==":[{"var":"$mode"},"delete"]},{"!=":[{"var":"$user_id"},null]}]},"source_module":"platform"}] |
+| select_rule | Select Rule | {"==":[{"var":"user_id"},{"var":"$user_id"}]} |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `user_id` (computed) | reference | User | Owner of this bookmark (auto-assigned to current user) | integer | false | - | 10 | hidden | default | computed | false | - | 2 | users | cascade | has | - | - | false | auto | - | - | - |
@@ -1394,9 +1394,9 @@ Many-to-many mapping between users and permissions for direct per-user permissio
 | plural | Plural | user_permissions |
 | singular_label | Singular Label | User Permission |
 | plural_label | Plural Label | User Permissions |
+| module_id | Module | 1 |
 | icon_name | Icon | user-lock |
 | description | Description | Many-to-many mapping between users and permissions for direct per-user permission grants |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1416,20 +1416,20 @@ Many-to-many mapping between users and permissions for direct per-user permissio
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | junction |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | text | Id | Generated identifier (user_id.permission_name) | string | true | - | 1 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `user_id` (core) | parent | User | - | integer | false | - | 10 | required | default | core | false | - | 2 | users | cascade | has permissions | Permission | Permissions | false | auto | - | - | - |
@@ -1450,9 +1450,9 @@ Many-to-many mapping between users and roles
 | plural | Plural | user_roles |
 | singular_label | Singular Label | User Role |
 | plural_label | Plural Label | User Roles |
+| module_id | Module | 1 |
 | icon_name | Icon | user-check |
 | description | Description | Many-to-many mapping between users and roles |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1472,20 +1472,20 @@ Many-to-many mapping between users and roles
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | junction |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | text | Id | Generated identifier (user_id.role_id) | string | true | - | 1 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `user_id` (core) | parent | User | - | integer | false | - | 10 | required | default | core | false | - | 2 | users | cascade | has roles | Role | Roles | false | auto | - | - | - |
@@ -1506,9 +1506,9 @@ Users and agents
 | plural | Plural | users |
 | singular_label | Singular Label | User |
 | plural_label | Plural Label | Users |
+| module_id | Module | 1 |
 | icon_name | Icon | users |
 | description | Description | Users and agents |
-| module_id | Module | 1 |
 | view_permission | View Permission | `user:read` |
 | edit_permission | Edit Permission | `user:manage` |
 | id_column | Id Column | `id` |
@@ -1528,20 +1528,20 @@ Users and agents
 | audit_log | Audit Log | true |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 100 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 1 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `external_id` (core) | text | External Identity | Identity: the JWT sub claim from the authentication provider, or entra.<tenant id>.<object id> for a Microsoft Entra ID token. Never empty: a human user must bring one, and an agent inserted without one gets agent:<uuid>. | string | false | - | 10 | readonly | default | core | true | - | 2 | - | - | has | - | - | true | auto | - | - | - |
@@ -1567,9 +1567,9 @@ Log of webhook receiver events
 | plural | Plural | webhook_receiver_logs |
 | singular_label | Singular Label | Webhook Receiver Log |
 | plural_label | Plural Label | Webhook Receiver Logs |
+| module_id | Module | 1 |
 | icon_name | Icon | logs |
 | description | Description | Log of webhook receiver events |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1589,20 +1589,20 @@ Log of webhook receiver events
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | operational_record |
 | name_sort | Name Sort | 900 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `webhook_receiver_id` | parent | Webhook Receiver | - | integer | false | - | 5 | default | default | - | false | - | 2 | webhook_receivers | cascade | has logs | - | - | false | auto | - | - | - |
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
@@ -1627,9 +1627,9 @@ Configuration for webhook endpoints
 | plural | Plural | webhook_receivers |
 | singular_label | Singular Label | Webhook Receiver |
 | plural_label | Plural Label | Webhook Receivers |
+| module_id | Module | 1 |
 | icon_name | Icon | webhook |
 | description | Description | Configuration for webhook endpoints |
-| module_id | Module | 1 |
 | view_permission | View Permission | `admin` |
 | edit_permission | Edit Permission | `admin` |
 | id_column | Id Column | `id` |
@@ -1649,20 +1649,20 @@ Configuration for webhook endpoints
 | audit_log | Audit Log | false |
 | entity_type | Entity Type | catalog |
 | name_sort | Name Sort | 440 |
-| computed_fields | Computed Fields | - |
-| validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| catalog_entity_aliases | Catalog Entity Aliases | - |
 | attach_mode | Attach Mode | none |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
 
 ### Fields
 
-| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | input_type_rule | catalog_field_code | rollup |
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `table_name` | reference | Entity | Target table for webhook data | string | false | - | 10 | default | default | - | false | - | 2 | entities | cascade | has receivers | - | - | false | auto | - | - | - |

@@ -208,7 +208,8 @@ SELECT is((SELECT body FROM comments WHERE created_by = 1001), 'edited by user2'
 SELECT is((SELECT count(*)::int FROM comments WHERE created_by = 1001), 1, 'but still sees them');
 
 SELECT authenticate_as('user3');
-SELECT is((get_schema('tfc_case')::jsonb) -> 'attachables', '["comments", "files", "tasks"]'::jsonb,
+SELECT is(jsonb_path_query_array((get_schema('tfc_case')::jsonb) -> 'attachables', '$[*].entity_name'),
+    '["comments", "files", "tasks"]'::jsonb,
     'the target reports the three');
 
 DELETE FROM tfc_case;

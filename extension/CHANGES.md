@@ -99,6 +99,14 @@ installs the core schema as ordinary objects.
   previous one an ordinary field, and rebuilds `search_vector` when either is
   searchable. A field that carries another marker cannot become the label
   (`90270`).
+- **Text and multiline fields are searchable unless the writer says
+  otherwise.** A field written without `searchable` gets `true` when its
+  format is `text` or `multiline` and it is not a rollup, `false` otherwise; a
+  value the writer supplies is kept. `fields.searchable` has no column default
+  any more, and a trigger fills it. Fields that already exist keep their value.
+  Adding a searchable field to a table that has rows rewrites the table to
+  rebuild `search_vector`, so a text field added to a large table that does
+  not need search sets `searchable: false`.
 - Every generated function body (the record-rule and select-rule functions,
   the rollup functions) is dollar-quoted with a tag derived from the body
   itself (`dd_dollar_quote`). A fixed tag could be ended by the same tag
@@ -692,8 +700,12 @@ installs the core schema as ordinary objects.
   to in `attached_to` are held to the rules. A TRUNCATE is refused while records
   are attached. Adding or removing a link needs the rights to change its
   record. A module delete takes what is attached to the module's records
-  along. `get_schema()` reports `attach_mode`, `attach_targets` and
-  `attachables`. A target is set when a record or a link is created and is
+  along. `get_schema()` reports `attach_mode` and `attach_targets` on an
+  attachable entity, and `attachables` on every entity: the attachable
+  entities whose records can be attached to its records, each with its
+  `entity_name`, `singular_label`, `plural_label`, `icon_name`,
+  `view_permission` and `edit_permission`, `[]` where there are none. A
+  target is set when a record or a link is created and is
   never changed: an update that changes `attached_to` is refused (`91025`), and
   so is one that changes a link row (`91026`). Errors `91001`-`91026`, a block
   of their own.

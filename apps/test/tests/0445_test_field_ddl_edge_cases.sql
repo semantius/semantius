@@ -134,8 +134,9 @@ SELECT is(
     'and the refusal names the field');
 
 -- A field whose column is missing from a managed table gets it back on its next
--- update, built from the values the update carries.
-INSERT INTO fields (table_name, field_name, title, format) VALUES ('fd_main', 'note', 'Note', 'text');
+-- update, built from the values the update carries. Not searchable: a column
+-- search_vector is generated from cannot be dropped by hand.
+INSERT INTO fields (table_name, field_name, title, format, searchable) VALUES ('fd_main', 'note', 'Note', 'text', FALSE);
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 ALTER TABLE fd_main DROP COLUMN note;

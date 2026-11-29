@@ -4,7 +4,8 @@
 -- What an entity gets for a field the caller leaves blank: singular from
 -- table_name, singular_label from singular, and label_column_label (the label
 -- field's title) from label_column. A field left without a title gets one from
--- its field_name. A value the caller supplies is kept.
+-- its field_name, and one left without searchable is searchable when it is a
+-- text or multiline field. A value the caller supplies is kept.
 -- plural is set by auto_set_plural (0140_dd_schema.sql).
 
 -- =====================================================
@@ -201,3 +202,56 @@ CREATE OR REPLACE TRIGGER set_field_defaults_trigger
 
 COMMENT ON TRIGGER set_field_defaults_trigger ON fields IS
 'Fills the title of a field when the caller leaves it empty.';
+
+-- =====================================================
+-- TRIGGER FUNCTION: set_field_searchable_default
+-- =====================================================
+-- A text or multiline field written without a searchable value is searchable;
+-- any other field is not. A value the caller supplies is kept.
+--
+-- fields.searchable is NOT NULL without a column default, an exception to
+-- the rule that every NOT NULL column has one: a default would be written in
+-- place of a value the caller left out before any trigger runs (PostgREST
+-- leaves an omitted key out of its INSERT, ensure_entities writes DEFAULT for
+-- it), and a BEFORE trigger could not tell it from an explicit FALSE. The
+-- NOT NULL check runs after the BEFORE triggers, so this one fills the gap.
+--
+-- Text and multiline hold the words people search for. markdown, html and
+-- code stay opt-in: the simple text search configuration would index their
+-- markup and tokens as words. The entity's label field is a text field the
+-- data dictionary inserts as searchable itself.
+--
+-- A rollup is never searchable: zz_validate_rollup_field refuses one (90261),
+-- the one BEFORE trigger on fields that reads searchable, and it sorts after
+-- this one by name, so it sees the value filled here.
+--
+-- A searchable field added to a table that has rows rebuilds its
+-- search_vector, a full table rewrite under ACCESS EXCLUSIVE
+-- (update_search_vector_column). A text field added to a large table that
+-- does not need search states searchable false.
+CREATE OR REPLACE FUNCTION public.set_field_searchable_default()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_is_rollup BOOLEAN := jsonb_typeof(NEW.rollup) = 'object' AND NEW.rollup <> '{}'::jsonb;
+BEGIN
+    NEW.searchable := NEW.format IN ('text', 'multiline') AND NOT coalesce(v_is_rollup, FALSE);
+    RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION public.set_field_searchable_default() IS
+'Trigger function that fills fields.searchable on insert when the caller leaves it out: TRUE for a text or multiline field that is not a rollup, FALSE for any other.';
+
+REVOKE EXECUTE ON FUNCTION public.set_field_searchable_default() FROM PUBLIC;
+
+CREATE OR REPLACE TRIGGER set_field_searchable_default_trigger
+    BEFORE INSERT ON fields
+    FOR EACH ROW
+    WHEN (NEW.searchable IS NULL)
+    EXECUTE FUNCTION public.set_field_searchable_default();
+
+COMMENT ON TRIGGER set_field_searchable_default_trigger ON fields IS
+'Fills searchable when the caller leaves it out: TRUE for a text or multiline field, FALSE otherwise.';

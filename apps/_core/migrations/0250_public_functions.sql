@@ -611,9 +611,15 @@ BEGIN
        AND dd_entity_viewable(x.table_name);
 
     -- An attachable entity (0450_attachables.sql) names its target entities,
-    -- and a target entity the attachable entities whose records can be
-    -- attached to its records, a base's included; each only as far as the
-    -- caller sees it.
+    -- and every entity the attachable entities whose records can be attached
+    -- to its records, a base's included; each only as far as the caller sees
+    -- it. attachables is on every schema, empty where nothing can be attached,
+    -- so a client reads it without first asking whether it is there. Each
+    -- entry carries what a client needs to offer the attachable entity
+    -- without fetching its schema: its labels, its icon and the permissions
+    -- that gate it. They come from an entities row the caller sees, whose
+    -- columns entities' RLS hands it anyway, so they tell it nothing RLS
+    -- keeps from it.
     IF v_table_record.attach_mode <> 'none' THEN
         SELECT COALESCE(json_agg(ea.target ORDER BY ea.target), '[]'::json)
           INTO v_attach_targets
@@ -621,11 +627,21 @@ BEGIN
          WHERE ea.attachable = p_table_name
            AND dd_entity_viewable(ea.target);
     END IF;
-    SELECT json_agg(DISTINCT ea.attachable ORDER BY ea.attachable)
+    -- From entities rather than entity_attachables: an attachable entity
+    -- switched on for both a subtype and its base is listed once.
+    SELECT COALESCE(json_agg(json_build_object(
+               'entity_name', e.table_name,
+               'singular_label', e.singular_label,
+               'plural_label', e.plural_label,
+               'icon_name', e.icon_name,
+               'view_permission', e.view_permission,
+               'edit_permission', e.edit_permission) ORDER BY e.table_name), '[]'::json)
       INTO v_attachables
-      FROM entity_attachables ea
-     WHERE ea.target IN (SELECT a.table_name FROM dd_ancestors(p_table_name) a)
-       AND dd_entity_viewable(ea.attachable);
+      FROM entities e
+     WHERE e.table_name IN (SELECT ea.attachable
+                              FROM entity_attachables ea
+                             WHERE ea.target IN (SELECT a.table_name FROM dd_ancestors(p_table_name) a))
+       AND dd_entity_viewable(e.table_name);
 
     -- Build the final JSON Schema result. The derived _label / <fk>_label columns are ordinary
     -- entries inside `properties` (marked by ctype _label / fk_label) — there is no separate list.
@@ -640,9 +656,10 @@ BEGIN
     -- the module's own view_permission, which this SECURITY DEFINER function bypasses, and
     -- an entity's view_permission is often public:read. They stay in get_user_modules().
     -- "extensions" is present only on a has_a base, "attach_mode" and "attach_targets" only
-    -- on an attachable entity, "attachables" only on a target entity. json_object_agg over
-    -- the ordered pairs keeps the key order a client sees, which a jsonb concatenation would
-    -- not; the keys after additionalProperties are left out when they have no value.
+    -- on an attachable entity; "attachables" is always present, [] on an entity that is no
+    -- target. json_object_agg over the ordered pairs keeps the key order a client sees,
+    -- which a jsonb concatenation would not; the keys after additionalProperties are left
+    -- out when they have no value.
     SELECT json_object_agg(k.key, k.value ORDER BY k.n)
       INTO v_result
       FROM (VALUES
@@ -674,7 +691,7 @@ END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION public.build_schema_for_table IS
-'Builds a schema JSON for a single table. Self-gating: returns it only to a caller who sees the entity in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level an is_a/has_a entity is stored in) and raises for anybody else exactly the error of a missing table, matching get_schema(). The properties are those of the whole record, inherited ones marked inherited_from; a reference to an entity the caller does not see carries its name and nothing taken from its row. A has_a base lists the extensions the caller sees; an attachable entity its attach_mode and the target entities the caller sees (attach_targets), a target entity the attachable entities the caller sees (attachables). Used by get_schema()/get_schemas()/get_module_cubes()/get_user_cubes() for consistent output from a single implementation.';
+'Builds a schema JSON for a single table. Self-gating: returns it only to a caller who sees the entity in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level an is_a/has_a entity is stored in) and raises for anybody else exactly the error of a missing table, matching get_schema(). The properties are those of the whole record, inherited ones marked inherited_from; a reference to an entity the caller does not see carries its name and nothing taken from its row. A has_a base lists the extensions the caller sees; an attachable entity its attach_mode and the target entities the caller sees (attach_targets); every entity lists the attachable entities the caller sees whose records can be attached to its records (attachables: entity_name, singular_label, plural_label, icon_name, view_permission, edit_permission), an empty array where there are none. Used by get_schema()/get_schemas()/get_module_cubes()/get_user_cubes() for consistent output from a single implementation.';
 
 -- Revoke default PUBLIC execute, then grant only to semantius_user
 REVOKE EXECUTE ON FUNCTION public.build_schema_for_table(TEXT) FROM PUBLIC;

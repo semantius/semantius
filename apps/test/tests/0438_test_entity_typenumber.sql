@@ -298,8 +298,8 @@ SELECT lives_ok($$INSERT INTO entities (table_name, singular_label, plural_label
 INSERT INTO tn_low_sub (label) VALUES ('low');
 
 SELECT is((SELECT id::text FROM tn_incident WHERE label = 'low')
-          || '/' || (SELECT count(*) FROM tn_low_sub_ext WHERE id = 'tnlo-00001'),
-    'tnlo-00001/1',
+          || '/' || (SELECT count(*) FROM tn_low_sub_ext WHERE id = 'tnlo-001'),
+    'tnlo-001/1',
     'a lowercase subtype of a typenumber root mints Typed Numbers in the root''s digits, with its part in its own table');
 
 SELECT throws_ok($$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
