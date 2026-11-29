@@ -54,7 +54,6 @@ export const employees = pgTable("employees", {
   homePhone: text("home_phone").notNull(),
   extension: text("extension").notNull(),
   notes: text("notes").notNull(),
-  photoPath: text("photo_path").notNull(),
   reportsTo: bigint("reports_to", { mode: "number" }).references((): AnyPgColumn => employees.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),

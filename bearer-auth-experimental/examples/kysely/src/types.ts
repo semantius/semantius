@@ -114,7 +114,6 @@ export interface Employees {
   home_phone: string;
   extension: string;
   notes: string;
-  photo_path: string;
   reports_to: number | null;
   created_at: Generated<Timestamp | null>;
   updated_at: Generated<Timestamp | null>;

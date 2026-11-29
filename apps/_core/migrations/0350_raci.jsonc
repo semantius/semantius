@@ -31,7 +31,7 @@
           {"field_name": "process_key", "title": "Process Key", "format": "text", "field_order": 30, "input_type": "required",
            "description": "Stable snake_case identifier, unique within module", "searchable": false, "reference_table": "", "reference_delete_mode": ""},
           {"field_name": "description", "title": "Description", "format": "multiline", "field_order": 40, "input_type": "default",
-           "description": "", "searchable": false, "reference_table": "", "reference_delete_mode": ""},
+           "description": "", "searchable": true, "reference_table": "", "reference_delete_mode": ""},
           {"field_name": "ordering", "title": "Ordering", "format": "integer", "field_order": 50, "input_type": "default",
            "description": "", "reference_table": "", "reference_delete_mode": ""}
         ]

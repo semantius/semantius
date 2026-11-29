@@ -863,7 +863,7 @@ RACI process catalog
 | `name` (label) | text | Name | - | string | false | - | 10 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `module_id` | reference | Module | Owning module | integer | false | - | 20 | default | default | - | false | - | 2 | modules | clear | has | - | - | false | auto | - | - | - |
 | `process_key` | text | Process Key | Stable snake_case identifier, unique within module | string | false | - | 30 | required | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `description` | multiline | Description | - | string | false | - | 40 | default | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `description` | multiline | Description | - | string | false | - | 40 | default | default | - | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `ordering` | integer | Ordering | - | integer | false | - | 50 | default | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 
 ---
@@ -1666,7 +1666,7 @@ Configuration for webhook endpoints
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `table_name` | reference | Entity | Target table for webhook data | string | false | - | 10 | default | default | - | false | - | 2 | entities | cascade | has receivers | - | - | false | auto | - | - | - |
-| `description` | text | Description | - | string | false | - | 20 | default | w | - | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `description` | text | Description | - | string | false | - | 20 | default | w | - | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `label` (label) | text | Label | - | string | false | - | 20 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `auth_type` | enum | Authentication Type | hmac = HMAC signature over the body; header = expected value in a named header | string | false | none | 30 | default | default | - | false | [{"label":"None","value":"none"},{"label":"HMAC signature","value":"hmac"},{"label":"Header value","value":"header"}] | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `secret` | text | Secret | - | string | false | - | 40 | default | default | - | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |

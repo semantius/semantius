@@ -29,7 +29,7 @@
            "reference_table": "entities", "reference_delete_mode": "cascade", "relationship_label": "has receivers"},
           {"field_name": "description", "title": "Description", "format": "text", "is_pk": false, "field_order": 20,
            "input_type": "default", "width": "w", "description": "",
-           "default_value": "", "enum_values": null, "searchable": false,
+           "default_value": "", "enum_values": null, "searchable": true,
            "reference_table": "", "reference_delete_mode": "", "relationship_label": ""},
           {"field_name": "auth_type", "title": "Authentication Type", "format": "enum", "is_pk": false, "field_order": 30,
            "input_type": "default", "width": "default",

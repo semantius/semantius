@@ -234,7 +234,11 @@ CREATE TABLE IF NOT EXISTS fields (
     input_type TEXT NOT NULL DEFAULT 'default',
     width TEXT NOT NULL DEFAULT 'default',
     ctype TEXT DEFAULT '',
-    searchable BOOLEAN NOT NULL DEFAULT FALSE,
+    -- No column default: a value left out reaches set_field_searchable_default
+    -- (0220_entity_insert_defaults.sql) as NULL and is filled from the format
+    -- there. A default would be written in its place and look like an explicit
+    -- FALSE. Every insert that runs before that trigger exists states the value.
+    searchable BOOLEAN NOT NULL,
     enum_values JSONB DEFAULT NULL,
     "precision" SMALLINT NOT NULL DEFAULT 2,
     reference_table TEXT NOT NULL DEFAULT '',  -- Empty string means no reference (consistent with no-null policy)

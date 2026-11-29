@@ -102,9 +102,8 @@ installs the core schema as ordinary objects.
 - **Text and multiline fields are searchable unless the writer says
   otherwise.** A field written without `searchable` gets `true` when its
   format is `text` or `multiline` and it is not a rollup, `false` otherwise; a
-  value the writer supplies is kept. `fields.searchable` has no column default
-  any more, and a trigger fills it. Fields that already exist keep their value.
-  Adding a searchable field to a table that has rows rewrites the table to
+  value the writer supplies is kept. `fields.searchable` has no column default;
+  a trigger fills it. Adding a searchable field to a table that has rows rewrites the table to
   rebuild `search_vector`, so a text field added to a large table that does
   not need search sets `searchable: false`.
 - Every generated function body (the record-rule and select-rule functions,

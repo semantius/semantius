@@ -71,7 +71,7 @@ SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'employees'$$,
     ARRAY['id', 'last_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'first_name', 'title', 'title_of_courtesy',
           'birth_date', 'hire_date', 'address', 'city', 'region', 'postal_code', 'country',
-          'home_phone', 'extension', 'notes', 'photo_path', 'reports_to'],
+          'home_phone', 'extension', 'notes', 'reports_to'],
     'employees should have the expected field set'
 );
 
@@ -451,11 +451,19 @@ SELECT has_column('public', 'customers', 'search_vector', 'customers should have
 SELECT has_index('public', 'customers', 'customers_search_vector_idx',
     'customers should have the GIN index customers_search_vector_idx');
 
--- Test 61: searchable customer fields
+-- Test 61: searchable fields: names, job titles, street addresses, cities,
+-- countries and free-text notes; not regions, postal codes or phone numbers
 SELECT set_eq(
-    $$SELECT field_name FROM fields WHERE table_name = 'customers' AND searchable$$,
-    ARRAY['company_name', 'customer_id', 'contact_name', 'city', 'country'],
-    'customers searchable fields should be company_name, customer_id, contact_name, city, country'
+    $$SELECT table_name || '.' || field_name FROM fields
+       WHERE table_name IN ('customers', 'employees', 'suppliers', 'orders') AND searchable$$,
+    ARRAY['customers.company_name', 'customers.customer_id', 'customers.contact_name', 'customers.contact_title',
+          'customers.address', 'customers.city', 'customers.country',
+          'employees.last_name', 'employees.first_name', 'employees.title', 'employees.address',
+          'employees.city', 'employees.country', 'employees.notes',
+          'suppliers.company_name', 'suppliers.contact_name', 'suppliers.contact_title', 'suppliers.address',
+          'suppliers.city', 'suppliers.country',
+          'orders.label', 'orders.ship_name', 'orders.ship_address', 'orders.ship_city', 'orders.ship_country'],
+    'the searchable fields of customers, employees, suppliers and orders'
 );
 
 -- =====================================================

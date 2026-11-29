@@ -679,18 +679,23 @@ SELECT is(
     TRUE,
     'searchable default: a text field an ensure_entities document lists without searchable is searchable');
 
--- The built-in .jsonc files state searchable on every text field: on a fresh
--- install they run before the column lost its default, on an upgrade after.
+-- The built-in .jsonc files state searchable on every text field, so the
+-- default never decides for them: the descriptions are prose and searchable;
+-- secrets, identifiers and the fields of the growing webhook log are not.
 SELECT is(
-    (SELECT count(*) FILTER (WHERE NOT searchable)::int FROM fields
+    (SELECT jsonb_object_agg(table_name || '.' || field_name, searchable) FROM fields
       WHERE (table_name, field_name) IN (
             ('webhook_receivers', 'description'), ('webhook_receivers', 'secret'),
             ('webhook_receivers', 'header_name'), ('webhook_receivers', 'header_value'),
             ('webhook_receiver_logs', 'message_id'), ('webhook_receiver_logs', 'error_message'),
             ('processes', 'process_key'), ('processes', 'description'),
             ('process_gates', 'to_state'), ('process_gates', 'state_column'))),
-    10,
-    'searchable default: the built-in webhook and RACI text fields, a secret among them, are not searchable');
+    '{"webhook_receivers.description": true, "processes.description": true,
+      "webhook_receivers.secret": false, "webhook_receivers.header_name": false,
+      "webhook_receivers.header_value": false, "webhook_receiver_logs.message_id": false,
+      "webhook_receiver_logs.error_message": false, "processes.process_key": false,
+      "process_gates.to_state": false, "process_gates.state_column": false}'::jsonb,
+    'searchable default: the built-in webhook and RACI descriptions are searchable, their secrets, identifiers and log fields are not');
 
 SELECT is(
     (SELECT searchable FROM fields WHERE table_name = 'tasks_links' AND field_name = 'label'),
