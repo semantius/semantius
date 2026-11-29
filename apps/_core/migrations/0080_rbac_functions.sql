@@ -469,17 +469,28 @@ DECLARE
     v_display_name TEXT;
     v_first_name   TEXT;
     v_last_name    TEXT;
+    v_is_disabled  BOOLEAN;
 BEGIN
     IF p_external_id IS NULL OR trim(p_external_id) = '' THEN
         RAISE EXCEPTION 'external_id cannot be null or empty' USING ERRCODE = '90007';
     END IF;
 
-    SELECT id, last_seen, email, display_name, first_name, last_name
-      INTO v_id, v_last_seen, v_email, v_display_name, v_first_name, v_last_name
+    SELECT id, last_seen, email, display_name, first_name, last_name, is_disabled
+      INTO v_id, v_last_seen, v_email, v_display_name, v_first_name, v_last_name, v_is_disabled
       FROM users WHERE external_id = p_external_id
        AND external_id <> '';  -- lets a cached plan use users_external_id_unique (rbac.get_user_by_external_id)
 
     IF FOUND THEN
+        -- A disabled principal is refused before anything is written. Its token
+        -- is valid - the identity provider does not know about is_disabled - so
+        -- without this test a sign-in would succeed, copy the claims into the
+        -- row and refresh last_seen for somebody who may not use the system.
+        IF v_is_disabled THEN
+            RAISE EXCEPTION 'User ${external_id} is disabled'
+                USING ERRCODE = 'insufficient_privilege',
+                      HINT = jsonb_build_object('code', '90013', 'external_id', p_external_id)::text;
+        END IF;
+
         -- Each test below is the SET expression of the UPDATE compared with
         -- the stored value, so the row is written exactly when the write
         -- would change it, or when the heartbeat is older than the throttle.
@@ -514,13 +525,22 @@ BEGIN
         display_name = COALESCE(NULLIF(EXCLUDED.display_name, ''), users.display_name),
         first_name   = COALESCE(NULLIF(EXCLUDED.first_name, ''), users.first_name),
         last_name    = COALESCE(NULLIF(EXCLUDED.last_name, ''), users.last_name)
-    RETURNING id INTO v_id;
+    RETURNING id, is_disabled INTO v_id, v_is_disabled;
+
+    -- The conflicting row can be one an administrator created, disabled, after
+    -- the SELECT above found nothing. The same refusal applies, and raising
+    -- undoes the DO UPDATE with the rest of the statement.
+    IF v_is_disabled THEN
+        RAISE EXCEPTION 'User ${external_id} is disabled'
+            USING ERRCODE = 'insufficient_privilege',
+                  HINT = jsonb_build_object('code', '90013', 'external_id', p_external_id)::text;
+    END IF;
     RETURN v_id;
 END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = rbac, public, pg_temp;
 
 COMMENT ON FUNCTION rbac.upsert_user_from_jwt IS
-'Creates or updates user record from JWT claims. Stores name as display_name, given_name as first_name, family_name as last_name. A repeat call within five minutes of the stored last_seen, with claims that match the stored values, writes nothing at all - not even last_seen - so a heartbeat login costs one indexed SELECT. Called by get_userinfo().';
+'Creates or updates user record from JWT claims. Stores name as display_name, given_name as first_name, family_name as last_name. A repeat call within five minutes of the stored last_seen, with claims that match the stored values, writes nothing at all - not even last_seen - so a heartbeat login costs one indexed SELECT. A disabled user is refused with 42501 (hint code 90013) and nothing is written. Called by get_userinfo().';
 
 -- Provisioning is not a request-role capability. This function takes the subject
 -- as a parameter and writes to users, so a caller that could reach it could
@@ -626,6 +646,18 @@ BEGIN
     -- (rbac.get_user_by_external_id).
     SELECT id INTO v_user_id FROM users
      WHERE external_id = v_external_id AND external_id <> '' AND is_disabled = FALSE;
+
+    -- No enabled row. A disabled one is told apart from a missing one because
+    -- 90006 sends the client to get_userinfo(), which refuses a disabled user
+    -- too: answering 90006 would leave the client retrying the pair forever.
+    -- The second lookup runs only on this failure path.
+    IF v_user_id IS NULL AND EXISTS (
+        SELECT 1 FROM users WHERE external_id = v_external_id AND external_id <> ''
+    ) THEN
+        RAISE EXCEPTION 'User ${external_id} is disabled'
+            USING ERRCODE = 'insufficient_privilege',
+                  HINT = jsonb_build_object('code', '90013', 'external_id', v_external_id)::text;
+    END IF;
 
     -- User must exist - client should have called get_userinfo() on first login
     IF v_user_id IS NULL THEN
@@ -1148,8 +1180,7 @@ COMMENT ON FUNCTION rbac.require_any_permission IS
 CREATE OR REPLACE FUNCTION rbac.get_user_permissions_by_id(p_user_id BIGINT)
 RETURNS TABLE (permission_name TEXT) AS $$
 BEGIN
-    -- A disabled user has no permissions. The comparison with FALSE is on
-    -- purpose: is_disabled is nullable and NULL must keep meaning "no permissions".
+    -- A disabled user has no permissions.
     IF p_user_id IS NULL OR NOT EXISTS (
         SELECT 1 FROM users WHERE id = p_user_id AND is_disabled = FALSE
     ) THEN
@@ -1215,7 +1246,7 @@ BEGIN
 
     -- No is_disabled filter here: an unknown external_id leaves v_user_id NULL,
     -- and a disabled one resolves to a real id, but rbac.get_user_permissions_by_id
-    -- applies the same is_disabled = FALSE test on the id either way.
+    -- tests is_disabled on the id either way.
     -- external_id <> '' lets a cached plan use users_external_id_unique
     -- (rbac.get_user_by_external_id).
     SELECT id INTO v_user_id FROM users WHERE external_id = p_external_id AND external_id <> '';

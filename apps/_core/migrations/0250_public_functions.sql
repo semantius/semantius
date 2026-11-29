@@ -40,6 +40,9 @@ GRANT EXECUTE ON FUNCTION public.get_user_modules() TO semantius_user;
 -- Returns the user record from the users table for the current JWT as JSON
 -- IMPORTANT: This function creates/updates the user record and updates last_seen
 -- Clients should call this function when they detect a new login to initialize the user
+-- A disabled user is refused (42501, hint code 90013, raised by
+-- rbac.upsert_user_from_jwt) before anything is written: the token is valid,
+-- but the principal may not use the system, so a sign-in must not succeed.
 CREATE OR REPLACE FUNCTION public.get_userinfo()
 RETURNS JSONB AS $$
 DECLARE
@@ -159,7 +162,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION public.get_userinfo IS
-'Returns complete user profile with roles, permissions, and modules. Creates/updates user from JWT claims (email, name, given_name, family_name). Call on login.';
+'Returns complete user profile with roles, permissions, and modules. Creates/updates user from JWT claims (email, name, given_name, family_name). Call on login. A disabled user is refused with 42501 (hint code 90013) and nothing is written.';
 
 -- Revoke default PUBLIC execute, then grant only to semantius_user
 REVOKE EXECUTE ON FUNCTION public.get_userinfo() FROM PUBLIC;
@@ -579,7 +582,10 @@ BEGIN
                 'type', 'string', 'format', 'uri-reference',
                 'title', f.title,
                 'description', 'Signed download URL of the file, valid for 5 to 15 minutes',
-                'inputMode', 'readonly', 'width', 'default',
+                -- disabled, not readonly: a form submits a readonly value (as
+                -- HTML does) and never a disabled one, and <f>_url is no column
+                -- a write can take.
+                'inputMode', 'disabled', 'width', 'default',
                 'field_order', f.field_order,
                 'ctype', 'file_url', 'is_core', false, 'searchable', false,
                 'writable', false, 'selectable', true,

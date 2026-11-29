@@ -27,7 +27,7 @@
 -- Fixtures: user3 = Administrator.
 BEGIN;
 
-SELECT plan(19);
+SELECT plan(23);
 
 -- =====================================================
 -- Fixture: a rule-bearing entity holding one row
@@ -56,6 +56,10 @@ INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_
 VALUES ('ctx_backfill', 'Ctx Backfill', 'Ctx Backfills', 1, 'public:read', 'admin');
 INSERT INTO fields (table_name, field_name, title, format) VALUES ('ctx_backfill', 'first_role', 'First role', 'int64');
 INSERT INTO ctx_backfill (label) VALUES ('before the rule');
+
+-- A disabled principal: its claims are valid, its row is not enabled.
+INSERT INTO users (external_id, email, is_disabled)
+VALUES ('ctx-disabled', 'ctx-disabled@test.com', TRUE);
 
 -- =====================================================
 -- GROUP 1: the authentication gate
@@ -94,6 +98,35 @@ SELECT throws_ok(
     $$ SELECT count(*) FROM public.ctx_gate $$,
     '42501', NULL,
     'unknown subject: a SELECT on a rule-bearing table raises'
+);
+
+SELECT is(
+    catch_error_hint($$ SELECT public.jl_request_context() $$) ->> 'code',
+    '90006',
+    'unknown subject: the refusal carries hint code 90006'
+);
+
+-- A disabled subject is refused the same way on the wire, and hint.code tells
+-- it apart again: 90013, because the remedy 90006 names - calling
+-- get_userinfo() - cannot help a principal whose row is disabled.
+SELECT set_config('request.jwt.claim.sub', 'ctx-disabled', true);
+
+SELECT throws_ok(
+    $$ SELECT public.jl_request_context() $$,
+    '42501', NULL,
+    'disabled subject: jl_request_context() raises rather than returning a null user'
+);
+
+SELECT is(
+    catch_error_hint($$ SELECT public.jl_request_context() $$) ->> 'code',
+    '90013',
+    'disabled subject: the refusal carries hint code 90013'
+);
+
+SELECT is(
+    catch_error_hint($$ SELECT count(*) FROM public.ctx_gate $$) ->> 'code',
+    '90013',
+    'disabled subject: a SELECT on a rule-bearing table answers 90013 as well'
 );
 
 RESET ROLE;

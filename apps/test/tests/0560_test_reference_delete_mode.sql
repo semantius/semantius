@@ -5,12 +5,13 @@
 --           (check constraint reference_table_requires_reference_format, 23514)
 --   Rule 2: format 'reference' or 'parent' => reference_table must be non-empty
 --           (check constraint reference_requires_table, 23514)
--- plus enum_values defaulting/normalization. All entities here are managed=FALSE
--- (no DDL is executed; the checks live on the fields table itself).
+-- plus enum_values defaulting/normalization. The entities of TESTs 1-17 are
+-- managed=FALSE (no DDL is executed; the checks live on the fields table
+-- itself); TEST 18 uses managed entities to check the foreign keys built.
 
 BEGIN;
 
-SELECT plan(30);
+SELECT plan(34);
 
 -- =====================================================
 -- TEST 1: reference_delete_mode can be empty when reference_table is empty
@@ -117,33 +118,33 @@ SELECT throws_ok(
 );
 
 -- =====================================================
--- TEST 7: Verify DEFAULT value is 'restrict' for new field without explicit value
+-- TEST 7: Verify DEFAULT value is empty for new field without explicit value
 -- =====================================================
+-- Empty, not 'restrict': most fields are not a reference or parent, and a
+-- 'restrict' on them reads as a delete rule they do not have. On a reference
+-- or parent, empty builds ON DELETE RESTRICT (TEST 18).
 
 -- Insert a field without specifying reference_delete_mode to test DEFAULT
 INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
 VALUES ('test_table', 'test_default_field', 'Test Default Field', 'reference', 60, 'test_ref_table');
 
--- Verify DEFAULT is 'restrict'
 SELECT is(
     (SELECT reference_delete_mode FROM fields WHERE table_name = 'test_table' AND field_name = 'test_default_field'),
-    'restrict',
-    'Field without explicit reference_delete_mode defaults to restrict'
+    '',
+    'Field without explicit reference_delete_mode defaults to empty'
 );
 
 -- Clean up
 DELETE FROM fields WHERE table_name = 'test_table' AND field_name = 'test_default_field';
 
 -- =====================================================
--- TEST 8: Verify empty string behaves like 'restrict' in generated foreign keys
+-- TEST 8: an empty delete mode is accepted on a reference
 -- =====================================================
-
--- Test that we CAN insert a field with reference_delete_mode='' when reference_table is non-empty
--- Empty string should be treated as 'restrict' when generating foreign key SQL
+-- The foreign key it builds is checked on managed entities in TEST 18.
 SELECT lives_ok(
-    $$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode) 
+    $$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
       VALUES ('test_table', 'test_empty_mode', 'Test Empty Mode', 'reference', 70, 'test_ref_table', '')$$,
-    'Can insert field with reference_delete_mode=empty string when reference_table is non-empty (treated as restrict)'
+    'Can insert field with reference_delete_mode=empty string when reference_table is non-empty'
 );
 
 -- Clean up
@@ -365,6 +366,63 @@ DELETE FROM fields WHERE table_name = 'test_table' AND field_name = 'test_refere
 
 -- Clean up
 DELETE FROM entities WHERE table_name = 'test_ref_table2';
+
+-- =====================================================
+-- TEST 18: an empty delete mode builds ON DELETE RESTRICT
+-- =====================================================
+-- Empty is the column default, so a reference or parent created without a
+-- delete mode carries it. Each of the three places that build a foreign key
+-- must read it as restrict: add_dd_field when the field joins a managed
+-- entity, update_dd_field when the delete mode changes, and enable_dd_table
+-- when the entity is switched to managed. A reading of it as anything else
+-- would let a delete through, or take the referencing records with it.
+INSERT INTO entities (table_name, singular_label, plural_label, module_id)
+VALUES ('rdm_target', 'RDM Target', 'RDM Targets', 1),
+       ('rdm_owner',  'RDM Owner',  'RDM Owners',  1);
+
+-- add_dd_field: one field states the empty mode, the other leaves it to the default
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('rdm_owner', 'ref_empty', 'Ref Empty', 'reference', 10, 'rdm_target', '');
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
+VALUES ('rdm_owner', 'par_default', 'Par Default', 'parent', 20, 'rdm_target');
+
+SELECT is(
+    (SELECT string_agg(conname || ':' || confdeltype::text, ', ' ORDER BY conname) FROM pg_constraint
+      WHERE conname IN ('rdm_owner_ref_empty_fkey', 'rdm_owner_par_default_fkey')),
+    'rdm_owner_par_default_fkey:r, rdm_owner_ref_empty_fkey:r',
+    'a reference and a parent added with an empty delete mode get ON DELETE RESTRICT');
+
+-- update_dd_field: clear first, so the change to empty has to rebuild the key
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('rdm_owner', 'ref_changed', 'Ref Changed', 'reference', 30, 'rdm_target', 'clear');
+
+SELECT is(
+    (SELECT confdeltype::text FROM pg_constraint WHERE conname = 'rdm_owner_ref_changed_fkey'),
+    'n',
+    'a reference added with delete mode clear gets ON DELETE SET NULL');
+
+UPDATE fields SET reference_delete_mode = ''
+ WHERE table_name = 'rdm_owner' AND field_name = 'ref_changed';
+
+SELECT is(
+    (SELECT confdeltype::text FROM pg_constraint WHERE conname = 'rdm_owner_ref_changed_fkey'),
+    'r',
+    'changing its delete mode to empty rebuilds the key with ON DELETE RESTRICT');
+
+-- enable_dd_table: the fields exist before the table does
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, managed)
+VALUES ('rdm_late', 'RDM Late', 'RDM Lates', 1, FALSE);
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('rdm_late', 'ref_empty', 'Ref Empty', 'reference', 10, 'rdm_target', '');
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
+VALUES ('rdm_late', 'par_default', 'Par Default', 'parent', 20, 'rdm_target');
+UPDATE entities SET managed = TRUE WHERE table_name = 'rdm_late';
+
+SELECT is(
+    (SELECT string_agg(conname || ':' || confdeltype::text, ', ' ORDER BY conname) FROM pg_constraint
+      WHERE conname IN ('rdm_late_ref_empty_fkey', 'rdm_late_par_default_fkey')),
+    'rdm_late_par_default_fkey:r, rdm_late_ref_empty_fkey:r',
+    'switching an entity to managed builds ON DELETE RESTRICT for its empty delete modes');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -236,6 +236,12 @@ Each holds across all of A1-A8, except for the privileged connections D4 puts ou
   - The API key of a disabled user is no credential: `validate_api_key` answers NULL for it
     and records no use. Only a holder of `admin` creates, lists or deletes the keys of
     another user.
+  - A disabled user is no principal, although their token stays valid: the identity
+    provider knows nothing of `is_disabled`, so the database refuses them itself.
+    `get_userinfo` refuses them before it writes anything, so a refused sign-in neither
+    refreshes `last_seen` nor copies the token's claims, and `rbac.ensure_context_initialized`
+    refuses every other request. Both answer 42501, `hint.code` `90013`, which tells the
+    client that signing in again cannot help, unlike `90006`.
 - **I6 · Data dictionary integrity.**
   - A core field is one whose `ctype` marks a column the data dictionary manages, as
     `dd_ctype_is_core(ctype)` decides: `id`, `label`, `computed_label`, `audit` and `core`

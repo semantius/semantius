@@ -227,6 +227,13 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   The key of a disabled user does not validate: `validate_api_key()` answers
   NULL for it and records no use, and the key works again once the user is
   enabled.
+- **A disabled user cannot sign in.** The database enforces `is_disabled`,
+  not the identity provider, which keeps issuing tokens. `get_userinfo()`
+  refuses a disabled user before it writes anything, and every other request
+  is refused as well (42501, `hint.code` `90013`, HTTP 403), so a token of a
+  disabled user reads and writes nothing through the database. A service that
+  acts on a token without asking the database, such as a mail endpoint, does
+  not see the flag and has to check it itself.
 - **The last enabled Administrator cannot be removed through the API.**
   Dropping the role from the last holder, pointing that holder's `user_roles`
   row at another role or user, deleting that user, disabling them, or deleting

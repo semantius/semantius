@@ -340,7 +340,7 @@ stable and language-neutral.
 |---|---|---|
 | `require_permission` | 42501, `hint.code` 901xx | the permission error, as raised by rbac |
 | a `select_rule`, or `set_record`, evaluated without claims | 42501, `hint.code` 900xx | `rbac.uid`, called by `jl_request_context` and by `get_record_by_id`; in a computed field or validation rule `$user_id` itself is null instead |
-| a `select_rule`, or `set_record`, evaluated for a subject with no enabled `users` row | 42501, `hint.code` 900xx | 90006 from `rbac.ensure_context_initialized`; the client has not called `get_userinfo` yet, or the user is disabled |
+| a `select_rule`, or `set_record`, evaluated for a subject with no enabled `users` row | 42501, `hint.code` 900xx | from `rbac.ensure_context_initialized`: 90006 when the client has not called `get_userinfo` yet, 90013 when the user is disabled |
 | unknown operator | 90910 | `Unrecognized operation: ${op}` |
 | `is_match` with a malformed pattern | 2201B | PostgreSQL's own message |
 | `/` or `%` with a zero divisor, an arithmetic result of Infinity or NaN, arithmetic over text that carries no number | 90920 | `${operator} has no finite result` |
@@ -440,13 +440,14 @@ the JSON hint that fill their `${name}` placeholders.
 | `90003` | `42501` | `Authentication required: JWT sub claim is missing` | - | - | The token carries no subject, so there is nobody to be. |
 | `90004` | `42501` | `Authentication required: JWT audience claim is missing (expected ${expected})` | - | `expected` | `_settings.jwt_aud` is set and the token has no `aud`. |
 | `90005` | `42501` | `Authentication required: JWT audience does not match (expected ${expected}, got ${actual})` | - | `expected`, `actual` | The token was minted for a different audience. |
-| `90006` | `42501` | `User not found: ${external_id}. Client must call get_userinfo() on first login to create user record.` | - | `external_id` | The claims are well formed but no enabled `users` row matches: the client has not called `get_userinfo` yet, or the user is disabled. |
+| `90006` | `42501` | `User not found: ${external_id}. Client must call get_userinfo() on first login to create user record.` | - | `external_id` | The claims are well formed but no `users` row matches: the client has not called `get_userinfo` yet. A disabled user's row answers 90013 instead. |
 | `90007` | `90007` | `external_id cannot be null or empty` | - | - | An argument guard, not a refusal, so it answers 400. |
 | `90008` | `90008` | `Failed to create or find user: external_id = ${external_id}` | - | `external_id` | `get_userinfo` upserted the user and got nothing back. |
 | `90009` | `42501` | `Authentication required: Microsoft Entra ID token is missing the tid or oid claim` | - | - | The token's `iss` is an Entra issuer, whose user is identified by `entra.<tid>.<oid>`, and one of the two is absent. Falling back to `sub` would create a second identity for the same person. |
 | `90011` | `90011` | `Database ${database} must run in UTC with ISO 8601 durations, but this session has time zone ${time_zone} and interval style ${interval_style}. Run ALTER DATABASE ${database} SET timezone = 'UTC' and ALTER DATABASE ${database} SET intervalstyle = 'iso_8601', then reconnect.` | - | `database`, `time_zone`, `interval_style` | `get_userinfo` refuses a session without the database's UTC and ISO 8601 defaults, which a plain logical restore drops. Connections opened before the statements run keep the old values until they reconnect. |
 | `90010` | `90010` | `Unexpected error: unable to build user info JSON for user_id = ${user_id}` | - | `user_id` | As 90008, at the end of `get_userinfo`. |
 | `90012` | `42501` | `Authentication required: the request context holds no user id` | - | - | `rbac.user_id()` found the cached request context initialized for the caller's subject but without a user id. The context is always written whole, so only a session that writes the `app.*` settings by hand can produce this; it names nobody and is refused like a session without a user. `rbac.user_id_or_null()` answers NULL. |
+| `90013` | `42501` | `User ${external_id} is disabled` | - | `external_id` | The claims are valid and name a `users` row, but the row has `is_disabled` set. `get_userinfo` answers it before writing anything, and every other request answers it from `rbac.ensure_context_initialized`. Calling `get_userinfo` cannot help, unlike 90006; only an administrator enabling the user again can. With a token it arrives as 403, so a client shows the account as disabled instead of signing in again. `rbac.user_id_or_null()` answers NULL. |
 
 ### 901xx - permissions, roles and lockout guards
 

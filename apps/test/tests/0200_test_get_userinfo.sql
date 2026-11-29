@@ -7,7 +7,7 @@
 -- (nwind:view) and _core (admin) modules.
 BEGIN;
 
-SELECT plan(35);
+SELECT plan(40);
 
 SELECT authenticate_as('user3');
 
@@ -270,6 +270,61 @@ SELECT is(
     '#029948',
     '_core module should have logo_color set to #029948'
 );
+
+-- =====================================================
+-- TEST: get_userinfo() refuses a disabled user
+-- =====================================================
+-- The token of a disabled user is valid, so the sign-in itself has to refuse
+-- them, and before it writes: a refused sign-in that still refreshed last_seen
+-- or copied the claims would record a visit by somebody who may not use the
+-- system. last_seen starts far in the past so that a write would show, and the
+-- token carries a changed email that a successful sign-in would copy.
+RESET ROLE;
+INSERT INTO users (external_id, email, display_name, is_disabled, last_seen)
+VALUES ('userinfo-disabled', 'disabled@test.com', 'Disabled User', TRUE, '2000-01-01 00:00:00+00');
+
+SELECT authenticate_as('userinfo-disabled');
+SELECT set_config('request.jwt.claim.email', 'changed@test.com', true);
+
+SELECT throws_ok(
+    $$ SELECT public.get_userinfo() $$,
+    '42501', NULL,
+    'get_userinfo() refuses a disabled user'
+);
+
+SELECT is(
+    catch_error_hint($$ SELECT public.get_userinfo() $$) ->> 'code',
+    '90013',
+    'the refusal carries hint code 90013, not the 90006 that sends a client back to get_userinfo()'
+);
+
+RESET ROLE;
+
+SELECT is(
+    (SELECT last_seen FROM users WHERE external_id = 'userinfo-disabled'),
+    '2000-01-01 00:00:00+00'::timestamptz,
+    'a refused sign-in does not refresh last_seen'
+);
+
+SELECT is(
+    (SELECT email FROM users WHERE external_id = 'userinfo-disabled'),
+    'disabled@test.com',
+    'a refused sign-in does not copy the token''s claims'
+);
+
+-- An administrator enables the user again.
+SELECT authenticate_as('user3');
+RESET ROLE;
+UPDATE users SET is_disabled = FALSE WHERE external_id = 'userinfo-disabled';
+SELECT authenticate_as('userinfo-disabled');
+
+SELECT is(
+    (SELECT (public.get_userinfo()->>'is_disabled')::boolean),
+    false,
+    'get_userinfo() succeeds once the user is enabled again'
+);
+
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;

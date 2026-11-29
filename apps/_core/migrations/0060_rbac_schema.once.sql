@@ -117,7 +117,7 @@ CREATE TABLE users (
     external_id TEXT NOT NULL,
     email TEXT DEFAULT '',
     display_name TEXT DEFAULT '',
-    is_disabled BOOLEAN DEFAULT FALSE,
+    is_disabled BOOLEAN NOT NULL DEFAULT FALSE,
     settings JSONB,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,

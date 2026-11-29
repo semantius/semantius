@@ -1313,11 +1313,12 @@ SELECT is(
 -- =====================================================
 -- A file field has the computed column <f>_url (rebuild_entity_label_functions),
 -- reported like _label and <fk>_label: a read-only property right after its
--- field, of ctype file_url, absent from the fields catalog.
+-- field, of ctype file_url, absent from the fields catalog. Its inputMode is
+-- disabled, so that a form does not submit it (a readonly value is submitted).
 SELECT is(
     (SELECT (public.get_schema('files')::jsonb -> 'properties' -> 'content_url')
               - 'title' - 'description' - 'field_order'),
-    '{"type": "string", "format": "uri-reference", "inputMode": "readonly", "width": "default",
+    '{"type": "string", "format": "uri-reference", "inputMode": "disabled", "width": "default",
       "ctype": "file_url", "is_core": false, "searchable": false, "writable": false, "selectable": true,
       "source": {"field": "content"}}'::jsonb,
     'get_schema(files) reports content_url, the signed download URL of the file field content'

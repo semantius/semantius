@@ -1,7 +1,7 @@
 -- Test user_permissions: direct per-user permission grants
 BEGIN;
 
-SELECT plan(25);
+SELECT plan(26);
 
 -- =====================================================
 -- TEST 1: authenticate_as is not in public schema
@@ -368,8 +368,9 @@ SELECT is(
 
 -- A disabled user authenticates fine at the JWT layer - is_disabled is a
 -- users-row property, not a claims one - so the cold context still has to
--- resolve the row and still raises 90006 (hint.code) on 42501 (wire) when it
--- finds none, exactly as an unknown subject does.
+-- resolve the row and raises 42501 (wire) when it finds no enabled one. The
+-- hint code is 90013, not the 90006 of an unknown subject: 90006 sends the
+-- client to get_userinfo(), which refuses a disabled user as well.
 SELECT set_config('request.jwt.claim.sub', 'hotpath-disabled', true);
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.email', '', true);
@@ -386,6 +387,12 @@ SELECT throws_ok(
     $$SELECT rbac.user_id()$$,
     '42501', NULL,
     'a disabled user''s cold context still raises rather than resolving to a null or zero id'
+);
+
+SELECT is(
+    catch_error_hint($$SELECT rbac.user_id()$$) ->> 'code',
+    '90013',
+    'a disabled user''s cold context answers hint code 90013, not 90006'
 );
 
 RESET ROLE;

@@ -227,7 +227,7 @@ CREATE TABLE IF NOT EXISTS fields (
     enum_values JSONB DEFAULT NULL,
     "precision" SMALLINT NOT NULL DEFAULT 2,
     reference_table TEXT NOT NULL DEFAULT '',  -- Empty string means no reference (consistent with no-null policy)
-    reference_delete_mode TEXT NOT NULL DEFAULT 'restrict',
+    reference_delete_mode TEXT NOT NULL DEFAULT '',  -- Empty on a reference or parent builds ON DELETE RESTRICT; on any other field there is no delete rule to show
     relationship_label TEXT NOT NULL DEFAULT 'has',
     singular_label_parent TEXT NOT NULL DEFAULT '',
     plural_label_parent TEXT NOT NULL DEFAULT '',

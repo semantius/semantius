@@ -140,6 +140,11 @@ installs the core schema as ordinary objects.
 - A `parent` field cannot use delete mode `clear` (`90282`). Its column is
   `NOT NULL`, so every delete of a parent record that had children failed
   with 23502. Use `restrict` or `cascade`, or a `reference` with `clear`.
+- `fields.reference_delete_mode` defaults to empty instead of `restrict`, so a
+  field that is not a `reference` or `parent` no longer shows a delete rule it
+  does not have. On a `reference` or `parent`, empty builds `ON DELETE
+  RESTRICT`, as `restrict` does; a client that reads the value back gets `""`
+  where it got `"restrict"` before.
 - A `reference` or `parent` field to `users` takes `CURRENT_USER` or
   `$user_id` as its default, the way a date field takes `CURRENT_DATE`: a write
   that leaves the field out stores the signed-in user's id (NULL in a session
@@ -512,6 +517,12 @@ installs the core schema as ordinary objects.
 - **The API key of a disabled user does not validate.** `validate_api_key()`
   returns NULL for it and records no use; the key works again once the user
   is enabled.
+- **A disabled user cannot sign in.** `get_userinfo()` refuses a disabled
+  user with 42501 and `hint.code` `90013` before it writes anything, so a
+  refused sign-in neither refreshes `last_seen` nor copies the token's claims.
+  Every other request of a disabled user answers 90013 too, and 90006 now
+  means only that the caller has no user record yet. `users.is_disabled` is
+  `NOT NULL DEFAULT FALSE`.
 - **The last-Administrator guard covers every route.** Besides the deletes
   and the disable, it refuses an UPDATE that points the last Administrator's
   `user_roles` row at another role or user (42501, `hint.code` `90104`), and
