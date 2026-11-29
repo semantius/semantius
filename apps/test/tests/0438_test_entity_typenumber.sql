@@ -28,7 +28,7 @@
 
 BEGIN;
 
-SELECT plan(55);
+SELECT plan(59);
 
 -- =====================================================
 -- PART 1: the domain and the helpers
@@ -36,23 +36,29 @@ SELECT plan(55);
 
 SELECT ok(common.typenumber_check_text('TASK-1') AND common.typenumber_check_text('A-0')
           AND common.typenumber_check_text('INC2-000000000000000042')
-          AND common.typenumber_check_text('ABCDEFGHIJ-1'),
-    'typenumber_check_text: an uppercase prefix of up to 10, a hyphen and up to 18 digits');
+          AND common.typenumber_check_text('ABCDEFGHIJ-1')
+          AND common.typenumber_check_text('task-1') AND common.typenumber_check_text('Inc2-42')
+          AND common.typenumber_check_text('abcdefghij-1'),
+    'typenumber_check_text: a prefix of up to 10 letters and digits in either case, a hyphen and up to 18 digits');
 
-SELECT ok(NOT common.typenumber_check_text('task-1') AND NOT common.typenumber_check_text('1TASK-1')
+SELECT ok(NOT common.typenumber_check_text('1TASK-1') AND NOT common.typenumber_check_text('1task-1')
           AND NOT common.typenumber_check_text('TASK1') AND NOT common.typenumber_check_text('TASK-')
           AND NOT common.typenumber_check_text('ABCDEFGHIJK-1')
           AND NOT common.typenumber_check_text('TASK-1234567890123456789')
-          AND NOT common.typenumber_check_text('TASK_1') AND NOT common.typenumber_check_text('TA-SK-1'),
-    'typenumber_check_text: refuses a lowercase or long prefix, a missing number and more than 18 digits');
+          AND NOT common.typenumber_check_text('TASK_1') AND NOT common.typenumber_check_text('TA-SK-1')
+          AND NOT common.typenumber_check_text('ta_sk-1'),
+    'typenumber_check_text: refuses a prefix starting with a digit, with an underscore or longer than 10, a missing number and more than 18 digits');
 
-SELECT throws_ok($$SELECT 'task-1'::common.typenumber$$, '23514', NULL,
+SELECT throws_ok($$SELECT 'ta_sk-1'::common.typenumber$$, '23514', NULL,
     'the common.typenumber domain refuses a malformed key (typenumber_format)');
 
-SELECT is(common.type_prefix('TASK-125') || '/' || common.type_prefix('acct_01h455vb4pex5vsknk084sn02q')
+-- A lowercase prefix of letters only is valid for both key types: the hyphen,
+-- not the case, says which key a text is.
+SELECT is(common.type_prefix('TASK-125') || '/' || common.type_prefix('inc-7')
+          || '/' || common.type_prefix('acct_01h455vb4pex5vsknk084sn02q')
           || '/' || common.type_prefix('01h455vb4pex5vsknk084sn02q') || '/',
-    'TASK/acct//',
-    'type_prefix: reads the prefix of a Typed Number and of a Typed Id, empty for a bare Typed Id');
+    'TASK/inc/acct//',
+    'type_prefix: reads the prefix of a Typed Number in either case and of a Typed Id, empty for a bare Typed Id');
 
 SELECT is(common.typenumber_text('INC', 7, 42) || ' ' || common.typenumber_text('TASK', 0, 125)
           || ' ' || common.typenumber_text('INC', 2, 12345),
@@ -160,8 +166,20 @@ SELECT is((SELECT id::text FROM tn_ticket WHERE label = 'new prefix'), 'TNX-0123
 SELECT throws_ok($$INSERT INTO tn_ticket (id, label) VALUES ('TNT-020100', 'old prefix')$$, '90237', NULL,
     'a prefix change: a key with the former prefix is refused');
 
-SELECT throws_ok($$UPDATE entities SET type_prefix = 'tnx' WHERE table_name = 'tn_ticket'$$, '23514', NULL,
-    'a typenumber prefix is uppercase (valid_type_prefix)');
+SELECT throws_ok($$UPDATE entities SET type_prefix = 'tn_x' WHERE table_name = 'tn_ticket'$$, '23514', NULL,
+    'a typenumber prefix has no underscore, though a typeid prefix may (valid_type_prefix)');
+
+-- A lowercase prefix numbers like an uppercase one, and its case is part of
+-- it: a key in the other case carries another prefix.
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, type_digits)
+VALUES ('tn_lower', 'Lower', 'Lowers', 1, 'typenumber', 'tnlow', 3);
+INSERT INTO tn_lower (label) VALUES ('first');
+
+SELECT is((SELECT id::text FROM tn_lower), 'tnlow-001',
+    'a lowercase typenumber prefix mints its keys in its own case');
+
+SELECT throws_ok($$INSERT INTO tn_lower (id, label) VALUES ('TNLOW-002', 'upper')$$, '90237', NULL,
+    'a supplied key with the prefix in the other case is refused');
 
 -- =====================================================
 -- PART 6: an is_a family under a typenumber root
@@ -268,8 +286,21 @@ VALUES ('tn_tid', 'Tid', 'Tids', 1, 'typeid', 'tntid'),
        ('tn_auto', 'Auto', 'Autos', 1, 'auto_increment', '');
 
 SELECT throws_ok($$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
-                   VALUES ('tn_bad', 'Bad', 'Bads', 1, 'is_a', 'tnbad', 'tn_incident')$$, '90288', NULL,
+                   VALUES ('tn_bad', 'Bad', 'Bads', 1, 'is_a', 'tn_bad', 'tn_incident')$$, '90288', NULL,
     'a Typed Id prefix is refused for a subtype of a typenumber root');
+
+-- tnlo is in both grammars, so only the root's kind decides: here a Typed
+-- Number, numbered in the root's digits.
+SELECT lives_ok($$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+                  VALUES ('tn_low_sub', 'Low Sub', 'Low Subs', 1, 'is_a', 'tnlo', 'tn_incident')$$,
+    'a lowercase prefix of letters only is accepted for a subtype of a typenumber root');
+
+INSERT INTO tn_low_sub (label) VALUES ('low');
+
+SELECT is((SELECT id::text FROM tn_incident WHERE label = 'low')
+          || '/' || (SELECT count(*) FROM tn_low_sub_ext WHERE id = 'tnlo-00001'),
+    'tnlo-00001/1',
+    'a lowercase subtype of a typenumber root mints Typed Numbers in the root''s digits, with its part in its own table');
 
 SELECT throws_ok($$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
                    VALUES ('tn_bad', 'Bad', 'Bads', 1, 'is_a', 'TNBAD', 'tn_tid')$$, '90288', NULL,

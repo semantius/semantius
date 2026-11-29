@@ -14,17 +14,37 @@
 CREATE OR REPLACE FUNCTION dd_formats()
 RETURNS json LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
 AS $f$ SELECT $formats${
-  "json": {
-    "type": [
-      "object",
-      "array",
-      "string",
-      "number",
-      "integer",
-      "boolean",
-      "null"
-    ],
-    "description": "JSON value, or JSON text that parses to one; validates the same as file"
+  "text": {
+    "type": "string",
+    "description": "Single-line text"
+  },
+  "number": {
+    "type": "number",
+    "description": "Any number"
+  },
+  "boolean": {
+    "type": "boolean",
+    "description": "true or false"
+  },
+  "date": {
+    "type": "string",
+    "description": "Full date, RFC 3339 (2026-09-15)"
+  },
+  "date-time": {
+    "type": "string",
+    "description": "Date and time, RFC 3339 (2026-09-15T14:30:00Z)"
+  },
+  "reference": {
+    "type": "integer",
+    "description": "Key of a record in another entity"
+  },
+  "enum": {
+    "type": "string",
+    "description": "One of the values listed in enum"
+  },
+  "multiline": {
+    "type": "string",
+    "description": "Multi-line text"
   },
   "file": {
     "type": [
@@ -38,21 +58,65 @@ AS $f$ SELECT $formats${
     ],
     "description": "Metadata of a file, as a JSON value or JSON text that parses to one; validates the same as json"
   },
+  "markdown": {
+    "type": "string",
+    "description": "Markdown text"
+  },
   "html": {
     "type": "string",
     "description": "HTML markup; must contain at least one tag"
   },
-  "text": {
+  "time": {
     "type": "string",
-    "description": "Single-line text"
+    "description": "Time of day, RFC 3339 (14:30:00Z)"
   },
-  "multiline": {
+  "duration": {
     "type": "string",
-    "description": "Multi-line text"
+    "description": "Duration, ISO 8601 (P3DT4H)"
   },
-  "markdown": {
+  "parent": {
+    "type": "integer",
+    "description": "Key of the record that owns this one"
+  },
+  "email": {
     "type": "string",
-    "description": "Markdown text"
+    "description": "Email address, RFC 5321; Unicode allowed as in RFC 6531 (jörg@müller.de); validates the same as idn-email"
+  },
+  "url": {
+    "type": "string",
+    "description": "URL with an http, https or ftp scheme"
+  },
+  "integer": {
+    "type": "integer",
+    "description": "Any integer"
+  },
+  "rating": {
+    "type": "integer",
+    "description": "Rating from 0 to 5, where 0 means not rated"
+  },
+  "color": {
+    "type": "string",
+    "description": "HTML Color"
+  },
+  "icon": {
+    "type": "string",
+    "description": "Internal icon name or external SVG file url"
+  },
+  "reference-polymorph": {
+    "type": "string",
+    "description": "Key of a record in one of several entities, written <table>:<key> (users:42, tickets:tkt_01h2x)"
+  },
+  "json": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "JSON value, or JSON text that parses to one; validates the same as file"
   },
   "code": {
     "type": "string",
@@ -74,49 +138,13 @@ AS $f$ SELECT $formats${
     ],
     "description": "JsonLogic rule, checked against the operators of the Semantius backend"
   },
-  "reference": {
-    "type": "integer",
-    "description": "Key of a record in another entity"
-  },
-  "parent": {
-    "type": "integer",
-    "description": "Key of the record that owns this one"
-  },
-  "reference-polymorph": {
+  "uuid": {
     "type": "string",
-    "description": "Key of a record in one of several entities, written <table>:<key> (users:42, tickets:tkt_01h2x)"
+    "description": "UUID, RFC 4122"
   },
-  "enum": {
+  "password": {
     "type": "string",
-    "description": "One of the values listed in enum"
-  },
-  "color": {
-    "type": "string",
-    "description": "HTML Color"
-  },
-  "icon": {
-    "type": "string",
-    "description": "Internal icon name or external SVG file url"
-  },
-  "rating": {
-    "type": "integer",
-    "description": "Rating from 0 to 5, where 0 means not rated"
-  },
-  "date": {
-    "type": "string",
-    "description": "Full date, RFC 3339 (2026-09-15)"
-  },
-  "time": {
-    "type": "string",
-    "description": "Time of day, RFC 3339 (14:30:00Z)"
-  },
-  "date-time": {
-    "type": "string",
-    "description": "Date and time, RFC 3339 (2026-09-15T14:30:00Z)"
-  },
-  "duration": {
-    "type": "string",
-    "description": "Duration, ISO 8601 (P3DT4H)"
+    "description": "Password"
   },
   "uri": {
     "type": "string",
@@ -137,14 +165,6 @@ AS $f$ SELECT $formats${
   "uri-template": {
     "type": "string",
     "description": "URI template, RFC 6570 (/users/{id})"
-  },
-  "url": {
-    "type": "string",
-    "description": "URL with an http, https or ftp scheme"
-  },
-  "email": {
-    "type": "string",
-    "description": "Email address, RFC 5321; Unicode allowed as in RFC 6531 (jörg@müller.de); validates the same as idn-email"
   },
   "idn-email": {
     "type": "string",
@@ -170,10 +190,6 @@ AS $f$ SELECT $formats${
     "type": "string",
     "description": "Regular expression"
   },
-  "uuid": {
-    "type": "string",
-    "description": "UUID, RFC 4122"
-  },
   "json-pointer": {
     "type": "string",
     "description": "JSON Pointer, RFC 6901 (/a/0)"
@@ -194,10 +210,6 @@ AS $f$ SELECT $formats${
     "type": "string",
     "description": "Binary data"
   },
-  "password": {
-    "type": "string",
-    "description": "Password"
-  },
   "int32": {
     "type": "integer",
     "description": "Signed 32-bit integer"
@@ -217,18 +229,6 @@ AS $f$ SELECT $formats${
   "string": {
     "type": "string",
     "description": "Any string"
-  },
-  "number": {
-    "type": "number",
-    "description": "Any number"
-  },
-  "integer": {
-    "type": "integer",
-    "description": "Any integer"
-  },
-  "boolean": {
-    "type": "boolean",
-    "description": "true or false"
   },
   "object": {
     "type": "object",

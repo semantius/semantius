@@ -466,13 +466,15 @@ COMMENT ON FUNCTION common.reject_pk_change() IS
 -- =====================================================
 -- TYPED NUMBER KEYS
 -- =====================================================
--- A Typed Number key is one a person can read, say and type: an uppercase
--- prefix, a hyphen and a number, such as TASK-125 or INC-0000042. The prefix
--- is entities.type_prefix, an uppercase letter and up to 9 more uppercase
--- letters or digits; the number comes from a counter of the entity, padded
--- with zeros to entities.type_digits. A Typed Id prefix is lowercase and a
--- Typed Id has no hyphen, so the two grammars never meet, and one parser reads
--- the prefix of either (common.type_prefix).
+-- A Typed Number key is one a person can read, say and type: a prefix, a
+-- hyphen and a number, such as TASK-125 or INC-0000042. The prefix is
+-- entities.type_prefix, a letter and up to 9 more letters or digits, in either
+-- case; the number comes from a counter of the entity, padded with zeros to
+-- entities.type_digits. The case is part of the prefix, as everywhere in a key
+-- (COLLATE "C"): inc-1 and INC-1 are two keys, of two prefixes. A lowercase
+-- prefix such as inc is valid for both key types, but a Typed Number always
+-- has a hyphen and a Typed Id never has one, so the keys never meet, and one
+-- parser reads the prefix of either (common.type_prefix).
 
 -- -----------------------------------------------------
 -- common.typenumber_check_text(text)
@@ -486,11 +488,11 @@ LANGUAGE sql
 IMMUTABLE STRICT PARALLEL SAFE
 SET search_path = common, pg_catalog, pg_temp
 AS $$
-    SELECT typenumber_str ~ '^[A-Z][A-Z0-9]{0,9}-[0-9]{1,18}$'
+    SELECT typenumber_str ~ '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$'
 $$;
 
 COMMENT ON FUNCTION common.typenumber_check_text(text) IS
-'TRUE when the text is a well-formed Typed Number key (an uppercase prefix of up to 10 letters and digits starting with a letter, a hyphen, 1 to 18 digits). Never raises; the check behind the common.typenumber domain.';
+'TRUE when the text is a well-formed Typed Number key (a prefix of up to 10 letters and digits in either case, starting with a letter, a hyphen, 1 to 18 digits). Never raises; the check behind the common.typenumber domain.';
 
 -- -----------------------------------------------------
 -- common.type_prefix(text)

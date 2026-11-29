@@ -5,7 +5,7 @@
 -- orders and customers that 0010_nwind.jsonc switches them on for: who sees
 -- them, their target labels, what a delete of an order does to them, and what
 -- a delete of the module does; and the sample tasks
--- 0030_nwind_platform.once.sql seeds on six orders.
+-- 0030_nwind_platform.once.sql seeds on six customers.
 -- Writes are made as user2 (Northwind Sales); user1 holds no nwind permission.
 -- The seeded orders are referenced by RESTRICT foreign keys, so the delete is
 -- of an order created here. Everything is rolled back.
@@ -16,16 +16,16 @@ BEGIN;
 SELECT plan(18);
 
 -- The sample tasks, found where the seed puts them: in the Northwind Sales
--- queue, linked to one of the six orders. Never by their keys, which depend on
--- the tasks created before the module was installed. Read here, as the
+-- queue, linked to one of the six customers. Never by their keys, which depend
+-- on the tasks created before the module was installed. Read here, as the
 -- installer, before the module delete at the end takes the links away.
 CREATE TEMP TABLE nw_sample_tasks AS
-SELECT t.id, o.label AS order_number
+SELECT t.id, c.customer_id AS customer_code
   FROM tasks t
   JOIN tasks_links l ON l.tasks_id = t.id
-  JOIN orders o ON l.attached_to = 'orders:' || o.id
+  JOIN customers c ON l.attached_to = 'customers:' || c.id
  WHERE t.assigned_role = (SELECT r.id FROM roles r WHERE r.slug = 'northwind_sales')
-   AND o.label IN ('SO-10248', 'SO-10249', 'SO-10250', 'SO-11075', 'SO-11076', 'SO-11077');
+   AND c.customer_id IN ('ALFKI', 'ANATR', 'ANTON', 'WHITC', 'WILMK', 'WOLZA');
 GRANT SELECT ON nw_sample_tasks TO semantius_user;
 
 SELECT is(
@@ -34,18 +34,20 @@ SELECT is(
     6,
     'tasks, files and comments are switched on for orders and customers');
 
+-- Every link of a waiting task is counted, so a sample task linked to anything
+-- other than a customer shows up under its raw reference.
 SELECT is(
-    (SELECT string_agg(o.label || ' ' || s.n, ', ' ORDER BY o.id)
-       FROM (SELECT split_part(l.attached_to, ':', 2)::bigint AS order_id, count(*) AS n
+    (SELECT string_agg(s.target || ' ' || s.n, ', ' ORDER BY s.customer_pk NULLS LAST, s.target)
+       FROM (SELECT coalesce(c.customer_id, l.attached_to) AS target, c.id AS customer_pk, count(*) AS n
                FROM tasks_links l
                JOIN tasks t ON t.id = l.tasks_id
+               LEFT JOIN customers c ON l.attached_to = 'customers:' || c.id
               WHERE t.status = 'open'
                 AND t.assigned_role = (SELECT r.id FROM roles r WHERE r.slug = 'northwind_sales')
                 AND t.assigned_user IS NULL
-              GROUP BY 1) s
-       JOIN orders o ON o.id = s.order_id),
-    'SO-10248 2, SO-10249 2, SO-10250 2, SO-11075 2, SO-11076 2, SO-11077 2',
-    'the three oldest and the three newest orders carry two open sample tasks each, waiting in the Northwind Sales queue');
+              GROUP BY 1, 2) s),
+    'ALFKI 2, ANATR 2, ANTON 2, WHITC 2, WILMK 2, WOLZA 2',
+    'the first three and the last three customers carry two open sample tasks each, waiting in the Northwind Sales queue, and no order carries one');
 
 SELECT authenticate_as('user2');
 SELECT is((SELECT count(*)::int FROM my_tasks() m WHERE m.id IN (SELECT s.id FROM nw_sample_tasks s)), 12,

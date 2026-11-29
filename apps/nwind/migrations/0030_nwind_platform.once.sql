@@ -3,7 +3,7 @@
 -- =====================================================
 -- Sample rows that show how platform features attach to a module. Runs once:
 -- these tables are shared with every other module, so their rows are found by
--- name (module slug, queue name, process key, role slug, order number)
+-- name (module slug, queue name, process key, role slug, customer code)
 -- rather than by an id, which would depend on what other modules inserted
 -- first.
 
@@ -37,30 +37,30 @@ INSERT INTO process_gates (process_id, entity, gate_kind, to_state, state_column
 SELECT p.id, 'orders', 'transition', 'shipped', 'status', FALSE
 FROM processes p WHERE p.process_key = 'fulfill_order';
 
--- Sample tasks: two on each of the three oldest and the three newest orders,
+-- Sample tasks: two on each of the first three and the last three customers,
 -- open and waiting in the queue of the Northwind Sales role, with no assignee,
 -- and fixed due dates. The tasks take their keys from the counter, as any
 -- other task does, so they never collide with tasks created before this
 -- module; inserted in the order listed, they are TASK-1 to TASK-12 on a fresh
--- install. Each is linked to its order through the row the insert returns,
--- matched on the title, priority and due date it inserted (status and role
--- are the same for all): the title and the due date alone repeat ("Confirm
--- ship date" on 2026-05-08). A migration has no user, so created_by stays
--- empty.
-WITH sample (n, title, priority, due_at, order_number) AS (
+-- install. Each is linked to its customer, found by its customer code, through
+-- the row the insert returns, matched on the title, priority and due date it
+-- inserted (status and role are the same for all): the title and the due date
+-- alone repeat ("Schedule a quarterly review" on 2026-05-08). A migration has
+-- no user, so created_by stays empty.
+WITH sample (n, title, priority, due_at, customer_code) AS (
     VALUES
-        (1, 'Send invoice', 'high', '2024-07-17 17:00:00+00'::timestamptz, 'SO-10248'),
-        (2, 'Confirm delivery', 'normal', '2024-07-23 17:00:00+00'::timestamptz, 'SO-10248'),
-        (3, 'Send invoice', 'normal', '2024-07-12 17:00:00+00'::timestamptz, 'SO-10249'),
-        (4, 'Collect payment', 'high', '2024-08-16 17:00:00+00'::timestamptz, 'SO-10249'),
-        (5, 'Send invoice', 'low', '2024-07-15 17:00:00+00'::timestamptz, 'SO-10250'),
-        (6, 'Follow up on freight charges', 'low', '2024-08-05 17:00:00+00'::timestamptz, 'SO-10250'),
-        (7, 'Confirm ship date', 'high', '2026-05-08 17:00:00+00'::timestamptz, 'SO-11075'),
-        (8, 'Pick and pack items', 'normal', '2026-05-20 17:00:00+00'::timestamptz, 'SO-11075'),
-        (9, 'Confirm ship date', 'normal', '2026-05-08 17:00:00+00'::timestamptz, 'SO-11076'),
-        (10, 'Book the carrier', 'normal', '2026-05-25 17:00:00+00'::timestamptz, 'SO-11076'),
-        (11, 'Check stock', 'high', '2026-05-10 17:00:00+00'::timestamptz, 'SO-11077'),
-        (12, 'Confirm ship date', 'low', '2026-05-12 17:00:00+00'::timestamptz, 'SO-11077')
+        (1, 'Collect overdue payment', 'high', '2024-07-17 17:00:00+00'::timestamptz, 'ALFKI'),
+        (2, 'Update the contact details', 'normal', '2024-07-23 17:00:00+00'::timestamptz, 'ALFKI'),
+        (3, 'Send the new price list', 'normal', '2024-07-12 17:00:00+00'::timestamptz, 'ANATR'),
+        (4, 'Collect overdue payment', 'high', '2024-08-16 17:00:00+00'::timestamptz, 'ANATR'),
+        (5, 'Send the new price list', 'low', '2024-07-15 17:00:00+00'::timestamptz, 'ANTON'),
+        (6, 'Review the credit limit', 'low', '2024-08-05 17:00:00+00'::timestamptz, 'ANTON'),
+        (7, 'Schedule a quarterly review', 'high', '2026-05-08 17:00:00+00'::timestamptz, 'WHITC'),
+        (8, 'Send the new price list', 'normal', '2026-05-20 17:00:00+00'::timestamptz, 'WHITC'),
+        (9, 'Schedule a quarterly review', 'normal', '2026-05-08 17:00:00+00'::timestamptz, 'WILMK'),
+        (10, 'Review the credit limit', 'normal', '2026-05-25 17:00:00+00'::timestamptz, 'WILMK'),
+        (11, 'Make a welcome call', 'high', '2026-05-10 17:00:00+00'::timestamptz, 'WOLZA'),
+        (12, 'Schedule a quarterly review', 'low', '2026-05-12 17:00:00+00'::timestamptz, 'WOLZA')
 ), inserted AS (
     INSERT INTO tasks (title, status, priority, due_at, assigned_role)
     SELECT s.title, 'open', s.priority, s.due_at, r.id
@@ -70,10 +70,10 @@ WITH sample (n, title, priority, due_at, order_number) AS (
     RETURNING id, title, priority, due_at
 )
 INSERT INTO tasks_links (tasks_id, attached_to)
-SELECT i.id, 'orders:' || o.id
+SELECT i.id, 'customers:' || c.id
   FROM inserted i
   JOIN sample s ON s.title = i.title AND s.priority = i.priority AND s.due_at = i.due_at
-  JOIN orders o ON o.label = s.order_number;
+  JOIN customers c ON c.customer_id = s.customer_code;
 
 -- Queue mapping: every new order enqueues an entity_event on the 'events' queue.
 -- Created after the data load so the import itself does not enqueue 830 messages.

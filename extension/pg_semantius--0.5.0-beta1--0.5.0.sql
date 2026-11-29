@@ -215,7 +215,7 @@ BEGIN
     -- a newer bundle migrated it, or it cannot reach this bundle's schema.
     -- The handler below releases the lock, and nothing has changed.
     DECLARE
-      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","once":true},"0140_dd_schema.sql":{"value":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","once":true},"0160_dd_functions.sql":{"value":"99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222","once":false},"0170_dd_rename.sql":{"value":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false},"0180_managed_enable.sql":{"value":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true},"0200_audit_log.sql":{"value":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false},"0210_computed_validation.sql":{"value":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true},"0250_public_functions.sql":{"value":"99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false},"0350_raci.jsonc":{"value":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true},"0370_raci.sql":{"value":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false},"0380_webhook_receiver.jsonc":{"value":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false},"0450_attachables.sql":{"value":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true},"9900_owner_hardening.sql":{"value":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false}}'::jsonb;
+      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","once":true},"0140_dd_schema.sql":{"value":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","once":true},"0160_dd_functions.sql":{"value":"99999999999999.34a7a8896f7cd86e61df557bca40bd25047f6b61fb1ad92255641ef8246dce3d","once":false},"0170_dd_rename.sql":{"value":"99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704","once":false},"0180_managed_enable.sql":{"value":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true},"0200_audit_log.sql":{"value":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false},"0210_computed_validation.sql":{"value":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true},"0250_public_functions.sql":{"value":"99999999999999.7368b3ebd852dc572e2ed55f938eaf36a20d78462cb4a67f59de9e37d74b99ea","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false},"0350_raci.jsonc":{"value":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true},"0370_raci.sql":{"value":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false},"0380_webhook_receiver.jsonc":{"value":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false},"0450_attachables.sql":{"value":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.3ef8704582698862e236b70d7bb827d21aebcbca770067cb36838ddf8946da4a","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true},"9900_owner_hardening.sql":{"value":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false}}'::jsonb;
       v_newest text := '99999999999999';
       v_row    record;
       v_file   text;
@@ -8294,7 +8294,7 @@ $pgsem__core_0150_dd_bootstrap_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0160_dd_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.34a7a8896f7cd86e61df557bca40bd25047f6b61fb1ad92255641ef8246dce3d') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0160_dd_functions.sql';
       EXECUTE $pgsem__core_0160_dd_functions_sql$-- =====================================================
@@ -10440,7 +10440,8 @@ CREATE OR REPLACE TRIGGER fields_ctype_lock
 -- FILE FIELDS: <t>_blobs
 -- =====================================================
 -- A field of format file is a JSONB column <f> that holds the metadata of one
--- file: every key the client sent but content, plus size and sha256. The bytes
+-- file: every key the client sent but content, plus size and sha256, and
+-- entity, id and field, the arguments get_file_url takes. The bytes
 -- are kept out of the record's row, so no read or write of the record touches
 -- them: not a client's select=*, not a row policy, not the audit log. They are
 -- in the table <t>_blobs of the entity <t> that owns the field (its
@@ -10454,6 +10455,14 @@ CREATE OR REPLACE TRIGGER fields_ctype_lock
 -- always belongs to stored bytes, so changing only a file name sends content
 -- again. A replaced file changes sha256, so the record changes with it, even
 -- when name and size stay.
+--
+-- entity, id and field let a client ask get_file_url for a download link with
+-- the value alone, without the record it was read from. They name the entity
+-- that owns the field (a subtype record's file of a root field names the
+-- root), the record's key as text, and the field. Because every stored value
+-- carries the two names, an entity or a file field is not renamed while files
+-- are stored in it (90299, rename_dd_table and
+-- validate_field_rename_and_format).
 --
 -- <t>_blobs is generated (dd_sync_file_blobs), never written by hand:
 --   id          generated record_id || '.' || field_name, the key, as the
@@ -10518,6 +10527,15 @@ COMMENT ON FUNCTION dd_file_blobs_check_now(TEXT) IS
 -- sha256. <t>_blobs is found from the table's own name, so an entity rename
 -- leaves no stale argument.
 --
+-- entity, id and field are always this trigger's, never the client's, like
+-- size and sha256. A write that sends the stored file back keeps its bytes
+-- whether it carries the three, lacks them or carries others: a client that
+-- rebuilds the value from the keys it knows is not refused for missing
+-- content (90294). The three are written again with every write of the
+-- record, also one that leaves the field out, so a record stored before they
+-- existed gets them with its next write. The key is final here, and cannot
+-- change later (pk_immutable).
+--
 -- An insert that conflicts with a stored row in a unique constraint of the
 -- relation (an upsert, or a plain insert that will fail) leaves every <f>
 -- untouched: the BEFORE INSERT trigger fires before PostgreSQL detects the
@@ -10536,6 +10554,9 @@ DECLARE
     v_patch    JSONB := '{}'::jsonb;
     v_field    TEXT;
     v_value    JSONB;
+    v_stored   JSONB;
+    v_ref      JSONB;
+    v_bare     JSONB;
     v_size     BIGINT;
     v_sha      TEXT;
     v_conflict BOOLEAN := FALSE;
@@ -10579,7 +10600,23 @@ BEGIN
     FOR i IN 1 .. TG_NARGS - 1 LOOP
         v_field := TG_ARGV[i];
         v_value := v_new -> v_field;
-        CONTINUE WHEN TG_OP = 'UPDATE' AND v_value IS NOT DISTINCT FROM v_old -> v_field;
+        v_ref := jsonb_build_object('entity', v_entity, 'id', v_new ->> v_key, 'field', v_field);
+
+        IF TG_OP = 'UPDATE' THEN
+            v_stored := v_old -> v_field;
+            -- The stored file sent back, compared without the three keys this
+            -- trigger writes; jsonb_typeof first, because - raises on a scalar.
+            IF NOT public.dd_file_is_empty(v_stored)
+               AND jsonb_typeof(v_stored) = 'object' AND jsonb_typeof(v_value) = 'object'
+               AND (v_value - ARRAY['entity', 'id', 'field']) = (v_stored - ARRAY['entity', 'id', 'field']) THEN
+                v_bare := v_value - ARRAY['entity', 'id', 'field'];
+                IF v_value <> (v_bare || v_ref) THEN
+                    v_patch := v_patch || jsonb_build_object(v_field, v_bare || v_ref);
+                END IF;
+                CONTINUE;
+            END IF;
+            CONTINUE WHEN v_value IS NOT DISTINCT FROM v_stored;
+        END IF;
 
         IF public.dd_file_is_empty(v_value) THEN
             IF TG_OP = 'UPDATE' THEN
@@ -10607,18 +10644,27 @@ BEGIN
             INTO v_size, v_sha
             USING NEW, v_field, v_value ->> 'content';
         v_patch := v_patch || jsonb_build_object(v_field,
-            (v_value - 'content' - 'size' - 'sha256') || jsonb_build_object('size', v_size, 'sha256', v_sha));
+            (v_value - ARRAY['content', 'size', 'sha256', 'entity', 'id', 'field'])
+            || jsonb_build_object('size', v_size, 'sha256', v_sha) || v_ref);
     END LOOP;
 
+    -- Through EXECUTE, not as a PL/pgSQL expression: jsonb_populate_record
+    -- keeps the row type's column names in its call state and looks them up
+    -- again only when the type's oid changes, which a column rename does not,
+    -- and PL/pgSQL keeps an expression's state for the whole transaction. After
+    -- a file field is renamed in a transaction that wrote the table before, the
+    -- field's new name would match no column it knows, and the client's value,
+    -- content and all, would stay in the row. A dynamic statement starts from
+    -- the current names.
     IF v_patch <> '{}'::jsonb THEN
-        NEW := jsonb_populate_record(NEW, v_patch);
+        EXECUTE 'SELECT * FROM jsonb_populate_record($1, $2)' INTO NEW USING NEW, v_patch;
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION common.file_blobs() IS
-'BEFORE INSERT OR UPDATE trigger e_file_blobs of an entity with file fields (arguments: the key column, then the file fields): stores the base64 content of each file field that was set in <entity>_blobs and persists the field without content, with size and sha256; deletes the stored file of a field set to {}, [], null or ""; refuses any other value (90294). An insert that conflicts with a stored row in a unique constraint leaves the fields untouched for the update half of an upsert.';
+'BEFORE INSERT OR UPDATE trigger e_file_blobs of an entity with file fields (arguments: the key column, then the file fields): stores the base64 content of each file field that was set in <entity>_blobs and persists the field without content, with size, sha256, and the entity, id and field get_file_url takes; deletes the stored file of a field set to {}, [], null or ""; refuses any other value (90294). The stored file sent back, with or without entity, id and field, keeps its bytes, and every write of the record writes the three again. An insert that conflicts with a stored row in a unique constraint leaves the fields untouched for the update half of an upsert.';
 
 REVOKE EXECUTE ON FUNCTION common.file_blobs() FROM PUBLIC;
 
@@ -11488,8 +11534,9 @@ BEGIN
         END;
     END IF;
 
-    -- A renamed file field: validate_field_rename_and_format moved its rows in
-    -- <t>_blobs to the new name, and e_file_blobs is rebuilt with it.
+    -- A renamed file field holds no file (validate_field_rename_and_format
+    -- refuses the rename of one that does, 90299), and e_file_blobs is rebuilt
+    -- with its new name.
     IF NEW.format = 'file' AND OLD.field_name IS DISTINCT FROM NEW.field_name THEN
         PERFORM dd_sync_file_blobs(NEW.table_name);
     END IF;
@@ -14768,7 +14815,7 @@ REVOKE EXECUTE ON FUNCTION update_entity_policies() FROM PUBLIC;
 $pgsem__core_0160_dd_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0160_dd_functions.sql', '99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222')
+        VALUES ('_core.0160_dd_functions.sql', '99999999999999.34a7a8896f7cd86e61df557bca40bd25047f6b61fb1ad92255641ef8246dce3d')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -14805,7 +14852,7 @@ $pgsem__core_0160_dd_functions_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0170_dd_rename.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0170_dd_rename.sql';
       EXECUTE $pgsem__core_0170_dd_rename_sql$-- =====================================================
@@ -14837,6 +14884,7 @@ DECLARE
     v_derived   BOOLEAN := NEW.id_type IN ('is_a', 'has_a');
     v_trg_old   NAME;
     v_trg_new   NAME;
+    v_has_files BOOLEAN := FALSE;
 BEGIN
     IF OLD.table_name IS DISTINCT FROM NEW.table_name THEN
         -- Mark that a cascade rename is in progress (transaction-local)
@@ -14855,6 +14903,28 @@ BEGIN
                                   HINT = jsonb_build_object('relation', v_name)::text;
                     END IF;
                 END LOOP;
+            END IF;
+
+            -- Every stored file's value names the entity that owns its field
+            -- (common.file_blobs), so that a client asks get_file_url for a
+            -- link with the value alone. A rename would leave the old name in
+            -- each of them, and get_file_url answers a name that no longer
+            -- exists with the NULL it gives a caller without access, so the
+            -- links would fail without saying why. Rewriting the values here
+            -- would turn this catalog change into an update of every record,
+            -- through its rules, its audit log and its updated_at. So the
+            -- rename waits until the entity stores no file. Its own blob
+            -- table is the whole set: a subtype's own file names the subtype.
+            IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I)', OLD.table_name || '_blobs')
+                    INTO v_has_files;
+            END IF;
+            IF v_has_files THEN
+                RAISE EXCEPTION 'Entity ${table} cannot be renamed while files are stored in it'
+                    USING ERRCODE = '90299',
+                          HINT = jsonb_build_object(
+                              'table', OLD.table_name,
+                              'hint', 'Remove the stored files first, or delete the file fields.')::text;
             END IF;
 
             -- The pending checks of the entity's files (its blob table's
@@ -14916,8 +14986,8 @@ BEGIN
             -- <table>_blobs, its key <table>_blobs_pkey, its unique index
             -- <table>_blobs_key, its policy, its foreign key and its NOT NULL
             -- constraints (PostgreSQL 18). e_file_blobs and zz_blob_check keep
-            -- their fixed names and find the table by the entity's name. URLs
-            -- signed before name the old entity and answer 404.
+            -- their fixed names and find the table by the entity's name. The
+            -- table is empty: the rename was refused above otherwise.
             IF to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
                 EXECUTE format('ALTER TABLE public.%I RENAME TO %I', OLD.table_name || '_blobs', NEW.table_name || '_blobs');
                 EXECUTE format('ALTER INDEX public.%I RENAME TO %I', OLD.table_name || '_blobs_pkey', NEW.table_name || '_blobs_pkey');
@@ -15164,6 +15234,7 @@ NOT NULL constraints (PG18+ named pg_constraint rows; no-op on PG<=17),
 unique indexes, compute_validate and rule functions, select_rule and row move functions, and queue event triggers.
 For an is_a or has_a entity the physical table is <entity>_ext and its view is renamed with it;
 the generated family routines are dropped under the old name for the family refresh to rebuild.
+Refuses the rename while files are stored in the entity''s <entity>_blobs (90299): each stored value names its entity.
 Sets a transaction-local session variable so the cascaded update to fields.table_name is
 allowed by update_dd_field without raising an exception.';
 
@@ -15541,6 +15612,7 @@ DECLARE
     v_old_notnull TEXT;
     v_new_notnull TEXT;
     v_rel         TEXT;
+    v_has_files   BOOLEAN;
 BEGIN
     -- Resolve parent entity's managed flag, and the physical relation that
     -- holds the column: <entity>_ext for an is_a or has_a entity, whose view
@@ -15581,6 +15653,28 @@ BEGIN
         END IF;
 
         IF v_is_managed THEN
+            -- Every stored file's value names its field (common.file_blobs), so
+            -- that a client asks get_file_url for a link with the value alone;
+            -- a rename would leave the old name in each of them, which
+            -- get_file_url answers with the NULL it gives a caller without
+            -- access. Rewriting the values would update every record through
+            -- its rules, its audit log and its updated_at, so a file field is
+            -- renamed only while it holds no file, and no row of <t>_blobs
+            -- has to follow it. update_dd_field rebuilds e_file_blobs with the
+            -- new name once this row is written.
+            IF OLD.format = 'file'
+               AND to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
+                EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I WHERE field_name = $1)', OLD.table_name || '_blobs')
+                    INTO v_has_files USING OLD.field_name;
+                IF v_has_files THEN
+                    RAISE EXCEPTION 'File field ${field_name} on ${table} cannot be renamed while files are stored in it'
+                        USING ERRCODE = '90299',
+                              HINT = jsonb_build_object(
+                                  'table', OLD.table_name, 'field_name', OLD.field_name,
+                                  'hint', 'Remove the stored files first, or delete the file fields.')::text;
+                END IF;
+            END IF;
+
             -- Rename the physical column
             EXECUTE format(
                 'ALTER TABLE %I RENAME COLUMN %I TO %I',
@@ -15664,15 +15758,6 @@ BEGIN
                     v_rel, v_old_notnull, v_new_notnull);
                 RAISE NOTICE 'Renamed NOT NULL constraint "%" to "%"', v_old_notnull, v_new_notnull;
             END IF;
-
-            -- A file field's bytes follow it; update_dd_field rebuilds
-            -- e_file_blobs with the new name once this row is written. URLs
-            -- signed before name the old field and answer 404.
-            IF OLD.format = 'file'
-               AND to_regclass(format('public.%I', OLD.table_name || '_blobs')) IS NOT NULL THEN
-                EXECUTE format('UPDATE public.%I SET field_name = $1 WHERE field_name = $2', OLD.table_name || '_blobs')
-                    USING NEW.field_name, OLD.field_name;
-            END IF;
         END IF;
     END IF;
 
@@ -15733,7 +15818,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION validate_field_rename_and_format IS
 'BEFORE UPDATE trigger on fields.
-Renames the physical column (and associated constraints/indexes, and a file field''s rows in <entity>_blobs) when field_name changes.
+Renames the physical column (and associated constraints/indexes) when field_name changes, and refuses the rename of a file field while files are stored in it (90299).
 Rejects format changes into or out of file (90290) and those that would alter the underlying PostgreSQL data type (90223).';
 
 -- Apply trigger BEFORE UPDATE on fields
@@ -15752,7 +15837,7 @@ REVOKE EXECUTE ON FUNCTION validate_field_rename_and_format() FROM PUBLIC;
 $pgsem__core_0170_dd_rename_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0170_dd_rename.sql', '99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0')
+        VALUES ('_core.0170_dd_rename.sql', '99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -21314,7 +21399,7 @@ $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0250_public_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.7368b3ebd852dc572e2ed55f938eaf36a20d78462cb4a67f59de9e37d74b99ea') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0250_public_functions.sql';
       EXECUTE $pgsem__core_0250_public_functions_sql$-- =====================================================
@@ -21841,9 +21926,16 @@ BEGIN
     -- Build properties object from fields
     -- Each field becomes a property with JSON Schema attributes (dd_schema_properties).
     -- Derived composed-label columns are surfaced as ORDINARY properties, discriminated only by
-    -- ctype (_label / fk_label / file_url) and ordered so each <fk>_label or <f>_url sits
-    -- immediately after its field. They
-    -- are read-only computed columns (writable:false) and absent from the fields catalog / read_field.
+    -- ctype (_label / fk_label) and ordered so each <fk>_label sits immediately after its
+    -- field. They are read-only computed columns (writable:false) and absent from the fields
+    -- catalog / read_field.
+    --
+    -- The computed column <f>_url of a file field is not reported. It signs a
+    -- download URL for each row, which runs the read check of get_record_by_id
+    -- per record, and a client that selects every property reported here would
+    -- pay that on every list it reads. A client selects <f>_url by name when it
+    -- needs a link, or calls get_file_url with the entity, id and field the
+    -- file's value holds (common.file_blobs).
     WITH family AS (
         SELECT f.*, f.ordinality AS ord
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
@@ -21890,30 +21982,6 @@ BEGIN
           -- collision-aware: a real column owning the <fk>_label name wins, so add no phantom
           AND NOT EXISTS (SELECT 1 FROM family f2
                           WHERE f2.field_name = f.field_name || '_label')
-        UNION ALL
-        -- The signed download URL of each file field, the computed column
-        -- <f>_url that rebuild_entity_label_functions generates; a real column
-        -- of that name wins, as for <fk>_label.
-        SELECT
-            f.field_name || '_url',
-            (f.ord::numeric * 1000 + 1) AS sort_order,
-            jsonb_build_object(
-                'type', 'string', 'format', 'uri-reference',
-                'title', f.title,
-                'description', 'Signed download URL of the file, valid for 5 to 15 minutes',
-                -- disabled, not readonly: a form submits a readonly value (as
-                -- HTML does) and never a disabled one, and <f>_url is no column
-                -- a write can take.
-                'inputMode', 'disabled', 'width', 'default',
-                'field_order', f.field_order,
-                'ctype', 'file_url', 'is_core', false, 'searchable', false,
-                'writable', false, 'selectable', true,
-                'source', jsonb_build_object('field', f.field_name)
-            )
-        FROM family f
-        WHERE f.format = 'file'
-          AND NOT EXISTS (SELECT 1 FROM family f2
-                          WHERE f2.field_name = f.field_name || '_url')
     ),
     field_props AS (
         SELECT * FROM public.dd_schema_properties(p_table_name, FALSE)
@@ -22343,7 +22411,7 @@ GRANT EXECUTE ON FUNCTION public.fix_id_sequence(TEXT) TO semantius_user;
 $pgsem__core_0250_public_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0250_public_functions.sql', '99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76')
+        VALUES ('_core.0250_public_functions.sql', '99999999999999.7368b3ebd852dc572e2ed55f938eaf36a20d78462cb4a67f59de9e37d74b99ea')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -32400,7 +32468,7 @@ $pgsem__core_0450_attachables_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0460_tasks_files_comments.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3ef8704582698862e236b70d7bb827d21aebcbca770067cb36838ddf8946da4a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0460_tasks_files_comments.jsonc';
       EXECUTE $pgsem__core_0460_tasks_files_comments_jsonc$SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$// Tasks, files and comments: three attachable entities (0450_attachables.sql)
@@ -32547,7 +32615,7 @@ $pgsem__core_0450_attachables_sql$;
         "fields": [
           {"field_name": "size", "title": "Size", "description": "The size of the file in bytes (set by the database)",
            "format": "int64", "field_order": 40, "input_type": "readonly", "width": "default"},
-          {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256; the bytes are written as content, in base64, and downloaded through content_url",
+          {"field_name": "content", "title": "Content", "description": "The file: its file_name, content_type, size and sha256, and the entity, id and field that get_file_url takes; the bytes are written as content, in base64, and downloaded through content_url or get_file_url",
            "format": "file", "field_order": 50, "input_type": "default", "width": "w"}
         ]
       }
@@ -32593,7 +32661,7 @@ $pgsem_jsonc$));
 $pgsem__core_0460_tasks_files_comments_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0460_tasks_files_comments.jsonc', '99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32')
+        VALUES ('_core.0460_tasks_files_comments.jsonc', '99999999999999.3ef8704582698862e236b70d7bb827d21aebcbca770067cb36838ddf8946da4a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -33449,7 +33517,7 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_pending$
 DECLARE
-  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false,"final":true}]'::jsonb;
+  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.34a7a8896f7cd86e61df557bca40bd25047f6b61fb1ad92255641ef8246dce3d","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.7368b3ebd852dc572e2ed55f938eaf36a20d78462cb4a67f59de9e37d74b99ea","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.3ef8704582698862e236b70d7bb827d21aebcbca770067cb36838ddf8946da4a","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false,"final":true}]'::jsonb;
   f       jsonb;
   v_app   text;
   v_ran   boolean := false;
@@ -33515,7 +33583,7 @@ AS $pgsem_status$
 DECLARE
   v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0430_required_field_description.once.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.0480_reference_table_write_once.once.sql', '_core.9900_owner_hardening.sql'];
   v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql', '_core.0430_required_field_description.once.sql', '_core.0480_reference_table_write_once.once.sql']::text[];
-  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","_core.0046_typeid.once.sql":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0060_rbac_schema.once.sql":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","_core.0070_rbac_schema.sql":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","_core.0080_rbac_functions.sql":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","_core.0130_dd_schema.once.sql":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","_core.0140_dd_schema.sql":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","_core.0150_dd_bootstrap.once.sql":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","_core.0160_dd_functions.sql":"99999999999999.a228af77d8b8b51cd219726b5e6fe953a526ad93468558315b957a06df83f222","_core.0170_dd_rename.sql":"99999999999999.cd476c2434e7bdcc39113afcb2301aaf1e497af78dc33e2e4ac16377950dafd0","_core.0180_managed_enable.sql":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","_core.0190_audit_log.once.sql":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","_core.0200_audit_log.sql":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","_core.0210_computed_validation.sql":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","_core.0220_entity_insert_defaults.sql":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","_core.0230_entity_order_column.sql":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","_core.0250_public_functions.sql":"99999999999999.0be0344d7ad03bd8f8566953fbee6fe692856ecdd31b87021e5cccae049a8f76","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","_core.0350_raci.jsonc":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","_core.0360_raci_setup.once.sql":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","_core.0370_raci.sql":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","_core.0380_webhook_receiver.jsonc":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","_core.0450_attachables.sql":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","_core.0460_tasks_files_comments.jsonc":"99999999999999.8dc545c85a7f64816ef702f0c34f4c9003a4865932a77f40a8ada891b92bbe32","_core.0470_tasks_files_comments.sql":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","_core.0480_reference_table_write_once.once.sql":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","_core.9900_owner_hardening.sql":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561"}'::jsonb;
+  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.6a84071569474402b26df992f5375bb645b5afc34bf0084fb4a75649c029cc04","_core.0046_typeid.once.sql":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0060_rbac_schema.once.sql":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","_core.0070_rbac_schema.sql":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","_core.0080_rbac_functions.sql":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.3daee6fb2d46f1f7018c722f30fe760a2d28b458093172c0be6a54afa1994fc4","_core.0130_dd_schema.once.sql":"99999999999999.bb35584c9030c242b8e582d33108466bb452fbbe27fc2a979ed1b27460f16e82","_core.0140_dd_schema.sql":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","_core.0150_dd_bootstrap.once.sql":"99999999999999.bf4d618a2708f030cf4f048dfae75443bc8fef459a22692a1eaba255a91dc06f","_core.0160_dd_functions.sql":"99999999999999.34a7a8896f7cd86e61df557bca40bd25047f6b61fb1ad92255641ef8246dce3d","_core.0170_dd_rename.sql":"99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704","_core.0180_managed_enable.sql":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","_core.0190_audit_log.once.sql":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","_core.0200_audit_log.sql":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","_core.0210_computed_validation.sql":"99999999999999.0ee2a3ca5ba2f86fe760c52af0bde4f8fd7f9a96166f8ce2f77fbf7336b245cc","_core.0220_entity_insert_defaults.sql":"99999999999999.807b39556b33944ed6c467291e5c60285d94f6a4a52539807caff6ac6c87e903","_core.0230_entity_order_column.sql":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","_core.0250_public_functions.sql":"99999999999999.7368b3ebd852dc572e2ed55f938eaf36a20d78462cb4a67f59de9e37d74b99ea","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","_core.0350_raci.jsonc":"20261123164322.5c8321045d5cfb35638df1fb7697bebfa10954d59c1db254bd6c8e5ef5ba102d","_core.0360_raci_setup.once.sql":"99999999999999.8cfc0695e1e9be4359fcdd2a5c8e3bac9f07268157e682b9f80757de1d56cdcc","_core.0370_raci.sql":"20261123164322.99317aaa8ac44a9cd6d00b1e299bdf01229cc559108a6ba2692e26957817af9d","_core.0380_webhook_receiver.jsonc":"20261123164322.33674450ccb64f7c0c0649fc74af9c867ef3e9da6abe6fa36c6b3b97d2290a95","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","_core.0450_attachables.sql":"99999999999999.d1250db2d8ca5094c56d6f326f69e48ad73994f70cb9d67e9ada0444e0fb95f4","_core.0460_tasks_files_comments.jsonc":"99999999999999.3ef8704582698862e236b70d7bb827d21aebcbca770067cb36838ddf8946da4a","_core.0470_tasks_files_comments.sql":"99999999999999.2c70a8e938ef1acacca0b2af44421f06327e50b27ea90c1a3007c6b21b1cfa89","_core.0480_reference_table_write_once.once.sql":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","_core.9900_owner_hardening.sql":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561"}'::jsonb;
 BEGIN
   extversion := semantius.version();
   db_version := NULL;

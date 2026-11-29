@@ -382,7 +382,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             WHEN 'common.typeid'::regtype
             THEN jsonb_build_object('pattern', '^([a-z]([a-z_]{0,61}[a-z])?_)?[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$')
             WHEN 'common.typenumber'::regtype
-            THEN jsonb_build_object('pattern', '^[A-Z][A-Z0-9]{0,9}-[0-9]{1,18}$')
+            THEN jsonb_build_object('pattern', '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$')
             ELSE '{}'::jsonb
         END ||
         -- Add enum field if enum_values is present

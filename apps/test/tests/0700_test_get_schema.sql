@@ -1483,7 +1483,7 @@ SELECT is(
                     ((public.get_schema('gs_bugs')::jsonb) #>> '{properties,id,pattern}'),
                     ((public.get_schema('gs_ticket_extras')::jsonb) #>> '{properties,id,pattern}'),
                     ((public.get_schema('gs_notes')::jsonb) #>> '{properties,ticket_id,pattern}')) AS v(p)),
-    '^[A-Z][A-Z0-9]{0,9}-[0-9]{1,18}$',
+    '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$',
     'family schema: a typenumber key, its is_a and has_a keys and references to them carry the Typed Number pattern');
 
 -- An entity without a table has no key column whose type could be read: its
@@ -1505,7 +1505,7 @@ SELECT is(
                     (2, (public.get_schema('gs_far_notes')::jsonb) #>> '{properties,ticket_id,pattern}'),
                     (3, (public.get_schema('gs_far_accounts')::jsonb) #>> '{properties,id,pattern}'),
                     (4, (public.get_schema('gs_far_notes')::jsonb) #>> '{properties,account_id,pattern}')) AS v(n, p)),
-    '^[A-Z][A-Z0-9]{0,9}-[0-9]{1,18}$ ^[A-Z][A-Z0-9]{0,9}-[0-9]{1,18}$ '
+    '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$ ^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$ '
     || '^([a-z]([a-z_]{0,61}[a-z])?_)?[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$ '
     || '^([a-z]([a-z_]{0,61}[a-z])?_)?[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$',
     'schema of entities without a table: a Typed Number and a Typed Id key, and references to them, carry their pattern');

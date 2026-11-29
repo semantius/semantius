@@ -4517,10 +4517,17 @@ BEGIN
                  WHERE a.depth = 0;
                 -- The subtype's keys are minted and dispatched like its
                 -- root's, so its prefix is of the root's kind. valid_type_prefix
-                -- holds it to one of the two grammars, and they differ in the
-                -- case of the first letter.
+                -- holds it to one of the two grammars but cannot read the
+                -- root, and a lowercase prefix of letters only (inc) is in
+                -- both, so it is matched against the root's grammar here. The
+                -- two patterns are those of valid_type_prefix. The CASE is
+                -- parenthesized because PL/pgSQL ends an IF condition at its
+                -- first THEN.
                 IF NEW.id_type = 'is_a'
-                   AND (v_root_type = 'typenumber') IS DISTINCT FROM (NEW.type_prefix ~ '^[A-Z]') THEN
+                   AND NOT (CASE v_root_type
+                                WHEN 'typenumber' THEN NEW.type_prefix ~ '^[A-Za-z][A-Za-z0-9]{0,9}$'
+                                ELSE NEW.type_prefix ~ '^[a-z]([a-z_]{0,61}[a-z])?$'
+                            END) THEN
                     RAISE EXCEPTION 'The prefix ${prefix} of ${table} is not of the kind of its root ${base}, a ${id_type} entity'
                         USING ERRCODE = '90288',
                               HINT = jsonb_build_object(
@@ -4528,7 +4535,7 @@ BEGIN
                                   'base', v_root,
                                   'prefix', NEW.type_prefix,
                                   'id_type', v_root_type,
-                                  'hint', 'Under a typeid root a prefix is lowercase letters and underscores (inc), under a typenumber root uppercase letters and digits (INC).')::text;
+                                  'hint', 'Under a typeid root a prefix is lowercase letters and underscores (inc_req), under a typenumber root up to 10 letters and digits (INC2, inc2).')::text;
                 END IF;
                 -- The root dispatches a row to the subtype its id's prefix
                 -- names. A prefix the root gave up is free again, but its rows

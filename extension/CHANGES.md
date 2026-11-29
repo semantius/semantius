@@ -159,9 +159,15 @@ installs the core schema as ordinary objects.
   `NOT VALID`, and `migrate()` adds them to existing fields one table per
   transaction. A field whose rows already have missing values is skipped with a
   warning, and a later `migrate()` adds its check once they are clean. Existing rows
-  are never changed. Changing a field to required, or adding a required field with
-  no usable default to a table with rows, is refused with `90259` while rows have no
-  value for it, and `required` with delete mode `clear` with `90257`.
+  are never changed. A field can be changed to required, or added as required with
+  no usable default to a table with rows, while rows have no value for it: each
+  such row stays readable and refuses every update with `90258` until the value is
+  filled in. A parent field whose default is the current user is still refused on
+  a table with rows (`90259`), and `required` with delete mode `clear` with `90257`.
+  On the entities whose rows the platform inserts itself (`users` at a first
+  sign-in, `user_roles`, `role_permissions`, `raci_events` and the rows of a
+  `.jsonc` file), a required field the platform does not supply needs a default
+  that meets the requirement (`90216`).
 - A `parent` field cannot use delete mode `clear` (`90282`). Its column is
   `NOT NULL`, so every delete of a parent record that had children failed
   with 23502. Use `restrict` or `cascade`, or a `reference` with `clear`.
@@ -240,8 +246,9 @@ installs the core schema as ordinary objects.
     column, against 16 for a `uuid` and 8 for a `bigint`.
   - `typenumber`: a Typed Number a person can read and type, such as
     `TASK-125`, stored in the new `common.typenumber` domain (text,
-    `COLLATE "C"`, format check `typenumber_format`): `type_prefix`, an
-    uppercase letter and up to 9 more letters or digits, and a number from a
+    `COLLATE "C"`, format check `typenumber_format`): `type_prefix`, a
+    letter and up to 9 more letters or digits in either case (`INC`, `inc`;
+    the case is kept, so they are two prefixes), and a number from a
     counter of the entity, padded with zeros to the new
     `entities.type_digits` (0 to 18, 0 = no padding). Details below.
   - `computed` only describes the system tables whose key is a generated
