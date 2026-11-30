@@ -30,7 +30,7 @@ $$;
 -- One process with a blocking consultation, for every gate of this file.
 INSERT INTO processes (module_id, process_key, name) VALUES (1, 'ct_review', 'Review');
 INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-SELECT p.id, 'consulted', r.id, 'block'
+SELECT p.id, 'consulted', r.id, '50'
   FROM processes p, roles r
  WHERE p.process_key = 'ct_review' AND r.role_name = 'Administrator';
 

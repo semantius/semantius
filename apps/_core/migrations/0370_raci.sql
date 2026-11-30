@@ -152,7 +152,7 @@ BEGIN
           AND  pg.to_state  = p_to_state
           AND  re.record_id = p_record_id
           AND  re.raci      = 'consulted'
-          AND  re.status    = 'acted'
+          AND  re.status    = '50'  -- acted
     );
 END;
 $$;
@@ -247,7 +247,7 @@ BEGIN
                 v_record_id,
                 ra.raci,
                 ra.role_id,
-                'pending'
+                '10'  -- pending
             FROM raci_assignments ra
             WHERE ra.process_id = v_gate.process_id
               AND ra.raci       IN ('consulted', 'informed');
@@ -317,14 +317,14 @@ AS $$
         WHERE  re.entity       = p_entity
           AND  re.record_id    = p_record_id
           AND  re.raci         = 'consulted'
-          AND  re.status      <> 'acted'
+          AND  re.status       < '50'  -- still open: pending or sent
           AND  ra.raci         = 'consulted'
-          AND  ra.consult_mode = 'block'
+          AND  ra.consult_mode = '50'  -- block
     );
 $$;
 
 COMMENT ON FUNCTION raci_blocking_consultation_pending IS
-'TRUE while the record has a consulted raci_events row that is not acted and whose assignment carries consult_mode = block. Ignores the caller: a gate that asked who is writing would let a writer outside the process past it.';
+'TRUE while the record has a consulted raci_events row that is still open (status below 50, not acted) and whose assignment carries consult_mode 50 (block). Ignores the caller: a gate that asked who is writing would let a writer outside the process past it.';
 
 -- Not reachable by the request role: answering about the record rather than the
 -- caller is exactly the existence oracle the caller-scope on has_consultation

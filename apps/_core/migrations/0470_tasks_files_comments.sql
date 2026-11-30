@@ -33,10 +33,12 @@ CREATE OR REPLACE TRIGGER f_file_size
     FOR EACH ROW
     EXECUTE FUNCTION common.file_size();
 
--- The caller's open tasks, the universal inbox: the tasks assigned to the
--- caller, and those without an assignee that wait in the queue of one of the
--- caller's roles, unless snoozed until a time still to come. By due date, the
--- earliest first and the undated last, then by priority, the highest first.
+-- The caller's open tasks, the universal inbox: the tasks still to do (a status
+-- below 50: open or in progress) assigned to the caller, and those without an
+-- assignee that wait in the queue of one of the caller's roles, unless snoozed
+-- until a time still to come. By due date, the
+-- earliest first and the undated last, then by priority, the highest first
+-- (its values are two-digit numbers, which sort as text).
 -- SECURITY INVOKER, so the tasks' own row-level security applies and the
 -- answer is never wider than a read of tasks. The two readers are sub-selects
 -- the planner runs once per statement.
@@ -44,15 +46,15 @@ CREATE OR REPLACE FUNCTION public.my_tasks()
 RETURNS SETOF public.tasks AS $$
     SELECT t.*
       FROM public.tasks t
-     WHERE t.status = 'open'
+     WHERE t.status < '50'
        AND (t.assigned_user = (SELECT rbac.user_id())
             OR (t.assigned_user IS NULL AND t.assigned_role IN (SELECT unnest(rbac.user_role_ids()))))
        AND (t.snoozed_until IS NULL OR t.snoozed_until <= CURRENT_TIMESTAMP)
-     ORDER BY t.due_at NULLS LAST, array_position(ARRAY['high', 'normal', 'low'], t.priority), t.id;
+     ORDER BY t.due_at NULLS LAST, t.priority DESC, t.id;
 $$ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION public.my_tasks() IS
-'The caller''s open tasks: assigned to the caller, or without an assignee in the queue of one of the caller''s roles, and not snoozed until a time to come; by due date, then by priority. SECURITY INVOKER, so the tasks'' row-level security applies.';
+'The caller''s open tasks (a status below 50: open or in progress): assigned to the caller, or without an assignee in the queue of one of the caller''s roles, and not snoozed until a time to come; by due date, then by priority. SECURITY INVOKER, so the tasks'' row-level security applies.';
 
 REVOKE EXECUTE ON FUNCTION public.my_tasks() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.my_tasks() TO semantius_user;

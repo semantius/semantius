@@ -59,10 +59,10 @@
           {"in": [{"var": "assigned_role"}, {"var": "$role_ids"}]}
         ]},
         "computed_fields": [
-          // Set when the task becomes done, kept while it stays done, cleared
-          // when it leaves done.
-          {"name": "completed_at", "jsonlogic": {"if": [{"==": [{"var": "status"}, "done"]},
-                                                         {"if": [{"==": [{"var": "$old.status"}, "done"]}, {"var": "$old.completed_at"}, {"var": "$now"}]},
+          // Set when the task becomes done (50), kept while it stays done,
+          // cleared when it leaves done.
+          {"name": "completed_at", "jsonlogic": {"if": [{"==": [{"var": "status"}, "50"]},
+                                                         {"if": [{"==": [{"var": "$old.status"}, "50"]}, {"var": "$old.completed_at"}, {"var": "$now"}]},
                                                          null]}}
         ],
         // Who may change and delete a task is the pattern's: its creator, its
@@ -109,12 +109,19 @@
         "fields": [
           {"field_name": "description", "title": "Description", "description": "What the task is about",
            "format": "multiline", "field_order": 30, "input_type": "default", "width": "w", "searchable": true},
-          {"field_name": "status", "title": "Status", "description": "open until the task is done or canceled",
-           "format": "enum", "field_order": 40, "input_type": "required", "width": "default", "default_value": "open",
-           "enum_values": [{"value": "open", "label": "Open"}, {"value": "done", "label": "Done"}, {"value": "canceled", "label": "Canceled"}]},
-          {"field_name": "priority", "title": "Priority", "description": "Orders a user's open tasks after the due date",
-           "format": "enum", "field_order": 50, "input_type": "required", "width": "default", "default_value": "normal",
-           "enum_values": [{"value": "low", "label": "Low"}, {"value": "normal", "label": "Normal"}, {"value": "high", "label": "High"}]},
+          // The values of status and priority are numbers of two digits, with
+          // gaps: an enum is stored as text, and two-digit numbers sort the same
+          // as text and as numbers. So a list sorts by them (order=priority.desc
+          // puts the most urgent first, a status sorts in the order of the
+          // lifecycle), a value can be added between two others, and a status
+          // below 50 is one still to do (status=lt.50), whatever states are
+          // added there later.
+          {"field_name": "status", "title": "Status", "description": "Below 50 the task is still to do (10 open, 30 in progress); 50 done, 90 canceled",
+           "format": "enum", "field_order": 40, "input_type": "required", "width": "default", "default_value": "10",
+           "enum_values": [{"value": "10", "label": "Open"}, {"value": "30", "label": "In Progress"}, {"value": "50", "label": "Done"}, {"value": "90", "label": "Canceled"}]},
+          {"field_name": "priority", "title": "Priority", "description": "Orders a user's open tasks after the due date, the highest first: 10 low, 30 normal, 50 high",
+           "format": "enum", "field_order": 50, "input_type": "required", "width": "default", "default_value": "30",
+           "enum_values": [{"value": "10", "label": "Low"}, {"value": "30", "label": "Normal"}, {"value": "50", "label": "High"}]},
           {"field_name": "due_at", "title": "Due At", "description": "When the task is due",
            "format": "date-time", "field_order": 60, "input_type": "default", "width": "default"},
           {"field_name": "snoozed_until", "title": "Snoozed Until", "description": "The task is left out of the open tasks until then",

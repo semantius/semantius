@@ -165,11 +165,11 @@ SELECT authenticate_as('user3');
 INSERT INTO processes (module_id, process_key, name) VALUES (1, 'rh_proc', 'Read Helper Process');
 
 INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-SELECT p.id, 'accountable', r.id, 'read'
+SELECT p.id, 'accountable', r.id, '10'
 FROM processes p, roles r WHERE p.process_key = 'rh_proc' AND r.role_name = 'Administrator';
 
 INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-SELECT p.id, 'consulted', r.id, 'block'
+SELECT p.id, 'consulted', r.id, '50'
 FROM processes p, roles r WHERE p.process_key = 'rh_proc' AND r.role_name = 'Northwind Sales';
 
 -- A gate names an entity (a foreign key), so the governed entity exists first.
@@ -184,7 +184,7 @@ FROM processes WHERE process_key = 'rh_proc';
 
 -- an ACTED consulted event exists for record '1'
 INSERT INTO raci_events (process_id, entity, record_id, raci, target_role_id, status)
-SELECT p.id, 'rh_ent', '1', 'consulted', r.id, 'acted'
+SELECT p.id, 'rh_ent', '1', 'consulted', r.id, '50'
 FROM processes p, roles r WHERE p.process_key = 'rh_proc' AND r.role_name = 'Northwind Sales';
 
 -- A non-participant (user1: only User role, not assigned to rh_proc) must NOT learn the

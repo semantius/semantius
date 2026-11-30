@@ -42,38 +42,30 @@ FROM processes p WHERE p.process_key = 'fulfill_order';
 -- and fixed due dates. The tasks take their keys from the counter, as any
 -- other task does, so they never collide with tasks created before this
 -- module; inserted in the order listed, they are TASK-1 to TASK-12 on a fresh
--- install. Each is linked to its customer, found by its customer code, through
--- the row the insert returns, matched on the title, priority and due date it
--- inserted (status and role are the same for all): the title and the due date
--- alone repeat ("Schedule a quarterly review" on 2026-05-08). A migration has
--- no user, so created_by stays empty.
-WITH sample (n, title, priority, due_at, customer_code) AS (
-    VALUES
-        (1, 'Collect overdue payment', 'high', '2024-07-17 17:00:00+00'::timestamptz, 'ALFKI'),
-        (2, 'Update the contact details', 'normal', '2024-07-23 17:00:00+00'::timestamptz, 'ALFKI'),
-        (3, 'Send the new price list', 'normal', '2024-07-12 17:00:00+00'::timestamptz, 'ANATR'),
-        (4, 'Collect overdue payment', 'high', '2024-08-16 17:00:00+00'::timestamptz, 'ANATR'),
-        (5, 'Send the new price list', 'low', '2024-07-15 17:00:00+00'::timestamptz, 'ANTON'),
-        (6, 'Review the credit limit', 'low', '2024-08-05 17:00:00+00'::timestamptz, 'ANTON'),
-        (7, 'Schedule a quarterly review', 'high', '2026-05-08 17:00:00+00'::timestamptz, 'WHITC'),
-        (8, 'Send the new price list', 'normal', '2026-05-20 17:00:00+00'::timestamptz, 'WHITC'),
-        (9, 'Schedule a quarterly review', 'normal', '2026-05-08 17:00:00+00'::timestamptz, 'WILMK'),
-        (10, 'Review the credit limit', 'normal', '2026-05-25 17:00:00+00'::timestamptz, 'WILMK'),
-        (11, 'Make a welcome call', 'high', '2026-05-10 17:00:00+00'::timestamptz, 'WOLZA'),
-        (12, 'Schedule a quarterly review', 'low', '2026-05-12 17:00:00+00'::timestamptz, 'WOLZA')
-), inserted AS (
-    INSERT INTO tasks (title, status, priority, due_at, assigned_role)
-    SELECT s.title, 'open', s.priority, s.due_at, r.id
-      FROM sample s
-      JOIN roles r ON r.slug = 'northwind_sales'
-     ORDER BY s.n
-    RETURNING id, title, priority, due_at
-)
-INSERT INTO tasks_links (tasks_id, attached_to)
-SELECT i.id, 'customers:' || c.id
-  FROM inserted i
-  JOIN sample s ON s.title = i.title AND s.priority = i.priority AND s.due_at = i.due_at
-  JOIN customers c ON c.customer_id = s.customer_code;
+-- install. Each has its customer, found by its customer code, as its parent
+-- (attached_to), like any task created on a record: the database writes the
+-- parent link (0450_attachables.sql), and the task goes with its customer, and
+-- with this module's delete. A migration has no user, so created_by stays
+-- empty.
+INSERT INTO tasks (title, status, priority, due_at, assigned_role, attached_to)
+SELECT s.title, '10', s.priority, s.due_at, r.id, 'customers:' || c.id
+  FROM (VALUES
+        (1, 'Collect overdue payment', '50', '2024-07-17 17:00:00+00'::timestamptz, 'ALFKI'),
+        (2, 'Update the contact details', '30', '2024-07-23 17:00:00+00'::timestamptz, 'ALFKI'),
+        (3, 'Send the new price list', '30', '2024-07-12 17:00:00+00'::timestamptz, 'ANATR'),
+        (4, 'Collect overdue payment', '50', '2024-08-16 17:00:00+00'::timestamptz, 'ANATR'),
+        (5, 'Send the new price list', '10', '2024-07-15 17:00:00+00'::timestamptz, 'ANTON'),
+        (6, 'Review the credit limit', '10', '2024-08-05 17:00:00+00'::timestamptz, 'ANTON'),
+        (7, 'Schedule a quarterly review', '50', '2026-05-08 17:00:00+00'::timestamptz, 'WHITC'),
+        (8, 'Send the new price list', '30', '2026-05-20 17:00:00+00'::timestamptz, 'WHITC'),
+        (9, 'Schedule a quarterly review', '30', '2026-05-08 17:00:00+00'::timestamptz, 'WILMK'),
+        (10, 'Review the credit limit', '30', '2026-05-25 17:00:00+00'::timestamptz, 'WILMK'),
+        (11, 'Make a welcome call', '50', '2026-05-10 17:00:00+00'::timestamptz, 'WOLZA'),
+        (12, 'Schedule a quarterly review', '10', '2026-05-12 17:00:00+00'::timestamptz, 'WOLZA')
+       ) AS s (n, title, priority, due_at, customer_code)
+  JOIN roles r ON r.slug = 'northwind_sales'
+  JOIN customers c ON c.customer_id = s.customer_code
+ ORDER BY s.n;
 
 -- Queue mapping: every new order enqueues an entity_event on the 'events' queue.
 -- Created after the data load so the import itself does not enqueue 830 messages.

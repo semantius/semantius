@@ -221,6 +221,13 @@ installs the core schema as ordinary objects.
   instead of `basic` or `full`, and the default is `custom`. This is not an
   upgrade path for an existing 0.5.0-beta1 install, which has to be reinstalled
   to get them.
+- `raci_assignments.consult_mode` takes `10` (read), `30` (notify) or `50`
+  (block) instead of `read`, `notify` or `block`, and `raci_events.status`
+  takes `10` (pending), `30` (sent) or `50` (acted) instead of `pending`,
+  `sent` or `acted`; an event below `50` is still open. Two-digit numbers sort
+  as text in the order of strength and of the lifecycle. A client that writes
+  `sent` or `acted` writes `30` or `50`. An existing 0.5.0-beta1 install has
+  to be reinstalled to get them.
 - `get_schema()` no longer gives a reference to a text-keyed entity
   (`permissions`, `entities`) the empty string as its default. The column is
   nullable and `''` names no row, so a form that saved it failed the foreign
@@ -730,19 +737,25 @@ installs the core schema as ordinary objects.
   are refused. Errors `91001`-`91029`, a block of their own.
 - **Tasks, files and comments** ship as attachable entities, each with
   `<entity>:view_all`, `<entity>:manage_all` and `attach_on_target_delete`
-  `cascade`. `tasks` (Typed Number keys `TASK-1`, `TASK-2`, ...) mark
+  `cascade`. `tasks` (Typed Number keys `TASK-1`, `TASK-2`, ...) have a
+  status of `10` (Open, the default), `30` (In Progress), `50` (Done) or `90`
+  (Canceled), below `50` still to do, and a priority of `10` (Low), `30`
+  (Normal, the default) or `50` (High). Both are two-digit numbers, which sort
+  as text in the order of the lifecycle and of urgency. They mark
   `assigned_user` and `assigned_role` as their assignee fields: a task without
   a parent is seen by its assignee, its creator, the members of its role and
   holders of `tasks:view_all`, one with a parent by whoever sees the parent. A
   member of the task's role who is neither its assignee nor its creator may
   only claim it, a task without an assignee (`90279`); they may delete it. A
   session without a user, such as the installer's, passes. `public.my_tasks()`
-  lists the caller's open tasks. `files` keep their content in the row, with a
+  lists the caller's tasks still to do, open or in progress. `files` keep their content in the row, with a
   size the database sets, and their uploader keeps control of them; a file
   without a parent is its uploader's. A comment's author edits it with only
   view on its parent; a comment without a parent is a personal note. Files
   and comments keep Typed Id keys. nwind switches the three on for orders and
-  customers and seeds open sample tasks `TASK-1` to `TASK-12` on six orders.
+  customers and seeds open sample tasks `TASK-1` to `TASK-12` with six
+  customers as their parents, which go with the customer and with a delete of
+  the module.
 - **New permissions** `public:write` (the edit permission of the three, held
   by the User role), and the `view_all` and `manage_all` permissions of each
   attachable entity, which the Administrator role holds. A rule may read

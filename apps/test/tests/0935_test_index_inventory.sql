@@ -164,7 +164,7 @@ SELECT set_eq(
         'CREATE INDEX idx_raci_events_entity ON public.raci_events USING btree (entity)',
         'CREATE INDEX idx_raci_events_entity_record ON public.raci_events USING btree (record_id, entity)',
         'CREATE INDEX idx_raci_events_process_id ON public.raci_events USING btree (process_id)',
-        'CREATE INDEX idx_raci_events_status ON public.raci_events USING btree (status) WHERE (status <> ''acted''::text)',
+        'CREATE INDEX idx_raci_events_status ON public.raci_events USING btree (status) WHERE (status < ''50''::text)',
         'CREATE INDEX idx_raci_events_target_role_id ON public.raci_events USING btree (target_role_id)',
         'CREATE UNIQUE INDEX raci_events_pkey ON public.raci_events USING btree (id)',
         'CREATE INDEX raci_events_search_vector_idx ON public.raci_events USING gin (search_vector)',

@@ -13,17 +13,16 @@
 -- =====================================================
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(19);
 
 -- The sample tasks, found where the seed puts them: in the Northwind Sales
--- queue, linked to one of the six customers. Never by their keys, which depend
--- on the tasks created before the module was installed. Read here, as the
--- installer, before the module delete at the end takes the links away.
+-- queue, with one of the six customers as their parent. Never by their keys,
+-- which depend on the tasks created before the module was installed. Read
+-- here, as the installer, before the module delete at the end takes them away.
 CREATE TEMP TABLE nw_sample_tasks AS
 SELECT t.id, c.customer_id AS customer_code
   FROM tasks t
-  JOIN tasks_links l ON l.tasks_id = t.id
-  JOIN customers c ON l.attached_to = 'customers:' || c.id
+  JOIN customers c ON t.attached_to = 'customers:' || c.id
  WHERE t.assigned_role = (SELECT r.id FROM roles r WHERE r.slug = 'northwind_sales')
    AND c.customer_id IN ('ALFKI', 'ANATR', 'ANTON', 'WHITC', 'WILMK', 'WOLZA');
 GRANT SELECT ON nw_sample_tasks TO semantius_user;
@@ -34,20 +33,29 @@ SELECT is(
     6,
     'tasks, files and comments are switched on for orders and customers');
 
--- Every link of a waiting task is counted, so a sample task linked to anything
--- other than a customer shows up under its raw reference.
+-- Every waiting task is counted under its parent, so a sample task with
+-- anything other than a customer as its parent shows up under its raw
+-- reference, and one without a parent under "no parent".
 SELECT is(
     (SELECT string_agg(s.target || ' ' || s.n, ', ' ORDER BY s.customer_pk NULLS LAST, s.target)
-       FROM (SELECT coalesce(c.customer_id, l.attached_to) AS target, c.id AS customer_pk, count(*) AS n
-               FROM tasks_links l
-               JOIN tasks t ON t.id = l.tasks_id
-               LEFT JOIN customers c ON l.attached_to = 'customers:' || c.id
-              WHERE t.status = 'open'
+       FROM (SELECT coalesce(c.customer_id, nullif(t.attached_to, ''), 'no parent') AS target, c.id AS customer_pk, count(*) AS n
+               FROM tasks t
+               LEFT JOIN customers c ON t.attached_to = 'customers:' || c.id
+              WHERE t.status = '10'
                 AND t.assigned_role = (SELECT r.id FROM roles r WHERE r.slug = 'northwind_sales')
                 AND t.assigned_user IS NULL
               GROUP BY 1, 2) s),
     'ALFKI 2, ANATR 2, ANTON 2, WHITC 2, WILMK 2, WOLZA 2',
-    'the first three and the last three customers carry two open sample tasks each, waiting in the Northwind Sales queue, and no order carries one');
+    'the first three and the last three customers are the parent of two open sample tasks each, waiting in the Northwind Sales queue, and no order is');
+
+-- The seed sets attached_to only; the database writes the parent link.
+SELECT is(
+    (SELECT count(*)::int FROM nw_sample_tasks s
+      WHERE (SELECT count(*) FROM tasks_links l WHERE l.tasks_id = s.id) = 1
+        AND EXISTS (SELECT 1 FROM tasks_links l JOIN tasks t ON t.id = l.tasks_id
+                     WHERE l.tasks_id = s.id AND l.is_parent AND l.attached_to = t.attached_to)),
+    12,
+    'each sample task has one link, the parent link to its customer, which the database wrote');
 
 SELECT authenticate_as('user2');
 SELECT is((SELECT count(*)::int FROM my_tasks() m WHERE m.id IN (SELECT s.id FROM nw_sample_tasks s)), 12,
@@ -135,8 +143,9 @@ SELECT throws_ok(
     'and a link to one');
 
 -- A module delete takes what is attached to the module's records along, as
--- deleting each record would: comments and owned files go, tasks lose their
--- links and stay. The installer runs it: a privileged direct session.
+-- deleting each record would: comments, files and tasks whose parent is one of
+-- them go, the sample tasks among them; a task without a parent loses its links
+-- and stays. The installer runs it: a privileged direct session.
 RESET ROLE;
 DO $$
 BEGIN
@@ -147,12 +156,12 @@ BEGIN
 END $$;
 SELECT lives_ok($$DELETE FROM modules WHERE module_slug = 'nwind'$$,
     'the nwind module is deleted while its sample tasks exist');
-SELECT ok((SELECT count(*) FROM tasks t JOIN nw_sample_tasks s ON s.id = t.id) = 12
+SELECT ok(NOT EXISTS (SELECT 1 FROM tasks t JOIN nw_sample_tasks s ON s.id = t.id)
           AND EXISTS (SELECT 1 FROM tasks WHERE title = 'Call back about 10248')
           AND NOT EXISTS (SELECT 1 FROM tasks_links WHERE attached_to LIKE 'orders:%' OR attached_to LIKE 'customers:%')
           AND NOT EXISTS (SELECT 1 FROM comments WHERE attached_to LIKE 'orders:%')
           AND NOT EXISTS (SELECT 1 FROM files WHERE attached_to LIKE 'customers:%'),
-    'the comments and files on its records go with them; the tasks lose their links and stay, without targets');
+    'the comments, files and sample tasks on its records go with them; a task without a parent loses its links and stays, without targets');
 
 SELECT * FROM finish();
 ROLLBACK;

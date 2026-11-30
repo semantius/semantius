@@ -249,17 +249,17 @@ SELECT is(
 
 -- Insert the RACI matrix for make_offer
 INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-SELECT p.id, 'responsible', r.id, 'read'
+SELECT p.id, 'responsible', r.id, '10'
 FROM   processes p, roles r
 WHERE  p.process_key = 'make_offer' AND r.role_name = 'Northwind Sales';
 
 INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-SELECT p.id, 'accountable', r.id, 'read'
+SELECT p.id, 'accountable', r.id, '10'
 FROM   processes p, roles r
 WHERE  p.process_key = 'make_offer' AND r.role_name = 'Administrator';
 
 INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-SELECT p.id, 'consulted', r.id, 'block'
+SELECT p.id, 'consulted', r.id, '50'
 FROM   processes p, roles r
 WHERE  p.process_key = 'make_offer' AND r.role_name = 'Northwind Sales';
 
@@ -268,7 +268,7 @@ WHERE  p.process_key = 'make_offer' AND r.role_name = 'Northwind Sales';
 -- tests below can assert C and I in isolation (a bug emitting two consulted /
 -- zero informed would otherwise pass when C and I share a role).
 INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-SELECT p.id, 'informed', r.id, 'read'
+SELECT p.id, 'informed', r.id, '10'
 FROM   processes p, roles r
 WHERE  p.process_key = 'make_offer' AND r.role_name = 'User';
 
@@ -304,7 +304,7 @@ SELECT throws_ok(
 -- Test 25b: one assignment per process, role and letter
 SELECT throws_ok(
     $$INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-      SELECT p.id, 'responsible', r.id, 'read'
+      SELECT p.id, 'responsible', r.id, '10'
       FROM   processes p, roles r
       WHERE  p.process_key = 'make_offer' AND r.role_name = 'Northwind Sales'$$,
     '23505',
@@ -319,7 +319,7 @@ SELECT throws_ok(
         AND process_id = (SELECT id FROM processes WHERE process_key = 'make_offer')$$,
     '23514',
     NULL,
-    'consult_mode must be read, notify, or block'
+    'consult_mode must be 10 (read), 30 (notify) or 50 (block)'
 );
 
 -- Test 27: idx_raci_one_accountable partial index exists
@@ -407,7 +407,7 @@ SELECT is(
 -- Test 33: raci field restricted to consulted/informed
 SELECT throws_ok(
     $$INSERT INTO raci_events (process_id, entity, record_id, raci, target_role_id, status)
-      SELECT p.id, 'raci_probe', (SELECT a_id::text FROM _rp), 'accountable', r.id, 'pending'
+      SELECT p.id, 'raci_probe', (SELECT a_id::text FROM _rp), 'accountable', r.id, '10'
       FROM processes p, roles r
       WHERE p.process_key = 'make_offer' AND r.role_name = 'Administrator'$$,
     '23514',
@@ -423,12 +423,12 @@ SELECT throws_ok(
       WHERE p.process_key = 'make_offer' AND r.role_name = 'Administrator'$$,
     '23514',
     NULL,
-    'raci_events.status must be pending, sent, or acted'
+    'raci_events.status must be 10 (pending), 30 (sent) or 50 (acted)'
 );
 
 -- Test 35: Insert a valid raci_event manually (for probe_a)
 INSERT INTO raci_events (process_id, entity, record_id, raci, target_role_id, status)
-SELECT p.id, 'raci_probe', (SELECT a_id::text FROM _rp), 'consulted', r.id, 'pending'
+SELECT p.id, 'raci_probe', (SELECT a_id::text FROM _rp), 'consulted', r.id, '10'
 FROM   processes p, roles r
 WHERE  p.process_key = 'make_offer' AND r.role_name = 'Administrator';
 
@@ -512,7 +512,7 @@ SELECT is(
 
 -- Test 44: Returns TRUE after event is acted
 UPDATE raci_events
-SET    status = 'acted', acted_at = CURRENT_TIMESTAMP
+SET    status = '50', acted_at = CURRENT_TIMESTAMP
 WHERE  entity = 'raci_probe' AND record_id = (SELECT a_id::text FROM _rp) AND raci = 'consulted';
 
 SELECT is(
@@ -634,7 +634,7 @@ UPDATE raci_probe SET status = 'approved' WHERE id = (SELECT b_id FROM _rp);
 SELECT ok(
     (SELECT COUNT(*) >= 1
      FROM raci_events
-     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = 'pending'),
+     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = '10'),
     'Emit trigger should insert raci_events on status transition to approved'
 );
 
@@ -651,7 +651,7 @@ SELECT ok(
 -- Test 56: Exact count matches C/I assignment count for this process
 SELECT is(
     (SELECT COUNT(*)::integer FROM raci_events
-     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = 'pending'),
+     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = '10'),
     (SELECT COUNT(*)::integer FROM raci_assignments ra
      JOIN processes p ON p.id = ra.process_id
      WHERE p.process_key = 'make_offer' AND ra.raci IN ('consulted', 'informed')),
@@ -663,7 +663,7 @@ SELECT is(
 -- emitted two consulted events (or mislabelled informed as consulted) fails here.
 SELECT is(
     (SELECT COUNT(*)::integer FROM raci_events
-     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = 'pending'
+     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = '10'
        AND raci = 'consulted'
        AND target_role_id = (SELECT id FROM roles WHERE role_name = 'Northwind Sales')),
     1,
@@ -675,7 +675,7 @@ SELECT is(
 -- into the consulted count.
 SELECT is(
     (SELECT COUNT(*)::integer FROM raci_events
-     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = 'pending'
+     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = '10'
        AND raci = 'informed'
        AND target_role_id = (SELECT id FROM roles WHERE role_name = 'User')),
     1,
@@ -687,7 +687,7 @@ UPDATE raci_probe SET status = 'approved' WHERE id = (SELECT b_id FROM _rp);   -
 
 SELECT is(
     (SELECT COUNT(*)::integer FROM raci_events
-     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = 'pending'),
+     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = '10'),
     (SELECT COUNT(*)::integer FROM raci_assignments ra
      JOIN processes p ON p.id = ra.process_id
      WHERE p.process_key = 'make_offer' AND ra.raci IN ('consulted', 'informed')),
@@ -702,7 +702,7 @@ UPDATE raci_probe SET status = 'approved' WHERE id = (SELECT b_id FROM _rp);
 SELECT ok(
     (SELECT COUNT(*) >= 1
      FROM raci_events
-     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = 'pending'),
+     WHERE entity = 'raci_probe' AND record_id = (SELECT b_id::text FROM _rp) AND status = '10'),
     'Transitioning back to approved should create new raci_events'
 );
 
@@ -799,7 +799,7 @@ SELECT (SELECT id FROM processes WHERE process_key = 'make_offer') AS process_id
 SELECT authenticate_as('user1');
 SELECT throws_ok(
     $$ INSERT INTO raci_assignments (process_id, raci, role_id, consult_mode)
-       SELECT process_id, 'informed', role_id, 'read' FROM _raci_rls_ids $$,
+       SELECT process_id, 'informed', role_id, '10' FROM _raci_rls_ids $$,
     '42501', NULL,
     'Non-admin user1 must not be able to INSERT into raci_assignments (RLS 42501)'
 );
@@ -824,7 +824,7 @@ SELECT authenticate_as('user3');
 -- acts.
 --
 -- The gate is still emits_events = TRUE from group 11, and Northwind Sales holds
--- the make_offer consultation with consult_mode = 'block' from group 4.
+-- the make_offer consultation with consult_mode = '50' (block) from group 4.
 
 SELECT authenticate_as('user3');
 
@@ -848,7 +848,7 @@ SELECT is(
 SELECT is(
     (SELECT count(*)::integer FROM raci_events
       WHERE entity = 'raci_probe' AND record_id = (SELECT g_id::text FROM _rpg)
-        AND raci = 'consulted' AND status <> 'acted'),
+        AND raci = 'consulted' AND status < '50'),
     1,
     'entering the gated state raised a consulted event that is still pending'
 );
@@ -882,7 +882,7 @@ SELECT lives_ok(
 -- Save again. Once the consultation is acted the same write goes through, and
 -- nothing replayed the one that was held.
 UPDATE raci_events
-SET    status = 'acted', acted_at = CURRENT_TIMESTAMP
+SET    status = '50', acted_at = CURRENT_TIMESTAMP
 WHERE  entity = 'raci_probe' AND record_id = (SELECT g_id::text FROM _rpg)
   AND  raci = 'consulted';
 
@@ -909,7 +909,7 @@ CREATE TEMP TABLE _rpm ON COMMIT DROP AS
 SELECT (SELECT id FROM raci_probe WHERE name = 'probe_mode') AS m_id;
 
 UPDATE raci_assignments ra
-SET    consult_mode = 'read'
+SET    consult_mode = '10'
 FROM   processes p
 WHERE  p.id = ra.process_id AND p.process_key = 'make_offer' AND ra.raci = 'consulted';
 
@@ -919,7 +919,7 @@ UPDATE raci_probe SET status = 'approved' WHERE id = (SELECT m_id FROM _rpm);
 SELECT is(
     (SELECT count(*)::integer FROM raci_events
       WHERE entity = 'raci_probe' AND record_id = (SELECT m_id::text FROM _rpm)
-        AND raci = 'consulted' AND status <> 'acted'),
+        AND raci = 'consulted' AND status < '50'),
     1,
     'a read consultation is raised exactly as a blocking one is'
 );
@@ -935,7 +935,7 @@ SELECT is(
 
 -- Test 73: the gate reads the mode live, so switching it back holds again
 UPDATE raci_assignments ra
-SET    consult_mode = 'block'
+SET    consult_mode = '50'
 FROM   processes p
 WHERE  p.id = ra.process_id AND p.process_key = 'make_offer' AND ra.raci = 'consulted';
 
@@ -1106,7 +1106,7 @@ VALUES ('evt_ref_ent', 'Event Ref', 'Event Refs', 1);
 INSERT INTO roles (role_name, description) VALUES ('Event Ref Role', 'Named by a raci event');
 INSERT INTO processes (module_id, process_key, name) VALUES (1, 'evt_ref', 'Event Ref');
 INSERT INTO raci_events (process_id, entity, record_id, raci, target_role_id, status)
-SELECT p.id, 'evt_ref_ent', '1', 'informed', r.id, 'pending'
+SELECT p.id, 'evt_ref_ent', '1', 'informed', r.id, '10'
   FROM processes p, roles r
  WHERE p.process_key = 'evt_ref' AND r.role_name = 'Event Ref Role';
 

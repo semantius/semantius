@@ -93,8 +93,8 @@ SELECT authenticate_as('user1');
 INSERT INTO tasks (title) VALUES ('tfc mine');
 SELECT is(
     (SELECT created_by || ' ' || status || ' ' || priority || ' ' || (attached_to = '') FROM tasks WHERE title = 'tfc mine'),
-    '1001 open normal true',
-    'a task records its creator, and starts open with normal priority, without a parent');
+    '1001 10 30 true',
+    'a task records its creator, and starts open (10) with normal priority (30), without a parent');
 -- A task's key is a Typed Number without padding. Other tests and the nwind
 -- sample take numbers too, and a rolled-back insert keeps the number it took,
 -- so the number is compared with the counter, not with a constant.
@@ -158,9 +158,9 @@ SELECT authenticate_as('user1');
 DELETE FROM tasks WHERE title = 'tfc for user2';
 SELECT ok(NOT EXISTS (SELECT 1 FROM tasks WHERE title = 'tfc for user2'), 'the creator deletes the task');
 
-UPDATE tasks SET status = 'done' WHERE title = 'tfc mine';
+UPDATE tasks SET status = '50' WHERE title = 'tfc mine';
 SELECT ok((SELECT completed_at IS NOT NULL FROM tasks WHERE title = 'tfc mine'), 'completed_at is set when the task is done');
-UPDATE tasks SET status = 'open' WHERE title = 'tfc mine';
+UPDATE tasks SET status = '10' WHERE title = 'tfc mine';
 SELECT ok((SELECT completed_at IS NULL FROM tasks WHERE title = 'tfc mine'), 'and cleared when it is no longer done');
 
 SELECT authenticate_as('user3');
@@ -228,8 +228,8 @@ RESET ROLE;
 DELETE FROM user_permissions WHERE permission_name = 'tasks:view_all';
 SELECT authenticate_as('user1');
 
-UPDATE tasks SET status = 'done' WHERE title = 'tfc for user1 on case';
-SELECT is((SELECT status FROM tasks WHERE title = 'tfc for user1 on case'), 'done',
+UPDATE tasks SET status = '50' WHERE title = 'tfc for user1 on case';
+SELECT is((SELECT status FROM tasks WHERE title = 'tfc for user1 on case'), '50',
     'its assignee changes it with only view on the parent');
 SELECT throws_ok(
     $$UPDATE tasks SET title = 'tfc grabbed on case' WHERE title = 'tfc queued on case'$$,
@@ -243,8 +243,8 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM tasks WHERE title = 'tfc taken'),
     'who sees the parent and is neither its editor, the creator nor an assignee does not change the task');
 
 SELECT authenticate_as('user2');
-UPDATE tasks SET priority = 'high' WHERE title = 'tfc on case';
-SELECT is((SELECT priority FROM tasks WHERE title = 'tfc on case'), 'high',
+UPDATE tasks SET priority = '50' WHERE title = 'tfc on case';
+SELECT is((SELECT priority FROM tasks WHERE title = 'tfc on case'), '50',
     'an editor of the parent changes its tasks, whoever created them');
 DELETE FROM tasks WHERE title = 'tfc on case';
 SELECT ok(NOT EXISTS (SELECT 1 FROM tasks WHERE title = 'tfc on case'), 'and deletes them');
@@ -254,19 +254,20 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM tasks WHERE title = 'tfc on case'), 'and del
 -- =====================================================
 SELECT authenticate_as('user1');
 INSERT INTO tasks (title, assigned_user, due_at, priority) VALUES
-    ('tfc mt later', 1001, '2026-12-02 09:00:00+00', 'normal'),
-    ('tfc mt soon low', 1001, '2026-12-01 09:00:00+00', 'low'),
-    ('tfc mt soon high', 1001, '2026-12-01 09:00:00+00', 'high');
+    ('tfc mt later', 1001, '2026-12-02 09:00:00+00', '30'),
+    ('tfc mt soon low', 1001, '2026-12-01 09:00:00+00', '10'),
+    ('tfc mt soon high', 1001, '2026-12-01 09:00:00+00', '50');
 INSERT INTO tasks (title, assigned_user, snoozed_until) VALUES
     ('tfc mt snoozed', 1001, '2999-01-01 00:00:00+00'),
     ('tfc mt woken', 1001, '2000-01-01 00:00:00+00');
-INSERT INTO tasks (title, assigned_user, status) VALUES ('tfc mt done', 1001, 'done');
+INSERT INTO tasks (title, assigned_user, due_at, status) VALUES ('tfc mt in progress', 1001, '2026-12-01 12:00:00+00', '30');
+INSERT INTO tasks (title, assigned_user, status) VALUES ('tfc mt done', 1001, '50'), ('tfc mt canceled', 1001, '90');
 INSERT INTO tasks (title, assigned_role) VALUES ('tfc mt queue', current_setting('tfc.user_role')::bigint);
 
 SELECT is(
     (SELECT string_agg(m.title, ', ' ORDER BY m.ordinality) FROM my_tasks() WITH ORDINALITY AS m WHERE m.title LIKE 'tfc mt %'),
-    'tfc mt soon high, tfc mt soon low, tfc mt later, tfc mt woken, tfc mt queue',
-    'my_tasks: open tasks of the caller and of its roles'' queues, not snoozed, by due date then priority');
+    'tfc mt soon high, tfc mt soon low, tfc mt in progress, tfc mt later, tfc mt woken, tfc mt queue',
+    'my_tasks: tasks still to do (open or in progress) of the caller and of its roles'' queues, not snoozed, by due date then priority; not done or canceled ones');
 SELECT ok(NOT EXISTS (SELECT 1 FROM my_tasks() m WHERE m.title = 'tfc for user1 on secret')
           AND EXISTS (SELECT 1 FROM my_tasks() m WHERE m.title = 'tfc queued on case'),
     'a task with a parent is in the inbox only when the parent is visible');

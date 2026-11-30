@@ -66,7 +66,8 @@ ALTER TABLE raci_events ALTER COLUMN target_role_id SET NOT NULL;
 ALTER TABLE raci_events ALTER COLUMN entity SET NOT NULL;
 
 CREATE INDEX idx_raci_events_entity_record ON raci_events(record_id, entity);
-CREATE INDEX idx_raci_events_status ON raci_events(status) WHERE status != 'acted';
+-- The open events: a status below 50, pending (10) or sent (30), not acted (50).
+CREATE INDEX idx_raci_events_status ON raci_events(status) WHERE status < '50';
 
 -- =====================================================
 -- STEP 9: Queue wiring — raci_notify
