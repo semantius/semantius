@@ -39,7 +39,7 @@ SELECT p.id, 'consulted', r.id, 'block'
 -- =====================================================
 -- ctall: a typeid family root (an is_a subtype, a has_a extension) with an
 -- order column, a rollup, a rule naming the key, a gated state column and,
--- while the order is read, an attach mode.
+-- while the order is read, attachable.
 
 INSERT INTO entities (table_name, singular, singular_label, plural_label, module_id,
     view_permission, edit_permission, id_type, type_prefix, order_column)
@@ -74,19 +74,20 @@ UPDATE entities
 INSERT INTO process_gates (process_id, entity, gate_kind, to_state, state_column, emits_events)
 SELECT id, 'ctall', 'approval', 'approved', 'status', TRUE FROM processes WHERE process_key = 'ct_review';
 
--- An attach mode adds the attach step; the parts below write no target, so it
--- goes back after the order is read.
+-- Attachable adds the attach step, and with the default select_rule the row
+-- move; the parts below write no parent, so it goes back after the order is
+-- read.
 UPDATE entities
-   SET attach_mode = 'single', attach_permission = 'view', attach_on_target_delete = 'cascade'
+   SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade'
  WHERE table_name = 'ctall';
 
 SELECT is(pg_temp.before_triggers('public.ctall', 4),
-    'a_auto_order_ctall, a_rollup_guard, a_stamp_audit, a_typeid_assign, compute_validate_trigger, d_attach_check, zz_key_check_insert',
+    'a_auto_order_ctall, a_rollup_guard, a_stamp_audit, a_typeid_assign, compute_validate_trigger, d_attach_check, zz_key_check_insert, zz_row_move',
     'order: BEFORE INSERT as listed in build_record_logic_trigger');
 
 SELECT is(pg_temp.before_triggers('public.ctall', 16),
     'a_is_a_dispatch, a_raci_gate_on_ctall, a_rollup_guard, a_stamp_audit, compute_validate_trigger, d_attach_check, pk_immutable, '
-    || 'raci_gate_on_ctall, update_ctall_updated_at, zz_key_check_update',
+    || 'raci_gate_on_ctall, update_ctall_updated_at, zz_key_check_update, zz_row_move',
     'order: BEFORE UPDATE as listed in build_record_logic_trigger');
 
 SELECT is(pg_temp.before_triggers('public.ctall', 8),
@@ -94,7 +95,7 @@ SELECT is(pg_temp.before_triggers('public.ctall', 8),
     'order: BEFORE DELETE as listed in build_record_logic_trigger');
 
 UPDATE entities
-   SET attach_mode = 'none', attach_permission = '', attach_on_target_delete = ''
+   SET attachable = FALSE, attach_permission = '', attach_on_target_delete = ''
  WHERE table_name = 'ctall';
 
 -- A typenumber key takes the typeid key's place, and its late check stands
@@ -116,11 +117,11 @@ UPDATE entities
    SET validation_rules = '[{"code": "99657", "message": "the file has no name", "jsonlogic": {"!=": [{"var": "name"}, null]}}]'
  WHERE table_name = 'files';
 SELECT is(pg_temp.before_triggers('public.files', 4),
-    'a_stamp_audit, a_typeid_assign, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size',
+    'a_stamp_audit, a_typeid_assign, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size, zz_row_move',
     'order: BEFORE INSERT of files, the bytes and the size after the rules and the attach step');
 
 SELECT is(pg_temp.before_triggers('public.files', 16),
-    'a_stamp_audit, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size, pk_immutable, update_files_updated_at',
+    'a_stamp_audit, compute_validate_trigger, d_attach_check, e_file_blobs, f_file_size, pk_immutable, update_files_updated_at, zz_row_move',
     'order: BEFORE UPDATE of files, the bytes and the size after the rules and before updated_at');
 
 -- A link row's delete asks its record's rules in the attach step.

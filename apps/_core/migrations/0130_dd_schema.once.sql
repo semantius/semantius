@@ -83,18 +83,16 @@ CREATE TABLE IF NOT EXISTS entities (
     order_column TEXT NOT NULL DEFAULT '',
     -- Attachable entities (0450_attachables.sql): the records of an
     -- attachable entity are attached to records of the target entities listed
-    -- in entity_attachables. attach_mode none means not attachable; single,
-    -- one target in the field attached_to; owned_shared, one owning target
-    -- there and further ones in the link entity <entity>_links; multiple, any
-    -- number of targets in <entity>_links. attach_permission is what attaching
+    -- in entity_attachables. Each record has an optional parent in the field
+    -- attached_to, and every record it is attached to, its parent among them,
+    -- in the link entity <entity>_links. attach_permission is what attaching
     -- needs on the target (view or edit), attach_on_target_delete what a delete
-    -- of the target in attached_to does to the record (cascade or restrict);
-    -- neither has a neutral default, so each is required where it applies.
+    -- of the parent does to the record (cascade or restrict); neither has a
+    -- neutral default, so both are required on an attachable entity.
     -- link_of marks a link entity with its attachable entity; it is NULL, not
     -- '', on every other entity, as id_refentity is, because it is a foreign
     -- key. A table name ending in _links is kept for link entities.
-    attach_mode TEXT NOT NULL DEFAULT 'none'
-        CONSTRAINT valid_attach_mode CHECK (attach_mode IN ('none', 'single', 'owned_shared', 'multiple')),
+    attachable BOOLEAN NOT NULL DEFAULT FALSE,
     attach_permission TEXT NOT NULL DEFAULT ''
         CONSTRAINT valid_attach_permission CHECK (attach_permission IN ('', 'view', 'edit')),
     attach_on_target_delete TEXT NOT NULL DEFAULT ''
@@ -176,8 +174,8 @@ CREATE TABLE IF NOT EXISTS entities (
     -- writes through routines it generated; without them there is nothing an
     -- unmanaged one could describe.
     CONSTRAINT derived_entity_managed CHECK (id_type NOT IN ('is_a', 'has_a') OR managed),
-    CONSTRAINT attach_permission_set CHECK (attach_mode = 'none' OR attach_permission <> ''),
-    CONSTRAINT attach_on_target_delete_set CHECK (attach_mode NOT IN ('single', 'owned_shared') OR attach_on_target_delete <> ''),
+    CONSTRAINT attach_permission_set CHECK (NOT attachable OR attach_permission <> ''),
+    CONSTRAINT attach_on_target_delete_set CHECK (NOT attachable OR attach_on_target_delete <> ''),
     CONSTRAINT links_name_is_link CHECK (table_name !~ '_links$' OR link_of IS NOT NULL)
 );
 

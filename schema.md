@@ -41,7 +41,7 @@ DDL audit trail for schema change events
 | name_sort | Name Sort | 510 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -99,7 +99,7 @@ DML audit trail for entity table records
 | name_sort | Name Sort | 500 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -132,7 +132,7 @@ DML audit trail for entity table records
 
 ## Entity: comments
 
-Comments on a record, seen and changed by whoever may see and change the record.
+Comments on a record (their parent), seen by whoever sees the record and changed by whoever may edit it and by their author, or personal notes without a parent.
 
 | field_name | label | value |
 |------------|-------|-------|
@@ -143,7 +143,7 @@ Comments on a record, seen and changed by whoever may see and change the record.
 | plural_label | Plural Label | Comments |
 | module_id | Module | 1 |
 | icon_name | Icon | message-square |
-| description | Description | Comments on a record, seen and changed by whoever may see and change the record. |
+| description | Description | Comments on a record (their parent), seen by whoever sees the record and changed by whoever may edit it and by their author, or personal notes without a parent. |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -165,14 +165,14 @@ Comments on a record, seen and changed by whoever may see and change the record.
 | name_sort | Name Sort | 320 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | single |
+| attachable | Attachable | true |
 | attach_permission | Attach Permission | view |
 | attach_on_target_delete | Attach On Target Delete | cascade |
 | link_of | Link Of | - |
 | catalog_entity_aliases | Catalog Entity Aliases | - |
 | computed_fields | Computed Fields | [{"name":"label","jsonlogic":{"substr":[{"var":"body"},0,80]}}] |
 | validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
+| select_rule | Select Rule | {"or":[{"has_permission":"comments:view_all"},{"!=":[{"var":"attached_to"},""]},{"==":[{"var":"created_by"},{"var":"$user_id"}]}]} |
 
 ### Fields
 
@@ -180,8 +180,64 @@ Comments on a record, seen and changed by whoever may see and change the record.
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | string | Id | - | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `label` (computed_label) | text | Label | - | string | false | - | 20 | required | default | computed_label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `attached_to` (attached_to) | reference-polymorph | Attached to | The record this one is attached to, as its record reference <table_name>:<key>. Set when the record is created and never changed. | string | false | - | 25 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `body` | multiline | Body | The comment | string | false | - | 30 | required | w | - | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `attached_to` (attached_to) | reference-polymorph | Attached to | The parent of the record, the record it belongs to and follows, as its record reference <table_name>:<key>; empty for a record without a parent. Set when the record is created and never changed. | string | false | - | 25 | default | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `body` | markdown | Body | The comment | string | false | - | 30 | required | w | - | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+
+---
+
+## Entity: comments_links
+
+The records Comments are attached to, their parents among them
+
+| field_name | label | value |
+|------------|-------|-------|
+| table_name | Table Name | `comments_links` |
+| singular | Singular | comments_link |
+| plural | Plural | comments_links |
+| singular_label | Singular Label | Comment Link |
+| plural_label | Plural Label | Comment Links |
+| module_id | Module | 1 |
+| icon_name | Icon | link |
+| description | Description | The records Comments are attached to, their parents among them |
+| view_permission | View Permission | `public:read` |
+| edit_permission | Edit Permission | `public:write` |
+| id_column | Id Column | `id` |
+| id_type | Id Type | `auto_increment` |
+| type_prefix | Type Prefix | - |
+| type_digits | Type Digits | 0 |
+| id_refentity | Base Entity | - |
+| label_column | Label Column | `label` |
+| label_column_label | Label Column Label | Label |
+| label_parent | Label Parent | - |
+| order_column | Order Column | - |
+| managed | Managed | true |
+| searchable | Searchable | false |
+| is_child | Is Child | true |
+| edit_mode | Edit Mode | auto |
+| cube_mode | Cube Mode | auto |
+| audit_log | Audit Log | false |
+| entity_type | Entity Type | junction |
+| name_sort | Name Sort | 900 |
+| catalog_entity_code | Catalog Entity Code | - |
+| catalog_owner_module | Catalog Owner Module | - |
+| attachable | Attachable | false |
+| attach_permission | Attach Permission | - |
+| attach_on_target_delete | Attach On Target Delete | - |
+| link_of | Link Of | comments |
+| catalog_entity_aliases | Catalog Entity Aliases | - |
+| computed_fields | Computed Fields | - |
+| validation_rules | Validation Rules | - |
+| select_rule | Select Rule | - |
+
+### Fields
+
+| field_name | format | title | description | type | is_pk | default_value | field_order | input_type | width | ctype | searchable | enum_values | precision | reference_table | reference_delete_mode | relationship_label | singular_label_parent | plural_label_parent | unique_value | cube_type | catalog_field_code | input_type_rule | rollup |
+|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
+| `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `label` (label) | text | Label | - | string | false | - | 20 | default | default | label | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `comments_id` | parent | Comment | The Comment record that is attached | string | false | - | 30 | required | default | - | false | - | 2 | comments | cascade | is attached through | - | - | false | auto | - | - | - |
+| `attached_to` (attached_to) | reference-polymorph | Attached to | A record the attachable record is attached to, its parent or a further record it is shown on, as its record reference <table_name>:<key>. Set when the link is created and never changed. | string | false | - | 40 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `is_parent` | boolean | Is Parent | Whether the link names the record's parent, its attached_to. The database writes that link when the record is created with a parent, and it goes only with the record or the parent. | boolean | false | - | 50 | readonly | default | - | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 
 ---
 
@@ -220,7 +276,7 @@ User-configured dashboard layouts and configurations
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -277,7 +333,7 @@ Catalog of tables in Semantius
 | name_sort | Name Sort | 220 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -319,9 +375,9 @@ Catalog of tables in Semantius
 | `name_sort` (core) | text | Name Sort | Sort key that orders entities in navigation | string | false | - | 250 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `catalog_entity_code` (core) | text | Catalog Entity Code | Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec. | string | false | - | 290 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `catalog_owner_module` (core) | text | Catalog Owner Module | For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local. | string | false | - | 300 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `attach_mode` (core) | enum | Attach Mode | Whether and how the records of this entity are attached to records of other entities, its target entities (entity_attachables). none (the default): not attachable. single: each record is attached to exactly one target record, held in attached_to, and whoever may see and change that record may see and change it (a comment). owned_shared: one target record owns it, held in attached_to, and decides who sees and changes it; further target records in the link entity <entity>_links only show it (a file). multiple: any number of equal target records in <entity>_links, or none, under the entity's own permissions (a task). Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records. | string | false | none | 320 | required | default | core | false | [{"label":"Not attachable","value":"none"},{"label":"Single (one target, which decides access)","value":"single"},{"label":"Owned and shared (one owner, further targets)","value":"owned_shared"},{"label":"Multiple (any number of targets)","value":"multiple"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","required"]} | - |
-| `attach_permission` (core) | enum | Attach Permission | What attaching a record needs on the target record: view, to see it; edit, to see it and to hold the edit permission of its entity. Adding or removing a link also needs edit rights on the attachable record. Required on an attachable entity. | string | false | - | 330 | hidden | default | core | false | [{"label":"View the target","value":"view"},{"label":"Edit the target","value":"edit"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"!=":[{"var":"attach_mode"},"none"]},"required","hidden"]} | - |
-| `attach_on_target_delete` (core) | enum | Attach On Target Delete | What deleting the target record held in attached_to does to the records attached to it: cascade deletes them too, as a foreign key cascade does, past their own row-level security; restrict refuses the delete while records are attached. Required for single and owned_shared. A target held in the link entity loses only the link; a multiple record that loses its last target stays, without targets. | string | false | - | 340 | hidden | default | core | false | [{"label":"Cascade (delete the attached records)","value":"cascade"},{"label":"Restrict (block the delete)","value":"restrict"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"attach_mode"},["single","owned_shared"]]},"required","hidden"]} | - |
+| `attachable` (core) | boolean | Attachable | Whether the records of this entity are attached to records of other entities, its target entities (entity_attachables), as comments, files and tasks are. Each record has an optional parent, set when it is created and held in attached_to, and every record it is attached to, its parent among them, in the link entity <entity>_links. A record with a parent is seen by whoever sees the parent and passes the entity's select_rule, and changed by whoever may edit the parent, or by whoever may see it and created the record, is assigned it (an assignee field) or holds <entity>:manage_all. A record without a parent is seen by its creator, its assignees and holders of <entity>:view_all, and changed by its creator, its assignees and holders of <entity>:manage_all. The data dictionary creates attached_to, the link entity, the two permissions and, for an entity without one, the select_rule. Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records. | boolean | false | false | 320 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","default"]} | - |
+| `attach_permission` (core) | enum | Attach Permission | What attaching a record needs on the target record: view, to see it; edit, to see it and to hold the edit permission of its entity. Adding or removing a link also needs the right to change the attachable record. Required on an attachable entity. | string | false | - | 330 | hidden | default | core | false | [{"label":"View the target","value":"view"},{"label":"Edit the target","value":"edit"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"attachable"},"required","hidden"]} | - |
+| `attach_on_target_delete` (core) | enum | Attach On Target Delete | What deleting a record's parent, held in attached_to, does to the record: cascade deletes it too, as a foreign key cascade does, past its own row-level security; restrict refuses the delete while records have it as their parent. A further record in the link entity loses only the link; a record without a parent stays. Required on an attachable entity. | string | false | - | 340 | hidden | default | core | false | [{"label":"Cascade (delete the attached records)","value":"cascade"},{"label":"Restrict (block the delete)","value":"restrict"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"attachable"},"required","hidden"]} | - |
 | `link_of` (core) | reference | Link Of | The attachable entity whose link entity <entity>_links this is, empty for every other entity. The data dictionary creates, renames and drops a link entity with its attachable entity, and nobody else may change it. | string | false | - | 350 | readonly | default | core | false | - | 2 | entities | cascade | has the link entity | - | - | false | auto | - | - | - |
 | `catalog_entity_aliases` (core) | json | Catalog Entity Aliases | Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target. | json | false | [] | 999950 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `computed_fields` (core) | jsonlogic | Computed Fields | JsonLogic derivations evaluated on every write | json | false | [] | 999960 | default | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
@@ -365,7 +421,7 @@ The target entities whose records the records of an attachable entity can be att
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -419,7 +475,7 @@ Catalog of the fields that make up a table
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -434,8 +490,8 @@ Catalog of the fields that make up a table
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | text | Id | Generated identifier (table_name.field_name) | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `table_name` (core) | parent | Entity | - | string | false | - | 20 | default | default | core | true | - | 2 | entities | cascade | has fields | - | - | false | auto | - | - | - |
-| `field_name` (core) | text | Field Name | Physical column name in database | string | false | - | 30 | required | default | core | true | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - |
-| `format` (core) | enum | Format | - | string | false | text | 40 | required | default | core | false | ["text","number","boolean","date","date-time","reference","enum","multiline","file","markdown","html","time","duration","parent","email","url","integer","rating","color","icon","reference-polymorph","json","code","jsonata","jsonlogic","uuid","password","uri","uri-reference","iri","iri-reference","uri-template","idn-email","hostname","idn-hostname","ipv4","ipv6","regex","json-pointer","json-pointer-uri-fragment","relative-json-pointer","byte","binary","int32","int64","float","double","string","object","array"] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},"readonly","required"]} | - |
+| `field_name` (core) | text | Field Name | Physical column name in database | string | false | - | 30 | required | default | core | true | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"or":[{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]},{"==":[{"var":"field_name"},"is_parent"]}]}]},"readonly","required"]} | - |
+| `format` (core) | enum | Format | - | string | false | text | 40 | required | default | core | false | ["text","number","boolean","date","date-time","reference","enum","multiline","file","markdown","html","time","duration","parent","email","url","integer","rating","color","icon","reference-polymorph","json","code","jsonata","jsonlogic","uuid","password","uri","uri-reference","iri","iri-reference","uri-template","idn-email","hostname","idn-hostname","ipv4","ipv6","regex","json-pointer","json-pointer-uri-fragment","relative-json-pointer","byte","binary","int32","int64","float","double","string","object","array"] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"or":[{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]},{"==":[{"var":"field_name"},"is_parent"]}]}]},"readonly","required"]} | - |
 | `title` (label) | text | Title | Display name of the field. Left empty, it is generated from field_name (address_line_1 -> Address Line 1); on an entity's label field, without a leading entity name (company_name on companies -> Name). | string | false | - | 50 | default | default | label | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `description` (core) | text | Description | - | string | false | - | 60 | default | w | core | true | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `is_pk` (core) | boolean | Is Primary Key | Cannot change after the field is created | boolean | false | - | 70 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
@@ -443,7 +499,7 @@ Catalog of the fields that make up a table
 | `field_order` (core) | int32 | Field Order | - | integer | false | - | 100 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `input_type` (core) | enum | Input Type | How the UI presents the field for input; input_type_rule can override it per record. On a required field with no input_type_rule, the database also refuses a missing value; a number, boolean or duration always has one, except a rating of 0. | string | false | default | 110 | required | default | core | false | ["default","required","readonly","disabled","hidden"] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},"attached_to"]}]},"readonly","required"]} | - |
 | `width` (core) | enum | Width | default (automatic), s (small), m (medium), w (wide) | string | false | default | 120 | required | default | core | false | [{"label":"Automatic","value":"default"},{"label":"Small","value":"s"},{"label":"Medium","value":"m"},{"label":"Wide","value":"w"}] | 2 | - | - | - | - | - | false | auto | - | - | - |
-| `ctype` (core) | enum | Column Type | Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity's computed_fields rules writes, computed_label the label column when such a rule writes it, and attached_to the field holding the record reference of an attachable record's target, set on insert and never changed. A form shows rollup, computed and computed_label fields disabled. Derived, never set by hand. | string | false | - | 130 | default | default | core | false | [{"label":"Regular field","value":""},{"label":"Primary key","value":"id"},{"label":"Display label","value":"label"},{"label":"Audit column","value":"audit"},{"label":"System column","value":"core"},{"label":"Rollup (aggregated by the database)","value":"rollup"},{"label":"Computed (by a rule of the entity)","value":"computed"},{"label":"Computed display label (by a rule of the entity)","value":"computed_label"},{"label":"Attached to (the target record)","value":"attached_to"}] | 2 | - | - | - | - | - | false | auto | - | - | - |
+| `ctype` (core) | enum | Column Type | Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity's computed_fields rules writes, computed_label the label column when such a rule writes it, attached_to the field holding the record reference of an attachable record's parent, set on insert and never changed, and assignee a reference to users or roles that names who the records are assigned to, which counts while the entity is attachable. A form shows rollup, computed and computed_label fields disabled. Derived, never set by hand, except assignee, which may be set and cleared. | string | false | - | 130 | default | default | core | false | [{"label":"Regular field","value":""},{"label":"Primary key","value":"id"},{"label":"Display label","value":"label"},{"label":"Audit column","value":"audit"},{"label":"System column","value":"core"},{"label":"Rollup (aggregated by the database)","value":"rollup"},{"label":"Computed (by a rule of the entity)","value":"computed"},{"label":"Computed display label (by a rule of the entity)","value":"computed_label"},{"label":"Attached to (the parent record)","value":"attached_to"},{"label":"Assignee (who the record is assigned to)","value":"assignee"}] | 2 | - | - | - | - | - | false | auto | - | - | - |
 | `searchable` (core) | boolean | Searchable | Whether the field's text is part of the entity's full-text search (search_vector). Left out on insert, it is true for a text or multiline field and false for any other. The label field an entity is created with is searchable, except on a link table, whose label stays empty. Changing the searchable fields of an entity rewrites its table. | boolean | false | - | 150 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"in":[{"var":"format"},["string","text","multiline","markdown","html","code"]]},"default","hidden"]} | - |
 | `enum_values` (core) | json | Enum Values | JSON array in display order. Each entry is a value or a {"value", "label"} object with an optional "description", "color" and "icon", e.g. ["active", {"value": "on_hold", "label": "On hold", "color": "amber"}] | json | false | - | 160 | hidden | w | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"==":[{"var":"format"},"enum"]},"required","hidden"]} | - |
 | `precision` (core) | int32 | Precision | Decimal scale (digits after the decimal point) used when generating NUMERIC columns for number formats | integer | false | 2 | 170 | hidden | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | {"if":[{"==":[{"var":"format"},"number"]},"required","hidden"]} | - |
@@ -462,7 +518,7 @@ Catalog of the fields that make up a table
 
 ## Entity: files
 
-Files owned by one record and shown on further ones; the bytes are stored apart from the record, in files_blobs.
+Files on a record (their parent) or a user's own, and shown on further records; the bytes are stored apart from the record, in files_blobs.
 
 | field_name | label | value |
 |------------|-------|-------|
@@ -473,7 +529,7 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 | plural_label | Plural Label | Files |
 | module_id | Module | 1 |
 | icon_name | Icon | paperclip |
-| description | Description | Files owned by one record and shown on further ones; the bytes are stored apart from the record, in files_blobs. |
+| description | Description | Files on a record (their parent) or a user's own, and shown on further records; the bytes are stored apart from the record, in files_blobs. |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -495,14 +551,14 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 | name_sort | Name Sort | 310 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | owned_shared |
+| attachable | Attachable | true |
 | attach_permission | Attach Permission | edit |
 | attach_on_target_delete | Attach On Target Delete | cascade |
 | link_of | Link Of | - |
 | catalog_entity_aliases | Catalog Entity Aliases | - |
 | computed_fields | Computed Fields | - |
 | validation_rules | Validation Rules | - |
-| select_rule | Select Rule | - |
+| select_rule | Select Rule | {"or":[{"has_permission":"files:view_all"},{"!=":[{"var":"attached_to"},""]},{"==":[{"var":"created_by"},{"var":"$user_id"}]}]} |
 
 ### Fields
 
@@ -510,7 +566,7 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | string | Id | - | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `name` (label) | text | Name | - | string | false | - | 20 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `attached_to` (attached_to) | reference-polymorph | Attached to | The record this one is attached to, as its record reference <table_name>:<key>. Set when the record is created and never changed. | string | false | - | 25 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `attached_to` (attached_to) | reference-polymorph | Attached to | The parent of the record, the record it belongs to and follows, as its record reference <table_name>:<key>; empty for a record without a parent. Set when the record is created and never changed. | string | false | - | 25 | default | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `size` | int64 | Size | The size of the file in bytes (set by the database) | integer | false | - | 40 | readonly | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `content` | file | Content | The file: its file_name, content_type, size and sha256, and the entity, id and field that get_file_url takes; the bytes are written as content, in base64, and downloaded through content_url or get_file_url | json | false | - | 50 | default | w | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 
@@ -518,7 +574,7 @@ Files owned by one record and shown on further ones; the bytes are stored apart 
 
 ## Entity: files_links
 
-Further target records of Files
+The records Files are attached to, their parents among them
 
 | field_name | label | value |
 |------------|-------|-------|
@@ -529,7 +585,7 @@ Further target records of Files
 | plural_label | Plural Label | File Links |
 | module_id | Module | 1 |
 | icon_name | Icon | link |
-| description | Description | Further target records of Files |
+| description | Description | The records Files are attached to, their parents among them |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -551,7 +607,7 @@ Further target records of Files
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | files |
@@ -567,7 +623,8 @@ Further target records of Files
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `label` (label) | text | Label | - | string | false | - | 20 | default | default | label | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `files_id` | parent | File | The File record that is attached | string | false | - | 30 | required | default | - | false | - | 2 | files | cascade | is attached through | - | - | false | auto | - | - | - |
-| `attached_to` (attached_to) | reference-polymorph | Attached to | A further record the attachable record is attached to, as its record reference <table_name>:<key>. Set when the link is created and never changed. | string | false | - | 40 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `attached_to` (attached_to) | reference-polymorph | Attached to | A record the attachable record is attached to, its parent or a further record it is shown on, as its record reference <table_name>:<key>. Set when the link is created and never changed. | string | false | - | 40 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `is_parent` | boolean | Is Parent | Whether the link names the record's parent, its attached_to. The database writes that link when the record is created with a parent, and it goes only with the record or the parent. | boolean | false | - | 50 | readonly | default | - | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 
 ---
 
@@ -606,7 +663,7 @@ Groups of related tables and permissions
 | name_sort | Name Sort | 200 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -678,7 +735,7 @@ Defines permission inclusion (including permission implies included permissions)
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -733,7 +790,7 @@ System permissions that can be assigned to roles and organized via hierarchy
 | name_sort | Name Sort | 130 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -787,7 +844,7 @@ Governance registry: maps entity transitions to processes
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -846,7 +903,7 @@ RACI process catalog
 | name_sort | Name Sort | 400 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -903,7 +960,7 @@ Maps table DML events to queues
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -959,7 +1016,7 @@ Message queues backed by pgmq
 | name_sort | Name Sort | 420 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1014,7 +1071,7 @@ RACI matrix rows assigning roles to processes
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1072,7 +1129,7 @@ Notify/consult audit log for RACI-governed record transitions
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1131,7 +1188,7 @@ Many-to-many mapping between roles and permissions
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1187,7 +1244,7 @@ Groups of permissions that can be assigned to users
 | name_sort | Name Sort | 120 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1212,7 +1269,7 @@ Groups of permissions that can be assigned to users
 
 ## Entity: tasks
 
-Work to do, for a user or for the members of a role, attached to any number of records. A user's open tasks are their inbox (my_tasks()).
+Work to do, for a user or for the members of a role, on a record (its parent) or on its own, and shown on any number of further records. A user's open tasks are their inbox (my_tasks()).
 
 | field_name | label | value |
 |------------|-------|-------|
@@ -1223,7 +1280,7 @@ Work to do, for a user or for the members of a role, attached to any number of r
 | plural_label | Plural Label | Tasks |
 | module_id | Module | 1 |
 | icon_name | Icon | list-checks |
-| description | Description | Work to do, for a user or for the members of a role, attached to any number of records. A user's open tasks are their inbox (my_tasks()). |
+| description | Description | Work to do, for a user or for the members of a role, on a record (its parent) or on its own, and shown on any number of further records. A user's open tasks are their inbox (my_tasks()). |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -1245,14 +1302,14 @@ Work to do, for a user or for the members of a role, attached to any number of r
 | name_sort | Name Sort | 300 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | multiple |
+| attachable | Attachable | true |
 | attach_permission | Attach Permission | view |
-| attach_on_target_delete | Attach On Target Delete | - |
+| attach_on_target_delete | Attach On Target Delete | cascade |
 | link_of | Link Of | - |
 | catalog_entity_aliases | Catalog Entity Aliases | - |
 | computed_fields | Computed Fields | [{"name":"completed_at","jsonlogic":{"if":[{"==":[{"var":"status"},"done"]},{"if":[{"==":[{"var":"$old.status"},"done"]},{"var":"$old.completed_at"},{"var":"$now"}]},null]}}] |
-| validation_rules | Validation Rules | [{"code":"90279","message":"A task is changed or deleted by its assignee, its creator or a holder of tasks:manage_all; a member of its role may only claim it","jsonlogic":{"or":[{"==":[{"var":"$user_id"},null]},{"==":[{"var":"$mode"},"insert"]},{"has_permission":"tasks:manage_all"},{"==":[{"var":"$old.assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"$old.created_by"},{"var":"$user_id"}]},{"and":[{"==":[{"var":"$mode"},"update"]},{"==":[{"var":"$old.assigned_user"},null]},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"in":[{"var":"$old.assigned_role"},{"var":"$role_ids"}]},{"!":{"value_changed":"title"}},{"!":{"value_changed":"description"}},{"!":{"value_changed":"status"}},{"!":{"value_changed":"priority"}},{"!":{"value_changed":"due_at"}},{"!":{"value_changed":"snoozed_until"}},{"!":{"value_changed":"assigned_role"}}]}]},"source_module":"platform"}] |
-| select_rule | Select Rule | {"or":[{"has_permission":"tasks:view_all"},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"created_by"},{"var":"$user_id"}]},{"in":[{"var":"assigned_role"},{"var":"$role_ids"}]}]} |
+| validation_rules | Validation Rules | [{"code":"90279","message":"A member of a task's role who is neither its assignee nor its creator may only claim it","jsonlogic":{"or":[{"==":[{"var":"$user_id"},null]},{"!=":[{"var":"$mode"},"update"]},{"has_permission":"tasks:manage_all"},{"==":[{"var":"$old.assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"$old.created_by"},{"var":"$user_id"}]},{"!":{"in":[{"var":"$old.assigned_role"},{"var":"$role_ids"}]}},{"and":[{"==":[{"var":"$mode"},"update"]},{"==":[{"var":"$old.assigned_user"},null]},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"in":[{"var":"$old.assigned_role"},{"var":"$role_ids"}]},{"!":{"value_changed":"title"}},{"!":{"value_changed":"description"}},{"!":{"value_changed":"status"}},{"!":{"value_changed":"priority"}},{"!":{"value_changed":"due_at"}},{"!":{"value_changed":"snoozed_until"}},{"!":{"value_changed":"assigned_role"}}]}]},"source_module":"platform"}] |
+| select_rule | Select Rule | {"or":[{"has_permission":"tasks:view_all"},{"!=":[{"var":"attached_to"},""]},{"==":[{"var":"assigned_user"},{"var":"$user_id"}]},{"==":[{"var":"created_by"},{"var":"$user_id"}]},{"in":[{"var":"assigned_role"},{"var":"$role_ids"}]}]} |
 
 ### Fields
 
@@ -1260,20 +1317,21 @@ Work to do, for a user or for the members of a role, attached to any number of r
 |------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|------------|
 | `id` 🔑 (id) | string | Id | - | string | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `title` (label) | text | Title | - | string | false | - | 20 | required | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `attached_to` (attached_to) | reference-polymorph | Attached to | The parent of the record, the record it belongs to and follows, as its record reference <table_name>:<key>; empty for a record without a parent. Set when the record is created and never changed. | string | false | - | 25 | default | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `description` | multiline | Description | What the task is about | string | false | - | 30 | default | w | - | true | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `status` | enum | Status | open until the task is done or canceled | string | false | open | 40 | required | default | - | false | [{"label":"Open","value":"open"},{"label":"Done","value":"done"},{"label":"Canceled","value":"canceled"}] | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `priority` | enum | Priority | Orders a user's open tasks after the due date | string | false | normal | 50 | required | default | - | false | [{"label":"Low","value":"low"},{"label":"Normal","value":"normal"},{"label":"High","value":"high"}] | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `due_at` | date-time | Due At | When the task is due | string | false | - | 60 | default | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `snoozed_until` | date-time | Snoozed Until | The task is left out of the open tasks until then | string | false | - | 70 | default | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
-| `assigned_user` | reference | Assigned User | Who does the task; empty while it waits in its role's queue | integer | false | - | 80 | default | default | - | false | - | 2 | users | clear | is assigned | - | - | false | auto | - | - | - |
-| `assigned_role` | reference | Assigned Role | The role whose members may claim the task while it has no assignee, and who see it | integer | false | - | 90 | default | default | - | false | - | 2 | roles | clear | queues | - | - | false | auto | - | - | - |
+| `assigned_user` (assignee) | reference | Assigned User | Who does the task; empty while it waits in its role's queue | integer | false | - | 80 | default | default | assignee | false | - | 2 | users | clear | is assigned | - | - | false | auto | - | - | - |
+| `assigned_role` (assignee) | reference | Assigned Role | The role whose members may claim the task while it has no assignee, and who see it | integer | false | - | 90 | default | default | assignee | false | - | 2 | roles | clear | queues | - | - | false | auto | - | - | - |
 | `completed_at` (computed) | date-time | Completed At | When the task became done (set by the database) | string | false | - | 110 | readonly | default | computed | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 
 ---
 
 ## Entity: tasks_links
 
-Further target records of Tasks
+The records Tasks are attached to, their parents among them
 
 | field_name | label | value |
 |------------|-------|-------|
@@ -1284,7 +1342,7 @@ Further target records of Tasks
 | plural_label | Plural Label | Task Links |
 | module_id | Module | 1 |
 | icon_name | Icon | link |
-| description | Description | Further target records of Tasks |
+| description | Description | The records Tasks are attached to, their parents among them |
 | view_permission | View Permission | `public:read` |
 | edit_permission | Edit Permission | `public:write` |
 | id_column | Id Column | `id` |
@@ -1306,7 +1364,7 @@ Further target records of Tasks
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | tasks |
@@ -1322,7 +1380,8 @@ Further target records of Tasks
 | `id` 🔑 (id) | int64 | Id | - | integer | true | - | 10 | readonly | default | id | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `label` (label) | text | Label | - | string | false | - | 20 | default | default | label | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
 | `tasks_id` | parent | Task | The Task record that is attached | string | false | - | 30 | required | default | - | false | - | 2 | tasks | cascade | is attached through | - | - | false | auto | - | - | - |
-| `attached_to` (attached_to) | reference-polymorph | Attached to | A further record the attachable record is attached to, as its record reference <table_name>:<key>. Set when the link is created and never changed. | string | false | - | 40 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `attached_to` (attached_to) | reference-polymorph | Attached to | A record the attachable record is attached to, its parent or a further record it is shown on, as its record reference <table_name>:<key>. Set when the link is created and never changed. | string | false | - | 40 | required | default | attached_to | false | - | 2 | - | - | has | - | - | false | auto | - | - | - |
+| `is_parent` | boolean | Is Parent | Whether the link names the record's parent, its attached_to. The database writes that link when the record is created with a parent, and it goes only with the record or the parent. | boolean | false | - | 50 | readonly | default | - | false | - | 2 | - | - | - | - | - | false | auto | - | - | - |
 
 ---
 
@@ -1361,7 +1420,7 @@ Manage and order your favorites for quick access to frequently used apps and rec
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1418,7 +1477,7 @@ Many-to-many mapping between users and permissions for direct per-user permissio
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1474,7 +1533,7 @@ Many-to-many mapping between users and roles
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1530,7 +1589,7 @@ Users and agents
 | name_sort | Name Sort | 100 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1591,7 +1650,7 @@ Log of webhook receiver events
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |
@@ -1651,7 +1710,7 @@ Configuration for webhook endpoints
 | name_sort | Name Sort | 440 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
-| attach_mode | Attach Mode | none |
+| attachable | Attachable | false |
 | attach_permission | Attach Permission | - |
 | attach_on_target_delete | Attach On Target Delete | - |
 | link_of | Link Of | - |

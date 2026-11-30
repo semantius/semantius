@@ -68,6 +68,39 @@ of `has_permission(view_permission)` (the catalog, below).
 - **A record of an `is_a` or `has_a` entity** is stored in one table per level, and only a
   caller who passes the predicate of every level reads it: each table carries its own
   entity's policies, and the entity's view is `security_invoker`.
+- **An attachable entity** (`entities.attachable`: tasks, files, comments) has one pattern
+  for reading and one for changing, the same for all of them. A record may have a parent,
+  the record it is attached to in `attached_to`. "Mine" is: the caller created the record,
+  or one of its assignee fields (`ctype` `assignee`) names the caller or one of the
+  caller's roles.
+
+  ```
+  access(row) = has_permission(view_permission)
+                AND (no parent OR access(parent))
+                AND select_rule(row)
+  change(row) = has_permission(edit_permission) AND access(row)
+                AND (mine OR has_permission('<entity>:manage_all') OR parent is editable)
+  ```
+
+  Here the rule does not replace the view permission, it is ANDed with it, so a rule can
+  only narrow what the entity's own permissions allow. An entity that writes no rule gets
+  `{"or": [<entity>:view_all, has a parent, mine]}`: a record with a parent follows its
+  parent alone, one without is its creator's, its assignees' and the holders' of
+  `<entity>:view_all`. A narrower rule can still limit records with a parent, such as
+  internal notes that only some of the record's readers see. Neither `view_all` nor
+  `manage_all` reaches past the parent: a record whose parent the caller cannot see is not
+  read, nor changed, by anyone. "The parent is editable" is the parent's `access()` and the
+  edit permission of every level of it. The change side is not written in the rule but
+  generated from `created_by` and the assignee markers, so a customized read rule cannot
+  widen who may change a record. A role that is to change every record of such an entity is
+  granted `<entity>:manage_all`. The data dictionary creates `<entity>:view_all` and
+  `<entity>:manage_all` (which includes the first) for each attachable entity; the
+  Administrator role receives them as every new permission. A link row (`<entity>_links`)
+  is read with both its ends, and added or removed only by whoever may `change()` its record
+  and meets the attach permission on its target; the link that names the parent is the
+  database's, written with the record and gone only with it or the parent. A row shown on
+  a further record is therefore visible there only to those who can also read the row
+  itself, through its parent.
 - **The catalog follows the same model.** An entity's row in `entities`, and every row of
   that entity in `fields`, is visible to a holder of the entity's `view_permission`, its
   `edit_permission` or `admin`, and to no one else: an editor has to find the entity to
@@ -104,7 +137,7 @@ generates follows this table:
 | SELECT policy | `access(row)` |
 | `get_record_by_id`, `set_record`, reference labels | `access(row)`. `get_record_by_id` evaluates it on every level the record is stored in, for a row of `fields` by asking itself for the `entities` row, and a record that fails it is answered with NULL, as a missing one is. `set_record` reads through `get_record_by_id`. The label functions are `SECURITY INVOKER`, so the referenced table's SELECT policy applies to them |
 | `get_schema`, `get_schemas`, `build_schema_for_table`, `get_schema_children`, `get_module_cubes`, `get_user_cubes`, the 90238 test of `get_record_by_id` | `access(row)` of the entity's own row in `entities`, the catalog rule above (`dd_entity_viewable`, which asks `get_record_by_id`). They return no record. A caller who does not see the entity gets exactly the answer for a missing one: SQLSTATE 42P01 with `Table "<name>" not found in entities`, raised by the same statement, so no field of the error tells the two apart; the empty list from `get_schema_children`; nothing from the cubes; NULL instead of 90238. A schema names a referenced entity the caller does not see by its table name and gives nothing else from that entity's row: no labels, no key or label column, no label in the `<fk>_label` description. The extensions of a `has_a` base and the children of a parent are the ones the caller sees |
-| UPDATE and DELETE `USING` | `has_permission(edit_permission) AND access(row)`: a row the caller cannot read, it cannot write. Without a `select_rule` that is the edit permission and the view permission, one check when the two are the same, or on `fields` the edit permission and the `entities` row |
+| UPDATE and DELETE `USING` | `has_permission(edit_permission) AND access(row)`: a row the caller cannot read, it cannot write. Without a `select_rule` that is the edit permission and the view permission, one check when the two are the same, or on `fields` the edit permission and the `entities` row. On an attachable entity it is `change(row)` |
 | INSERT and UPDATE `WITH CHECK` | `has_permission(edit_permission)`. No rule applies to the row as it will be |
 | The new row of a write that reads a column (`WHERE`, `RETURNING`) | PostgreSQL holds it to the SELECT policy as well. On an entity with a `select_rule` the row the statement is writing passes that one check, so a write may move a row out of the writer's own rule; `access(row)` applies to the row again once the statement has ended. Without a `select_rule` the check is the view permission, or on `fields` the `entities` row, and a writer that fails it is refused |
 
@@ -245,7 +278,7 @@ Each holds across all of A1-A8, except for the privileged connections D4 puts ou
 - **I6 · Data dictionary integrity.**
   - A core field is one whose `ctype` marks a column the data dictionary manages, as
     `dd_ctype_is_core(ctype)` decides: `id`, `label`, `computed_label`, `audit` and `core`
-    are core; the empty marker, `rollup` and `computed` are not. A core field cannot be
+    are core; the empty marker, `rollup`, `computed` and `assignee` are not. A core field cannot be
     deleted unless its entity is, its format and its primary key status cannot change, its
     default cannot change except the label column's, its delete mode and its referenced
     entity cannot change (`90285`, `90286`), and it cannot be renamed except the label
@@ -261,7 +294,13 @@ Each holds across all of A1-A8, except for the privileged connections D4 puts ou
     index name is already taken (`90274`).
   - The marker cannot be set or cleared to trap or free a field. Only a BYPASSRLS caller,
     the data dictionary's own code or a migration, sets `ctype`; anybody else's INSERT has the
-    `ctype` it sent discarded, and an UPDATE that changes it is refused. Of the core markers
+    `ctype` it sent discarded, and an UPDATE that changes it is refused. The one exception is
+    `assignee`, which marks a field as an assignee field of an attachable entity and so
+    widens who may change its records: anybody who may write `fields` may set it on a field
+    without a marker and clear it, never turn another marker into it or it into another, and
+    only on a reference to `users` or `roles`, on an entity that is not an `is_a` or `has_a`
+    subtype (`91029`). It counts only while the entity is attachable and stays when that is
+    switched off. It is not core, so it locks and frees no field. Of the core markers
     only the label's moves: it follows `entities.label_column`, which only a holder of the
     entities edit permission can change, and never onto a field that carries another marker
     (`90270`). The `is_core` flag `get_schema` reports is derived from `ctype`.

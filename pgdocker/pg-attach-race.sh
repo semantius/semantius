@@ -7,13 +7,13 @@
 #     committed, and its delete step then finds the attachment and cascades or
 #     refuses as attach_on_target_delete says; an attach that waits for a
 #     delete finds no row to lock once the delete commits, and is refused.
-#   * two deletes that each remove one of a multiple record's last two links
-#     both go through, and the record stays, without links.
-#   * a change of the attach mode waits for an insert under the old mode
+#   * two deletes that each remove one of the last two links of a record
+#     without a parent both go through, and the record stays, without links.
+#   * a change of attachable waits for an insert under the old setting
 #     (check_entity_attach locks the table), and a switch-off of a target
 #     waits for an attach to it (the attach step locks the row of
 #     entity_attachables), and both then see the record and refuse.
-#   * a change of the attach mode does not deadlock with a transaction that
+#   * a change of attachable does not deadlock with a transaction that
 #     removes a record's links and then the record.
 # Correct at READ COMMITTED, the default and PostgREST's level.
 #
@@ -42,11 +42,11 @@ trap cleanup EXIT
 psqlrun "INSERT INTO public.entities (table_name, singular_label, plural_label, module_id)
          VALUES ('race_targets', 'Target', 'Targets', 1);
          INSERT INTO public.entities (table_name, singular_label, plural_label, module_id,
-                                      attach_mode, attach_permission, attach_on_target_delete)
-         VALUES ('race_notes', 'Note', 'Notes', 1, 'single', 'view', 'cascade'),
-                ('race_pins', 'Pin', 'Pins', 1, 'single', 'view', 'restrict'),
-                ('race_todos', 'Todo', 'Todos', 1, 'multiple', 'view', ''),
-                ('race_memos', 'Memo', 'Memos', 1, 'single', 'view', 'cascade');
+                                      attachable, attach_permission, attach_on_target_delete)
+         VALUES ('race_notes', 'Note', 'Notes', 1, TRUE, 'view', 'cascade'),
+                ('race_pins', 'Pin', 'Pins', 1, TRUE, 'view', 'restrict'),
+                ('race_todos', 'Todo', 'Todos', 1, TRUE, 'view', 'cascade'),
+                ('race_memos', 'Memo', 'Memos', 1, TRUE, 'view', 'cascade');
          INSERT INTO public.entity_attachables (target, attachable)
          VALUES ('race_targets', 'race_notes'), ('race_targets', 'race_pins'), ('race_targets', 'race_todos'),
                 ('race_targets', 'race_memos');"
@@ -131,10 +131,10 @@ check "the second delete went through" "$SECOND_RESULT" "ok"
 check "the todo that lost both links stays, without links" \
       "$(psqlq "SELECT count(*) || '/' || (SELECT count(*) FROM public.race_todos_links WHERE race_todos_id = $todo) FROM public.race_todos WHERE id = $todo")" "1/0"
 
-echo "A change of the attach mode waits for an insert under the old mode, and is refused"
+echo "A change of attachable waits for an insert under the old setting, and is refused"
 target=$(new_target)
-overlap "INSERT INTO public.race_notes (label, attached_to) VALUES ('n', 'race_targets:$target')"         "UPDATE public.entities SET attach_mode = 'multiple' WHERE table_name = 'race_notes'"
-check "the mode change is refused (91005)" "$SECOND_RESULT" "91005"
+overlap "INSERT INTO public.race_notes (label, attached_to) VALUES ('n', 'race_targets:$target')"         "UPDATE public.entities SET attachable = FALSE WHERE table_name = 'race_notes'"
+check "the change of attachable is refused (91005)" "$SECOND_RESULT" "91005"
 check "the note keeps its target"       "$(psqlq "SELECT count(*) FROM public.race_notes WHERE attached_to = 'race_targets:$target'")" "1"
 
 echo "Switching a target off waits for an attach to it, and is refused"
@@ -143,7 +143,7 @@ overlap "INSERT INTO public.race_memos (label, attached_to) VALUES ('m', 'race_t
 check "the switch-off is refused (91015)" "$SECOND_RESULT" "91015"
 check "the memo and the row that admits it are both there"       "$(psqlq "SELECT count(*) FROM public.race_memos m, public.entity_attachables ea WHERE m.attached_to = 'race_targets:$target' AND ea.target = 'race_targets' AND ea.attachable = 'race_memos'")" "1"
 
-echo "A change of the attach mode does not deadlock with links and a record being deleted"
+echo "A change of attachable does not deadlock with links and a record being deleted"
 target=$(new_target)
 todo=$(new_todo)
 link "$todo" "$target"
@@ -156,11 +156,11 @@ out=$(mktemp)
 first=$!
 sleep 1
 MODE_RESULT=$(docker exec -e PGOPTIONS='-c client_min_messages=warning' "$CONTAINER" psql -U postgres -d "$DB" -X -qtA \
-    -v VERBOSITY=verbose -c "UPDATE public.entities SET attach_mode = 'none' WHERE table_name = 'race_todos'" 2>&1 >/dev/null \
+    -v VERBOSITY=verbose -c "UPDATE public.entities SET attachable = FALSE WHERE table_name = 'race_todos'" 2>&1 >/dev/null \
     | grep -oE 'ERROR:  [0-9A-Z]{5}' | head -1 | cut -c9- || true)
 if wait "$first"; then DELETE_RESULT=ok; else DELETE_RESULT=$(grep -oE 'ERROR:  [0-9A-Z]{5}' "$out" | head -1 | cut -c9- || true); fi
 rm -f "$out"
-check "the mode change is refused, not deadlocked (91005)" "${MODE_RESULT:-ok}" "91005"
+check "the change of attachable is refused, not deadlocked (91005)" "${MODE_RESULT:-ok}" "91005"
 check "the links and the record are deleted" "$DELETE_RESULT" "ok"
 
 exit "$FAILED"

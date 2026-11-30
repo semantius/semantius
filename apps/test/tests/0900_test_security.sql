@@ -267,7 +267,7 @@ SELECT n, TRUE FROM unnest(ARRAY[
             'public.dd_key_type', 'public.dd_key_cast', 'public.rename_dd_record_refs',
             'public.dd_key_mint_sql', 'public.dd_id_sequence', 'public.dd_id_sequence_sync',
             'common.attach_check', 'common.attach_record_rules', 'common.attach_target', 'common.attached_step', 'public.check_entity_attach',
-            'public.check_entity_attachable_row', 'public.dd_attach_case_sql', 'public.dd_attach_entity_changed',
+            'public.check_entity_attachable_row', 'public.dd_attach_case_sql', 'public.dd_attach_change_sql', 'public.dd_attach_entity_changed',
             'public.dd_attach_policy_terms', 'public.dd_attach_refresh', 'public.dd_attach_targets',
             'public.dd_attachments_exist', 'public.dd_build_attached_triggers', 'public.dd_attach_target_purge', 'public.dd_attach_target_exists',
             'public.dd_key_prefix_sql', 'public.dd_refresh_family', 'public.dd_relation_has_rows',

@@ -620,7 +620,7 @@ BEGIN
     -- that gate it. They come from an entities row the caller sees, whose
     -- columns entities' RLS hands it anyway, so they tell it nothing RLS
     -- keeps from it.
-    IF v_table_record.attach_mode <> 'none' THEN
+    IF v_table_record.attachable THEN
         SELECT COALESCE(json_agg(ea.target ORDER BY ea.target), '[]'::json)
           INTO v_attach_targets
           FROM entity_attachables ea
@@ -655,7 +655,7 @@ BEGIN
     -- three permission columns and the default_*_role_ids are readable only with 'admin' or
     -- the module's own view_permission, which this SECURITY DEFINER function bypasses, and
     -- an entity's view_permission is often public:read. They stay in get_user_modules().
-    -- "extensions" is present only on a has_a base, "attach_mode" and "attach_targets" only
+    -- "extensions" is present only on a has_a base, "attachable" and "attach_targets" only
     -- on an attachable entity; "attachables" is always present, [] on an entity that is no
     -- target. json_object_agg over the ordered pairs keeps the key order a client sees,
     -- which a jsonb concatenation would not; the keys after additionalProperties are left
@@ -676,8 +676,7 @@ BEGIN
           (9, 'children', public.get_schema_children(p_table_name)),
           (10, 'additionalProperties', to_json(false)),
           (11, 'extensions', v_extensions),
-          (12, 'attach_mode', CASE WHEN v_table_record.attach_mode <> 'none'
-                                   THEN to_json(v_table_record.attach_mode) END),
+          (12, 'attachable', CASE WHEN v_table_record.attachable THEN to_json(true) END),
           (13, 'attach_targets', v_attach_targets),
           (14, 'attachables', v_attachables)
       ) AS k(n, key, value)
@@ -691,7 +690,7 @@ END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION public.build_schema_for_table IS
-'Builds a schema JSON for a single table. Self-gating: returns it only to a caller who sees the entity in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level an is_a/has_a entity is stored in) and raises for anybody else exactly the error of a missing table, matching get_schema(). The properties are those of the whole record, inherited ones marked inherited_from; a reference to an entity the caller does not see carries its name and nothing taken from its row. A has_a base lists the extensions the caller sees; an attachable entity its attach_mode and the target entities the caller sees (attach_targets); every entity lists the attachable entities the caller sees whose records can be attached to its records (attachables: entity_name, singular_label, plural_label, icon_name, view_permission, edit_permission), an empty array where there are none. Used by get_schema()/get_schemas()/get_module_cubes()/get_user_cubes() for consistent output from a single implementation.';
+'Builds a schema JSON for a single table. Self-gating: returns it only to a caller who sees the entity in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level an is_a/has_a entity is stored in) and raises for anybody else exactly the error of a missing table, matching get_schema(). The properties are those of the whole record, inherited ones marked inherited_from; a reference to an entity the caller does not see carries its name and nothing taken from its row. A has_a base lists the extensions the caller sees; an attachable entity attachable (true) and the target entities the caller sees (attach_targets); every entity lists the attachable entities the caller sees whose records can be attached to its records (attachables: entity_name, singular_label, plural_label, icon_name, view_permission, edit_permission), an empty array where there are none. Used by get_schema()/get_schemas()/get_module_cubes()/get_user_cubes() for consistent output from a single implementation.';
 
 -- Revoke default PUBLIC execute, then grant only to semantius_user
 REVOKE EXECUTE ON FUNCTION public.build_schema_for_table(TEXT) FROM PUBLIC;

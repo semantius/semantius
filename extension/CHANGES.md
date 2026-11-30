@@ -684,44 +684,69 @@ installs the core schema as ordinary objects.
   digits applies to new numbers only. Numbers have
   gaps, and their order is the order of insert, not of commit. `get_schema()`
   reports the keys and references to them with a Typed Number `pattern`.
-- **Attachable entities.** `entities.attach_mode` `single`, `owned_shared` or
-  `multiple` makes an entity's records attachable to records of the target
-  entities listed in the new table `entity_attachables`: one target in the
-  field `attached_to`, further ones in the link entity `<entity>_links` the
-  dictionary keeps. A row of `entity_attachables` is seen by whoever sees both
-  its entities, as a row of `fields` is, and written with `admin`. Reading and editing a `single` or `owned_shared` record
-  follow its target; `attach_permission` says whether attaching needs to see or
-  to edit the target, `attach_on_target_delete` whether the delete of a target
-  cascades to its records or is refused. The delete of a target removes the
-  links to it, as a foreign-key cascade, past the attachable entity's rules,
-  which hold a link back only while its target exists; a `multiple` record
-  that loses its last target stays, without targets. The records it cascades
-  to in `attached_to` are held to the rules. A TRUNCATE is refused while records
-  are attached. Adding or removing a link needs the rights to change its
-  record. A module delete takes what is attached to the module's records
-  along. `get_schema()` reports `attach_mode` and `attach_targets` on an
-  attachable entity, and `attachables` on every entity: the attachable
-  entities whose records can be attached to its records, each with its
-  `entity_name`, `singular_label`, `plural_label`, `icon_name`,
-  `view_permission` and `edit_permission`, `[]` where there are none. A
-  target is set when a record or a link is created and is
-  never changed: an update that changes `attached_to` is refused (`91025`), and
-  so is one that changes a link row (`91026`). Errors `91001`-`91026`, a block
-  of their own.
-- **Tasks, files and comments** ship as attachable entities. `tasks`
-  (`multiple`, Typed Number keys `TASK-1`, `TASK-2`, ...) are seen by their assignee, their creator, the members of their
-  role and holders of `tasks:view_all`, and changed by the assignee, the
-  creator and holders of `tasks:manage_all`; a member of the role may claim an
-  unassigned task (`90279`). A session without a user, such as the
-  installer's, passes. `public.my_tasks()` lists the caller's open tasks.
-  `files` (`owned_shared`) keep their content in the row, with a size the
-  database sets; `comments` are `single`; both keep Typed Id keys. nwind
-  switches the three on for orders and customers and seeds open sample tasks
-  `TASK-1` to `TASK-12` on six orders.
+- **Attachable entities.** `entities.attachable` makes an entity's records
+  attachable to records of the target entities listed in the new table
+  `entity_attachables`, with one structure and one permission pattern for
+  every attachable entity. A record has an optional parent, set on insert in
+  the field `attached_to` (empty for none) and never changed, and the link
+  entity `<entity>_links` the dictionary keeps names every record it is
+  attached to: its parent, in the one row marked `is_parent`, which the
+  database writes with the record, and the further records a client links it
+  to. A client asks the same way for the records on a record, whatever their
+  entity (`<t>_links.attached_to=eq.<reference>`), and creates a record on a
+  parent in one call. A row of `entity_attachables` is seen by whoever sees
+  both its entities, as a row of `fields` is, and written with `admin`. A
+  record with a parent is read by whoever reads the parent and passes the
+  entity's `select_rule`, and changed by whoever may edit the parent, or reads
+  it and is "mine" (the creator, or an assignee field, `ctype` `assignee`,
+  naming the caller or one of the caller's roles) or holds
+  `<entity>:manage_all`; a record without a parent is read by "mine" and
+  holders of `<entity>:view_all`, and changed by "mine" and holders of
+  `<entity>:manage_all`. The entity's view and edit permissions always apply,
+  and neither permission reaches past the parent. The dictionary creates the
+  two permissions, renames and drops them with the entity, and gives an
+  entity that writes no `select_rule` the default one; a request may set and
+  clear the `ctype` `assignee` on a reference to users or roles of any entity
+  that is not an is_a or has_a subtype (`91029`), which counts while the
+  entity is attachable and stays when that is switched off.
+  `attach_permission` says whether attaching
+  needs to see or to edit the target; adding or removing a link also needs the
+  right to change the record (`91023`). `attach_on_target_delete` says whether
+  the delete of a parent cascades to its records or is refused. The delete of
+  a target removes the links to it, as a foreign-key cascade, past the
+  attachable entity's rules, which hold a link back only while its target
+  exists; a record without a parent that loses its last link stays. The
+  records it cascades to are held to the rules. A TRUNCATE is refused while
+  records are attached. A module delete takes what is attached to the
+  module's records along. Two attachable entities cannot be each other's
+  targets (`91024`). `get_schema()` reports `attachable` and
+  `attach_targets` on an attachable entity, and `attachables` on every
+  entity: the attachable entities whose records can be attached to its
+  records, each with its `entity_name`, `singular_label`, `plural_label`,
+  `icon_name`, `view_permission` and `edit_permission`, `[]` where there are
+  none. An update that changes `attached_to` is refused (`91025`), and so is
+  one that changes a link row (`91026`); a client's link to a record's own
+  parent (`91027`) and a client's parent link, written or removed (`91028`),
+  are refused. Errors `91001`-`91029`, a block of their own.
+- **Tasks, files and comments** ship as attachable entities, each with
+  `<entity>:view_all`, `<entity>:manage_all` and `attach_on_target_delete`
+  `cascade`. `tasks` (Typed Number keys `TASK-1`, `TASK-2`, ...) mark
+  `assigned_user` and `assigned_role` as their assignee fields: a task without
+  a parent is seen by its assignee, its creator, the members of its role and
+  holders of `tasks:view_all`, one with a parent by whoever sees the parent. A
+  member of the task's role who is neither its assignee nor its creator may
+  only claim it, a task without an assignee (`90279`); they may delete it. A
+  session without a user, such as the installer's, passes. `public.my_tasks()`
+  lists the caller's open tasks. `files` keep their content in the row, with a
+  size the database sets, and their uploader keeps control of them; a file
+  without a parent is its uploader's. A comment's author edits it with only
+  view on its parent; a comment without a parent is a personal note. Files
+  and comments keep Typed Id keys. nwind switches the three on for orders and
+  customers and seeds open sample tasks `TASK-1` to `TASK-12` on six orders.
 - **New permissions** `public:write` (the edit permission of the three, held
-  by the User role), `tasks:view_all` and `tasks:manage_all` (which includes
-  it); the Administrator role holds all three. A rule may read `$role_ids`,
-  the ids of the caller's roles.
+  by the User role), and the `view_all` and `manage_all` permissions of each
+  attachable entity, which the Administrator role holds. A rule may read
+  `$role_ids`, the ids of the caller's roles.
 - **Roles are readable by every user** (`view_permission` `public:read`), so a
   task can name its role.
 - Removed: the `pg_extension_config_dump` registry, the three-pass restore

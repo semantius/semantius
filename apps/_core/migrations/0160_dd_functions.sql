@@ -2142,8 +2142,11 @@ CREATE OR REPLACE TRIGGER update_table_comment_trigger
 -- retype within its column type and delete, so they answer FALSE here.
 -- 'computed_label' is the label column that a computed_fields rule names: it is
 -- the label column first, so it keeps the label's protection and answers TRUE.
--- 'attached_to' is the target of an attachable record, which the data dictionary
+-- 'attached_to' is the parent of an attachable record, which the data dictionary
 -- creates and the attach step keeps: core as well.
+-- 'assignee' (0450_attachables.sql) marks a reference to users or roles that names
+-- who an attachable record is assigned to. The administrator sets and clears it on
+-- an ordinary field, which stays theirs to rename, change and delete: not core.
 -- One predicate rather than a condition repeated at every site, so the two
 -- directions cannot drift apart: a site that forgot a derived marker would lock
 -- that field, a site that forgot the core markers would unlock a key column.
@@ -2151,10 +2154,10 @@ CREATE OR REPLACE FUNCTION dd_ctype_is_core(p_ctype TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE
 SET search_path = public, pg_temp
-AS $$ SELECT coalesce(p_ctype, '') NOT IN ('', 'rollup', 'computed') $$;
+AS $$ SELECT coalesce(p_ctype, '') NOT IN ('', 'rollup', 'computed', 'assignee') $$;
 
 COMMENT ON FUNCTION dd_ctype_is_core(TEXT) IS
-'TRUE when a ctype marks a core column (id, label, computed_label, attached_to, audit, core) that the data dictionary protects from deletion, rename, and changes of format, default, reference table and delete mode. Empty, rollup and computed are not core.';
+'TRUE when a ctype marks a core column (id, label, computed_label, attached_to, audit, core) that the data dictionary protects from deletion, rename, and changes of format, default, reference table and delete mode. Empty, rollup, computed and assignee are not core.';
 
 REVOKE EXECUTE ON FUNCTION dd_ctype_is_core(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dd_ctype_is_core(TEXT) TO semantius_user;
@@ -2190,6 +2193,12 @@ GRANT EXECUTE ON FUNCTION dd_ctype_is_label(TEXT) TO semantius_user;
 -- owner and every SECURITY DEFINER DD function (create_dd_table, enable_dd_table, …) run as the
 -- BYPASSRLS owner; the request path runs as semantius_user (NOBYPASSRLS). Non-privileged
 -- callers get ctype forced to '' on INSERT and a hard rejection on any UPDATE that changes it.
+-- The one exception is 'assignee' (0450_attachables.sql), which marks a reference to users or
+-- roles as an assignee field of an attachable entity: without it only a migration could mark
+-- one, and a model built through the API could not. It is no core marker (dd_ctype_is_core),
+-- so it unlocks nothing: a request may set it on a field that has no marker and clear it again,
+-- and may neither turn it into nor take it from any other marker. Where it may stand is
+-- check_field_assignee's (91029).
 CREATE OR REPLACE FUNCTION lock_field_ctype()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -2207,8 +2216,11 @@ BEGIN
     END IF;
 
     IF TG_OP = 'INSERT' THEN
-        NEW.ctype := '';  -- users cannot mint a core marker on a new field
-    ELSIF NEW.ctype IS DISTINCT FROM OLD.ctype THEN
+        IF NEW.ctype IS DISTINCT FROM 'assignee' THEN
+            NEW.ctype := '';  -- users cannot mint a core marker on a new field
+        END IF;
+    ELSIF NEW.ctype IS DISTINCT FROM OLD.ctype
+          AND NOT (coalesce(OLD.ctype, '') IN ('', 'assignee') AND coalesce(NEW.ctype, '') IN ('', 'assignee')) THEN
         RAISE EXCEPTION 'ctype is system-managed and cannot be changed on field ${field_name}'
             USING ERRCODE = '90214',
                   HINT = jsonb_build_object('field_name', NEW.field_name)::text;
@@ -2218,7 +2230,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION lock_field_ctype IS
-'BEFORE INSERT/UPDATE guard on fields: only a BYPASSRLS (DD/migration) caller may set or change ctype. Non-privileged users get ctype forced to '''' on INSERT and a rejection on any UPDATE that changes ctype. Keeps ctype (the marker dd_ctype_is_core reads to decide which columns are core) un-tamperable.';
+'BEFORE INSERT/UPDATE guard on fields: only a BYPASSRLS (DD/migration) caller may set or change ctype. Non-privileged users get ctype forced to '''' on INSERT and a rejection (90214) on any UPDATE that changes ctype, except for the marker assignee, which they may set on a field without a marker and clear. Keeps ctype (the marker dd_ctype_is_core reads to decide which columns are core) un-tamperable.';
 
 REVOKE EXECUTE ON FUNCTION lock_field_ctype() FROM PUBLIC;
 
@@ -6167,8 +6179,10 @@ BEGIN
                 RETURN NULL;
             END IF;
         ELSE
-            -- select_rule REPLACES view_permission: evaluate the per-row rule for THIS row.
-            -- (The select_rule_<table>() helper is created by build_select_rule_policy.)
+            -- select_rule REPLACES view_permission, except on an attachable
+            -- entity, whose rule function ANDs it in: evaluate the per-row rule
+            -- for THIS row. (The select_rule_<table>() helper is created by
+            -- build_select_rule_policy.)
             EXECUTE format(
                 'SELECT public.%I(t) FROM public.%I t WHERE t.%I = $1::%s LIMIT 1',
                 'select_rule_' || v_level.table_name, dd_relation(v_level.table_name, v_level.id_type),
@@ -6185,15 +6199,15 @@ BEGIN
         p_entity_name, v_id_column, v_key_type
     ) INTO v_result USING p_id;
 
-    -- An attachable record that follows its target (attach_mode single or
-    -- owned_shared, declared on the root of its family) is visible only with
-    -- its target, and a link row only with both its ends, as their policies
-    -- have it (dd_attach_policy_terms, 0210_computed_validation.sql). Each end
-    -- is asked of this function, so every level of it is checked the same
-    -- way. An attachment is made to a record that exists already and never
-    -- changes, so the chain of targets cannot loop.
+    -- An attachable record with a parent (attachable, declared on the root
+    -- of its family) is visible only with its parent, and a link row only
+    -- with both its ends, as their policies have it (dd_attach_policy_terms,
+    -- 0210_computed_validation.sql). Each end is asked of this function, so
+    -- every level of it is checked the same way. An attachment is made to a
+    -- record that exists already and never changes, so the chain of parents
+    -- cannot loop. A record without a parent has an empty attached_to.
     IF v_result IS NOT NULL AND NOT v_privileged THEN
-        SELECT e.attach_mode, e.link_of INTO v_level
+        SELECT e.attachable, e.link_of INTO v_level
           FROM dd_ancestors(p_entity_name) a
           JOIN entities e ON e.table_name = a.table_name
          WHERE a.depth = 0;
@@ -6201,8 +6215,8 @@ BEGIN
            AND public.get_record_by_id(v_level.link_of, v_result ->> (v_level.link_of || '_id')) IS NULL THEN
             RETURN NULL;
         END IF;
-        IF (v_level.attach_mode IN ('single', 'owned_shared') OR v_level.link_of IS NOT NULL)
-           AND coalesce(v_result ->> 'attached_to', '') <> ''
+        IF (v_level.attachable OR v_level.link_of IS NOT NULL)
+           AND v_result ->> 'attached_to' <> ''
            AND public.get_record_by_id((dd_record_ref_split(v_result ->> 'attached_to')).table_name,
                                        (dd_record_ref_split(v_result ->> 'attached_to')).key) IS NULL THEN
             RETURN NULL;
@@ -6214,7 +6228,7 @@ END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION get_record_by_id(TEXT, TEXT) IS
-'Returns a single entity record as JSONB by looking up the entity id_column and querying the physical table (the view of an is_a/has_a entity); the id is cast to the key''s type, so every key type works. SECURITY DEFINER: authenticates via rbac.uid() and enforces the canonical read predicate of every level the record is stored in (the same access boundary as RLS / get_schema), except in a privileged direct session (superuser or BYPASSRLS login, no SET ROLE, no claims, not bearer), which reads the row unchecked, as it could the table. An attachable record that follows its target, and a link row, are returned only when their target, and a link row''s attachable record, are as well. Returns NULL when the entity or record does not exist, or when the caller may not read it (indistinguishable, to avoid leaking record existence). Raises 90238 for an id that is not a valid value of the key type, to a caller who sees the entity in the catalog (dd_entity_viewable).';
+'Returns a single entity record as JSONB by looking up the entity id_column and querying the physical table (the view of an is_a/has_a entity); the id is cast to the key''s type, so every key type works. SECURITY DEFINER: authenticates via rbac.uid() and enforces the canonical read predicate of every level the record is stored in (the same access boundary as RLS / get_schema), except in a privileged direct session (superuser or BYPASSRLS login, no SET ROLE, no claims, not bearer), which reads the row unchecked, as it could the table. An attachable record with a parent, and a link row, are returned only when their parent or target, and a link row''s attachable record, are as well. Returns NULL when the entity or record does not exist, or when the caller may not read it (indistinguishable, to avoid leaking record existence). Raises 90238 for an id that is not a valid value of the key type, to a caller who sees the entity in the catalog (dd_entity_viewable).';
 
 -- Numeric callers: a bigint or integer argument resolves here rather than to
 -- the TEXT version, since PostgreSQL casts neither to text implicitly. The
@@ -6422,6 +6436,47 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) IS
 'A SQL expression over a record reference that dispatches on its table name to the target tables of an attachable entity: whether the caller sees the target record (visible), sees it and holds the edit permission of every level (edit), or its composed label (label). Used by the attachable policies and attached_to_label.';
 
+-- The change side of the attachable pattern (0450_attachables.sql), as a SQL
+-- expression over a record of the attachable entity, p_row being the
+-- qualifier of its columns: the record is "mine" - the caller created it, or
+-- one of its assignee fields (ctype assignee) names the caller or one of the
+-- caller's roles - or the caller holds <entity>:manage_all, or the record's
+-- parent is editable (dd_attach_case_sql edit; false without a parent). The
+-- read side and the entity's edit permission come on top: the policies of
+-- the entity and of its link entity hold both, and the attach step asks it
+-- only of a record the caller sees. Generated from the catalog and not
+-- customizable, so the select_rule a module writes for reading does not
+-- change who may change a record. Each reader of the caller is an
+-- uncorrelated sub-select, which the planner runs once per statement and
+-- never while it plans (the volatility contract,
+-- 0950_test_volatility_contract.sql); the caller's id is $user_id of the
+-- request context, the one the select_rule reads, so the two sides of the
+-- pattern name the same user. Names are quoted with %I and %L.
+CREATE OR REPLACE FUNCTION dd_attach_change_sql(p_attachable TEXT, p_row TEXT)
+RETURNS TEXT AS $$
+    SELECT '(' || string_agg(t.term, ' OR ' ORDER BY t.n, t.term) || ')'
+      FROM (SELECT 1 AS n, format('%s.created_by = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row) AS term
+            UNION ALL
+            SELECT 2, CASE f.reference_table
+                          WHEN 'roles' THEN format('%s.%I IN (SELECT unnest(rbac.user_role_ids()))', p_row, f.field_name)
+                          ELSE format('%s.%I = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row, f.field_name)
+                      END
+              FROM fields f
+              -- A field inserted with others in one statement gets its column
+              -- with its own row's trigger, after the rows before it.
+              JOIN pg_catalog.pg_attribute c
+                ON c.attrelid = pg_catalog.to_regclass(format('public.%I', p_attachable))
+               AND c.attname = f.field_name AND c.attnum > 0 AND NOT c.attisdropped
+             WHERE f.table_name = p_attachable AND f.ctype = 'assignee'
+            UNION ALL
+            SELECT 3, format('(SELECT rbac.has_permission(%L))', p_attachable || ':manage_all')
+            UNION ALL
+            SELECT 4, dd_attach_case_sql(p_attachable, p_row || '.attached_to', 'edit')) AS t;
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_attach_change_sql(TEXT, TEXT) IS
+'The change side of an attachable entity''s permission pattern as a SQL expression over one of its records: created by the caller, assigned to the caller or one of the caller''s roles (the assignee fields), <entity>:manage_all, or a parent the caller may edit. Used by the policies of the entity and of its link entity, and by the attach step of a link.';
+
 -- Revoke default PUBLIC execute on all DDL functions defined in this file
 REVOKE EXECUTE ON FUNCTION get_record_by_id(TEXT, TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION get_record_by_id(TEXT, TEXT) TO semantius_user;
@@ -6466,6 +6521,7 @@ GRANT EXECUTE ON FUNCTION dd_record_ref_canonical(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_ref_like(TEXT) TO semantius_user;
 REVOKE EXECUTE ON FUNCTION dd_attach_targets(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_attach_change_sql(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_privileged_session() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_key_type(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_key_cast(TEXT, REGTYPE) FROM PUBLIC;
@@ -6586,6 +6642,7 @@ BEGIN
             dd_ref_like(TEXT),
             dd_attach_targets(TEXT),
             dd_attach_case_sql(TEXT, TEXT, TEXT),
+            dd_attach_change_sql(TEXT, TEXT),
             dd_key_type(TEXT),
             dd_key_cast(TEXT, REGTYPE),
             dd_family(TEXT),

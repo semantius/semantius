@@ -1512,18 +1512,19 @@ BEGIN
 END $$;
 
 -- The terms an attachable entity (0450_attachables.sql) adds to its own
--- policies, built from its targets by dd_attach_case_sql
--- (0160_dd_functions.sql); both NULL for any other entity.
---   single, owned_shared   a record follows its target, held in attached_to:
---                          sel, the target is visible to the caller; edit, it
---                          is and the caller holds the edit permission of
---                          every level of it
+-- policies, built from its targets by dd_attach_case_sql and
+-- dd_attach_change_sql (0160_dd_functions.sql); both NULL for any other entity.
+--   an attachable entity   sel, the record has no parent, or the parent is
+--                          visible to the caller; edit, sel and the change
+--                          side of the pattern: mine, <entity>:manage_all, or
+--                          the parent is editable
 --   a link entity          a row needs both ends: sel, its attachable record
---                          and its target are visible; edit, the attachable
---                          record is visible (for an owned_shared one, its
---                          owner editable as well) and the target meets the
---                          attach permission
--- A multiple entity's records keep their own permissions and get none. The
+--                          and its target are visible; edit, the caller may
+--                          change the attachable record (visible, and the
+--                          change side) and the target meets the attach
+--                          permission
+-- The rest of the pattern is the entity's own: its select_rule, ANDed with its
+-- view permission, and its edit permission (build_select_rule_policy). The
 -- targets are read as the caller through their own policies, so a target's
 -- row-level security applies to every record attached to it.
 CREATE OR REPLACE FUNCTION dd_attach_policy_terms(p_table_name TEXT, OUT sel TEXT, OUT edit TEXT) AS $$
@@ -1558,21 +1559,18 @@ BEGIN
                            dd_relation(v_attachable.table_name, v_attachable.id_type), v_attachable.id_column,
                            v_rel, v_attachable.table_name || '_id');
         sel := v_record || ') AND ' || dd_attach_case_sql(v_attachable.table_name, v_ref, 'visible');
-        edit := v_record
-                || CASE WHEN v_attachable.attach_mode = 'owned_shared'
-                        THEN ' AND ' || dd_attach_case_sql(v_attachable.table_name, 'a.attached_to', 'edit')
-                        ELSE '' END
+        edit := v_record || ' AND ' || dd_attach_change_sql(v_attachable.table_name, 'a')
                 || ') AND ' || dd_attach_case_sql(v_attachable.table_name, v_ref,
                                    CASE WHEN v_attachable.attach_permission = 'edit' THEN 'edit' ELSE 'visible' END);
-    ELSIF v_entity.attach_mode IN ('single', 'owned_shared') THEN
-        sel := dd_attach_case_sql(p_table_name, v_ref, 'visible');
-        edit := dd_attach_case_sql(p_table_name, v_ref, 'edit');
+    ELSIF v_entity.attachable THEN
+        sel := format('(%s = '''' OR %s)', v_ref, dd_attach_case_sql(p_table_name, v_ref, 'visible'));
+        edit := sel || ' AND ' || dd_attach_change_sql(p_table_name, quote_ident(v_rel));
     END IF;
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_attach_policy_terms(TEXT) IS
-'The terms the policies of an attachable entity (single, owned_shared) or of a link entity add to its own: sel for SELECT, edit for UPDATE and DELETE. NULL for every other entity. Used by build_select_rule_policy.';
+'The terms the policies of an attachable entity or of a link entity add to its own: sel for SELECT (an attachable record''s parent is visible, a link row''s record and target are), edit for UPDATE and DELETE (sel and the change side of the pattern; for a link row, the right to change its record and the attach permission on its target). NULL for every other entity. Used by build_select_rule_policy.';
 
 REVOKE EXECUTE ON FUNCTION dd_attach_policy_terms(TEXT) FROM PUBLIC;
 
@@ -1646,8 +1644,8 @@ BEGIN
             ' AND entity_attachables.attachable IN (SELECT p.table_name FROM public.entities p))'
     END;
 
-    -- An attachable record that follows its target, and a link row, add the
-    -- terms of their targets to every policy below (dd_attach_policy_terms).
+    -- An attachable record, and a link row, add the terms of their targets to
+    -- every policy below (dd_attach_policy_terms).
     v_attach := dd_attach_policy_terms(p_table_name);
 
     -- Every rbac.has_permission() below is wrapped in a scalar sub-select: PostgreSQL then
@@ -1748,6 +1746,12 @@ BEGIN
     -- inside the first, and a fixed body tag would be ended by the same tag
     -- written into the rule.
     --
+    -- On an attachable entity (0450_attachables.sql) the rule does not take
+    -- the place of the view permission but is ANDed with it, here, where the
+    -- policies, the row move and get_record_by_id all read it. The row move
+    -- passes the row being written past the rule only, not past the
+    -- permission.
+    --
     -- A stored rule that is not one operation gets a predicate that is false
     -- for every row. The save refuses such a rule (check_entity_rules), so it
     -- is here only when it was stored past the save, and evaluating it would
@@ -1766,8 +1770,8 @@ BEGIN
     IF p_ctx IS NULL THEN
         RETURN FALSE;
     END IF;
-
-    v_data := %s || p_ctx;
+%6$s
+    v_data := %1$s || p_ctx;
 
     BEGIN
         v_result := evaluate_json_logic(%s::jsonb, v_data);
@@ -1797,7 +1801,13 @@ BEGIN
     END IF;
     RETURN common.row_move_matches(%L, to_jsonb(p_row) ->> %L);
 END;
-$SEL$, v_row_data, v_logic_lit, p_table_name, v_rel, v_entity.id_column);
+$SEL$, v_row_data, v_logic_lit, p_table_name, v_rel, v_entity.id_column,
+        CASE WHEN v_entity.attachable
+             THEN format($VIEW$
+    IF NOT rbac.has_permission(%L) THEN
+        RETURN FALSE;
+    END IF;$VIEW$, v_entity.view_permission)
+             ELSE '' END);
     ELSE
         v_predicate := $SEL$
 BEGIN
@@ -1888,6 +1898,13 @@ $SEL$, v_fn_name, v_ctx)));
         END IF;
     END IF;
 
+    -- The view permission the predicate of an attachable entity ANDs in,
+    -- once per statement in front of it, so a leading permission of the rule
+    -- does not reach past it.
+    IF v_entity.attachable THEN
+        v_rule_pred := format('(SELECT rbac.has_permission(%L)) AND %s', v_entity.view_permission, v_rule_pred);
+    END IF;
+
     v_sel := v_rule_pred;
     IF v_attach.sel IS NOT NULL THEN
         v_sel := v_sel || ' AND ' || v_attach.sel;
@@ -1974,7 +1991,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION build_select_rule_policy IS
-'The one generator of an entity''s SELECT, UPDATE and DELETE policies, called when the entity is created or made managed and whenever its view_permission, edit_permission or select_rule changes. Generates (or drops) the per-row policy function that evaluates the select_rule JsonLogic against a row, in two overloads - one taking the request context, one without - and builds the three policies on top of it, UPDATE and DELETE as the edit permission and the rule, with the zz_row_move triggers that let a write move a row out of the writer''s own rule and the function common.row_move_mark_<entity> the first of them runs. With no select_rule set, SELECT is the view permission, UPDATE and DELETE are the edit permission and the view permission, and the triggers and that function are dropped. On fields, one semi-join on entities takes the place of the view permission: a row of fields is visible exactly when the row of its entity in entities is. The policies of an attachable entity that follows its target and of a link entity carry the terms of dd_attach_policy_terms as well. The generated functions have EXECUTE revoked from PUBLIC.';
+'The one generator of an entity''s SELECT, UPDATE and DELETE policies, called when the entity is created or made managed and whenever its view_permission, edit_permission or select_rule changes. Generates (or drops) the per-row policy function that evaluates the select_rule JsonLogic against a row, in two overloads - one taking the request context, one without - and builds the three policies on top of it, UPDATE and DELETE as the edit permission and the rule, with the zz_row_move triggers that let a write move a row out of the writer''s own rule and the function common.row_move_mark_<entity> the first of them runs. With no select_rule set, SELECT is the view permission, UPDATE and DELETE are the edit permission and the view permission, and the triggers and that function are dropped. On fields, one semi-join on entities takes the place of the view permission: a row of fields is visible exactly when the row of its entity in entities is. The policies of an attachable entity and of a link entity carry the terms of dd_attach_policy_terms as well, and the rule of an attachable entity is ANDed with its view permission instead of taking its place. The generated functions have EXECUTE revoked from PUBLIC.';
 
 REVOKE EXECUTE ON FUNCTION build_select_rule_policy(TEXT) FROM PUBLIC;
 

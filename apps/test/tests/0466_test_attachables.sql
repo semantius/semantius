@@ -1,8 +1,10 @@
 -- Attachable entities (0450_attachables.sql): what the data dictionary keeps for
 -- them, what it refuses, and what deletes, truncates and drops of a target do.
---   PART 1  the attached_to field, the link entity, get_schema
---   PART 2  what cannot be attachable, or a target, and the protected link entity
---   PART 3  changing the attach mode
+--   PART 1  attached_to, the link entity with is_parent, the parent link, the
+--           permissions, get_schema
+--   PART 2  what cannot be attachable, or a target, the protected link entity,
+--           and the assignee marker
+--   PART 3  turning attachable on and off
 --   PART 4  deleting, truncating, switching off and dropping a target
 --   PART 5  renames of a target and of an attachable entity, ensure_entities
 -- The attach step and the policies are 0625_test_attach_policies.sql.
@@ -10,7 +12,7 @@
 -- Fixture entities use the 'atx' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(99);
+SELECT plan(128);
 
 SELECT authenticate_as('user3');
 
@@ -21,10 +23,10 @@ VALUES ('atx_case', 'Case', 'Cases', 1, 'public:read', 'admin', 'typeid', 'atxca
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
 VALUES ('atx_bug', 'Bug', 'Bugs', 1, 'is_a', 'atxbug', 'atx_case');
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
-                      attach_mode, attach_permission, attach_on_target_delete)
-VALUES ('atx_note', 'Note', 'Notes', 1, 'public:read', 'admin', 'single', 'view', 'cascade'),
-       ('atx_doc', 'Doc', 'Docs', 1, 'public:read', 'admin', 'owned_shared', 'edit', 'restrict'),
-       ('atx_todo', 'Todo', 'Todos', 1, 'public:read', 'admin', 'multiple', 'view', '');
+                      attachable, attach_permission, attach_on_target_delete)
+VALUES ('atx_note', 'Note', 'Notes', 1, 'public:read', 'admin', TRUE, 'view', 'cascade'),
+       ('atx_doc', 'Doc', 'Docs', 1, 'public:read', 'admin', TRUE, 'edit', 'restrict'),
+       ('atx_todo', 'Todo', 'Todos', 1, 'public:read', 'admin', TRUE, 'view', 'cascade');
 INSERT INTO entity_attachables (target, attachable)
 VALUES ('atx_order', 'atx_note'), ('atx_case', 'atx_note'), ('atx_order', 'atx_doc'),
        ('atx_order', 'atx_todo'), ('atx_case', 'atx_todo');
@@ -40,26 +42,28 @@ $$ SELECT 'atx_order:' || id FROM atx_order WHERE label = p_label $$;
 -- PART 1: what the data dictionary keeps
 -- =====================================================
 SELECT is(
-    (SELECT format || ' ' || ctype || ' ' || input_type FROM fields WHERE table_name = 'atx_note' AND field_name = 'attached_to'),
-    'reference-polymorph attached_to required',
-    'single: the data dictionary gives the entity the required reference-polymorph field attached_to, ctype attached_to');
+    (SELECT f.format || ' ' || f.ctype || ' ' || f.input_type || ' ' || c.is_nullable
+       FROM fields f
+       JOIN information_schema.columns c ON c.table_schema = 'public' AND c.table_name = f.table_name AND c.column_name = f.field_name
+      WHERE f.table_name = 'atx_note' AND f.field_name = 'attached_to'),
+    'reference-polymorph attached_to default NO',
+    'an attachable entity gets the optional reference-polymorph field attached_to, ctype attached_to, empty for no parent');
 
 SELECT ok(pg_get_indexdef('public.idx_atx_note_attached_to'::regclass) LIKE '%(attached_to text_pattern_ops)%',
     'attached_to is indexed with text_pattern_ops, for lookups by the prefix of one table''s references');
 
 SELECT is(
-    (SELECT link_of FROM entities WHERE table_name = 'atx_doc_links'),
-    'atx_doc',
-    'owned_shared: the link entity <entity>_links is marked with link_of');
-
-SELECT ok(EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_doc' AND field_name = 'attached_to' AND ctype = 'attached_to'),
-    'owned_shared: the owner is held in attached_to');
+    (SELECT string_agg(table_name || ' ' || link_of, ', ' ORDER BY table_name) FROM entities
+      WHERE table_name IN ('atx_note_links', 'atx_doc_links', 'atx_todo_links')),
+    'atx_doc_links atx_doc, atx_note_links atx_note, atx_todo_links atx_todo',
+    'every attachable entity gets its link entity <entity>_links, marked with link_of');
 
 SELECT is(
-    (SELECT string_agg(field_name || ' ' || format || ' ' || reference_table || ' ' || reference_delete_mode || ' ' || ctype, ', ' ORDER BY field_order)
-       FROM fields WHERE table_name = 'atx_doc_links' AND field_name IN ('atx_doc_id', 'attached_to')),
-    'atx_doc_id parent atx_doc cascade , attached_to reference-polymorph   attached_to',
-    'the link entity holds the attachable record (a parent, cascading) and a target');
+    (SELECT string_agg(field_name || ' ' || format || ' ' || reference_table || ' ' || reference_delete_mode || ' ' || ctype
+                       || ' ' || input_type, ', ' ORDER BY field_order)
+       FROM fields WHERE table_name = 'atx_doc_links' AND field_name IN ('atx_doc_id', 'attached_to', 'is_parent')),
+    'atx_doc_id parent atx_doc cascade  required, attached_to reference-polymorph   attached_to required, is_parent boolean    readonly',
+    'the link entity holds the attachable record (a parent, cascading), a target and the readonly is_parent');
 
 SELECT ok(pg_get_indexdef('public.atx_doc_links_attached_to_unique'::regclass) LIKE 'CREATE UNIQUE INDEX%(attached_to text_pattern_ops, atx_doc_id)%'
           AND NOT EXISTS (SELECT 1 FROM pg_indexes i
@@ -67,12 +71,45 @@ SELECT ok(pg_get_indexdef('public.atx_doc_links_attached_to_unique'::regclass) L
                              AND i.indexname IN ('idx_atx_doc_links_attached_to', 'atx_doc_links_search_vector_idx')),
     'a record is linked to a target once, by the one index of attached_to; the empty label is not searched');
 
-SELECT ok(EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_todo_links' AND link_of = 'atx_todo')
-          AND NOT EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_todo' AND field_name = 'attached_to'),
-    'multiple: the targets are in the link entity only');
+SELECT is(pg_get_indexdef('public.atx_doc_links_is_parent_unique'::regclass),
+    'CREATE UNIQUE INDEX atx_doc_links_is_parent_unique ON public.atx_doc_links USING btree (atx_doc_id) WHERE is_parent',
+    'a record has at most one parent link');
 
 SELECT is((SELECT id FROM entity_attachables WHERE target = 'atx_order' AND attachable = 'atx_note'), 'atx_order.atx_note',
     'entity_attachables is keyed like a junction table: target.attachable');
+
+-- The parent link: written by the database after the insert of a record with
+-- a parent, and only then.
+INSERT INTO atx_todo (label, attached_to) VALUES ('tp', pg_temp.oref('o6')), ('te', '');
+INSERT INTO atx_todo (label) VALUES ('tn');
+SELECT is(
+    (SELECT string_agg(t.label || ' ' || coalesce(t.attached_to = pg_temp.oref('o6'), FALSE) || ' '
+                       || (t.attached_to = '') || ' '
+                       || coalesce((SELECT string_agg((l.attached_to = t.attached_to) || '/' || l.is_parent, ' ')
+                                      FROM atx_todo_links l WHERE l.atx_todo_id = t.id), '-'),
+                       ', ' ORDER BY t.label)
+       FROM atx_todo t WHERE t.label IN ('tp', 'tn', 'te')),
+    'te false true -, tn false true -, tp true false true/true',
+    'a record inserted with a parent gets its parent link, is_parent true; one without, and one sent with an empty attached_to, get none');
+DELETE FROM atx_todo WHERE label IN ('tp', 'tn', 'te');
+SELECT ok(NOT EXISTS (SELECT 1 FROM atx_todo_links), 'the parent link goes with its record');
+
+-- The permissions of the pattern.
+SELECT is(
+    (SELECT string_agg(p.permission_name || ' ' || p.module_id, ', ' ORDER BY p.permission_name)
+       FROM permissions p WHERE p.permission_name LIKE 'atx\_note:%'),
+    'atx_note:manage_all 1, atx_note:view_all 1',
+    'an attachable entity gets <entity>:view_all and <entity>:manage_all in its module');
+SELECT ok(EXISTS (SELECT 1 FROM permission_hierarchy
+                   WHERE including_permission_name = 'atx_note:manage_all' AND included_permission_name = 'atx_note:view_all'),
+    'manage_all includes view_all');
+SELECT is((SELECT count(*)::int FROM role_permissions
+            WHERE role_id = 2 AND permission_name IN ('atx_note:view_all', 'atx_note:manage_all')), 2,
+    'both are granted to the Administrator role');
+SELECT is((SELECT select_rule FROM entities WHERE table_name = 'atx_note'),
+    '{"or": [{"has_permission": "atx_note:view_all"}, {"!=": [{"var": "attached_to"}, ""]},
+             {"==": [{"var": "created_by"}, {"var": "$user_id"}]}]}'::jsonb,
+    'an attachable entity that writes no select_rule gets the default: view_all, a parent, or mine');
 
 -- Read as the rows of fields: by whoever sees the rows of both its entities in
 -- entities, and written with admin.
@@ -98,9 +135,9 @@ DELETE FROM entity_attachables WHERE target = 'atx_hidden';
 DELETE FROM entities WHERE table_name = 'atx_hidden';
 
 SELECT is(
-    (SELECT ((get_schema('atx_note')::jsonb) -> 'attach_mode') || ((get_schema('atx_note')::jsonb) -> 'attach_targets')),
-    '["single", "atx_case", "atx_order"]'::jsonb,
-    'get_schema reports the attach mode and the targets of an attachable entity');
+    (SELECT ((get_schema('atx_note')::jsonb) -> 'attachable') || ((get_schema('atx_note')::jsonb) -> 'attach_targets')),
+    '[true, "atx_case", "atx_order"]'::jsonb,
+    'get_schema reports that an entity is attachable, and its targets');
 
 SELECT is((get_schema('atx_order')::jsonb) -> 'attachables',
     '[{"entity_name": "atx_doc",  "singular_label": "Doc",  "plural_label": "Docs",
@@ -115,8 +152,8 @@ SELECT is(jsonb_path_query_array((get_schema('atx_bug')::jsonb) -> 'attachables'
     '["atx_note", "atx_todo"]'::jsonb,
     'an is_a subtype reports the attachable entities its base admits');
 
-SELECT ok(NOT ((get_schema('atx_order')::jsonb) ? 'attach_mode'),
-    'an entity that is not attachable reports no attach mode');
+SELECT ok(NOT ((get_schema('atx_order')::jsonb) ? 'attachable'),
+    'an entity that is not attachable reports no attachable');
 
 SELECT is((get_schema('atx_note')::jsonb) -> 'attachables', '[]'::jsonb,
     'an entity nothing can be attached to reports an empty attachables list');
@@ -126,27 +163,31 @@ SELECT is((get_schema('atx_note')::jsonb) -> 'attachables', '[]'::jsonb,
 -- =====================================================
 SELECT throws_ok(
     $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity,
-                            attach_mode, attach_permission, attach_on_target_delete)
-      VALUES ('atx_sub', 'Sub', 'Subs', 1, 'is_a', 'atxsub', 'atx_case', 'single', 'view', 'cascade')$$,
+                            attachable, attach_permission, attach_on_target_delete)
+      VALUES ('atx_sub', 'Sub', 'Subs', 1, 'is_a', 'atxsub', 'atx_case', TRUE, 'view', 'cascade')$$,
     '91002', NULL, 'an is_a entity is attachable through its root only');
 
 SELECT throws_ok(
-    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, id_refentity, attach_mode, attach_permission)
-      VALUES ('atx_more', 'More', 'Mores', 1, 'has_a', 'atx_case', 'multiple', 'view')$$,
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, id_refentity, attachable,
+                            attach_permission, attach_on_target_delete)
+      VALUES ('atx_more', 'More', 'Mores', 1, 'has_a', 'atx_case', TRUE, 'view', 'cascade')$$,
     '91002', NULL, 'a has_a entity cannot be attachable');
 
 SELECT throws_ok(
-    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, attach_mode, attach_permission)
-      VALUES ('atx_a_name_that_is_long', 'Long', 'Longs', 1, 'multiple', 'view')$$,
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, attachable, attach_permission,
+                            attach_on_target_delete)
+      VALUES ('atx_a_name_that_is_long', 'Long', 'Longs', 1, TRUE, 'view', 'cascade')$$,
     '91004', NULL, 'an attachable entity''s name has at most 22 bytes, so its link field fits');
 
 SELECT throws_ok(
-    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, managed, attach_mode, attach_permission)
-      VALUES ('atx_loose', 'Loose', 'Looses', 1, FALSE, 'multiple', 'view')$$,
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, managed, attachable, attach_permission,
+                            attach_on_target_delete)
+      VALUES ('atx_loose', 'Loose', 'Looses', 1, FALSE, TRUE, 'view', 'cascade')$$,
     '91001', NULL, 'an unmanaged entity cannot be attachable');
 
 SELECT throws_ok(
-    $$UPDATE entities SET attach_mode = 'multiple', attach_permission = 'view' WHERE table_name = 'user_permissions'$$,
+    $$UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade'
+       WHERE table_name = 'user_permissions'$$,
     '91003', NULL, 'a system table with a computed key cannot be attachable');
 
 SELECT throws_ok(
@@ -157,21 +198,21 @@ INSERT INTO entities (table_name, singular_label, plural_label, module_id)
 VALUES ('atx_own', 'Own', 'Owns', 1);
 INSERT INTO fields (table_name, field_name, title, format) VALUES ('atx_own', 'attached_to', 'Attached to', 'int32');
 SELECT throws_ok(
-    $$UPDATE entities SET attach_mode = 'single', attach_permission = 'view', attach_on_target_delete = 'cascade'
+    $$UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade'
        WHERE table_name = 'atx_own'$$,
-    '91022', NULL, 'an entity with a field attached_to of its own cannot keep its target there');
+    '91022', NULL, 'an entity with a field attached_to of its own cannot keep its parent there');
 
 SELECT throws_ok(
-    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, attach_mode)
-      VALUES ('atx_bare', 'Bare', 'Bares', 1, 'multiple')$$,
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, attachable, attach_on_target_delete)
+      VALUES ('atx_bare', 'Bare', 'Bares', 1, TRUE, 'cascade')$$,
     '23514', 'new row for relation "entities" violates check constraint "attach_permission_set"',
     'an attachable entity names its attach permission');
 
 SELECT throws_ok(
-    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, attach_mode, attach_permission)
-      VALUES ('atx_bare', 'Bare', 'Bares', 1, 'single', 'view')$$,
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, attachable, attach_permission)
+      VALUES ('atx_bare', 'Bare', 'Bares', 1, TRUE, 'view')$$,
     '23514', 'new row for relation "entities" violates check constraint "attach_on_target_delete_set"',
-    'a single entity names what a delete of its target does');
+    'and what a delete of a record''s parent does');
 
 SELECT throws_ok(
     $$INSERT INTO entities (table_name, singular_label, plural_label, module_id)
@@ -209,7 +250,7 @@ SELECT throws_ok(
 
 SELECT throws_ok(
     $$INSERT INTO entity_attachables (target, attachable) VALUES ('atx_case', 'atx_order')$$,
-    '91009', NULL, 'an entity without an attach mode cannot be switched on');
+    '91009', NULL, 'an entity that is not attachable cannot be switched on');
 
 -- The protected link entity. Its row in entities and its fields rows are the
 -- data dictionary's only where something depends on them, and the
@@ -217,22 +258,22 @@ SELECT throws_ok(
 -- gives the reason for each locked column. The form shows exactly the locked
 -- columns readonly. atx_pin_links is changed here and nowhere else.
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
-                      attach_mode, attach_permission)
-VALUES ('atx_pin', 'Pin', 'Pins', 1, 'public:read', 'admin', 'multiple', 'view');
+                      attachable, attach_permission, attach_on_target_delete)
+VALUES ('atx_pin', 'Pin', 'Pins', 1, 'public:read', 'admin', TRUE, 'view', 'cascade');
 
 -- What a form sends on save: the whole row, with nothing changed.
 SELECT lives_ok(
     $$UPDATE entities
          SET table_name = 'atx_pin_links', singular = 'atx_pin_link', plural = 'atx_pin_links',
              singular_label = 'Pin Link', plural_label = 'Pin Links',
-             description = 'Further target records of Pins', icon_name = 'link', name_sort = '900',
+             description = 'The records Pins are attached to, their parents among them', icon_name = 'link', name_sort = '900',
              module_id = 1, view_permission = 'public:read', edit_permission = 'admin',
              id_column = 'id', id_type = 'auto_increment', type_prefix = '', type_digits = 0,
              label_column = 'label', label_parent = '', order_column = '', managed = TRUE,
              edit_mode = 'auto', cube_mode = 'auto', audit_log = FALSE, entity_type = 'junction',
              computed_fields = '[]', validation_rules = '[]', select_rule = '{}',
              catalog_entity_code = '', catalog_owner_module = '', catalog_entity_aliases = '[]',
-             attach_mode = 'none', attach_permission = '', attach_on_target_delete = '', link_of = 'atx_pin'
+             attachable = FALSE, attach_permission = '', attach_on_target_delete = '', link_of = 'atx_pin'
        WHERE table_name = 'atx_pin_links'$$,
     'a save of a link entity''s row that changes nothing passes');
 
@@ -268,7 +309,8 @@ SELECT throws_ok(
     '91007', NULL, 'stays a junction');
 
 SELECT throws_ok(
-    $$UPDATE entities SET attach_mode = 'multiple', attach_permission = 'view' WHERE table_name = 'atx_pin_links'$$,
+    $$UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade'
+       WHERE table_name = 'atx_pin_links'$$,
     '91007', NULL, 'is not attachable itself');
 
 SELECT throws_ok(
@@ -338,6 +380,18 @@ SELECT throws_ok(
     $$UPDATE fields SET input_type = 'default' WHERE table_name = 'atx_pin_links' AND field_name = 'attached_to'$$,
     '91007', NULL, 'and the target stays required');
 
+SELECT throws_ok(
+    $$DELETE FROM fields WHERE table_name = 'atx_pin_links' AND field_name = 'is_parent'$$,
+    '91007', NULL, 'is_parent is not deleted');
+
+SELECT throws_ok(
+    $$UPDATE fields SET field_name = 'parent' WHERE table_name = 'atx_pin_links' AND field_name = 'is_parent'$$,
+    '91007', NULL, 'nor renamed');
+
+SELECT throws_ok(
+    $$UPDATE fields SET format = 'int32' WHERE table_name = 'atx_pin_links' AND field_name = 'is_parent'$$,
+    '91007', NULL, 'nor given another format');
+
 -- Its fields: everything else.
 SELECT lives_ok(
     $$UPDATE fields
@@ -366,6 +420,9 @@ SELECT is(
     'attached_to Shown on  f, atx_pin_id Pin restrict t',
     'and the changes are stored');
 
+SELECT ok(EXISTS (SELECT 1 FROM pg_indexes WHERE schemaname = 'public' AND indexname = 'atx_pin_links_is_parent_unique'),
+    'the parent link index survives a unique_value of the link field');
+
 -- The form: the input type a field gets on a record, its input_type_rule
 -- evaluated against the record as the client does, its input_type without one.
 CREATE FUNCTION pg_temp.form_input_type(p_entity text, p_field text, p_record jsonb) RETURNS text LANGUAGE sql AS
@@ -377,18 +434,18 @@ SELECT is(
     (SELECT string_agg(c || ' ' || pg_temp.form_input_type('entities', c, (SELECT to_jsonb(e) FROM entities e
                                                                              WHERE e.table_name = 'atx_pin_links')),
                        ', ' ORDER BY c COLLATE "C")
-       FROM unnest(ARRAY['attach_mode', 'edit_permission', 'entity_type', 'link_of', 'managed', 'module_id', 'table_name',
+       FROM unnest(ARRAY['attachable', 'edit_permission', 'entity_type', 'link_of', 'managed', 'module_id', 'table_name',
                          'view_permission']) AS c),
-    'attach_mode readonly, edit_permission readonly, entity_type readonly, link_of readonly, managed readonly, module_id readonly, table_name readonly, view_permission readonly',
+    'attachable readonly, edit_permission readonly, entity_type readonly, link_of readonly, managed readonly, module_id readonly, table_name readonly, view_permission readonly',
     'the form shows the locked columns of a link entity readonly');
 
 SELECT is(
     (SELECT string_agg(c || ' ' || pg_temp.form_input_type('entities', c, (SELECT to_jsonb(e) FROM entities e
                                                                              WHERE e.table_name = 'atx_order')),
                        ', ' ORDER BY c COLLATE "C")
-       FROM unnest(ARRAY['attach_mode', 'edit_permission', 'entity_type', 'link_of', 'managed', 'module_id', 'table_name',
+       FROM unnest(ARRAY['attachable', 'edit_permission', 'entity_type', 'link_of', 'managed', 'module_id', 'table_name',
                          'view_permission']) AS c),
-    'attach_mode required, edit_permission default, entity_type required, link_of readonly, managed default, module_id required, table_name required, view_permission default',
+    'attachable default, edit_permission default, entity_type required, link_of readonly, managed default, module_id required, table_name required, view_permission default',
     'and those of every other entity as before');
 
 SELECT is(
@@ -407,74 +464,144 @@ SELECT is(
     (SELECT string_agg(r.field_name || '.' || c || ' ' || pg_temp.form_input_type('fields', c, to_jsonb(r)), ', '
                        ORDER BY r.field_name COLLATE "C", c COLLATE "C")
        FROM fields r CROSS JOIN unnest(ARRAY['field_name', 'format', 'input_type']) AS c
-      WHERE r.table_name = 'atx_pin_links' AND r.field_name IN ('atx_pin_id', 'attached_to', 'label')),
-    'attached_to.field_name required, attached_to.format required, attached_to.input_type readonly, atx_pin_id.field_name readonly, atx_pin_id.format readonly, atx_pin_id.input_type required, label.field_name required, label.format required, label.input_type required',
-    'the fields form shows the link field''s name and format and the target''s input type readonly, and nothing else');
+      WHERE r.table_name = 'atx_pin_links' AND r.field_name IN ('atx_pin_id', 'attached_to', 'is_parent', 'label')),
+    'attached_to.field_name required, attached_to.format required, attached_to.input_type readonly, atx_pin_id.field_name readonly, atx_pin_id.format readonly, atx_pin_id.input_type required, is_parent.field_name readonly, is_parent.format readonly, is_parent.input_type required, label.field_name required, label.format required, label.input_type required',
+    'the fields form shows the link field''s and is_parent''s name and format and the target''s input type readonly, and nothing else');
+
+-- The assignee marker: a reference to users or roles on an entity that is
+-- not an is_a or has_a subtype, which a request may set and clear; every
+-- other marker stays locked. As user3, a request.
+INSERT INTO fields (table_name, field_name, title, format, reference_table, reference_delete_mode)
+VALUES ('atx_pin', 'owner_user', 'Owner', 'reference', 'users', 'clear'),
+       ('atx_pin', 'owner_role', 'Team', 'reference', 'roles', 'clear'),
+       ('atx_pin', 'owner_code', 'Code', 'text', '', ''),
+       ('atx_order', 'clerk', 'Clerk', 'reference', 'users', 'clear');
+SELECT lives_ok(
+    $$UPDATE fields SET ctype = 'assignee' WHERE table_name = 'atx_pin' AND field_name IN ('owner_user', 'owner_role')$$,
+    'a request marks a reference to users or roles of an attachable entity as an assignee field');
+SELECT is(
+    (SELECT select_rule FROM entities WHERE table_name = 'atx_pin'),
+    '{"or": [{"has_permission": "atx_pin:view_all"}, {"!=": [{"var": "attached_to"}, ""]},
+             {"==": [{"var": "created_by"}, {"var": "$user_id"}]},
+             {"in": [{"var": "owner_role"}, {"var": "$role_ids"}]},
+             {"==": [{"var": "owner_user"}, {"var": "$user_id"}]}]}'::jsonb,
+    'and the default rule takes the assignee fields in');
+SELECT ok((SELECT qual FROM pg_policies WHERE tablename = 'atx_pin' AND cmd = 'UPDATE') LIKE '%owner_user = %'
+          AND (SELECT qual FROM pg_policies WHERE tablename = 'atx_pin' AND cmd = 'UPDATE') LIKE '%owner_role IN %',
+    'as does the change side of the policies');
+SELECT lives_ok(
+    $$UPDATE fields SET ctype = '' WHERE table_name = 'atx_pin' AND field_name = 'owner_role'$$,
+    'a request clears the marker');
+SELECT ok((SELECT select_rule FROM entities WHERE table_name = 'atx_pin')::text NOT LIKE '%owner_role%'
+          AND (SELECT qual FROM pg_policies WHERE tablename = 'atx_pin' AND cmd = 'UPDATE') NOT LIKE '%owner_role%',
+    'and the rule and the policies let the field go');
+SELECT lives_ok(
+    $$UPDATE fields SET title = 'Owner user' WHERE table_name = 'atx_pin' AND field_name = 'owner_user'$$,
+    'an assignee field is an ordinary field otherwise');
+SELECT throws_ok(
+    $$UPDATE fields SET ctype = 'assignee' WHERE table_name = 'atx_pin' AND field_name = 'owner_code'$$,
+    '91029', NULL, 'a field that is no reference to users or roles is no assignee field');
+SELECT lives_ok(
+    $$UPDATE fields SET ctype = 'assignee' WHERE table_name = 'atx_order' AND field_name = 'clerk'$$,
+    'an entity that is not attachable takes the marker as well');
+SELECT ok((SELECT select_rule FROM entities WHERE table_name = 'atx_order') = '{}'::jsonb
+          AND (SELECT qual FROM pg_policies WHERE tablename = 'atx_order' AND cmd = 'UPDATE') NOT LIKE '%clerk%',
+    'and only stores it: its select_rule and its policies stay as they are');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, view_permission, edit_permission,
+                      attachable, attach_permission, attach_on_target_delete)
+VALUES ('atx_rootish', 'Rootish', 'Rootishes', 1, 'typeid', 'atxroot', 'public:read', 'admin', TRUE, 'view', 'cascade');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+VALUES ('atx_leafish', 'Leafish', 'Leafishes', 1, 'is_a', 'atxleaf', 'atx_rootish');
+INSERT INTO fields (table_name, field_name, title, format, reference_table, reference_delete_mode)
+VALUES ('atx_leafish', 'reviewer', 'Reviewer', 'reference', 'users', 'clear');
+SELECT throws_ok(
+    $$UPDATE fields SET ctype = 'assignee' WHERE table_name = 'atx_leafish' AND field_name = 'reviewer'$$,
+    '91029', NULL, 'nor a field of an is_a subtype: the marker goes on the root');
+SELECT throws_ok(
+    $$INSERT INTO fields (table_name, field_name, title, format, ctype) VALUES ('atx_pin', 'owner_x', 'X', 'text', 'assignee')$$,
+    '91029', NULL, 'and a field inserted with the marker is checked the same way');
+SELECT throws_ok(
+    $$UPDATE fields SET ctype = 'core' WHERE table_name = 'atx_pin' AND field_name = 'owner_code'$$,
+    '90214', NULL, 'every other marker stays locked to a request');
+SELECT throws_ok(
+    $$UPDATE fields SET ctype = 'assignee' WHERE table_name = 'atx_pin' AND field_name = 'attached_to'$$,
+    '90214', NULL, 'and a marked field is not turned into an assignee field');
+SELECT throws_ok(
+    $$UPDATE fields SET ctype = '' WHERE table_name = 'atx_pin' AND field_name = 'created_by'$$,
+    '90214', NULL, 'nor is another marker cleared');
 
 -- =====================================================
--- PART 3: changing the attach mode
+-- PART 3: turning attachable on and off
 -- =====================================================
 INSERT INTO atx_note (label, attached_to) VALUES ('n1', pg_temp.oref('o1'));
 SELECT throws_ok(
-    $$UPDATE entities SET attach_mode = 'multiple' WHERE table_name = 'atx_note'$$,
-    '91005', NULL, 'the attach mode cannot change while the entity has records');
+    $$UPDATE entities SET attachable = FALSE WHERE table_name = 'atx_note'$$,
+    '91005', NULL, 'attachable cannot change while the entity has records');
 
-UPDATE entities SET attach_mode = 'single', attach_on_target_delete = 'cascade' WHERE table_name = 'atx_todo';
-SELECT ok(EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_todo' AND field_name = 'attached_to')
-          AND NOT EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_todo_links'),
-    'multiple to single: attached_to comes, the link entity goes');
-UPDATE entities SET attach_mode = 'multiple' WHERE table_name = 'atx_todo';
-SELECT ok(NOT EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_todo' AND field_name = 'attached_to')
-          AND EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_todo_links'),
-    'single to multiple: attached_to goes, the link entity comes back');
-
-INSERT INTO entities (table_name, singular_label, plural_label, module_id, attach_mode, attach_permission)
-VALUES ('atx_tmp', 'Tmp', 'Tmps', 1, 'multiple', 'view');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id)
+VALUES ('atx_tmp', 'Tmp', 'Tmps', 1);
+INSERT INTO fields (table_name, field_name, title, format, reference_table, reference_delete_mode)
+VALUES ('atx_tmp', 'owner', 'Owner', 'reference', 'users', 'clear');
+UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade'
+ WHERE table_name = 'atx_tmp';
+SELECT ok(EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_tmp' AND field_name = 'attached_to' AND ctype = 'attached_to')
+          AND EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_tmp_links')
+          AND EXISTS (SELECT 1 FROM permissions WHERE permission_name = 'atx_tmp:view_all')
+          AND EXISTS (SELECT 1 FROM permission_hierarchy WHERE id = 'atx_tmp:manage_all.atx_tmp:view_all')
+          AND (SELECT select_rule FROM entities WHERE table_name = 'atx_tmp') ? 'or',
+    'turning attachable on brings attached_to, the link entity, the permissions with their hierarchy row and the default rule');
+UPDATE fields SET ctype = 'assignee' WHERE table_name = 'atx_tmp' AND field_name = 'owner';
 INSERT INTO entity_attachables (target, attachable) VALUES ('atx_order', 'atx_tmp');
-UPDATE entities SET attach_mode = 'none' WHERE table_name = 'atx_tmp';
+UPDATE entities SET attachable = FALSE WHERE table_name = 'atx_tmp';
 SELECT ok(NOT EXISTS (SELECT 1 FROM entity_attachables WHERE attachable = 'atx_tmp')
-          AND NOT EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_tmp_links'),
-    'leaving attachable removes the link entity and the targets');
+          AND NOT EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_tmp_links')
+          AND NOT EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_tmp' AND field_name = 'attached_to')
+          AND NOT EXISTS (SELECT 1 FROM permissions WHERE permission_name LIKE 'atx\_tmp:%')
+          AND (SELECT ctype FROM fields WHERE table_name = 'atx_tmp' AND field_name = 'owner') = 'assignee'
+          AND (SELECT select_rule FROM entities WHERE table_name = 'atx_tmp') = '{}'::jsonb
+          AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.atx_tmp'::regclass
+                                                    AND tgname IN ('d_attach_check', 'd_attach_parent')),
+    'leaving attachable removes them, the targets, the default rule and the attach step, and keeps the assignee markers');
+INSERT INTO atx_tmp (label) VALUES ('plain now');
+SELECT ok(EXISTS (SELECT 1 FROM atx_tmp WHERE label = 'plain now'),
+    'and the entity takes records under its own policies');
 
-INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
-                      attach_mode, attach_permission, attach_on_target_delete)
-VALUES ('atx_s2n', 'S2n', 'S2ns', 1, 'public:read', 'admin', 'single', 'view', 'cascade'),
-       ('atx_o2n', 'O2n', 'O2ns', 1, 'public:read', 'admin', 'owned_shared', 'edit', 'cascade');
-INSERT INTO entity_attachables (target, attachable) VALUES ('atx_order', 'atx_s2n'), ('atx_order', 'atx_o2n');
-UPDATE entities SET attach_mode = 'none' WHERE table_name = 'atx_s2n';
-INSERT INTO atx_s2n (label) VALUES ('plain now');
-SELECT ok(NOT EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_s2n' AND field_name = 'attached_to')
-          AND NOT EXISTS (SELECT 1 FROM entity_attachables WHERE attachable = 'atx_s2n')
-          AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.atx_s2n'::regclass AND tgname = 'd_attach_check')
-          AND EXISTS (SELECT 1 FROM atx_s2n WHERE label = 'plain now'),
-    'single to none: attached_to, the targets and the attach step go, and the entity takes records under its own policies');
-UPDATE entities SET attach_mode = 'none' WHERE table_name = 'atx_o2n';
-INSERT INTO atx_o2n (label) VALUES ('plain now');
-SELECT ok(NOT EXISTS (SELECT 1 FROM fields WHERE table_name = 'atx_o2n' AND field_name = 'attached_to')
-          AND NOT EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_o2n_links')
-          AND NOT EXISTS (SELECT 1 FROM entity_attachables WHERE attachable = 'atx_o2n')
-          AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.atx_o2n'::regclass AND tgname = 'd_attach_check')
-          AND EXISTS (SELECT 1 FROM atx_o2n WHERE label = 'plain now'),
-    'owned_shared to none: attached_to, the link entity, the targets and the attach step go, and the entity takes records under its own policies');
+DELETE FROM atx_tmp;
+UPDATE entities SET select_rule = '{"==": [{"var": "label"}, "mine"]}' WHERE table_name = 'atx_tmp';
+UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade'
+ WHERE table_name = 'atx_tmp';
+UPDATE entities SET attachable = FALSE WHERE table_name = 'atx_tmp';
+SELECT is((SELECT select_rule FROM entities WHERE table_name = 'atx_tmp'), '{"==": [{"var": "label"}, "mine"]}'::jsonb,
+    'an entity''s own select_rule is kept on becoming attachable and on leaving it');
+UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade', select_rule = '{}'
+ WHERE table_name = 'atx_tmp';
+SELECT ok((SELECT select_rule FROM entities WHERE table_name = 'atx_tmp')
+          = '{"or": [{"has_permission": "atx_tmp:view_all"}, {"!=": [{"var": "attached_to"}, ""]},
+                     {"==": [{"var": "created_by"}, {"var": "$user_id"}]},
+                     {"==": [{"var": "owner"}, {"var": "$user_id"}]}]}'::jsonb
+          AND (SELECT qual FROM pg_policies WHERE tablename = 'atx_tmp' AND cmd = 'UPDATE') LIKE '%owner = %',
+    'and an attachable entity whose rule is cleared gets the default, with the assignee field kept through off and on');
 
 INSERT INTO modules (module_name, module_slug, description, view_permission)
 VALUES ('Atx One', 'atxone', 'attachables fixture', 'user:read'),
        ('Atx Two', 'atxtwo', 'attachables fixture', 'user:read');
-INSERT INTO entities (table_name, singular_label, plural_label, module_id, attach_mode, attach_permission)
-VALUES ('atx_mover', 'Mover', 'Movers', (SELECT id FROM modules WHERE module_slug = 'atxone'), 'multiple', 'view');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, attachable, attach_permission, attach_on_target_delete)
+VALUES ('atx_mover', 'Mover', 'Movers', (SELECT id FROM modules WHERE module_slug = 'atxone'), TRUE, 'view', 'cascade');
 UPDATE entities SET module_id = (SELECT id FROM modules WHERE module_slug = 'atxtwo') WHERE table_name = 'atx_mover';
 DELETE FROM modules WHERE module_slug = 'atxone';
 SELECT ok(EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_mover_links'
-                     AND module_id = (SELECT id FROM modules WHERE module_slug = 'atxtwo')),
-    'the link entity moves with its attachable entity to another module, so the old module''s delete leaves it');
+                     AND module_id = (SELECT id FROM modules WHERE module_slug = 'atxtwo'))
+          AND (SELECT count(*) FROM permissions WHERE permission_name LIKE 'atx\_mover:%'
+                  AND module_id = (SELECT id FROM modules WHERE module_slug = 'atxtwo')) = 2,
+    'the link entity and the permissions move with their attachable entity to another module, so the old module''s delete leaves them');
 
 -- A module holding an attachable entity created before its target, with
 -- records attached: whichever of the two the delete reaches first, the other
 -- is not left half done.
 INSERT INTO modules (module_name, module_slug, description, view_permission)
 VALUES ('Atx Mix', 'atxmix', 'attachables fixture', 'user:read');
-INSERT INTO entities (table_name, singular_label, plural_label, module_id, attach_mode, attach_permission, attach_on_target_delete)
-VALUES ('atx_mix_note', 'Mix Note', 'Mix Notes', (SELECT id FROM modules WHERE module_slug = 'atxmix'), 'single', 'view', 'cascade');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, attachable, attach_permission, attach_on_target_delete)
+VALUES ('atx_mix_note', 'Mix Note', 'Mix Notes', (SELECT id FROM modules WHERE module_slug = 'atxmix'), TRUE, 'view', 'cascade');
 INSERT INTO entities (table_name, singular_label, plural_label, module_id)
 VALUES ('atx_mix_target', 'Mix Target', 'Mix Targets', (SELECT id FROM modules WHERE module_slug = 'atxmix'));
 INSERT INTO entity_attachables (target, attachable) VALUES ('atx_mix_target', 'atx_mix_note');
@@ -484,17 +611,18 @@ SELECT lives_ok($$DELETE FROM modules WHERE module_slug = 'atxmix'$$,
     'a module holding an attachable entity and its target is deleted with records attached');
 
 -- Following a target is refused when the target's records follow the
--- attachable entity's in turn: the policies would read each other without end.
+-- attachable entity's in turn: the policies would read each other without
+-- end. Every attachable entity reads its records' parents.
 INSERT INTO entity_attachables (target, attachable) VALUES ('atx_note', 'atx_doc');
 SELECT throws_ok(
     $$INSERT INTO entity_attachables (target, attachable) VALUES ('atx_doc', 'atx_note')$$,
     '91024', NULL, 'an entity whose records follow the attachable entity''s cannot be its target');
-INSERT INTO entity_attachables (target, attachable) VALUES ('atx_todo', 'atx_doc'), ('atx_doc', 'atx_todo');
+INSERT INTO entity_attachables (target, attachable) VALUES ('atx_todo', 'atx_doc');
 SELECT throws_ok(
-    $$UPDATE entities SET attach_mode = 'single', attach_on_target_delete = 'cascade' WHERE table_name = 'atx_todo'$$,
-    '91024', NULL, 'nor can an entity become single while one of its targets follows it');
+    $$INSERT INTO entity_attachables (target, attachable) VALUES ('atx_doc', 'atx_todo')$$,
+    '91024', NULL, 'nor can two attachable entities be each other''s targets');
 DELETE FROM entity_attachables
- WHERE (target, attachable) IN (('atx_note', 'atx_doc'), ('atx_todo', 'atx_doc'), ('atx_doc', 'atx_todo'));
+ WHERE (target, attachable) IN (('atx_note', 'atx_doc'), ('atx_todo', 'atx_doc'));
 
 -- =====================================================
 -- PART 4: deleting, truncating, switching off, dropping
@@ -506,20 +634,23 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.atx_order'::r
     'every target table carries attached_del and attached_trc and its delete step attached_<t>, an is_a target its root');
 
 DELETE FROM atx_order WHERE label = 'o1';
-SELECT ok(NOT EXISTS (SELECT 1 FROM atx_note WHERE label = 'n1'), 'cascade: deleting the target deletes the record attached to it');
+SELECT ok(NOT EXISTS (SELECT 1 FROM atx_note WHERE label = 'n1')
+          AND NOT EXISTS (SELECT 1 FROM atx_note_links WHERE attached_to = pg_temp.oref('o1')),
+    'cascade: deleting the parent deletes the record attached to it, and its parent link');
 
 INSERT INTO atx_doc (label, attached_to) VALUES ('d2', pg_temp.oref('o2')), ('d3', pg_temp.oref('o3'));
 SELECT throws_ok(
     $$DELETE FROM atx_order WHERE label = 'o2'$$,
-    '91016', NULL, 'restrict: a target cannot be deleted while a record is attached to it in attached_to');
+    '91016', NULL, 'restrict: a parent cannot be deleted while a record has it as its parent');
 
 INSERT INTO atx_doc_links (atx_doc_id, attached_to)
 SELECT id, pg_temp.oref('o4') FROM atx_doc WHERE label = 'd3';
 DELETE FROM atx_order WHERE label = 'o4';
-SELECT ok(NOT EXISTS (SELECT 1 FROM atx_doc_links) AND EXISTS (SELECT 1 FROM atx_doc WHERE label = 'd3'),
-    'deleting a further target removes the link and keeps the record');
+SELECT ok(NOT EXISTS (SELECT 1 FROM atx_doc_links WHERE NOT is_parent) AND EXISTS (SELECT 1 FROM atx_doc WHERE label = 'd3'),
+    'deleting a further record removes the link and keeps the record');
 
 INSERT INTO atx_todo (label) VALUES ('t1'), ('t2'), ('t3');
+INSERT INTO atx_todo (label, attached_to) VALUES ('t4', pg_temp.oref('o5'));
 INSERT INTO atx_todo_links (atx_todo_id, attached_to)
 SELECT t.id, pg_temp.oref('o5') FROM atx_todo t WHERE t.label IN ('t1', 't2')
 UNION ALL
@@ -529,21 +660,24 @@ SELECT is((SELECT string_agg(t.label || ' ' || (SELECT count(*) FROM atx_todo_li
                           ORDER BY t.label)
              FROM atx_todo t),
     't1 0, t2 1, t3 0',
-    'multiple: the links to the deleted target go; a record that lost its last target stays without targets, as one created without any');
+    'the links to the deleted record go, its child goes with it; a record without a parent that lost its last link stays, as one created without any');
 
 -- An is_a family of an attachable entity: a subtype record is attached through
 -- the root's attached_to and deleted through its subtype's view.
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
-                      id_type, type_prefix, attach_mode, attach_permission, attach_on_target_delete)
-VALUES ('atx_memo', 'Memo', 'Memos', 1, 'public:read', 'admin', 'typeid', 'atxmemo', 'single', 'view', 'cascade');
+                      id_type, type_prefix, attachable, attach_permission, attach_on_target_delete)
+VALUES ('atx_memo', 'Memo', 'Memos', 1, 'public:read', 'admin', 'typeid', 'atxmemo', TRUE, 'view', 'cascade');
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
 VALUES ('atx_voice_memo', 'Voice Memo', 'Voice Memos', 1, 'is_a', 'atxvmemo', 'atx_memo');
 INSERT INTO entity_attachables (target, attachable) VALUES ('atx_order', 'atx_memo');
 INSERT INTO atx_order (label) VALUES ('o7');
 INSERT INTO atx_voice_memo (label, attached_to) VALUES ('vm', pg_temp.oref('o7'));
+SELECT is((SELECT l.attached_to FROM atx_memo_links l JOIN atx_memo m ON m.id = l.atx_memo_id WHERE m.label = 'vm' AND l.is_parent),
+    pg_temp.oref('o7'),
+    'is_a attachable: a subtype record written through its view gets its parent link');
 DELETE FROM atx_order WHERE label = 'o7';
-SELECT ok(NOT EXISTS (SELECT 1 FROM atx_memo WHERE label = 'vm'),
-    'is_a attachable: deleting the target deletes the subtype record, every part of it');
+SELECT ok(NOT EXISTS (SELECT 1 FROM atx_memo WHERE label = 'vm') AND NOT EXISTS (SELECT 1 FROM atx_memo_links),
+    'is_a attachable: deleting the parent deletes the subtype record, every part of it');
 
 INSERT INTO atx_note (label, attached_to) VALUES ('nb', 'atx_case:' || (SELECT id FROM atx_bug WHERE label = 'b1'));
 SELECT is((SELECT attached_to FROM atx_note WHERE label = 'nb'), 'atx_bug:' || (SELECT id FROM atx_bug WHERE label = 'b1'),
@@ -605,7 +739,7 @@ INSERT INTO atx_doc_links (atx_doc_id, attached_to) SELECT id, pg_temp.oref('o3'
 UPDATE entities SET table_name = 'atx_orders' WHERE table_name = 'atx_order';
 SELECT is((SELECT string_agg(split_part(x.attached_to, ':', 1), ', ')
              FROM (SELECT attached_to FROM atx_doc UNION ALL SELECT attached_to FROM atx_doc_links) x),
-    'atx_orders, atx_orders, atx_orders',
+    'atx_orders, atx_orders, atx_orders, atx_orders, atx_orders',
     'a rename of the target rewrites the references to it, in attached_to and in the link entity');
 
 INSERT INTO atx_note (label, attached_to) SELECT 'n6', 'atx_orders:' || id FROM atx_orders WHERE label = 'o6';
@@ -617,21 +751,44 @@ SELECT ok(NOT EXISTS (SELECT 1 FROM atx_note WHERE label = 'n6')
 
 INSERT INTO atx_doc_links (atx_doc_id, attached_to)
 SELECT d.id, 'atx_orders:' || (SELECT id FROM atx_orders WHERE label = 'o2') FROM atx_doc d WHERE d.label = 'd3';
+RESET ROLE;
+INSERT INTO user_permissions (user_id, permission_name)
+SELECT u.id, 'atx_doc:manage_all' FROM users u WHERE u.external_id = 'user1';
+SELECT authenticate_as('user3');
 SELECT throws_ok(
     $$UPDATE entities SET table_name = 'atx_doc_with_a_long_name' WHERE table_name = 'atx_doc'$$,
     '91004', NULL, 'a rename of an attachable entity to a name longer than 22 bytes is refused before its link entity is renamed');
 UPDATE entities SET table_name = 'atx_file' WHERE table_name = 'atx_doc';
 SELECT is(
-    (SELECT count(*)::int FROM atx_file_links l JOIN atx_file f ON f.id = l.atx_file_id WHERE f.label = 'd3'),
+    (SELECT count(*)::int FROM atx_file_links l JOIN atx_file f ON f.id = l.atx_file_id WHERE f.label = 'd3' AND NOT l.is_parent),
     1,
     'a rename of the attachable entity renames its link entity and the link field, links kept');
+SELECT ok(to_regclass('public.atx_file_links_is_parent_unique') IS NOT NULL
+          AND to_regclass('public.atx_doc_links_is_parent_unique') IS NULL,
+    'and the parent link index with it');
+SELECT is(
+    (SELECT string_agg(p.permission_name, ', ' ORDER BY p.permission_name) FROM permissions p
+      WHERE p.permission_name LIKE 'atx\_doc:%' OR p.permission_name LIKE 'atx\_file:%'),
+    'atx_file:manage_all, atx_file:view_all',
+    'its permissions are renamed with it');
+SELECT ok(EXISTS (SELECT 1 FROM user_permissions up JOIN users u ON u.id = up.user_id
+                   WHERE u.external_id = 'user1' AND up.permission_name = 'atx_file:manage_all')
+          AND EXISTS (SELECT 1 FROM permission_hierarchy WHERE id = 'atx_file:manage_all.atx_file:view_all'),
+    'and keep their grants and their hierarchy row');
+SELECT is((SELECT select_rule -> 'or' -> 0 FROM entities WHERE table_name = 'atx_file'),
+    '{"has_permission": "atx_file:view_all"}'::jsonb,
+    'and the default rule names the new permission');
 
 SELECT throws_ok(
     $$UPDATE atx_file_links SET attached_to = attached_to || '0'$$,
     '91026', 'A link of ${attachable} to ${reference} is not changed',
     'a link is removed and added, never changed');
+SELECT throws_ok(
+    $$UPDATE atx_file_links SET is_parent = NOT is_parent$$,
+    '91026', NULL,
+    'nor is its is_parent flipped');
 SELECT lives_ok(
-    $$UPDATE atx_file_links SET attached_to = attached_to, atx_file_id = atx_file_id$$,
+    $$UPDATE atx_file_links SET attached_to = attached_to, atx_file_id = atx_file_id, is_parent = is_parent$$,
     'an update that sends a link''s values as they are passes');
 
 -- ensure_entities is the migration runner's, run as the connecting role.
@@ -648,8 +805,9 @@ SELECT ok(EXISTS (SELECT 1 FROM entity_attachables WHERE target = 'atx_orders' A
 SELECT authenticate_as('user3');
 
 DELETE FROM entities WHERE table_name = 'atx_todo';
-SELECT ok(NOT EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_todo_links'),
-    'deleting an attachable entity deletes its link entity');
+SELECT ok(NOT EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_todo_links')
+          AND NOT EXISTS (SELECT 1 FROM permissions WHERE permission_name LIKE 'atx\_todo:%'),
+    'deleting an attachable entity deletes its link entity and its permissions');
 
 SELECT * FROM finish();
 ROLLBACK;

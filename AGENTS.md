@@ -136,10 +136,13 @@ once, `9900_*` runs last.
   triggers on the child table, `common.rollup_guard_<t>` and `a_rollup_guard` on
   the parent, for a typenumber key the counter `<rel>_<id>_seq` of the root and
   of each is_a subtype and the trigger `a_typenumber_assign`, for an attachable
-  entity its field `attached_to` with `idx_<t>_attached_to`, the trigger
-  `d_attach_check`, `attached_to_label(<t>)` and its link entity `<t>_links` with
-  the field `<t>_id`, the index `<t>_links_attached_to_unique` and its own
-  `d_attach_check`, for an entity with file fields the table
+  entity its field `attached_to` with `idx_<t>_attached_to`, the triggers
+  `d_attach_check` and `d_attach_parent`, `attached_to_label(<t>)`, the
+  permissions `<t>:view_all` and `<t>:manage_all` with their
+  `permission_hierarchy` row, and its link entity `<t>_links` with the fields
+  `<t>_id` and `is_parent`, the indexes `<t>_links_attached_to_unique` and
+  `<t>_links_is_parent_unique` and its own `d_attach_check`, for an entity with
+  file fields the table
   `<t>_blobs` with `<t>_blobs_pkey`, `<t>_blobs_key`, the foreign key
   `<t>_blobs_record_id_fkey`, the policy `<t>_blobs_select_policy` and the
   constraint trigger `zz_blob_check`, the trigger `e_file_blobs` on its

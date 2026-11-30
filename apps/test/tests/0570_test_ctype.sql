@@ -43,8 +43,8 @@ SELECT is(
 -- core as well.
 SELECT is(
     (SELECT enum_value_list(enum_values) FROM fields WHERE table_name = 'fields' AND field_name = 'ctype'),
-    '["", "id", "label", "audit", "core", "rollup", "computed", "computed_label", "attached_to"]'::jsonb,
-    'fields.ctype enum_values are the core markers plus rollup, computed, computed_label and attached_to');
+    '["", "id", "label", "audit", "core", "rollup", "computed", "computed_label", "attached_to", "assignee"]'::jsonb,
+    'fields.ctype enum_values are the core markers plus rollup, computed, computed_label, attached_to and assignee');
 
 -- A freshly created managed table's auto-inserted timestamps carry ctype='audit'.
 INSERT INTO entities (table_name, singular, singular_label, plural_label, description,

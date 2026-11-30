@@ -8,9 +8,14 @@
 // attached to, and keep Typed Id keys.
 //
 // They are seen with public:read and written with public:write, which the
-// User role holds, so the records' own rules decide: the select_rule of a task,
-// the target a file or a comment follows. Who created a task, a file or a
-// comment is its created_by, which every entity has and the database records.
+// User role holds, so the pattern of every attachable entity decides
+// (0450_attachables.sql): a record with a parent follows its parent, one
+// without is its creator's, its assignees' and that of the holders of
+// <entity>:view_all and <entity>:manage_all, which the data dictionary creates
+// for each of them. Each writes its select_rule, the read side of the pattern,
+// with <entity>:view_all first and "has a parent" next. Who created a task, a
+// file or a comment is its created_by, which every entity has and the database
+// records.
 //
 // The size of a file (b_file_size) and the caller's open tasks (my_tasks())
 // are in 0470_tasks_files_comments.sql.
@@ -26,7 +31,7 @@
         "singular": "task",
         "singular_label": "Task",
         "plural_label": "Tasks",
-        "description": "Work to do, for a user or for the members of a role, attached to any number of records. A user's open tasks are their inbox (my_tasks()).",
+        "description": "Work to do, for a user or for the members of a role, on a record (its parent) or on its own, and shown on any number of further records. A user's open tasks are their inbox (my_tasks()).",
         "view_permission": "public:read",
         "edit_permission": "public:write",
         "id_type": "typenumber",
@@ -35,16 +40,20 @@
         "label_column": "title",
         "label_column_label": "Title",
         "entity_type": "operational_workflow",
-        // Any number of equal targets in tasks_links, or none: a to-do is a
-        // plain task. Linking a task to a record needs to see the record.
-        "attach_mode": "multiple",
+        // A task with a parent is seen by whoever sees the parent and goes
+        // with it; one without a parent, a to-do, is a plain task. Attaching a
+        // task to a record needs to see the record.
+        "attachable": true,
         "attach_permission": "view",
-        // A task is seen by its assignee, the members of its role (whose queue
-        // it waits in while it has no assignee), its creator and the holders
-        // of tasks:view_all. The permission comes first, so the policy checks
-        // it once per statement.
+        "attach_on_target_delete": "cascade",
+        // A task without a parent is seen by its assignee, the members of its
+        // role (whose queue it waits in while it has no assignee), its creator
+        // and the holders of tasks:view_all; one with a parent by whoever sees
+        // the parent. The permission comes first, so the policy checks it once
+        // per statement.
         "select_rule": {"or": [
           {"has_permission": "tasks:view_all"},
+          {"!=": [{"var": "attached_to"}, ""]},
           {"==": [{"var": "assigned_user"}, {"var": "$user_id"}]},
           {"==": [{"var": "created_by"}, {"var": "$user_id"}]},
           {"in": [{"var": "assigned_role"}, {"var": "$role_ids"}]}
@@ -56,21 +65,28 @@
                                                          {"if": [{"==": [{"var": "$old.status"}, "done"]}, {"var": "$old.completed_at"}, {"var": "$now"}]},
                                                          null]}}
         ],
-        // Changing, delegating and deleting a task is for its assignee, its
-        // creator and the holders of tasks:manage_all. A member of its role may
-        // claim a task that has no assignee: set assigned_user to themselves
-        // and change nothing else. A session without a user passes: that is
-        // the installer's, a seed's, an import's or a module delete's (a
-        // privileged direct session), since every request carries a user. It
-        // comes first, so has_permission is not asked without one.
+        // Who may change and delete a task is the pattern's: its creator, its
+        // assignee, the members of its role, the holders of tasks:manage_all,
+        // and for a task with a parent whoever may edit the parent. What the
+        // pattern cannot say is this rule: a member of the task's role who is
+        // neither its assignee nor its creator may only claim it, a task that
+        // has no assignee: set assigned_user to themselves and change nothing
+        // else. It covers updates only, so a member of the role deletes a task,
+        // and the delete of a parent deletes its tasks whoever runs it. A link
+        // is held to it as an update of the task (common.attach_record_rules).
+        // A session without a user passes: that is the installer's, a seed's,
+        // an import's or a module delete's (a privileged direct session),
+        // since every request carries a user. It comes first, so
+        // has_permission is not asked without one.
         "validation_rules": [
-          {"code": "90279", "message": "A task is changed or deleted by its assignee, its creator or a holder of tasks:manage_all; a member of its role may only claim it", "source_module": "platform",
+          {"code": "90279", "message": "A member of a task's role who is neither its assignee nor its creator may only claim it", "source_module": "platform",
            "jsonlogic": {"or": [
              {"==": [{"var": "$user_id"}, null]},
-             {"==": [{"var": "$mode"}, "insert"]},
+             {"!=": [{"var": "$mode"}, "update"]},
              {"has_permission": "tasks:manage_all"},
              {"==": [{"var": "$old.assigned_user"}, {"var": "$user_id"}]},
              {"==": [{"var": "$old.created_by"}, {"var": "$user_id"}]},
+             {"!": {"in": [{"var": "$old.assigned_role"}, {"var": "$role_ids"}]}},
              {"and": [
                {"==": [{"var": "$mode"}, "update"]},
                {"==": [{"var": "$old.assigned_user"}, null]},
@@ -86,9 +102,10 @@
              ]}
            ]}}
         ],
-        // id, title (the label column) and the audit fields (updated_at,
-        // updated_by, created_at, created_by) are created by the data
-        // dictionary.
+        // id, title (the label column), attached_to and the audit fields
+        // (updated_at, updated_by, created_at, created_by) are created by the
+        // data dictionary. assigned_user and assigned_role are its assignee
+        // fields (ctype assignee): they count for "mine".
         "fields": [
           {"field_name": "description", "title": "Description", "description": "What the task is about",
            "format": "multiline", "field_order": 30, "input_type": "default", "width": "w", "searchable": true},
@@ -103,10 +120,10 @@
           {"field_name": "snoozed_until", "title": "Snoozed Until", "description": "The task is left out of the open tasks until then",
            "format": "date-time", "field_order": 70, "input_type": "default", "width": "default"},
           {"field_name": "assigned_user", "title": "Assigned User", "description": "Who does the task; empty while it waits in its role's queue",
-           "format": "reference", "field_order": 80, "input_type": "default", "width": "default",
+           "format": "reference", "field_order": 80, "input_type": "default", "width": "default", "ctype": "assignee",
            "reference_table": "users", "reference_delete_mode": "clear", "relationship_label": "is assigned"},
           {"field_name": "assigned_role", "title": "Assigned Role", "description": "The role whose members may claim the task while it has no assignee, and who see it",
-           "format": "reference", "field_order": 90, "input_type": "default", "width": "default",
+           "format": "reference", "field_order": 90, "input_type": "default", "width": "default", "ctype": "assignee",
            "reference_table": "roles", "reference_delete_mode": "clear", "relationship_label": "queues"},
           {"field_name": "completed_at", "title": "Completed At", "description": "When the task became done (set by the database)",
            "format": "date-time", "field_order": 110, "input_type": "readonly", "width": "default"}
@@ -122,7 +139,7 @@
         "singular": "file",
         "singular_label": "File",
         "plural_label": "Files",
-        "description": "Files owned by one record and shown on further ones; the bytes are stored apart from the record, in files_blobs.",
+        "description": "Files on a record (their parent) or a user's own, and shown on further records; the bytes are stored apart from the record, in files_blobs.",
         "view_permission": "public:read",
         "edit_permission": "public:write",
         "id_type": "typeid",
@@ -131,12 +148,19 @@
         "label_column": "name",
         "label_column_label": "Name",
         "entity_type": "operational_record",
-        // The owning record, in attached_to, decides who sees and changes a
-        // file; further records in files_links only show it. Attaching needs
-        // edit rights on the record, and a file goes with its owner.
-        "attach_mode": "owned_shared",
+        // The parent, in attached_to, decides who sees a file, and who may
+        // edit it, besides its uploader, who keeps control of their own file;
+        // further records in files_links only show it. A file without a parent
+        // is its uploader's. Attaching needs edit rights on the record, and a
+        // file goes with its parent.
+        "attachable": true,
         "attach_permission": "edit",
         "attach_on_target_delete": "cascade",
+        "select_rule": {"or": [
+          {"has_permission": "files:view_all"},
+          {"!=": [{"var": "attached_to"}, ""]},
+          {"==": [{"var": "created_by"}, {"var": "$user_id"}]}
+        ]},
         // id, name (the label column), attached_to and the audit fields are
         // created by the data dictionary.
         "fields": [
@@ -156,7 +180,7 @@
         "singular": "comment",
         "singular_label": "Comment",
         "plural_label": "Comments",
-        "description": "Comments on a record, seen and changed by whoever may see and change the record.",
+        "description": "Comments on a record (their parent), seen by whoever sees the record and changed by whoever may edit it and by their author, or personal notes without a parent.",
         "view_permission": "public:read",
         "edit_permission": "public:write",
         "id_type": "typeid",
@@ -165,12 +189,19 @@
         "label_column": "label",
         "label_column_label": "Label",
         "entity_type": "operational_record",
-        // One target, in attached_to, which decides who sees and changes the
-        // comment: anyone who sees a record may comment on it, and anyone who
-        // may edit it may edit its comments. A comment goes with its target.
-        "attach_mode": "single",
+        // The parent, in attached_to, decides who sees the comment: anyone who
+        // sees a record may comment on it, and anyone who may edit it may edit
+        // its comments, as may their author. A comment goes with its parent;
+        // shown on a further record, it is seen there by whoever also sees its
+        // parent. A comment without a parent is its author's note.
+        "attachable": true,
         "attach_permission": "view",
         "attach_on_target_delete": "cascade",
+        "select_rule": {"or": [
+          {"has_permission": "comments:view_all"},
+          {"!=": [{"var": "attached_to"}, ""]},
+          {"==": [{"var": "created_by"}, {"var": "$user_id"}]}
+        ]},
         "computed_fields": [
           {"name": "label", "jsonlogic": {"substr": [{"var": "body"}, 0, 80]}}
         ],
@@ -178,7 +209,7 @@
         // attached_to and the audit fields are created by the data dictionary.
         "fields": [
           {"field_name": "body", "title": "Body", "description": "The comment",
-           "format": "multiline", "field_order": 30, "input_type": "required", "width": "w", "searchable": true}
+           "format": "markdown", "field_order": 30, "input_type": "required", "width": "w", "searchable": true}
         ]
       }
     }

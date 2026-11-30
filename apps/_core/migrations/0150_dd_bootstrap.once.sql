@@ -112,15 +112,19 @@ DECLARE
   -- are the two managed markers that do not make a core column (dd_ctype_is_core).
   -- computed_label is derived the same way for the label column, and stays core
   -- like label.
-  -- attached_to marks the field of an attachable entity that holds its target
+  -- attached_to marks the field of an attachable entity that holds its parent
   -- (0450_attachables.sql), which the data dictionary creates, and is core.
+  -- assignee marks a reference to users or roles that names who a record of
+  -- an attachable entity is assigned to; it is the one marker a request
+  -- may set and clear (lock_field_ctype), and it is not core.
   ctype_entries JSONB := '[{"value": "", "label": "Regular field"}, {"value": "id", "label": "Primary key"},
                            {"value": "label", "label": "Display label"}, {"value": "audit", "label": "Audit column"},
                            {"value": "core", "label": "System column"},
                            {"value": "rollup", "label": "Rollup (aggregated by the database)"},
                            {"value": "computed", "label": "Computed (by a rule of the entity)"},
                            {"value": "computed_label", "label": "Computed display label (by a rule of the entity)"},
-                           {"value": "attached_to", "label": "Attached to (the target record)"}]';
+                           {"value": "attached_to", "label": "Attached to (the parent record)"},
+                           {"value": "assignee", "label": "Assignee (who the record is assigned to)"}]';
   ctype_values TEXT[] := ARRAY(
     SELECT e ->> 'value' FROM jsonb_array_elements(ctype_entries) WITH ORDINALITY AS t(e, n) ORDER BY n
   );
@@ -194,7 +198,7 @@ BEGIN
       ('fields', 'field_order',          'Field Order',          '',                                                                       '',         'int32',     FALSE, 100,    'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'input_type',           'Input Type',           'How the UI presents the field for input; input_type_rule can override it per record',                                                                       'default',  'enum',      FALSE, 110,    'required', 'default', 'core',  FALSE, to_jsonb(input_type_values),     '',          '',        '', '{}'::jsonb),
       ('fields', 'width',                'Width',                'default (automatic), s (small), m (medium), w (wide)',                                                                       'default',  'enum',      FALSE, 120,    'required', 'default', 'core',  FALSE, width_entries,                  '',          '',        '', '{}'::jsonb),
-      ('fields', 'ctype',                'Column Type',          'Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity''s computed_fields rules writes, computed_label the label column when such a rule writes it, and attached_to the field holding the record reference of an attachable record''s target, set on insert and never changed. A form shows rollup, computed and computed_label fields disabled. Derived, never set by hand.', '',         'enum',      FALSE, 130,    'default',  'default', 'core',  FALSE, ctype_entries,                  '',          '',        '', '{}'::jsonb),
+      ('fields', 'ctype',                'Column Type',          'Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity''s computed_fields rules writes, computed_label the label column when such a rule writes it, attached_to the field holding the record reference of an attachable record''s parent, set on insert and never changed, and assignee a reference to users or roles that names who the records are assigned to, which counts while the entity is attachable. A form shows rollup, computed and computed_label fields disabled. Derived, never set by hand, except assignee, which may be set and cleared.', '',         'enum',      FALSE, 130,    'default',  'default', 'core',  FALSE, ctype_entries,                  '',          '',        '', '{}'::jsonb),
       ('fields', 'searchable',           'Searchable',           'Whether the field''s text is part of the entity''s full-text search (search_vector). Left out on insert, it is true for a text or multiline field and false for any other. The label field an entity is created with is searchable, except on a link table, whose label stays empty. Changing the searchable fields of an entity rewrites its table.', '',         'boolean',   FALSE, 150,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["string","text","multiline","markdown","html","code"]]},"default","hidden"]}'::jsonb),
       ('fields', 'enum_values',          'Enum Values',          'JSON array in display order. Each entry is a value or a {"value", "label"} object with an optional "description", "color" and "icon", e.g. ["active", {"value": "on_hold", "label": "On hold", "color": "amber"}]',                                      '',         'json',      FALSE, 160,    'hidden',   'w',       'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"enum"]},"required","hidden"]}'::jsonb),
       ('fields', 'precision',            'Precision',            'Decimal scale (digits after the decimal point) used when generating NUMERIC columns for number formats',  '2',        'int32',     FALSE, 170,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"number"]},"required","hidden"]}'::jsonb),
@@ -273,16 +277,15 @@ VALUES
     ('entities', 'id_refentity', 'Base Entity', 'The entity an is_a or has_a entity is based on, whose key its records share. An is_a entity is based on a typeid, typenumber or is_a entity, a has_a entity on a typeid or typenumber entity. Set when the entity is created and never changed; empty for every other key type.', '', 'reference', FALSE, 140, 'hidden', 'default', 'core', FALSE, 'entities', 'restrict', 'is the base of', NULL, '{"if":[{"in":[{"var":"id_type"},["is_a","has_a"]]},{"if":[{"var":"created_at"},"readonly","required"]},"hidden"]}'::jsonb);
 
 -- The attachable settings (0450_attachables.sql), in their own INSERT for
--- the input_type_rule: the attach permission is asked for only on an
--- attachable entity, the target delete mode only where attached_to holds the
--- target. link_of is the data dictionary's. The inline CHECKs in
--- 0130_dd_schema.once.sql hold their values, for the reason given at
--- valid_entity_type.
+-- the input_type_rule: the attach permission and the parent's delete mode
+-- are asked for only on an attachable entity. link_of is the data
+-- dictionary's. The inline CHECKs in 0130_dd_schema.once.sql hold their
+-- values, for the reason given at valid_entity_type.
 INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, enum_values, input_type_rule)
 VALUES
-    ('entities', 'attach_mode', 'Attach Mode', 'Whether and how the records of this entity are attached to records of other entities, its target entities (entity_attachables). none (the default): not attachable. single: each record is attached to exactly one target record, held in attached_to, and whoever may see and change that record may see and change it (a comment). owned_shared: one target record owns it, held in attached_to, and decides who sees and changes it; further target records in the link entity <entity>_links only show it (a file). multiple: any number of equal target records in <entity>_links, or none, under the entity''s own permissions (a task). Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records.', 'none', 'enum', FALSE, 320, 'required', 'default', 'core', FALSE, '', '', '', '[{"value": "none", "label": "Not attachable"}, {"value": "single", "label": "Single (one target, which decides access)"}, {"value": "owned_shared", "label": "Owned and shared (one owner, further targets)"}, {"value": "multiple", "label": "Multiple (any number of targets)"}]'::jsonb, '{}'::jsonb),
-    ('entities', 'attach_permission', 'Attach Permission', 'What attaching a record needs on the target record: view, to see it; edit, to see it and to hold the edit permission of its entity. Adding or removing a link also needs edit rights on the attachable record. Required on an attachable entity.', '', 'enum', FALSE, 330, 'hidden', 'default', 'core', FALSE, '', '', '', '[{"value": "view", "label": "View the target"}, {"value": "edit", "label": "Edit the target"}]'::jsonb, '{"if":[{"!=":[{"var":"attach_mode"},"none"]},"required","hidden"]}'::jsonb),
-    ('entities', 'attach_on_target_delete', 'Attach On Target Delete', 'What deleting the target record held in attached_to does to the records attached to it: cascade deletes them too, as a foreign key cascade does, past their own row-level security; restrict refuses the delete while records are attached. Required for single and owned_shared. A target held in the link entity loses only the link; a multiple record that loses its last target stays, without targets.', '', 'enum', FALSE, 340, 'hidden', 'default', 'core', FALSE, '', '', '', '[{"value": "cascade", "label": "Cascade (delete the attached records)"}, {"value": "restrict", "label": "Restrict (block the delete)"}]'::jsonb, '{"if":[{"in":[{"var":"attach_mode"},["single","owned_shared"]]},"required","hidden"]}'::jsonb),
+    ('entities', 'attachable', 'Attachable', 'Whether the records of this entity are attached to records of other entities, its target entities (entity_attachables), as comments, files and tasks are. Each record has an optional parent, set when it is created and held in attached_to, and every record it is attached to, its parent among them, in the link entity <entity>_links. A record with a parent is seen by whoever sees the parent and passes the entity''s select_rule, and changed by whoever may edit the parent, or by whoever may see it and created the record, is assigned it (an assignee field) or holds <entity>:manage_all. A record without a parent is seen by its creator, its assignees and holders of <entity>:view_all, and changed by its creator, its assignees and holders of <entity>:manage_all. The data dictionary creates attached_to, the link entity, the two permissions and, for an entity without one, the select_rule. Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records.', 'false', 'boolean', FALSE, 320, 'default', 'default', 'core', FALSE, '', '', '', NULL, '{}'::jsonb),
+    ('entities', 'attach_permission', 'Attach Permission', 'What attaching a record needs on the target record: view, to see it; edit, to see it and to hold the edit permission of its entity. Adding or removing a link also needs the right to change the attachable record. Required on an attachable entity.', '', 'enum', FALSE, 330, 'hidden', 'default', 'core', FALSE, '', '', '', '[{"value": "view", "label": "View the target"}, {"value": "edit", "label": "Edit the target"}]'::jsonb, '{"if":[{"var":"attachable"},"required","hidden"]}'::jsonb),
+    ('entities', 'attach_on_target_delete', 'Attach On Target Delete', 'What deleting a record''s parent, held in attached_to, does to the record: cascade deletes it too, as a foreign key cascade does, past its own row-level security; restrict refuses the delete while records have it as their parent. A further record in the link entity loses only the link; a record without a parent stays. Required on an attachable entity.', '', 'enum', FALSE, 340, 'hidden', 'default', 'core', FALSE, '', '', '', '[{"value": "cascade", "label": "Cascade (delete the attached records)"}, {"value": "restrict", "label": "Restrict (block the delete)"}]'::jsonb, '{"if":[{"var":"attachable"},"required","hidden"]}'::jsonb),
     ('entities', 'link_of', 'Link Of', 'The attachable entity whose link entity <entity>_links this is, empty for every other entity. The data dictionary creates, renames and drops a link entity with its attachable entity, and nobody else may change it.', '', 'reference', FALSE, 350, 'readonly', 'default', 'core', FALSE, 'entities', 'cascade', 'has the link entity', NULL, '{}'::jsonb);
 
 -- The form shows readonly exactly what protect_link_entity
@@ -290,24 +293,26 @@ VALUES
 -- each is locked; everywhere else these fields keep their own input_type.
 -- link_of is readonly on every entity already.
 --   entities        table_name, module_id, view_permission, edit_permission,
---                   managed, entity_type and attach_mode, on a row whose
+--                   managed, entity_type and attachable, on a row whose
 --                   link_of is set.
---   fields          field_name and format of a link entity's <entity>_id
---                   field, and input_type of its attached_to. A fields row
---                   carries no link_of, so the rule recognizes a link entity by
---                   its name: a name ending in _links is kept for link entities
---                   (links_name_is_link, 0130_dd_schema.once.sql), and a link
---                   entity is always named <entity>_links, because its name is
---                   locked and follows a rename of its attachable entity.
+--   fields          field_name and format of a link entity's <entity>_id and
+--                   is_parent fields, and input_type of its attached_to. A
+--                   fields row carries no link_of, so the rule recognizes a
+--                   link entity by its name: a name ending in _links is kept
+--                   for link entities (links_name_is_link,
+--                   0130_dd_schema.once.sql), and a link entity is always
+--                   named <entity>_links, because its name is locked and
+--                   follows a rename of its attachable entity.
 UPDATE fields
    SET input_type_rule = jsonb_build_object('if', jsonb_build_array(jsonb_build_object('var', 'link_of'),
                                                                      'readonly', input_type))
  WHERE table_name = 'entities'
    AND field_name IN ('table_name', 'module_id', 'view_permission', 'edit_permission', 'managed', 'entity_type',
-                      'attach_mode');
+                      'attachable');
 UPDATE fields
    SET input_type_rule = '{"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},
-                                         {"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]}]},
+                                         {"or":[{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]},
+                                                {"==":[{"var":"field_name"},"is_parent"]}]}]},
                                 "readonly","required"]}'::jsonb
  WHERE table_name = 'fields' AND field_name IN ('field_name', 'format');
 UPDATE fields
