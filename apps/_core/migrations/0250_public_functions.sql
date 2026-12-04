@@ -309,6 +309,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- first time an entity changes its key.
             field_json_type(f.format, f.reference_table) AS json_type,
             f.rollup,
+            f.filter,
             ent.id_column AS entity_id_column,
             ent.id_type AS entity_id_type
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
@@ -361,6 +362,14 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         CASE
             WHEN rollup <> '{}'::jsonb
             THEN jsonb_build_object('rollup', rollup)
+            ELSE '{}'::jsonb
+        END ||
+        -- A filter field has no column: its value is computed by the function
+        -- <field>(<entity>) from its definition, so a client reads it by
+        -- naming it and never writes it.
+        CASE
+            WHEN format = 'filter'
+            THEN jsonb_build_object('filter', filter, 'writable', false)
             ELSE '{}'::jsonb
         END ||
         -- A field of an is_a or has_a entity's record that one of its bases
@@ -423,6 +432,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- Add default field separately to handle type conversion properly
         CASE
+            -- A filter field is never written, so it has no default.
+            WHEN format = 'filter' THEN '{}'::jsonb
             -- Enum: use effective default (its explicit default, else '')
             WHEN format = 'enum' THEN
                 jsonb_build_object('default', effective_enum_default(default_value, input_type, enum_values))
@@ -451,8 +462,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             WHEN json_type::text = '"string"' AND format NOT IN ('reference', 'parent')
                  AND coalesce(ctype, '') <> 'id' THEN jsonb_build_object('default', '')
             -- For JSON types without explicit default, add empty object default
-            WHEN format IN ('json', 'jsonlogic', 'jsonlogic-select', 'filter', 'jsonlogic-validation',
-                            'jsonlogic-computed', 'jsonlogic-input-type', 'rollup', 'file')
+            WHEN format IN ('json', 'jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
+                            'jsonlogic-computed', 'jsonlogic-input-type', 'jsonlogic-rollup', 'file')
                 THEN jsonb_build_object('default', '{}'::jsonb)
             ELSE '{}'::jsonb
         END) AS property,
@@ -464,8 +475,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
              AND field_name != entity_id_column
              AND field_name NOT IN ('created_at', 'updated_at')
              AND default_value IS NULL
-             AND format NOT IN ('json', 'jsonlogic', 'jsonlogic-select', 'filter', 'jsonlogic-validation',
-                                'jsonlogic-computed', 'jsonlogic-input-type', 'rollup', 'file'))) AS is_required
+             AND format NOT IN ('json', 'jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
+                                'jsonlogic-computed', 'jsonlogic-input-type', 'jsonlogic-rollup', 'file', 'filter'))) AS is_required
     FROM ordered_fields
     ORDER BY ord;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;

@@ -89,3 +89,14 @@ Deno.test("drizzlegen: an enum column with description, color and icon is typed 
     `unexpected enum args: ${args}`,
   );
 });
+
+// The kinds of jsonlogic are JSONB columns like jsonlogic; by name alone they
+// would fall through to text.
+Deno.test("drizzlegen: the jsonlogic kinds are jsonb columns without a default", () => {
+  for (const format of ["jsonlogic-filter", "jsonlogic-rollup", "jsonlogic-select"]) {
+    const { fn } = baseBuilder(field(format), new Map());
+    assert(fn === "jsonb", `${format} should build jsonb, got ${fn}`);
+    const mod = defaultModifier(field(format, { default_value: "{}" }));
+    assert(mod === "", `${format} should take no default, got ${mod}`);
+  }
+});

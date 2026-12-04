@@ -855,7 +855,7 @@ SELECT is(
     'and it leaves no audit trigger behind');
 
 -- A table can carry an audit_i_u_d that fires on INSERT as well as UPDATE (built
--- by hand, or restored from a dump taken with a wider trigger). Next to audit_i
+-- directly in SQL, or restored from a dump taken with a wider trigger). Next to audit_i
 -- it would log every insert twice, so enable_tracking narrows it to UPDATE.
 SELECT authenticate_as('user3');
 INSERT INTO entities (

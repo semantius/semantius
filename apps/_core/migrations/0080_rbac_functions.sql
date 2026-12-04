@@ -1382,7 +1382,7 @@ BEGIN
         END IF;
     END IF;
     -- ensure_context_initialized writes the id together with the rest of the
-    -- context, so a context that holds none was written by hand: the app.*
+    -- context, so a context that holds none was written by the session itself: the app.*
     -- settings are ordinary GUCs. It names nobody, so it is refused as a session
     -- without a user, which rbac.user_id_or_null() turns into NULL like any other.
     -- A cached value that is not a number still fails its cast.

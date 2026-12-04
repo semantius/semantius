@@ -3,10 +3,10 @@
 // reference (0160_dd_functions.sql) is entity_name, ':' and entity_id; users
 // see and edit only their own.
 //
-// Everything is metadata, with no hand-written trigger or policy: the
+// Everything is metadata, with no trigger or policy declared in SQL: the
 // data dictionary regenerates its own objects (compute_validate_*, the four
 // <table>_*_policy) whenever an entity's rules or permissions change, and a
-// hand-written replacement would be lost or would overwrite them.
+// replacement declared in SQL would be lost or would overwrite them.
 {
   "version": 1,
   "entities": [

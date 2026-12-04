@@ -330,7 +330,7 @@ BEGIN
 
         -- DROP before CREATE, not CREATE OR REPLACE: a trigger of this name may
         -- have outlived an earlier mapping (its queue deleted while
-        -- queue_before_delete is switched off) or have been created by hand,
+        -- queue_before_delete is switched off) or have been created directly in SQL,
         -- and dropping first makes the install idempotent for the events this
         -- handler covers. The triggers of the
         -- other events are gone already when a mapping is edited:
@@ -375,7 +375,7 @@ BEGIN
     -- Every event name, not just the ones the handler covers: an edited
     -- mapping drops the names of its old queue whatever its old handler
     -- installed. A trigger that outlives its mapping (its queue deleted while
-    -- queue_before_delete is switched off, or one created by hand) finds the
+    -- queue_before_delete is switched off, or one created directly in SQL) finds the
     -- mapping of its table, not of its name. While the table is not mapped it
     -- enqueues nothing and costs a lookup on every write; once the table is
     -- mapped again, it sends its event to that mapping's queue, whether the

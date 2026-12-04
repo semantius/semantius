@@ -24,7 +24,7 @@
 -- asserted in pgdocker/pg-ext-lifecycle.sh, where sessions commit for real.
 BEGIN;
 
-SELECT plan(23);
+SELECT plan(24);
 
 -- =====================================================
 -- TEST 1: DDL in a non-Semantius schema is not logged
@@ -147,21 +147,15 @@ SELECT ok(
 -- =====================================================
 -- TEST 8: generated label companions are not logged
 -- =====================================================
--- rebuild_entity_label_functions (0180_managed_enable.sql) drops and recreates the whole set of
+-- rebuild_entity_function_columns (0180_managed_enable.sql) drops and recreates the whole set of
 -- <name>_label(rowtype) functions on any field edit. The migrations create
 -- dozens of them; none may appear in the audit log.
 --
 -- The first assertion is what stops the second from being vacuous: it proves
--- the churn actually happened in this database. Note the filter can only reach
--- the CREATE/ALTER FUNCTION and COMMENT events - the matching GRANT and REVOKE
--- events carry a NULL object_identity (and NULL classid/objid/schema_name), so
--- nothing in the event trigger can tell which function they touched.
---
--- The second assertion matches on the argument, not on the name, because that
--- is what the event trigger matches on: a generated companion takes one
--- parameter typed as a registered entity's row type. A name-only filter would
--- also catch the hand-written public.snake_to_label(text), which is audited -
--- TEST 8b below is that case.
+-- the churn actually happened in this database. The generator runs while
+-- audit.generated_ddl holds a row, so none of its events, GRANT and REVOKE
+-- included, reach the log. Nothing else keeps a function of that shape out:
+-- one created or dropped directly in SQL is logged (TEST 8b, TEST 12).
 
 SELECT ok(
     (SELECT count(*) FROM pg_proc p
@@ -181,19 +175,19 @@ SELECT is(
 );
 
 -- =====================================================
--- TEST 8b: a hand-written *_label function is history, not churn
+-- TEST 8b: a *_label function created directly in SQL is history, not churn
 -- =====================================================
 -- The name is the same shape a generated companion has; the argument is not.
 -- One text parameter is no entity row type, so this one is audited.
 
-CREATE FUNCTION public.audit_scope_handwritten_label(p text) RETURNS text
+CREATE FUNCTION public.audit_scope_direct_label(p text) RETURNS text
     LANGUAGE sql IMMUTABLE AS $fn$ SELECT p $fn$;
 
 SELECT is(
     (SELECT count(*)::integer FROM audit_ddl_logs
-      WHERE object_identity LIKE 'public.audit_scope_handwritten_label(%'),
+      WHERE object_identity LIKE 'public.audit_scope_direct_label(%'),
     1,
-    'creating a hand-written *_label function is audited'
+    'creating a *_label function directly in SQL is audited'
 );
 
 -- The shipped case: public.snake_to_label(text) comes with the migrations, and
@@ -201,7 +195,7 @@ SELECT is(
 SELECT ok(
     (SELECT count(*) FROM audit_ddl_logs
       WHERE object_identity LIKE 'public.snake_to_label(%') > 0,
-    'the hand-written public.snake_to_label is audited'
+    'public.snake_to_label, which a migration declares, is audited'
 );
 
 
@@ -269,29 +263,36 @@ SELECT is(
 );
 
 -- =====================================================
--- TEST 12: the label churn's DROP FUNCTION half is not audited
+-- TEST 12: the generator's DROP FUNCTION is not audited, one run directly in SQL is
 -- =====================================================
--- rebuild_entity_label_functions (0180_managed_enable.sql) drops every label companion of an
--- entity before recreating it, on every field edit. TEST 8 keeps that churn out
--- of the log on the create side; without the same filter on the drop side it
--- would all come back in through the sql_drop trigger.
---
--- The companion is dropped explicitly rather than by provoking a rebuild. A
--- rebuild fires only for edits to a field's name, format or reference_table, so
--- a test that edits some other column proves nothing and does not say so; doing
--- the drop directly is the event under test, and the first assertion is what
--- stops the second from being vacuous.
+-- rebuild_entity_function_columns (0180_managed_enable.sql) drops the label
+-- companion of a renamed reference field before it builds the new one; it runs
+-- while audit.generated_ddl holds a row, so the drop is not logged. The same
+-- kind of drop run directly in SQL changes a generated object outside the data
+-- dictionary, and is logged like any other DDL.
 
 SELECT authenticate_as('user3');
 
 INSERT INTO entities (table_name, singular, singular_label, plural_label, description, module_id, view_permission, edit_permission, id_column, label_column)
 VALUES ('audit_scope_lbl', 'audit_scope_lbl', 'Audit Scope Label', 'Audit Scope Labels', 'label churn probe', 1, 'public:read', 'admin', 'id', 'label');
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
+VALUES ('audit_scope_lbl', 'owner_id', 'Owner', 'reference', 10, 'users');
+UPDATE fields SET field_name = 'holder_id' WHERE table_name = 'audit_scope_lbl' AND field_name = 'owner_id';
 
 RESET ROLE;
 
 SELECT ok(
-    to_regprocedure('public._label(public.audit_scope_lbl)') IS NOT NULL,
-    'the entity generated a *_label companion there is something to drop'
+    to_regprocedure('public._label(public.audit_scope_lbl)') IS NOT NULL
+    AND to_regprocedure('public.holder_id_label(public.audit_scope_lbl)') IS NOT NULL
+    AND to_regprocedure('public.owner_id_label(public.audit_scope_lbl)') IS NULL,
+    'the generator dropped the label companion of the renamed field and built the new one'
+);
+
+SELECT is(
+    (SELECT count(*)::integer FROM audit_ddl_logs
+      WHERE object_identity = 'public.owner_id_label(public.audit_scope_lbl)'),
+    0,
+    'the generator''s drop produces no audit row'
 );
 
 DROP FUNCTION public._label(public.audit_scope_lbl);
@@ -299,9 +300,9 @@ DROP FUNCTION public._label(public.audit_scope_lbl);
 SELECT is(
     (SELECT count(*)::integer FROM audit_ddl_logs
       WHERE command_tag = 'DROP FUNCTION'
-        AND object_identity ~ '(^|[.])[^.(]*_label[(]'),
-    0,
-    'dropping a generated *_label companion produces no audit row'
+        AND object_identity = 'public._label(public.audit_scope_lbl)'),
+    1,
+    'a label companion dropped directly in SQL is audited'
 );
 
 -- =====================================================

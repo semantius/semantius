@@ -14,7 +14,7 @@
 -- until a client asked for that computed column in production.
 --
 -- The sweep reads pg_proc instead of deriving names from entities/fields. That
--- is deliberate: rebuild_entity_label_functions declines to emit a companion
+-- is deliberate: rebuild_entity_function_columns declines to emit a companion
 -- under five separate conditions, one of them being that a real column already
 -- owns the <fk>_label name. A test that rebuilt the expected set from the
 -- data dictionary would carry a second copy of those rules and would drift from the

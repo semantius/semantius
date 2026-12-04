@@ -71,7 +71,7 @@ SELECT throws_like(
 );
 
 -- =====================================================
--- EXISTENCE: the two foreign keys, not a hand-written check
+-- EXISTENCE: the two foreign keys, not a check of their own
 -- =====================================================
 
 -- Test 6

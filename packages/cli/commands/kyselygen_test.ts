@@ -79,3 +79,12 @@ Deno.test("kyselygen: an enum column with description, color and icon is typed b
   );
   assert(type === '"on_hold" | "active"', `unexpected enum type: ${type}`);
 });
+
+// The kinds of jsonlogic are JSONB columns like jsonlogic; by name alone they
+// would fall through to a string.
+Deno.test("kyselygen: the jsonlogic kinds are Json", () => {
+  for (const format of ["jsonlogic-filter", "jsonlogic-rollup", "jsonlogic-select"]) {
+    const type = columnType(field(format), new Set(), new Map());
+    assert(type === "Json", `${format} should be Json, got ${type}`);
+  }
+});

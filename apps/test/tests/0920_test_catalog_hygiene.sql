@@ -127,7 +127,7 @@ SELECT is_empty(
 
 -- The five generated key columns are the ones this guard was written for: they
 -- were VARCHAR until the type was normalized, and they are the only string
--- primary keys the DDL declares by hand rather than through the data dictionary.
+-- primary keys the migrations declare rather than the data dictionary.
 SELECT is(
     (SELECT COALESCE(array_agg(c.relname || '.' || a.attname ORDER BY c.relname), ARRAY[]::text[])
        FROM pg_catalog.pg_attribute a

@@ -585,10 +585,10 @@ SELECT is(
 
 -- A rollup's maintenance function is named rollup_<child>_<link field>, and
 -- the function that keeps the rollup columns of a parent from being written
--- by hand rollup_guard_<parent>. A child entity named guard with a link field
+-- by a client rollup_guard_<parent>. A child entity named guard with a link field
 -- x spells the guard of a parent named x. Either the second definition is
 -- refused or both work: the count is kept, and the guard still restores a
--- rollup column written by hand. (Two links that spell one name through the
+-- rollup column a client writes. (Two links that spell one name through the
 -- underscore that joins child and field cannot both exist: the index of the
 -- link field carries the same two names and refuses the second.)
 SELECT authenticate_as('user3');

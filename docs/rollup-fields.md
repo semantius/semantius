@@ -108,7 +108,7 @@ not be allowed to edit):
   statement, and writes a parent only when a value moved. After `TRUNCATE` it
   recomputes every parent.
 - `common.rollup_guard_<parent>()` behind the row trigger `a_rollup_guard` on
-  the parent table. A rollup column cannot be written by hand: on INSERT it is
+  the parent table. No client can write a rollup column: on INSERT it is
   the empty aggregate, on UPDATE a changed value is recomputed. The guard
   sorts before `compute_validate_trigger`, so the parent's computed fields see
   the true value. `input_type` stays as the author set it: the guard
@@ -122,7 +122,7 @@ Names longer than an identifier allows are shortened with an md5 tail, which
 two links can share, and a name of 58 characters is kept as it is and can equal
 a shortened one. A rollup whose function name a rollup over another link
 already uses is refused (90281), so two names never silently become one.
-Nothing here may be written by hand; `AGENTS.md` lists the generated objects.
+Nothing here may be created any other way; `AGENTS.md` lists the generated objects.
 
 ## What happens on the parent
 
@@ -146,8 +146,9 @@ columns in `record` and `old_record`; only the gate ignores them.
   ## The filter
 
   The filter is JsonLogic over the child record, compiled to SQL by
-  `rollup_filter_sql`, never interpreted: it runs inside a generated aggregate as
-  the owner on every child write. It is a closed subset, and
+  `jsonlogic_to_sql_condition` (`0055_jsonlogic_to_sql.sql`, which filter fields
+  share), never interpreted: it runs inside a generated aggregate as the owner on
+  every child write. It is a closed subset, and
   `docs/jsonlogic-optimization-candidates.md` §5 records why that subset exists
   next to the one interpreter:
 
@@ -178,10 +179,14 @@ columns in `record` and `old_record`; only the gate ignores them.
   rollup.
 
   A date literal compared with a date or date-time column has to be ISO 8601 and is
-  read in UTC.
+  read in UTC, and a date column compared with a date-time is read as midnight
+  UTC, whatever the TimeZone of the session that writes the child.
 
-  A date operator in the filter costs one function call per sibling, with an
-  exception block, a subtransaction each time (`rollup_date_value`); every other
+  A date operator over a column of the child costs one function call per
+  sibling, with an exception block, a subtransaction each time
+  (`jsonlogic_to_sql_date_value`); `date_add`, `date_trunc` and `to_date` over
+  literals compile to native SQL with the same arithmetic and cost nothing per
+  sibling (`docs/jsonlogic-optimization-candidates.md` §5); every other
   operator is SQL the aggregate evaluates itself. On the local pgdocker container,
   on 2026-11-15, one child write under a parent with 10,000 children took 89 to
   97 ms with a `date_part` filter and 1.1 to 1.9 ms with a plain one.

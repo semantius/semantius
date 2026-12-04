@@ -192,7 +192,7 @@ SELECT is(pg_temp.money('RL Order B'), '0.00 0.00',
 -- =====================================================
 -- Statements that touch no row, and TRUNCATE
 -- =====================================================
--- The guard on orders recomputes any subtotal that is written by hand, so a
+-- The guard on orders recomputes any subtotal a client writes, so a
 -- stale subtotal can only be left in place with the guard disabled. A stale
 -- subtotal shows which statements recompute a parent: a statement that touches
 -- no row recomputes nothing, one that touches a line recomputes its order,

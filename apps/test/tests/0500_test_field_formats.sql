@@ -12,7 +12,7 @@
 --   7. The markdown, reference-polymorph and file formats
 BEGIN;
 
-SELECT plan(68);
+SELECT plan(69);
 
 -- =====================================================
 -- PART 1: The field format list
@@ -35,8 +35,8 @@ GRANT SELECT ON fmt_keys TO PUBLIC;
 -- The list
 -- =====================================================
 SELECT is(
-    (SELECT count(*)::int FROM fmt_keys), 57,
-    'dd_formats() should hold the 57 formats of formats.json'
+    (SELECT count(*)::int FROM fmt_keys), 58,
+    'dd_formats() should hold the 58 formats of formats.json'
 );
 
 SELECT ok(
@@ -111,9 +111,11 @@ SELECT is_empty(
 -- jsonlogic sits next to jsonata as a custom format, but it is stored like json:
 -- a JsonLogic rule is a JSON value that evaluate_json_logic() walks as jsonb,
 -- while a JSONata expression is source text. The data dictionary's own rule columns
--- carry one of its kinds (jsonlogic-select, jsonlogic-validation, jsonlogic-computed,
--- jsonlogic-input-type, rollup), which says what the value is for, so a UI can offer
--- a rule editor instead of a raw JSON box.
+-- carry one of its kinds (jsonlogic-select, jsonlogic-filter, jsonlogic-validation,
+-- jsonlogic-computed, jsonlogic-input-type, jsonlogic-rollup), which says what the
+-- value is for, so a UI can offer a rule editor instead of a raw JSON box. The format
+-- filter is no kind: a filter field is a boolean with no column, whose definition
+-- is the jsonlogic-filter value in fields.filter (0556_test_filter_fields.sql).
 --
 -- Fixtures: ONE ephemeral entity `jl_fmt_probe` created in-tx as user3 (module
 -- _core, public:read / admin, managed) with a single jsonlogic field.
@@ -130,10 +132,16 @@ SELECT ok(
 );
 
 SELECT is_empty(
-    $$ SELECT k FROM unnest(ARRAY['jsonlogic', 'jsonlogic-select', 'filter', 'jsonlogic-validation',
-                                  'jsonlogic-computed', 'jsonlogic-input-type', 'rollup']) AS k
+    $$ SELECT k FROM unnest(ARRAY['jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
+                                  'jsonlogic-computed', 'jsonlogic-input-type', 'jsonlogic-rollup']) AS k
        WHERE format_to_data_type(k) IS DISTINCT FROM 'JSONB' $$,
     'jsonlogic and its kinds should map to a JSONB column'
+);
+
+SELECT is(
+    jsonb_build_array(format_to_data_type('filter'), format_to_json_type('filter'), dd_format_has_column('filter')),
+    '["BOOLEAN", "boolean", false]'::jsonb,
+    'filter should be a boolean without a column'
 );
 
 SELECT is(
@@ -146,14 +154,15 @@ SELECT is(
 -- =====================================================
 SELECT set_eq(
     $$SELECT id, format FROM fields
-       WHERE (format = 'jsonlogic' OR format LIKE 'jsonlogic-%' OR format IN ('filter', 'rollup'))
+       WHERE (format = 'jsonlogic' OR format LIKE 'jsonlogic-%')
          AND table_name IN ('entities', 'fields')$$,
     $$VALUES ('entities.select_rule', 'jsonlogic-select'),
              ('entities.validation_rules', 'jsonlogic-validation'),
              ('entities.computed_fields', 'jsonlogic-computed'),
              ('fields.input_type_rule', 'jsonlogic-input-type'),
-             ('fields.rollup', 'rollup')$$,
-    'the five JsonLogic columns of the data dictionary should each have the format of their kind'
+             ('fields.rollup', 'jsonlogic-rollup'),
+             ('fields.filter', 'jsonlogic-filter')$$,
+    'the six JsonLogic columns of the data dictionary should each have the format of their kind'
 );
 
 -- =====================================================

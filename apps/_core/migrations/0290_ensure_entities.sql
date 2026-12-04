@@ -309,6 +309,7 @@ DECLARE
     v_batch_table TEXT;
     v_order     JSONB;
     v_deferred  JSONB;
+    v_filters   JSONB;
     v_exists    BOOLEAN;
     v_last      BOOLEAN;
     v_b         JSONB;
@@ -718,7 +719,7 @@ BEGIN
 
     -- ---------------------------------------------------------------
     -- 4. Fields, in array order. Consecutive new fields of one entity are
-    --    inserted by one statement, as a hand-written migration would, so
+    --    inserted by one statement, as a migration's own INSERT would, so
     --    the data dictionary's statement-level work (the search_vector rebuild)
     --    runs once for them and the physical column order is array order.
     --
@@ -729,23 +730,31 @@ BEGIN
     --    field to exist. Its column therefore lands after the entity's other
     --    columns. This step stays before step 5, whose computed_fields may
     --    name a rollup column.
+    --
+    --    A filter field (format filter) comes last of all: its function is
+    --    compiled at the end of the statement that writes its row, against
+    --    the columns its entity has by then, and its rule may read any of
+    --    them, a rollup column included.
     -- ---------------------------------------------------------------
     v_order := '[]'::jsonb;
     v_deferred := '[]'::jsonb;
+    v_filters := '[]'::jsonb;
     FOR v_entry IN SELECT e FROM jsonb_array_elements(v_entries) e LOOP
         v_entity := v_entry -> 'entity';
         CONTINUE WHEN NOT (v_entity ? 'fields');
         v_table := v_entity ->> 'table_name';
         FOR v_field IN SELECT f FROM jsonb_array_elements(v_entity -> 'fields') f LOOP
             v_item := jsonb_build_object('table_name', v_table, 'field', v_field);
-            IF coalesce(v_field -> 'rollup', '{}'::jsonb) <> '{}'::jsonb THEN
+            IF v_field ->> 'format' = 'filter' THEN
+                v_filters := v_filters || jsonb_build_array(v_item);
+            ELSIF coalesce(v_field -> 'rollup', '{}'::jsonb) <> '{}'::jsonb THEN
                 v_deferred := v_deferred || jsonb_build_array(v_item);
             ELSE
                 v_order := v_order || jsonb_build_array(v_item);
             END IF;
         END LOOP;
     END LOOP;
-    v_order := v_order || v_deferred;
+    v_order := v_order || v_deferred || v_filters;
 
     -- A trailing JSON null ends the loop with one more pass, so the pending
     -- inserts are flushed from the same place as everywhere else.
@@ -779,9 +788,10 @@ BEGIN
 
         IF v_exists THEN
             -- ctype is set when a field is created. A derived marker counts as
-            -- the marker it is derived from: the data dictionary writes 'rollup'
-            -- and 'computed' itself when a definition or rule names a plain
-            -- field, and 'computed_label' when a rule names the label column.
+            -- the marker it is derived from: the data dictionary writes 'rollup',
+            -- 'computed' and 'filter' itself when a definition, a rule or the
+            -- format filter makes a field one, and 'computed_label' when a rule
+            -- names the label column.
             -- A document is applied before its computed_fields (they are
             -- deferred) and again after, and an export carries whichever
             -- marker it saw, so neither is asking for a change.

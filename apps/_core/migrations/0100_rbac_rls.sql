@@ -45,8 +45,8 @@ ALTER TABLE permission_hierarchy ENABLE ROW LEVEL SECURITY;
 -- None here. These tables are data dictionary entities (0150_dd_bootstrap.once.sql registers them),
 -- and the data dictionary owns every policy named <table>_{select,insert,update,
 -- delete}_policy: it drops and re-creates them whenever the entity's
--- view_permission, edit_permission or select_rule changes. A hand-written
--- copy would be replaced by the first such change and would overwrite the
+-- view_permission, edit_permission or select_rule changes. A copy made
+-- outside the data dictionary would be replaced by the first such change and would overwrite the
 -- data dictionary's version whenever this file ran again. create_entity_policies()
 -- generates them once the data dictionary exists (0240_dd_bootstrap_complete.once.sql),
 -- and modules gets its per-row rule from its select_rule in the same file. Until then RLS is on with no policy,
@@ -65,7 +65,7 @@ CREATE POLICY versions_select_policy ON _versions
 
 -- There is deliberately no ALTER DEFAULT PRIVILEGES for tables or sequences in
 -- this schema. A default grant would reach every table created in public from
--- then on, including one made by hand in a console, and such a table has no
+-- then on, including one created directly in SQL, and such a table has no
 -- policies: the grant is the whole of its access control, so the Data API would
 -- serve all of its rows to every logged-in user. The grant is therefore issued
 -- per table, at each site that creates one the request role must reach - the

@@ -16,20 +16,25 @@
 --     UPDATE recomputes every rollup column using that link for them, and writes
 --     a parent only when a value moved.
 --   * common.rollup_guard_<parent>() behind the row trigger a_rollup_guard on
---     the parent table: a rollup column cannot be written by hand. On INSERT it
+--     the parent table: no client can write a rollup column. On INSERT it
 --     is the empty aggregate, on UPDATE a changed value is recomputed, so the
 --     stored value is the truth whoever wrote the row.
 --   * The parent's update_<parent>_updated_at and audit_i_u_d triggers carry
 --     the rollup columns as ignored columns: a child write that only moves a
 --     total is not an edit of the parent record.
 --
--- The filter is JsonLogic compiled to SQL by rollup_filter_sql: a fixed subset
--- (and, or, !, !!, ==, ===, !=, !==, <, <=, >, >=, in with a literal list, var
+-- The filter is JsonLogic compiled to SQL by jsonlogic_to_sql_condition
+-- (0055_jsonlogic_to_sql.sql), which filter fields share: a fixed subset (and,
+-- or, !, !!, ==, ===, !=, !==, <, <=, >, >=, in with a literal list, var
 -- naming a column of the child record). Identifiers reach the SQL only after a
 -- catalog lookup and through %I, literals only through %L with a cast to the
 -- column's catalog type, and everything else is refused when the definition is
 -- saved. docs/rollup-fields.md has the rules, docs/jsonlogic-optimization-
 -- candidates.md records why this subset exists next to the one interpreter.
+--
+-- The compiled filter is probed with EXPLAIN when the definition is saved,
+-- before anything is generated from it (rollup_sync_field), so a cast that
+-- cannot succeed fails there and not at the first child write.
 --
 -- Everything here binds late (PL/pgSQL), so the generated functions reference
 -- the tables of the moment they are built; renames and deletes rebuild or drop
@@ -87,648 +92,6 @@ COMMENT ON FUNCTION rollup_guard_name(TEXT) IS
 
 REVOKE EXECUTE ON FUNCTION rollup_object_name(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rollup_guard_name(TEXT) FROM PUBLIC;
-
--- =====================================================
--- The filter compiler
--- =====================================================
--- A rollup filter is JsonLogic, but it runs inside a generated SQL aggregate
--- as the data dictionary owner, so it is compiled, not interpreted, and compiled
--- from a fixed subset:
---   * a column is {"var": "<name>"}: a plain name, present in pg_attribute of
---     the child table, of a type in the allow-list below, emitted through %I;
---   * a literal is a string, number, boolean or null, emitted through %L with
---     a cast to the catalog type of the column it is compared with (or its own
---     natural type when both sides are literals);
---   * operators are and, or, !, !!, ==, ===, !=, !==, <, <=, >, >= (the last
---     two forms also take three operands), in with a list of literals, and a
---     bare boolean column;
---   * a value may also be one of the date operators, compiled to a call of the
---     interpreter's own function for it (see rollup_filter_date_op).
--- Anything else is refused with 90265 naming what was refused, never
--- approximated. The semantics are SQL's, not the interpreter's coercion: ==
--- and != are IS [NOT] DISTINCT FROM, so null compares as JsonLogic expects,
--- while an ordering comparison with a NULL column excludes the row where
--- evaluate_json_logic would have read NULL as 0, and a string meets a number
--- only through an explicit cast. docs/jsonlogic-optimization-candidates.md
--- records why no larger translation is attempted.
---
--- The compiled text is probed with EXPLAIN when the definition is saved, before
--- anything is generated from it (rollup_sync_field), so a cast that cannot
--- succeed fails there and not at the first child write. There is no depth
--- limit: an absurd filter is the same trusted-administrator cost SECURITY.md
--- accepts for an absurd rule.
-
-CREATE OR REPLACE FUNCTION rollup_filter_problem(p_problem TEXT)
-RETURNS VOID AS $fn$
-BEGIN
-    PERFORM rollup_refuse('90265',
-        'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
-        jsonb_build_object('problem', p_problem));
-END;
-$fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_problem(TEXT) IS
-'Raises 90265 for a filter the rollup compiler refuses; rollup_definition adds the field''s table and name to the hint.';
-
-REVOKE EXECUTE ON FUNCTION rollup_filter_problem(TEXT) FROM PUBLIC;
-
--- The compiler functions below take the rollup's table and field name as their
--- last argument and hand it down to rollup_filter_date_op, which writes it into
--- the SQL it emits so that an error on a child write can name the rollup. It
--- defaults to NULL, so each DROP removes the signature without it: left in
--- place, a call that gives no rollup would match both.
-
--- A column reference. The lookup is pinned to the child relation, to attnum > 0
--- and to columns that are not dropped, so no other table's column and no system
--- column can be named; a column that exists physically but has no fields row
--- is reachable, which is no leak (the aggregate reads the child's own columns
--- as the owner anyway) and keeps the compiler independent of the data dictionary.
-CREATE OR REPLACE FUNCTION rollup_filter_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_oid  OID;
-    v_type TEXT;
-BEGIN
-    IF p_name LIKE '$%' THEN
-        PERFORM rollup_filter_problem(format('%s is a request variable; a rollup filter can only use columns of the child record', p_name));
-    END IF;
-    IF p_name !~ '^[a-z_][a-z0-9_]*$' THEN
-        PERFORM rollup_filter_problem(format('var %s is not a plain column name', p_name));
-    END IF;
-    SELECT a.atttypid, pg_catalog.format_type(a.atttypid, a.atttypmod)
-      INTO v_oid, v_type
-      FROM pg_catalog.pg_attribute a
-     WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', p_rel))
-       AND a.attname = p_name
-       AND a.attnum > 0
-       AND NOT a.attisdropped;
-    IF NOT FOUND THEN
-        PERFORM rollup_filter_problem(format('column %s does not exist on %s', p_name, p_rel));
-    END IF;
-    -- The catalog type, not the field's format: format_to_data_type falls back
-    -- to TEXT for what it does not know, and a wrong type here would surface as
-    -- a planner error inside a fields trigger.
-    IF v_oid <> ALL (ARRAY['text', 'bool', 'int2', 'int4', 'int8', 'numeric', 'float4', 'float8',
-                           'date', 'timestamptz', 'time', 'uuid', 'interval']::regtype[])
-       AND v_oid <> ALL (ARRAY['common.typeid', 'common.typenumber']::regtype[]) THEN
-        PERFORM rollup_filter_problem(format('column %s has type %s, which a rollup filter cannot compare', p_name, v_type));
-    END IF;
-    RETURN jsonb_build_object(
-        'sql',    format('%I.%I', p_alias, p_name),
-        'type',   v_type,
-        'kind',   CASE WHEN v_oid = 'bool'::regtype THEN 'bool'
-                       WHEN v_oid = 'common.typeid'::regtype THEN 'typeid'
-                       WHEN v_oid = 'common.typenumber'::regtype THEN 'typenumber'
-                       WHEN v_oid = 'interval'::regtype THEN 'interval'
-                       ELSE 'other' END,
-        'is_var', TRUE);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_column(TEXT, TEXT, TEXT) IS
-'Resolves a var of a rollup filter against pg_attribute of the child relation and returns its SQL reference and catalog type, or raises 90265.';
-
--- A literal, cast to the type of the column it is compared with. The type name
--- comes from format_type, so it is safe to splice; the value goes through %L.
--- A Typed Id or Typed Number literal is checked here because the domain's CHECK
--- is not folded at plan time and would slip past the EXPLAIN probe.
---
--- A date literal is resolved to UTC here and written out with an explicit
--- offset. Left as the admin wrote it, a value with no offset would be read in the
--- zone of whichever session writes the child, so the same filter could count
--- different records, and 'today' would change meaning with the day.
-CREATE OR REPLACE FUNCTION rollup_filter_literal(p_node JSONB, p_type TEXT, p_kind TEXT)
-RETURNS TEXT AS $fn$
-DECLARE
-    v_text   TEXT := p_node #>> '{}';
-    v_moment TIMESTAMP;
-    -- A literal is cast to the type of its column, with one exception: the
-    -- cast to numeric(p, s) rounds to the scale, and 1.501 would then equal a
-    -- stored 1.50, which the interpreter never says. Against a numeric column
-    -- the literal is a plain numeric and is compared as it is written.
-    v_cast   TEXT := CASE WHEN p_type LIKE 'numeric%' THEN 'numeric' ELSE p_type END;
-BEGIN
-    CASE jsonb_typeof(p_node)
-        WHEN 'string' THEN
-            IF p_kind = 'bool' THEN
-                PERFORM rollup_filter_problem(format('string %s compared with a boolean column', v_text));
-            END IF;
-            IF p_kind = 'typeid' AND NOT common.typeid_check_text(v_text) THEN
-                PERFORM rollup_filter_problem(format('%s is not a well-formed Typed Id', v_text));
-            END IF;
-            IF p_kind = 'typenumber' AND NOT common.typenumber_check_text(v_text) THEN
-                PERFORM rollup_filter_problem(format('%s is not a well-formed Typed Number', v_text));
-            END IF;
-            IF p_type IN ('date', 'timestamp with time zone') THEN
-                BEGIN
-                    v_moment := jl_date_utc('rollup filter', p_node);
-                EXCEPTION WHEN SQLSTATE '90915' OR data_exception THEN
-                    PERFORM rollup_filter_problem(format('%s is not an ISO 8601 date or date-time', v_text));
-                END;
-                RETURN format('%L::%s',
-                              to_char(v_moment, CASE p_type WHEN 'date' THEN 'YYYY-MM-DD' ELSE 'YYYY-MM-DD"T"HH24:MI:SS"+00:00"' END),
-                              p_type);
-            END IF;
-            RETURN format('%L::%s', v_text, COALESCE(v_cast, 'text'));
-        WHEN 'number' THEN
-            IF p_kind IN ('bool', 'typeid', 'typenumber') THEN
-                PERFORM rollup_filter_problem(format('number %s compared with a column of type %s', v_text, p_type));
-            END IF;
-            -- Cast to text, a number would equal only the value written that
-            -- way and would order as text, while the interpreter reads both
-            -- sides as numbers: '10.0' equals 10 there, '' equals 0, and '10'
-            -- is above 5. The same rule would count other rows here than in a
-            -- validation rule. Written as a string, the literal compares as
-            -- text on both sides. The value of date_format is text as well.
-            IF p_type = 'text' THEN
-                PERFORM rollup_filter_problem(format('number %s compared with text; write it as a string', v_text));
-            END IF;
-            RETURN format('%L::%s', v_text, COALESCE(v_cast, 'numeric'));
-        WHEN 'boolean' THEN
-            IF p_type IS NOT NULL AND p_kind <> 'bool' THEN
-                PERFORM rollup_filter_problem(format('boolean %s compared with a column of type %s', v_text, p_type));
-            END IF;
-            RETURN CASE WHEN v_text = 'true' THEN 'TRUE' ELSE 'FALSE' END;
-        WHEN 'null' THEN
-            RETURN 'NULL';
-        ELSE
-            PERFORM rollup_filter_problem('a literal must be a string, a number, a boolean or null');
-    END CASE;
-    RETURN NULL;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_literal(JSONB, TEXT, TEXT) IS
-'Emits a scalar JSON literal of a rollup filter as a quoted SQL literal cast to the given catalog type (its natural type when none), or raises 90265.';
-
--- A duration column in ISO 8601 whatever the session's interval style, because
--- that is the only spelling jl_date_add accepts. The generated rollup triggers run
--- in the style of whichever session writes the child.
-CREATE OR REPLACE FUNCTION rollup_interval_iso(p_value INTERVAL)
-RETURNS JSONB AS $fn$
-BEGIN
-    RETURN to_jsonb(p_value);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp SET intervalstyle = 'iso_8601';
-
-COMMENT ON FUNCTION rollup_interval_iso(INTERVAL) IS
-'An interval as a JSON string in ISO 8601, whatever the session''s interval style. Used by compiled rollup filters.';
-
--- A date operator of a compiled filter, evaluated for one child.
---
--- The operator's unit, part, pattern and literals are checked when the
--- definition is saved, but a column is checked with a sample value, and a
--- column can hold what no sample stands for: a date of infinity, a year
--- beyond 9999 or before 1, an int64 amount beyond the integer range, an amount
--- that carries the date past the last timestamp. The operator has no answer
--- for such a child, and counting it in or out would both be a guess, so the
--- write of that child is refused. What the writer gets is this one error,
--- which names the rollup, in place of whichever error the date function or a
--- cast underneath it raised (90915, 22003, 22008); that error's code travels
--- along as cause_code.
---
--- The EXCEPTION block is a subtransaction per child of the parent being
--- recomputed, paid only by a filter that uses a date operator.
-CREATE OR REPLACE FUNCTION rollup_date_value(p_rollup JSONB, p_op TEXT, p_a JSONB, p_b JSONB, p_c JSONB)
-RETURNS JSONB AS $fn$
-BEGIN
-    RETURN CASE p_op
-        WHEN 'date_add'    THEN jl_date_add(p_a, p_b, p_c)
-        WHEN 'date_diff'   THEN jl_date_diff(p_a, p_b, p_c)
-        WHEN 'date_part'   THEN jl_date_part(p_a, p_b)
-        WHEN 'date_trunc'  THEN jl_date_trunc(p_a, p_b)
-        WHEN 'to_date'     THEN jl_to_date(p_a)
-        WHEN 'date_format' THEN jl_date_format(p_a, p_b)
-    END;
-EXCEPTION
-    WHEN SQLSTATE '90915' OR SQLSTATE '90916' OR SQLSTATE '90917' OR SQLSTATE '90918' OR data_exception THEN
-        RAISE EXCEPTION 'Rollup ${field_name} on ${table}: the filter cannot evaluate ${operator} for this record'
-            USING ERRCODE = '90272',
-                  HINT = jsonb_build_object('table', p_rollup ->> 'table', 'field_name', p_rollup ->> 'field_name',
-                                            'operator', p_op, 'cause_code', SQLSTATE)::text;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_date_value(JSONB, TEXT, JSONB, JSONB, JSONB) IS
-'A date operator of a compiled rollup filter, evaluated for one child through the interpreter''s jl_date_* function. Raises 90272, naming the rollup, when the child holds a value the operator cannot read.';
-
--- The date argument of a date operator: a date or date-time column, a literal, or
--- another date operator. Returns its SQL as jsonb and a value of the same kind for
--- rollup_filter_date_op to check the operator with.
-CREATE OR REPLACE FUNCTION rollup_filter_date_arg(p_node JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_arg JSONB;
-BEGIN
-    IF jsonb_typeof(p_node) = 'string' THEN
-        RETURN jsonb_build_object('json_sql', format('%L::jsonb', p_node::text), 'sample', p_node);
-    END IF;
-    IF jsonb_typeof(p_node) <> 'object' THEN
-        PERFORM rollup_filter_problem('a date operator takes a date column, a date literal or another date operator');
-    END IF;
-    v_arg := rollup_filter_operand(p_node, p_rel, p_alias, p_rollup);
-    IF v_arg ->> 'type' NOT IN ('date', 'timestamp with time zone') THEN
-        PERFORM rollup_filter_problem(format('%s is not a date', p_node));
-    END IF;
-    IF v_arg ? 'json_sql' THEN
-        RETURN v_arg;
-    END IF;
-    RETURN jsonb_build_object(
-        'json_sql', format('to_jsonb(%s)', v_arg ->> 'sql'),
-        'sample',   CASE v_arg ->> 'type' WHEN 'date' THEN '"2000-01-31"'::jsonb
-                                          ELSE '"2000-01-31T00:00:00+00:00"'::jsonb END);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_date_arg(JSONB, TEXT, TEXT, JSONB) IS
-'Compiles the date argument of a date operator in a rollup filter to SQL yielding jsonb, or raises 90265.';
-
--- A date operator used as a value.
---
--- It compiles to a call of the interpreter's own jl_date_* function, through
--- rollup_date_value, not to a native expression, which is what lets a date
--- operator be in this subset at all: a filter and a validation rule cannot
--- disagree about it, because there is no second implementation to keep
--- equivalent. The price is a function call per child of the one parent being
--- recomputed.
---
--- The operator name reaches the SQL only after rollup_filter_operand has matched
--- it against a fixed list, and every literal goes through %L as jsonb.
---
--- The arguments are checked by running the interpreter once, with a value of the
--- right kind in place of each column. That applies its own lists of units, parts
--- and tokens and its refusal of a time of day on a date-only value, so a filter
--- that could never work is refused when it is saved and not at the first child
--- write. A column can still hold a value its sample does not stand for, a date
--- of infinity among them; rollup_date_value refuses the write of such a child.
---
--- A duration column against a date column is refused here for that reason. It may
--- hold a time of day in some rows and not others, so it would fail on a child write
--- that has nothing wrong with it.
-CREATE OR REPLACE FUNCTION rollup_filter_date_op(p_op TEXT, p_args JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_args    JSONB := CASE WHEN jsonb_typeof(p_args) = 'array' THEN p_args ELSE jsonb_build_array(p_args) END;
-    v_n       INTEGER := jsonb_array_length(CASE WHEN jsonb_typeof(p_args) = 'array' THEN p_args ELSE jsonb_build_array(p_args) END);
-    v_sql     TEXT[] := ARRAY[]::TEXT[];
-    v_samples JSONB := '[]'::jsonb;
-    v_arg     JSONB;
-    v_col     JSONB;
-    v_result  JSONB;
-    v_type    TEXT;
-    v_json    TEXT;
-BEGIN
-    IF NOT ((p_op = 'date_add' AND v_n IN (2, 3))
-         OR (p_op = 'date_diff' AND v_n = 3)
-         OR (p_op IN ('date_part', 'date_trunc', 'date_format') AND v_n = 2)
-         OR (p_op = 'to_date' AND v_n = 1)) THEN
-        PERFORM rollup_filter_problem(format('%s has the wrong number of arguments', p_op));
-    END IF;
-
-    FOR v_i IN 0 .. v_n - 1 LOOP
-        v_arg := v_args -> v_i;
-        IF v_i = 0 OR (p_op = 'date_diff' AND v_i = 1) THEN
-            v_col := rollup_filter_date_arg(v_arg, p_rel, p_alias, p_rollup);
-            v_sql := v_sql || (v_col ->> 'json_sql');
-            v_samples := v_samples || jsonb_build_array(v_col -> 'sample');
-        ELSIF p_op = 'date_add' AND v_i = 1 AND jsonb_typeof(v_arg) = 'object' THEN
-            v_col := rollup_filter_operand(v_arg, p_rel, p_alias, p_rollup);
-            IF v_n = 2 THEN
-                IF v_col ->> 'kind' IS DISTINCT FROM 'interval' THEN
-                    PERFORM rollup_filter_problem(format('%s is not a duration', v_arg));
-                END IF;
-                IF jl_date_is_date_only(v_samples -> 0) THEN
-                    PERFORM rollup_filter_problem('a duration column may hold a time of day, which a date cannot take');
-                END IF;
-                v_sql := v_sql || format('rollup_interval_iso(%s)', v_col ->> 'sql');
-                v_samples := v_samples || '["PT0S"]'::jsonb;
-            ELSE
-                IF v_col ->> 'type' NOT IN ('smallint', 'integer', 'bigint') THEN
-                    PERFORM rollup_filter_problem(format('%s is not a whole number', v_arg));
-                END IF;
-                v_sql := v_sql || COALESCE(v_col ->> 'json_sql', format('to_jsonb(%s)', v_col ->> 'sql'));
-                v_samples := v_samples || jsonb_build_array(COALESCE(v_col -> 'sample', '1'::jsonb));
-            END IF;
-        ELSIF jsonb_typeof(v_arg) = 'string' OR (p_op = 'date_add' AND v_i = 1 AND jsonb_typeof(v_arg) = 'number') THEN
-            v_sql := v_sql || format('%L::jsonb', v_arg::text);
-            v_samples := v_samples || jsonb_build_array(v_arg);
-        ELSE
-            PERFORM rollup_filter_problem(format('%s takes its unit, part, pattern or amount as a literal', p_op));
-        END IF;
-    END LOOP;
-
-    BEGIN
-        v_result := evaluate_json_logic(jsonb_build_object(p_op, v_samples), '{}'::jsonb);
-    EXCEPTION
-        WHEN SQLSTATE '90915' OR SQLSTATE '90916' OR SQLSTATE '90917' OR SQLSTATE '90918' OR data_exception THEN
-            PERFORM rollup_filter_problem(format('%s cannot take the arguments %s', p_op, v_args));
-    END;
-    -- Columns are checked with values that are never null, so a null here means a
-    -- blank literal: the interpreter answers null for one before it looks at the
-    -- other arguments, which would leave them unchecked, in a filter whose value
-    -- could never be anything but null.
-    IF v_result IS NULL OR jsonb_typeof(v_result) = 'null' THEN
-        PERFORM rollup_filter_problem(format('%s cannot take a blank date or amount: %s', p_op, v_args));
-    END IF;
-
-    -- rollup_date_value takes three arguments whatever the operator.
-    WHILE cardinality(v_sql) < 3 LOOP
-        v_sql := v_sql || 'NULL::jsonb'::text;
-    END LOOP;
-    v_type := CASE p_op
-        WHEN 'date_diff'   THEN 'bigint'
-        WHEN 'date_part'   THEN 'bigint'
-        WHEN 'date_format' THEN 'text'
-        WHEN 'to_date'     THEN 'date'
-        ELSE CASE WHEN jl_date_is_date_only(v_result) THEN 'date' ELSE 'timestamp with time zone' END
-    END;
-    v_json := format('rollup_date_value(%L::jsonb, %L, %s)',
-                     COALESCE(p_rollup, '{}'::jsonb)::text, p_op, array_to_string(v_sql, ', '));
-    RETURN jsonb_build_object(
-        'json_sql', v_json,
-        'sql',      format('(%s #>> ''{}'')::%s', v_json, v_type),
-        'type',     v_type,
-        'kind',     'other',
-        'is_var',   TRUE,
-        'sample',   v_result);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) IS
-'Compiles a date operator used as a value in a rollup filter to a typed call of rollup_date_value, which runs the interpreter''s jl_date_* function for each child, or raises 90265.';
-
--- An operand of a comparison: a var, a literal or a date operator. Any other
--- operator object is refused here, which is what keeps arithmetic and the other
--- custom operators out.
-CREATE OR REPLACE FUNCTION rollup_filter_operand(p_node JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_op TEXT;
-BEGIN
-    IF jsonb_typeof(p_node) = 'object' THEN
-        IF (SELECT count(*) FROM jsonb_object_keys(p_node)) <> 1 THEN
-            PERFORM rollup_filter_problem('an operator object has exactly one key');
-        END IF;
-        SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
-        IF v_op = ANY (ARRAY['date_add', 'date_diff', 'date_part', 'date_trunc', 'to_date', 'date_format']) THEN
-            RETURN rollup_filter_date_op(v_op, p_node -> v_op, p_rel, p_alias, p_rollup);
-        END IF;
-        IF v_op <> 'var' THEN
-            PERFORM rollup_filter_problem(format('operator %s cannot be used as a value in a rollup filter', v_op));
-        END IF;
-        IF jsonb_typeof(p_node -> 'var') <> 'string' THEN
-            PERFORM rollup_filter_problem('var takes a plain column name, without a path or a default');
-        END IF;
-        RETURN rollup_filter_column(p_node ->> 'var', p_rel, p_alias);
-    ELSIF jsonb_typeof(p_node) IN ('string', 'number', 'boolean', 'null') THEN
-        RETURN jsonb_build_object('literal', p_node, 'is_var', FALSE);
-    END IF;
-    PERFORM rollup_filter_problem('an operand must be a column (var), a literal or null');
-    RETURN NULL;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_operand(JSONB, TEXT, TEXT, JSONB) IS
-'Classifies an operand of a rollup filter comparison as a column or a literal, or raises 90265.';
-
--- The operands of one comparison, as SQL. The first column among them anchors
--- the type every literal is cast to, so '5' meets a numeric column as a number
--- and a date column as a date; with no column the literals keep their own type.
-CREATE OR REPLACE FUNCTION rollup_filter_operands(p_args JSONB, p_rel TEXT, p_alias TEXT, p_allow_null BOOLEAN, p_rollup JSONB DEFAULT NULL)
-RETURNS TEXT[] AS $fn$
-DECLARE
-    v_node   JSONB;
-    v_op     JSONB;
-    v_ops    JSONB[] := ARRAY[]::JSONB[];
-    v_anchor JSONB;
-    v_out    TEXT[] := ARRAY[]::TEXT[];
-BEGIN
-    FOR v_node IN SELECT a FROM jsonb_array_elements(p_args) a LOOP
-        v_op := rollup_filter_operand(v_node, p_rel, p_alias, p_rollup);
-        -- A duration column exists here only to be an argument of date_add.
-        IF v_op ->> 'kind' = 'interval' THEN
-            PERFORM rollup_filter_problem(format('column %s has type interval, which a rollup filter cannot compare', v_node ->> 'var'));
-        END IF;
-        v_ops := v_ops || v_op;
-        IF v_anchor IS NULL AND (v_op ->> 'is_var')::boolean THEN
-            v_anchor := v_op;
-        END IF;
-    END LOOP;
-    FOREACH v_op IN ARRAY v_ops LOOP
-        IF (v_op ->> 'is_var')::boolean THEN
-            v_out := v_out || (v_op ->> 'sql');
-        ELSE
-            IF jsonb_typeof(v_op -> 'literal') = 'null' AND NOT p_allow_null THEN
-                PERFORM rollup_filter_problem('null can only be compared with == or !=');
-            END IF;
-            v_out := v_out || rollup_filter_literal(v_op -> 'literal', v_anchor ->> 'type', v_anchor ->> 'kind');
-        END IF;
-    END LOOP;
-    RETURN v_out;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) IS
-'Compiles the operands of one rollup filter comparison to SQL, casting every literal to the type of the first column among them.';
-
--- A condition. Recursive for and, or, ! and !!.
-CREATE OR REPLACE FUNCTION rollup_filter_cond(p_node JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS TEXT AS $fn$
-DECLARE
-    v_op    TEXT;
-    v_args  JSONB;
-    v_n     INTEGER;
-    v_parts TEXT[];
-    v_item  JSONB;
-    v_col   JSONB;
-    v_var   JSONB;
-    v_lit   JSONB;
-    v_json  TEXT;
-    v_coll  TEXT := '';
-BEGIN
-    IF jsonb_typeof(p_node) = 'boolean' THEN
-        RETURN CASE WHEN (p_node #>> '{}') = 'true' THEN 'TRUE' ELSE 'FALSE' END;
-    END IF;
-    IF jsonb_typeof(p_node) <> 'object' THEN
-        PERFORM rollup_filter_problem('a condition must be a comparison, and, or, !, a boolean column or a boolean');
-    END IF;
-    IF p_node = '{}'::jsonb THEN
-        RETURN 'TRUE';
-    END IF;
-    -- One key, always: a second key would be silently dropped by a compiler
-    -- that read the first, and silently is the one way this must not fail.
-    IF (SELECT count(*) FROM jsonb_object_keys(p_node)) <> 1 THEN
-        PERFORM rollup_filter_problem('an operator object has exactly one key');
-    END IF;
-    SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
-    v_args := p_node -> v_op;
-    -- JsonLogic lets a single argument stand alone: {"!": x} is {"!": [x]}.
-    IF jsonb_typeof(v_args) <> 'array' THEN
-        v_args := jsonb_build_array(v_args);
-    END IF;
-    v_n := jsonb_array_length(v_args);
-
-    CASE v_op
-        WHEN 'and', 'or' THEN
-            IF v_n < 1 THEN
-                PERFORM rollup_filter_problem(format('%s needs at least one condition', v_op));
-            END IF;
-            SELECT array_agg(rollup_filter_cond(a, p_rel, p_alias, p_rollup) ORDER BY i) INTO v_parts
-              FROM jsonb_array_elements(v_args) WITH ORDINALITY AS t(a, i);
-            RETURN '(' || array_to_string(v_parts, CASE v_op WHEN 'and' THEN ' AND ' ELSE ' OR ' END) || ')';
-        WHEN '!', '!!' THEN
-            IF v_n <> 1 THEN
-                PERFORM rollup_filter_problem(format('%s takes exactly one condition', v_op));
-            END IF;
-            RETURN CASE v_op WHEN '!' THEN 'NOT (' ELSE '(' END || rollup_filter_cond(v_args -> 0, p_rel, p_alias, p_rollup) || ')';
-        WHEN '==', '===', '!=', '!==' THEN
-            IF v_n <> 2 THEN
-                PERFORM rollup_filter_problem(format('%s takes exactly two operands', v_op));
-            END IF;
-            -- === and !== compare the types first, and a column has one type:
-            -- against a literal of another JSON type the answer is the same
-            -- for every row, which is never what the author meant. The
-            -- compiled comparison casts the literal, so it would answer
-            -- otherwise than the interpreter. null is of every type here.
-            IF v_op IN ('===', '!==') THEN
-                FOR v_item IN SELECT rollup_filter_operand(a, p_rel, p_alias, p_rollup)
-                                FROM jsonb_array_elements(v_args) a LOOP
-                    IF (v_item ->> 'is_var')::boolean THEN
-                        v_var := COALESCE(v_var, v_item);
-                    ELSIF v_item ? 'literal' THEN
-                        v_lit := v_item -> 'literal';
-                    END IF;
-                END LOOP;
-                IF v_var IS NOT NULL AND v_lit IS NOT NULL AND jsonb_typeof(v_lit) <> 'null' THEN
-                    v_json := CASE
-                        WHEN v_var ->> 'kind' = 'bool' THEN 'boolean'
-                        WHEN v_var ->> 'type' LIKE 'numeric%'
-                          OR v_var ->> 'type' IN ('smallint', 'integer', 'bigint', 'real', 'double precision') THEN 'number'
-                        ELSE 'string' END;
-                    IF jsonb_typeof(v_lit) <> v_json THEN
-                        PERFORM rollup_filter_problem(format(
-                            '%s compares the types first: the column holds a %s and %s is a %s',
-                            v_op, v_json, v_lit::text, jsonb_typeof(v_lit)));
-                    END IF;
-                END IF;
-            END IF;
-            v_parts := rollup_filter_operands(v_args, p_rel, p_alias, TRUE, p_rollup);
-            RETURN format('(%s IS %sDISTINCT FROM %s)',
-                          v_parts[1], CASE WHEN v_op IN ('==', '===') THEN 'NOT ' ELSE '' END, v_parts[2]);
-        WHEN '<', '<=', '>', '>=' THEN
-            IF v_n NOT IN (2, 3) OR (v_n = 3 AND v_op NOT IN ('<', '<=')) THEN
-                PERFORM rollup_filter_problem(format('%s takes two operands (three for < and <=)', v_op));
-            END IF;
-            -- Text is ordered by code point, as the interpreter orders it,
-            -- whatever the collation of the column or of the database: under a
-            -- linguistic collation the same rule would count other rows here
-            -- than in a validation rule. The collation of one operand decides
-            -- for the comparison.
-            IF EXISTS (SELECT 1
-                         FROM jsonb_array_elements(v_args) a
-                        CROSS JOIN LATERAL rollup_filter_operand(a, p_rel, p_alias, p_rollup) o
-                        WHERE (o ->> 'is_var')::boolean AND o ->> 'type' = 'text') THEN
-                v_coll := ' COLLATE "C"';
-            END IF;
-            v_parts := rollup_filter_operands(v_args, p_rel, p_alias, FALSE, p_rollup);
-            IF v_n = 3 THEN
-                RETURN format('(%s %s %s%s AND %s %s %s%s)',
-                              v_parts[1], v_op, v_parts[2], v_coll, v_parts[2], v_op, v_parts[3], v_coll);
-            END IF;
-            RETURN format('(%s %s %s%s)', v_parts[1], v_op, v_parts[2], v_coll);
-        WHEN 'in' THEN
-            IF v_n <> 2 OR jsonb_typeof(v_args -> 1) <> 'array' THEN
-                PERFORM rollup_filter_problem('in takes a value and a list of literals');
-            END IF;
-            IF jsonb_array_length(v_args -> 1) = 0 THEN
-                PERFORM rollup_filter_problem('the list of in is empty');
-            END IF;
-            FOR v_item IN SELECT a FROM jsonb_array_elements(v_args -> 1) a LOOP
-                IF jsonb_typeof(v_item) NOT IN ('string', 'number', 'boolean') THEN
-                    PERFORM rollup_filter_problem('the list of in holds literals only');
-                END IF;
-            END LOOP;
-            -- The value comes first, so it anchors the cast of every list entry.
-            -- The interpreter looks for the value itself in the list, where a
-            -- number equals no string, so against a number a string entry would
-            -- match through its cast here and never in a validation rule. It is
-            -- refused, as === refuses a literal of another type. A number entry
-            -- against text is refused by rollup_filter_literal. Against == the
-            -- interpreter reads a string as a number too, so == takes one.
-            v_col := rollup_filter_operand(v_args -> 0, p_rel, p_alias, p_rollup);
-            IF (v_col ->> 'is_var')::boolean
-               AND (v_col ->> 'type' LIKE 'numeric%'
-                    OR v_col ->> 'type' IN ('smallint', 'integer', 'bigint', 'real', 'double precision')) THEN
-                FOR v_item IN SELECT a FROM jsonb_array_elements(v_args -> 1) a LOOP
-                    IF jsonb_typeof(v_item) = 'string' THEN
-                        PERFORM rollup_filter_problem(format(
-                            'in compares the types first: the value is a number and %s is a string', v_item::text));
-                    END IF;
-                END LOOP;
-            END IF;
-            v_parts := rollup_filter_operands(jsonb_build_array(v_args -> 0) || (v_args -> 1), p_rel, p_alias, FALSE, p_rollup);
-            RETURN format('(%s IN (%s))', v_parts[1], array_to_string(v_parts[2:], ', '));
-        WHEN 'var' THEN
-            v_col := rollup_filter_operand(p_node, p_rel, p_alias, p_rollup);
-            IF v_col ->> 'kind' <> 'bool' THEN
-                PERFORM rollup_filter_problem(format('column %s is not boolean; compare it with == or similar', p_node ->> 'var'));
-            END IF;
-            RETURN v_col ->> 'sql';
-        ELSE
-            PERFORM rollup_filter_problem(format('operator %s is not supported in a rollup filter', v_op));
-    END CASE;
-    RETURN NULL;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_cond(JSONB, TEXT, TEXT, JSONB) IS
-'Compiles one JsonLogic condition of the rollup subset to a parenthesized SQL boolean expression over the child alias, or raises 90265.';
-
-CREATE OR REPLACE FUNCTION rollup_filter_sql(p_filter JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS TEXT AS $fn$
-BEGIN
-    IF p_filter IS NULL OR p_filter = '{}'::jsonb THEN
-        RETURN 'TRUE';
-    END IF;
-    RETURN rollup_filter_cond(p_filter, p_rel, p_alias, p_rollup);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_sql(JSONB, TEXT, TEXT, JSONB) IS
-'Compiles a rollup filter (the JsonLogic subset and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format) to a SQL boolean over the given child relation and alias. Identifiers through %I after a catalog lookup, literals through %L cast to the column''s catalog type, every other operator refused with 90265. An empty filter is TRUE.';
-
-REVOKE EXECUTE ON FUNCTION rollup_filter_column(TEXT, TEXT, TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_literal(JSONB, TEXT, TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_interval_iso(INTERVAL) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_date_value(JSONB, TEXT, JSONB, JSONB, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_date_arg(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_operand(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_cond(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_sql(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-
--- On an upgrade the data dictionary's definer code already runs as semantius_owner,
--- while a function that is new in this file, or has a new parameter list,
--- stays owned by the installer until 9900_owner_hardening.sql runs last. A
--- module applied in between writes fields through that code, which compiles
--- the filter of a rollup with the functions below, and a write to a child
--- under a filter with a date operator calls rollup_date_value from the
--- generated maintenance function.
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
-        GRANT EXECUTE ON FUNCTION
-            rollup_date_value(JSONB, TEXT, JSONB, JSONB, JSONB),
-            rollup_filter_date_arg(JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_date_op(TEXT, JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_operand(JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB),
-            rollup_filter_cond(JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_sql(JSONB, TEXT, TEXT, JSONB)
-        TO semantius_owner;
-    END IF;
-END $$;
 
 -- =====================================================
 -- The definition, resolved and validated
@@ -1065,9 +428,9 @@ BEGIN
     IF v_child.managed AND pg_catalog.to_regclass(format('public.%I', v_child_rel)) IS NOT NULL
        AND (v_col_type IS NOT NULL OR NOT v_parent.managed) THEN
         BEGIN
-            v_filter_sql := rollup_filter_sql(v_filter, v_child_rel, 'c', v_ctx);
+            v_filter_sql := jsonlogic_to_sql_condition(v_filter, v_child_rel, 'c', v_ctx);
         EXCEPTION
-            WHEN SQLSTATE '90265' THEN
+            WHEN SQLSTATE '90927' THEN
                 GET STACKED DIAGNOSTICS v_hint = PG_EXCEPTION_HINT;
                 PERFORM rollup_refuse('90265',
                     'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
@@ -1163,22 +526,24 @@ COMMENT ON FUNCTION rollup_value_sql(JSONB, TEXT) IS
 
 REVOKE EXECUTE ON FUNCTION rollup_value_sql(JSONB, TEXT) FROM PUBLIC;
 
--- The body goes through dd_dollar_quote (0160_dd_functions.sql), like
+-- The body goes through dd_generated_body (0160_dd_functions.sql), like
 -- every generated body: a filter literal cannot end it early inside the
--- EXECUTE that creates the function.
-CREATE OR REPLACE FUNCTION rollup_create_function(p_name TEXT, p_body TEXT)
+-- EXECUTE that creates the function, and it names the generator that built it.
+DROP FUNCTION IF EXISTS rollup_create_function(TEXT, TEXT);
+
+CREATE OR REPLACE FUNCTION rollup_create_function(p_name TEXT, p_generator TEXT, p_body TEXT)
 RETURNS VOID AS $fn$
 BEGIN
     EXECUTE format('CREATE FUNCTION common.%I() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS %s',
-                   p_name, dd_dollar_quote(p_body));
+                   p_name, dd_generated_body(p_generator, p_body));
     EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', p_name);
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_create_function(TEXT, TEXT) IS
-'Creates a generated SECURITY DEFINER trigger function in common from its PL/pgSQL body, wrapped by dd_dollar_quote so no literal in it can end the body early.';
+COMMENT ON FUNCTION rollup_create_function(TEXT, TEXT, TEXT) IS
+'Creates a generated SECURITY DEFINER trigger function in common from its PL/pgSQL body, wrapped by dd_generated_body so no literal in it can end the body early and the body names the generator that built it.';
 
-REVOKE EXECUTE ON FUNCTION rollup_create_function(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rollup_create_function(TEXT, TEXT, TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- The maintenance function and its triggers on the child
@@ -1277,7 +642,7 @@ BEGIN
     -- self-referencing table (a tree) it fires this very function. An empty
     -- transition table therefore returns at once: that is what ends the climb
     -- at the root, and what keeps a no-op from running forever.
-    PERFORM rollup_create_function(v_fn, format($B$
+    PERFORM rollup_create_function(v_fn, 'rollup_build_link', format($B$
 BEGIN
     IF TG_OP = 'INSERT' THEN
         IF NOT EXISTS (SELECT 1 FROM new_rows) THEN RETURN NULL; END IF;
@@ -1303,7 +668,7 @@ $B$, v_lock_head || v_ins || v_lock_tail, v_head || v_ins || v_tail,
      v_lock_head || v_all || v_lock_tail, v_head || v_all || v_tail));
 
     EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
-        format('Statement-level trigger function on %s: locks the parent records a statement touched (every parent after TRUNCATE) in key order, then recomputes for them the rollup columns %s of %s that aggregate over %s.%s. Generated by rollup_build_link.',
+        format('Statement-level trigger function on %s: locks the parent records a statement touched (every parent after TRUNCATE) in key order, then recomputes for them the rollup columns %s of %s that aggregate over %s.%s.',
                v_rel, v_cols, v_parent, p_child, p_link));
     EXECUTE format('CREATE TRIGGER %I AFTER INSERT ON public.%I REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION common.%I()',
                    v_fn || '_ins', v_rel, v_fn);
@@ -1331,8 +696,8 @@ REVOKE EXECUTE ON FUNCTION rollup_build_link(TEXT, TEXT) FROM PUBLIC;
 -- column is the empty aggregate (no child can reference a key that does not
 -- exist yet, and NEW.<key> is not read, so the key may still be unassigned);
 -- BEFORE UPDATE a changed value is recomputed, which costs the maintenance
--- function a second computation when a value moves and costs a hand-written
--- value its effect. a_rollup_guard sorts before compute_validate_trigger, so
+-- function a second computation when a value moves and costs a value a client
+-- writes its effect. a_rollup_guard sorts before compute_validate_trigger, so
 -- computed fields see the true value.
 --
 -- The same function keeps the parent's updated_at and audit triggers in step:
@@ -1387,7 +752,7 @@ BEGIN
           INTO v_ins, v_upd, v_cols
           FROM unnest(v_defs) WITH ORDINALITY AS t(d, i);
 
-        PERFORM rollup_create_function(v_fn, format($B$
+        PERFORM rollup_create_function(v_fn, 'rollup_build_guard', format($B$
 BEGIN
     IF TG_OP = 'INSERT' THEN
 %s
@@ -1398,7 +763,7 @@ BEGIN
 END;
 $B$, v_ins, v_upd));
         EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
-            format('BEFORE INSERT OR UPDATE row trigger function on %s: keeps the rollup columns %s at their computed value, whoever writes the row. Generated by rollup_build_guard.', v_rel, v_cols));
+            format('BEFORE INSERT OR UPDATE row trigger function on %s: keeps the rollup columns %s at their computed value, whoever writes the row.', v_rel, v_cols));
         EXECUTE format('CREATE TRIGGER a_rollup_guard BEFORE INSERT OR UPDATE ON public.%I FOR EACH ROW EXECUTE FUNCTION common.%I()',
                        v_rel, v_fn);
     END IF;
@@ -1518,14 +883,10 @@ REVOKE EXECUTE ON FUNCTION rollup_sync_field(fields, BOOLEAN) FROM PUBLIC;
 -- field, as their value field, or as a var in their filter. The definitions
 -- are rewritten, which rebuilds them through zz_rollup_field_change; the
 -- maintenance function named after the old link field is dropped first, as
--- the rebuild creates it under the new name. The filter is rewritten by text
--- the way rename_dd_jsonlogic_refs rewrites set_record names: jsonb prints a
--- var as "var": "<name>", which is the one form a plain column reference has.
+-- the rebuild creates it under the new name. The filter's vars are rewritten
+-- by jsonlogic_to_sql_condition_rename_var, which filter fields share.
 CREATE OR REPLACE FUNCTION rollup_rename_field_refs(p_table TEXT, p_old TEXT, p_new TEXT)
 RETURNS VOID AS $fn$
-DECLARE
-    v_old_var TEXT := format('"var": %s', to_jsonb(p_old)::text);
-    v_new_var TEXT := format('"var": %s', to_jsonb(p_new)::text);
 BEGIN
     EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', rollup_object_name(p_table, p_old));
     UPDATE fields
@@ -1537,10 +898,10 @@ BEGIN
        AND split_part(rollup ->> 'link_field', '.', 1) = p_table
        AND rollup ->> 'value_field' = p_old;
     UPDATE fields
-       SET rollup = jsonb_set(rollup, '{filter}', replace((rollup -> 'filter')::text, v_old_var, v_new_var)::jsonb)
+       SET rollup = jsonb_set(rollup, '{filter}', jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new))
      WHERE rollup <> '{}'::jsonb
        AND split_part(rollup ->> 'link_field', '.', 1) = p_table
-       AND position(v_old_var IN (rollup -> 'filter')::text) > 0;
+       AND jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new) IS DISTINCT FROM rollup -> 'filter';
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 

@@ -8,7 +8,7 @@
 -- Every seeded category/supplier/customer/employee is referenced, so the
 -- delete-mode scenarios insert fresh rows inside this transaction.
 -- Writer is user2 (role Northwind Sales: nwind:view + nwind:manage). The last
--- part compares the hand-written foreign keys of the core tables, as user3.
+-- part compares the foreign keys the migrations declare on the core tables, as user3.
 BEGIN;
 
 SELECT plan(23);
@@ -249,7 +249,7 @@ SELECT is(
 );
 
 -- =====================================================
--- TEST: the core foreign keys written by hand have the generated form
+-- TEST: the core foreign keys declared in the migrations have the generated form
 -- =====================================================
 -- 0060_rbac_schema.once.sql writes the foreign keys of the core tables with
 -- the tables, and their fields rows in 0150_dd_bootstrap.once.sql say what
@@ -294,7 +294,7 @@ SELECT is(
                        || coalesce(pg_temp.fk_form('fk_form_probe', c.table_name || '__' || c.field_name), '-'),
                        '; ' ORDER BY c.table_name, c.field_name)
        FROM fk_core_columns c),
-    'the seven hand-written core foreign keys have the form the data dictionary generates from their fields rows'
+    'the seven core foreign keys declared in the migrations have the form the data dictionary generates from their fields rows'
 );
 
 SELECT * FROM finish();

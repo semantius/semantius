@@ -353,7 +353,7 @@ SELECT ok(
 -- them, the policies that call them; the table is not the builder's to touch.
 -- Both overloads have to go, because a DROP naming one signature leaves the
 -- other behind and the CASCADE that removes the policy rides on it. The stale
--- objects are made by hand as the owner, since no entity can produce them.
+-- objects are created directly in SQL as the owner, since no entity can produce them.
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 

@@ -133,8 +133,8 @@ How bearer sessions are kept away from the cache:
 - `audit.current_user_id()` and the generated rule function
   `common.record_rules_<table>` derive the user id through
   `rbac.user_id_or_null()` instead of reading `app.current_user_id`. In a
-  bearer session that re-derives the context on every call, so a hand-written
-  setting never reaches `$user_id` or audit attribution there. Outside a bearer
+  bearer session that re-derives the context on every call, so a setting the
+  session writes itself never reaches `$user_id` or audit attribution there. Outside a bearer
   session `rbac.user_id()` reads `app.current_user_id` back once the context is
   initialized for the same `sub`, so only a client that can run SQL, and could
   rewrite the `sub` claim as well, can steer it.

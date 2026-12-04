@@ -137,6 +137,13 @@ export function effectiveEnumValues(
  * builder call for a key: the identity, or the default of a generated key, so
  * Drizzle's insert type leaves it optional.
  */
+// The kinds of jsonlogic (jsonlogic-select, jsonlogic-filter, ...) say what a
+// rule is for; every one is a JSONB column like jsonlogic itself
+// (format_to_data_type in 0160_dd_functions.sql).
+function jsonlogicKind(format: string): string {
+  return format.startsWith("jsonlogic-") ? "jsonlogic" : format;
+}
+
 export function baseBuilder(
   field: FieldRecord,
   keyFormatByTable: Map<string, string>,
@@ -155,6 +162,7 @@ export function baseBuilder(
       ? "int64"
       : keyFormat as FieldRecord["format"];
   }
+  f = jsonlogicKind(f);
 
   if (field.is_pk && idType) {
     switch (idType) {
@@ -261,7 +269,7 @@ export function defaultModifier(field: FieldRecord): string {
   const v = field.default_value ?? "";
   if (v === "") return "";
 
-  switch (field.format) {
+  switch (jsonlogicKind(field.format)) {
     case "boolean":
       if (v === "true" || v === "false") return `.default(${v})`;
       return "";
@@ -306,8 +314,10 @@ export async function drizzlegenCommand(
     const entities = (await client.queryObject<EntityRecord>(
       "SELECT table_name, module_id, id_column, id_type, description FROM entities ORDER BY table_name COLLATE \"C\"",
     )).rows;
+    // A filter field has no column: its value is the function <field>(<entity>)
+    // the database generates, which is no part of the table's schema.
     const fields = (await client.queryObject<FieldRecord>(
-      "SELECT table_name, field_name, format, is_pk, default_value, field_order, input_type, enum_values, precision, reference_table, reference_delete_mode FROM fields ORDER BY table_name COLLATE \"C\", field_order, field_name COLLATE \"C\"",
+      "SELECT table_name, field_name, format, is_pk, default_value, field_order, input_type, enum_values, precision, reference_table, reference_delete_mode FROM fields WHERE format <> 'filter' ORDER BY table_name COLLATE \"C\", field_order, field_name COLLATE \"C\"",
     )).rows;
 
     console.log(

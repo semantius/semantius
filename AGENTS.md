@@ -118,7 +118,7 @@ once, `9900_*` runs last.
 
 - **What goes where.** Tables, columns, constraints, indexes, types, seed rows
   and schema-wide grants go into `.once.sql`. Functions, triggers, views, event
-  triggers and hand-written policies go into a repeatable `.sql`, written so a
+  triggers and the policies a migration defines itself go into a repeatable `.sql`, written so a
   second run is harmless: `CREATE OR REPLACE FUNCTION/VIEW/TRIGGER`,
   `DROP POLICY/EVENT TRIGGER IF EXISTS` then `CREATE`. `CREATE OR REPLACE` cannot
   change a function's return type or parameter list (a new parameter list adds an
@@ -126,10 +126,10 @@ once, `9900_*` runs last.
   object is defined in exactly one repeatable file; a second definition elsewhere
   is downgraded whenever the earlier file re-runs.
 - **Entity metadata is a `.jsonc` file** applied by `public.ensure_entities()`.
-  Nothing may hand-write an object the data dictionary generates (`<t>_*_policy`,
+  No migration or other code may create, replace or drop an object the data dictionary generates (`<t>_*_policy`,
   `select_rule_<t>` with the `zz_row_move` and `zz_row_move_clear` triggers on
   its table, `compute_validate_<t>`, `common.record_rules_<t>`,
-  `<t>_<f>_fkey/_assert/_check/_unique`, `idx_<t>_<f>`, and for an is_a or has_a entity
+  `<t>_<f>_fkey/_assert/_check/_unique`, `idx_<t>_<f>`, the functions `_label(<t>)`, `<f>_label(<t>)` per reference or parent field and `<f>(<t>)` per filter field, and for an is_a or has_a entity
   its view `<t>`, its table `<t>_ext`, `common.record_write_<t>`,
   `common.view_write_<t>` and the root's `common.is_a_dispatch_<root>`, and for a
   rollup field `common.rollup_<child>_<link>` with its `<name>_ins/_upd/_del/_trc`

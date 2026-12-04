@@ -131,7 +131,7 @@ SELECT is(rbac.has_any_permission('admin'), true,
 SELECT isnt(nullif(current_setting('app.current_user_id', true), ''), NULL,
     'app.current_user_id is populated whenever app.context_initialized is true');
 
--- Same idea, for rbac.user_id(): a hand-written but self-consistent
+-- Same idea, for rbac.user_id(): a session-written but self-consistent
 -- app.current_user_id is trusted on the warm path rather than rebuilt from a
 -- fresh lookup. 1099 is not user2's real id; a rebuild would return that
 -- instead.
@@ -140,7 +140,7 @@ SELECT is(rbac.user_id(), 1099::bigint,
     'warm hit: user_id answers from the cache, not from a rebuild');
 
 -- =====================================================
--- GROUP 3: a hand-written cache naming another subject is not used
+-- GROUP 3: a session-written cache naming another subject is not used
 -- =====================================================
 -- user2 keeps its own valid claims and rewrites the cache to claim user3's
 -- identity and the admin permission. A shortcut that only asked whether the
@@ -159,7 +159,7 @@ SELECT is(rbac.has_any_permission('admin'), false,
 -- GROUP 4: no claims at all is still refused
 -- =====================================================
 -- Property 2 of the header: a session with no valid claims is refused, even
--- with a hand-written warm cache.
+-- with a session-written warm cache.
 RESET ROLE;
 SET ROLE semantius_user;
 SELECT set_config('request.jwt.claim.sub',  '', true);
@@ -171,7 +171,7 @@ SELECT set_config('app.current_external_id', 'user3', true);
 SELECT throws_ok(
     $$ SELECT rbac.has_permission('admin') $$,
     '42501', NULL,
-    'no claims: a hand-written warm cache does not authenticate the session');
+    'no claims: a session-written warm cache does not authenticate the session');
 
 SELECT throws_ok(
     $$ SELECT rbac.has_permission('') $$,
@@ -181,7 +181,7 @@ SELECT throws_ok(
 SELECT throws_ok(
     $$ SELECT rbac.user_id() $$,
     '42501', NULL,
-    'no claims: a hand-written warm cache does not authenticate user_id() either');
+    'no claims: a session-written warm cache does not authenticate user_id() either');
 
 -- Positive control for the assertion above: the blank name itself is what
 -- returns FALSE, once the session is authenticated.

@@ -324,11 +324,11 @@ SELECT throws_ok(
 SELECT throws_ok(
     $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, link_of)
       VALUES ('atx_fake', 'Fake', 'Fakes', 1, 'atx_pin')$$,
-    '91007', NULL, 'none is created by hand');
+    '91007', NULL, 'none is created directly');
 
 SELECT throws_ok(
     $$DELETE FROM entities WHERE table_name = 'atx_pin_links'$$,
-    '91007', NULL, 'and none is deleted by hand');
+    '91007', NULL, 'and none is deleted directly');
 
 -- Its other columns.
 SELECT lives_ok(

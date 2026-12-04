@@ -827,11 +827,14 @@ SELECT is(
 -- TEST: Verify 'table' object includes ALL columns from entities table
 -- =====================================================
 
--- Test that the 'table' object in get_schema output includes all columns from the entities table
+-- Test that the 'table' object in get_schema output includes all columns from the entities table.
+-- The 'table' object is the entity's row; a filter field (entities.is_attachable) is computed by
+-- a function and has no column in it.
 WITH expected_fields AS (
     SELECT field_name
     FROM fields
     WHERE table_name = 'entities'
+      AND format <> 'filter'
 ),
 actual_table_keys AS (
     SELECT jsonb_object_keys(public.get_schema('fields')::jsonb->'table') AS key_name
@@ -1311,7 +1314,7 @@ SELECT is(
 -- =====================================================
 -- TEST: the download URL of a file field
 -- =====================================================
--- A file field has the computed column <f>_url (rebuild_entity_label_functions,
+-- A file field has the computed column <f>_url (rebuild_entity_function_columns,
 -- 0507_test_file_downloads.sql), which signs a URL for each row it is selected
 -- for. get_schema does not report it, so a client that selects every property
 -- does not sign a URL for every record of every list; it selects <f>_url by

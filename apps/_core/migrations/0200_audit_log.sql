@@ -517,17 +517,20 @@ COMMENT ON FUNCTION audit.disable_tracking IS
 -- which commands matter, and a command type nobody thought to enumerate would
 -- pass through an evidence table leaving nothing behind.
 --
--- Four filters, in the order they are applied:
---   1. a family rebuild - every event while audit.generated_ddl holds a row
---      for this transaction, i.e. while dd_refresh_family (0160_dd_functions.sql)
---      regenerates an is_a/has_a family's views, routines and triggers. That
---      DDL follows from the change that caused it, which is logged; the GRANT
---      and REVOKE events among it carry no identity, so a shape filter like
---      filter 4 could not reach them. The table is the owner's alone
---      (0190_audit_log.once.sql says why that matters). This filter is checked
---      once per event, before the loop over pg_event_trigger_ddl_commands(),
---      and returns early; the other three filters act per object, inside the
---      loop.
+-- Three filters, in the order they are applied:
+--   1. generated DDL - every event while audit.generated_ddl holds a row for
+--      this transaction, i.e. while a generator runs (dd_generated_ddl_begin,
+--      0160_dd_functions.sql): dd_refresh_family regenerating an is_a/has_a
+--      family's views, routines and triggers, and the generators of the label,
+--      url and filter functions. That DDL follows from the change that caused
+--      it, which is logged; the GRANT and REVOKE events among it carry no
+--      identity, so no filter on the object could reach them. The table is
+--      the owner's alone (0190_audit_log.once.sql says why that matters). This
+--      filter is checked once per event, before the loop over
+--      pg_event_trigger_ddl_commands(), and returns early; the other two
+--      filters act per object, inside the loop. A function of the shape the
+--      generators build, created or dropped by anybody outside them, is
+--      logged like any other DDL.
 --   2. in_extension - objects an extension script created belong to that
 --      extension, not to this database's schema history.
 --   3. schema scope - only the schemas Semantius owns are evidence. DDL in a
@@ -539,26 +542,13 @@ COMMENT ON FUNCTION audit.disable_tracking IS
 --      throw away the privilege history this table exists to keep. CREATE
 --      SCHEMA also reports no schema (its identity is the new schema's name),
 --      so creating a schema is always logged, foreign ones included.
---   4. generated label companions - rebuild_entity_label_functions (0180_managed_enable.sql)
---      drops and recreates the whole set of <name>_label(rowtype) functions on
---      any field edit, so these events are churn, not history. This reaches
---      only the CREATE/ALTER FUNCTION and COMMENT events: the matching GRANT
---      and REVOKE events carry a NULL object_identity, so roughly half the
---      churn is unfilterable by any predicate this function can see.
---      A generated companion is recognized by its argument - one parameter,
---      typed as the row type of a registered entity - not by its name alone,
---      so a hand-written function whose name ends in _label is audited like
---      any other. public.snake_to_label(text) is one and would otherwise be
---      lost. An entity whose name needs quoting is audited too, because the
---      quotes travel into the identity and match no table_name; no such entity
---      exists today.
 --
 -- Two limitations, both accepted:
---   - GRANT and REVOKE, kept for the reason filter 3 gives, cannot be
---     recognized as label churn either, and on the extension install path their
---     query_text is only the migrate() call that issued them. Recovering the
---     target from the DDL text was considered and declined: that is a parser
---     for an open-ended grammar, feeding an evidence table.
+--   - GRANT and REVOKE, kept for the reason filter 3 gives, carry no target,
+--     and on the extension install path their query_text is only the
+--     migrate() call that issued them. Recovering the target from the DDL text
+--     was considered and declined: that is a parser for an open-ended grammar,
+--     feeding an evidence table.
 --   - Dropping a schema is logged too, by the sibling below, for the reason
 --     filter 3 gives for creating one and with the same consequence.
 --
@@ -586,22 +576,6 @@ BEGIN
         CONTINUE WHEN obj.schema_name IS NOT NULL
                   AND (starts_with(obj.schema_name, 'pg_temp')
                        OR obj.schema_name NOT IN ('public', 'common', 'rbac', 'audit', 'pgmq'));
-        -- The name alone is not enough. A generated companion is
-        -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label, or <field>_url for a file field's signed download URL
-        -- - so what identifies it is its argument: one parameter,
-        -- typed as the row type of a registered entity. A suffix match on the
-        -- name catches public.snake_to_label(text) as well, and that one is
-        -- history, not churn. Bracket expressions, not backslash escapes: the
-        -- body is re-parsed at first execution, so a session with
-        -- standard_conforming_strings = off would otherwise turn this pattern
-        -- into an invalid regexp.
-        CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
-                  AND COALESCE(
-                          substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
-                              IN (SELECT e.table_name FROM public.entities e),
-                          FALSE);
         INSERT INTO public.audit_ddl_logs (user_id, command_tag, object_type, object_identity, query_text)
         VALUES (v_user_id, obj.command_tag, COALESCE(obj.object_type, ''), COALESCE(obj.object_identity, ''),
                 left(current_query(), 8192));
@@ -610,7 +584,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION audit.log_ddl_event IS
-'Event trigger function that captures DDL commands and logs them to audit_ddl_logs with JWT user_id. Skips generated label companions and the DDL of an is_a/has_a family rebuild (audit.generated_ddl).';
+'Event trigger function that captures DDL commands and logs them to audit_ddl_logs with JWT user_id. Skips the DDL a data dictionary generator runs (audit.generated_ddl).';
 
 DROP EVENT TRIGGER IF EXISTS track_ddl_changes;
 CREATE EVENT TRIGGER track_ddl_changes
@@ -637,12 +611,13 @@ COMMENT ON EVENT TRIGGER track_ddl_changes IS
 -- unaudited - which is exactly the case where the audit itself is being
 -- destroyed, and where a row would have nowhere to go regardless.
 --
--- Five conditions decide what is recorded, each removing a specific kind of
+-- Four conditions decide what is recorded, each removing a specific kind of
 -- churn, tested in this order. The first depends on the transaction, not on a
--- dropped object, so it is tested once, before the loop; the other four are
+-- dropped object, so it is tested once, before the loop; the other three are
 -- tested for each dropped object:
---   - not a family rebuild, the sibling's filter 1: dd_refresh_family drops and
---     recreates the views of a family on every field edit.
+--   - not generated DDL, the sibling's filter 1: while a data dictionary
+--     generator runs (audit.generated_ddl), the views of a family it drops and
+--     the label, url and filter functions it replaces are not logged.
 --   - original only. A DROP TABLE reports the whole dependency closure of the
 --     table: measured on PostgreSQL 18, a table as plain as
 --     (id serial PRIMARY KEY) reports eight objects - the table, its sequence,
@@ -659,11 +634,6 @@ COMMENT ON EVENT TRIGGER track_ddl_changes IS
 --     dropping the extension has to leave every core table untouched,
 --     audit_ddl_logs included, because that inertness is what makes DROP
 --     EXTENSION safe to run on a database whose data is being kept.
---   - not a generated label companion. rebuild_entity_label_functions (0180_managed_enable.sql)
---     issues DROP FUNCTION IF EXISTS on every label companion on every field
---     edit; without this filter the churn the scoped audit keeps out on the
---     create side comes straight back in through this door. Same pattern and
---     same caveats as the sibling above.
 CREATE OR REPLACE FUNCTION audit.log_drop_event()
 RETURNS event_trigger
 SECURITY DEFINER
@@ -692,22 +662,6 @@ BEGIN
             COALESCE(obj.schema_name, '') IN ('public', 'common', 'rbac', 'audit', 'pgmq')
             OR (obj.schema_name IS NULL AND obj.object_type = 'schema')
         );
-        -- The name alone is not enough. A generated companion is
-        -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label, or <field>_url for a file field's signed download URL
-        -- - so what identifies it is its argument: one parameter,
-        -- typed as the row type of a registered entity. A suffix match on the
-        -- name catches public.snake_to_label(text) as well, and that one is
-        -- history, not churn. Bracket expressions, not backslash escapes: the
-        -- body is re-parsed at first execution, so a session with
-        -- standard_conforming_strings = off would otherwise turn this pattern
-        -- into an invalid regexp.
-        CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
-                  AND COALESCE(
-                          substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
-                              IN (SELECT e.table_name FROM public.entities e),
-                          FALSE);
         INSERT INTO public.audit_ddl_logs (user_id, command_tag, object_type, object_identity, query_text)
         VALUES (v_user_id, tg_tag, COALESCE(obj.object_type, ''), COALESCE(obj.object_identity, ''),
                 left(current_query(), 8192));
@@ -716,7 +670,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION audit.log_drop_event IS
-'Event trigger function (sql_drop) that logs dropped objects in the Semantius schemas to audit_ddl_logs with JWT user_id. Returns early once audit_ddl_logs itself is gone, so a teardown can drop the remaining tables in any order, and during an is_a/has_a family rebuild (audit.generated_ddl).';
+'Event trigger function (sql_drop) that logs dropped objects in the Semantius schemas to audit_ddl_logs with JWT user_id. Returns early once audit_ddl_logs itself is gone, so a teardown can drop the remaining tables in any order, and while a generator runs (audit.generated_ddl).';
 
 DROP EVENT TRIGGER IF EXISTS track_ddl_drops;
 CREATE EVENT TRIGGER track_ddl_drops

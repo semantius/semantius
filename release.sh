@@ -330,7 +330,10 @@ fi
 # renamed one runs again), and a file added before the release's last file
 # runs mid-sequence on a fresh install but last on an update. The 9900 files
 # run last on every path, so they may be added anywhere. A pre-release is
-# exempt: a database it built may be replaced instead of updated.
+# exempt: a database it built may be replaced instead of updated. So is a
+# final release re-tagged with --allow-edited-migrations before anyone kept a
+# database of it: the edited run-once files make every runner refuse its
+# databases with "replace the database with a fresh install".
 #
 # The comparison is with the working tree, which is what this run builds; the
 # clean-tree check above makes it HEAD.
@@ -384,11 +387,18 @@ if [ "$MODE" = "refresh" ] && ! semver_is_prerelease "$TARGET"; then
   findings="$(migration_findings "v$TARGET")"
   if [ -z "$findings" ]; then
     ok "re-release check: the migrations extend those v$TARGET shipped"
+  elif [ "$ALLOW_EDITED" = "1" ]; then
+    ok "re-release check against v$TARGET: waived by --allow-edited-migrations;
+  every database v$TARGET built is refused with \"replace the database with a
+  fresh install\":"
+    report_findings out "$findings"
   else
-    bad "re-release check: v$TARGET is a final release, so its migrations are frozen
-  (--allow-edited-migrations does not waive this); a re-release would leave
-  every database v$TARGET built behind:"
+    bad "re-release check: v$TARGET is a final release, so its migrations are frozen;
+  a re-release would leave every database v$TARGET built behind:"
     report_findings err "$findings"
+    echo "  To re-tag v$TARGET before anyone kept a database of it, pass
+  --allow-edited-migrations; every database it built is then refused with
+  \"replace the database with a fresh install\"." >&2
   fi
 elif [ "$MODE" = "refresh" ]; then
   ok "re-release check: skipped, v$TARGET is a pre-release"

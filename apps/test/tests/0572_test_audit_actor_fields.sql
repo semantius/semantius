@@ -14,7 +14,7 @@
 --   4. an is_a entity: its view and its write routine
 --   5. deleting a user
 --   6. the first sign-in and the core tables
---   7. the managed flip of a hand-made table
+--   7. the managed flip of a table created directly in SQL
 --   8. no computed field targets an audit field
 --
 -- Fixtures: user1 (1001), user2 (1002), user3 (1003, Administrator); entities
@@ -266,7 +266,7 @@ SELECT ok(
           WHERE id = (SELECT id FROM aa_orgs WHERE label = 'org')),
     'is_a: every level of the record and its view name the caller');
 
--- The view's updated_by is that of the level changed last. Set by hand on the
+-- The view's updated_by is that of the level changed last. Set directly on the
 -- root, with its triggers off: within one transaction every write has the same
 -- updated_at.
 ALTER TABLE aa_parties DISABLE TRIGGER USER;
@@ -346,7 +346,7 @@ SELECT ok(
     'a core table records the administrator who wrote the row');
 
 -- =====================================================
--- PART 7: the managed flip of a hand-made table
+-- PART 7: the managed flip of a table created directly in SQL
 -- =====================================================
 
 RESET ROLE;

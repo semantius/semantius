@@ -144,7 +144,7 @@ generates follows this table:
 These are the rules of a managed entity. While an entity is unmanaged the data dictionary does not
 maintain the policies of its table. Making an entity managed adopts its table: the four
 policies under the data dictionary's names are dropped and recreated from the entity's row, so one
-left from an earlier managed period, or written by hand under such a name, is replaced. The
+left from an earlier managed period, or created outside the data dictionary under such a name, is replaced. The
 table keeps any policies of other names it carried; PostgreSQL ORs permissive policies
 together, so access to an adopted table can be wider than `access(row)`. That is why the flip
 to managed is a decision rather than a setting, and why it is refused for the two audit logs,

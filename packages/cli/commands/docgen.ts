@@ -159,9 +159,11 @@ export async function docgenCommand(databaseUrl: string): Promise<void> {
         markdown += `${entity.description}\n\n`;
       }
       
-      // Query fields for 'entities' table to dynamically build entity metadata
+      // Query fields for 'entities' table to dynamically build entity metadata.
+      // The table shows the values stored in the entity's row; a filter field
+      // (entities.is_attachable) is computed by a function and stores none.
       const entityFieldsResult = await client.queryObject<FieldRecord>(
-        "SELECT * FROM fields WHERE table_name = 'entities' AND field_name NOT IN ('updated_at', 'updated_by', 'created_at', 'created_by') ORDER BY field_order, field_name"
+        "SELECT * FROM fields WHERE table_name = 'entities' AND field_name NOT IN ('updated_at', 'updated_by', 'created_at', 'created_by') AND format <> 'filter' ORDER BY field_order, field_name"
       );
       
       // Entity metadata table

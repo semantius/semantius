@@ -21,7 +21,7 @@
 --  15. Values a filter meets when a child is written
 BEGIN;
 
-SELECT plan(376);
+SELECT plan(379);
 
 SELECT authenticate_as('user3');
 
@@ -100,12 +100,12 @@ SELECT is(
 SELECT throws_ok(
     $$UPDATE fields SET ctype = 'rollup' WHERE table_name = 'ru_child' AND field_name = 'note'$$,
     '90214', NULL,
-    'the marker cannot be set by hand (fields_ctype_lock)');
+    'the marker cannot be set directly (fields_ctype_lock)');
 
 SELECT throws_ok(
     $$UPDATE fields SET ctype = '' WHERE table_name = 'ru_parent' AND field_name = 'total'$$,
     '90214', NULL,
-    'the marker cannot be cleared by hand');
+    'the marker cannot be cleared directly');
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -244,7 +244,7 @@ CREATE FUNCTION pg_temp.ru_compiled(p_rule JSONB, p_rel TEXT DEFAULT 'ru_date_ro
 DECLARE
     v_count INTEGER;
 BEGIN
-    EXECUTE format('SELECT count(*)::int FROM public.%I c WHERE %s', p_rel, rollup_filter_sql(p_rule, p_rel, 'c')) INTO v_count;
+    EXECUTE format('SELECT count(*)::int FROM public.%I c WHERE %s', p_rel, jsonlogic_to_sql_condition(p_rule, p_rel, 'c')) INTO v_count;
     RETURN v_count;
 END;
 $$;
@@ -292,6 +292,10 @@ SELECT is(pg_temp.ru_compiled('{"==": [{"var": "ts"}, "2026-02-28T00:00:00"]}'),
     'a date-time literal with no offset is UTC, not the session''s zone');
 SELECT is(pg_temp.ru_compiled('{"==": [{"var": "ts"}, "2026-02-28"]}'), 1,
     'a date-only literal against a date-time column is midnight UTC');
+-- 2026-02-28 equals 2026-02-28T00:00:00Z, and the row whose two columns are
+-- NULL equals itself under ==; the session's midnight would leave that one alone.
+SELECT is(pg_temp.ru_compiled('{"==": [{"var": "d"}, {"var": "ts"}]}'), 2,
+    'at UTC+14 a date column against a date-time column is midnight UTC, not the session''s midnight');
 
 SET LOCAL timezone = 'Pacific/Pago_Pago';
 SELECT is(pg_temp.ru_both('{"==": [{"date_part": [{"var": "ts"}, "hour"]}, 23]}'), ARRAY[1, 1], 'equivalence at UTC-11: a part of a date-time is UTC');
@@ -300,6 +304,8 @@ SELECT is(pg_temp.ru_compiled('{"==": [{"var": "ts"}, "2026-02-28T00:00:00"]}'),
     'at UTC-11 a date-time literal with no offset is still UTC');
 SELECT is(pg_temp.ru_compiled('{"==": [{"var": "ts"}, "2026-02-28"]}'), 1,
     'at UTC-11 a date-only literal against a date-time column is still midnight UTC');
+SELECT is(pg_temp.ru_compiled('{"==": [{"var": "d"}, {"var": "ts"}]}'), 2,
+    'and so is a date column against a date-time column');
 SET LOCAL timezone = 'UTC';
 
 SET LOCAL intervalstyle = 'postgres';
@@ -307,44 +313,44 @@ SELECT is(pg_temp.ru_compiled('{"==": [{"date_add": [{"var": "ts"}, {"var": "g"}
     'a duration column works whatever the session''s interval style');
 SET LOCAL intervalstyle = 'iso_8601';
 
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_trunc": [{"var": "d"}, "fortnight"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: an unknown unit is refused when saved');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: a sub-day part on a date column is refused when saved');
-SELECT is(catch_error_hint($$SELECT rollup_filter_sql('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$) ->> 'problem',
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_trunc": [{"var": "d"}, "fortnight"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: an unknown unit is refused when saved');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: a sub-day part on a date column is refused when saved');
+SELECT is(catch_error_hint($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$) ->> 'problem',
     'date_part cannot take the arguments [{"var": "d"}, "hour"]', 'date operators: the hint names the operator and its arguments');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_part": [{"var": "d"}, {"var": "note"}]}, 1]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: a unit that is not a literal is refused');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_diff": [{"var": "$today"}, {"var": "d"}, "day"]}, 1]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: $today stays refused, or the rollup would go stale');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_part": [{"var": "note"}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: a text column is not a date, or a bad value would fail a child write');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_format": [{"var": "d"}, "TMMon"]}, "x"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: a pattern outside the token list is refused');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_add": [{"var": "d"}, {"-": [0, {"var": "n"}]}, "day"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: arithmetic stays out, even as an argument');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"date_part": [{"var": "d"}, "year"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: a date operator alone is not a condition');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_part": [{"var": "d"}]}, 1]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: the wrong number of arguments is refused');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_add": [{"var": "d"}, {"var": "g"}]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'date operators: a duration column on a date column is refused, as it could fail on a later child write');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"var": "g"}, "P1D"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'a duration column still cannot be compared');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"var": "d"}, "today"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'a date column refuses a literal that would change meaning with the day');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, {"var": "note"}]}, 1]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: a unit that is not a literal is refused');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_diff": [{"var": "$today"}, {"var": "d"}, "day"]}, 1]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: $today stays refused, or the rollup would go stale');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "note"}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: a text column is not a date, or a bad value would fail a child write');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_format": [{"var": "d"}, "TMMon"]}, "x"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: a pattern outside the token list is refused');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, {"-": [0, {"var": "n"}]}, "day"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: arithmetic stays out, even as an argument');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"date_part": [{"var": "d"}, "year"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: a date operator alone is not a condition');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}]}, 1]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: the wrong number of arguments is refused');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, {"var": "g"}]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'date operators: a duration column on a date column is refused, as it could fail on a later child write');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"var": "g"}, "P1D"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'a duration column still cannot be compared');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"var": "d"}, "today"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'a date column refuses a literal that would change meaning with the day');
 
 -- The interpreter answers null for a blank date or amount before it looks at the
 -- other arguments, so a blank must not be able to carry unchecked ones past the save.
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_part": ["", "anything"]}, 1]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'a blank date is refused, with an unknown part after it');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_add": [{"var": "d"}, "", "anything"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'a blank amount is refused, with an unknown unit after it');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"==": [{"date_part": [{"date_trunc": ["", "x"]}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
-    '90265', NULL, 'a blank date inside a nested date operator is refused');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": ["", "anything"]}, 1]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'a blank date is refused, with an unknown part after it');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, "", "anything"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'a blank amount is refused, with an unknown unit after it');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"date_trunc": ["", "x"]}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
+    '90927', NULL, 'a blank date inside a nested date operator is refused');
 
 -- Hostile text in every argument position. The test is that each value is refused
--- with 90265: an answer other than a refusal lists the value, and any other error
+-- with 90927: an answer other than a refusal lists the value, and any other error
 -- fails the test by itself.
 CREATE FUNCTION pg_temp.ru_hostile() RETURNS TEXT[] LANGUAGE sql AS $f$
     SELECT ARRAY[
@@ -363,9 +369,9 @@ DECLARE
 BEGIN
     FOREACH v_value IN ARRAY pg_temp.ru_hostile() LOOP
         BEGIN
-            PERFORM rollup_filter_sql(replace(p_template, '"@"', to_jsonb(v_value)::text)::jsonb, 'ru_date_rows', 'c');
+            PERFORM jsonlogic_to_sql_condition(replace(p_template, '"@"', to_jsonb(v_value)::text)::jsonb, 'ru_date_rows', 'c');
             v_out := v_out || v_value;
-        EXCEPTION WHEN SQLSTATE '90265' THEN
+        EXCEPTION WHEN SQLSTATE '90927' THEN
             NULL;
         END;
     END LOOP;
@@ -418,7 +424,7 @@ SELECT is(
     'a definition change that moves no value writes no parent row');
 
 UPDATE ru_parent SET total = 999 WHERE label = 'P1';
-SELECT is(pg_temp.ru('P1') -> 0, '21.000'::jsonb, 'a hand-written rollup value is replaced by the computed one (guard)');
+SELECT is(pg_temp.ru('P1') -> 0, '21.000'::jsonb, 'a rollup value a client writes is replaced by the computed one (guard)');
 
 INSERT INTO ru_parent (label, total, last_ship) VALUES ('P3', 5, '2026-01-01');
 SELECT is(pg_temp.ru('P3'), '[0.000, 0, 0, 0.000, null, "", 0.000]'::jsonb,
@@ -611,7 +617,7 @@ SELECT throws_ok(
 SELECT throws_ok(pg_temp.ru_def('{"link_field": "ru_child.parent_id", "function": "count", "filter": {"if": [true, 1, 0]}}', 'int64'),
     '90265', NULL, '90265: an operator outside the subset');
 SELECT is(catch_error_hint(pg_temp.ru_def('{"link_field": "ru_child.parent_id", "function": "count", "filter": {"if": [true, 1, 0]}}', 'int64')) ->> 'problem',
-    'operator if is not supported in a rollup filter', 'the hint names the operator');
+    'operator if is not supported in a filter', 'the hint names the operator');
 SELECT throws_ok(pg_temp.ru_def('{"link_field": "ru_child.parent_id", "function": "count", "filter": {"has_permission": "admin"}}', 'int64'),
     '90265', NULL, '90265: a custom operator');
 SELECT throws_ok(pg_temp.ru_def('{"link_field": "ru_child.parent_id", "function": "count", "filter": {"==": [{"var": "qty"}, {"var": "$user_id"}]}}', 'int64'),
@@ -1124,7 +1130,7 @@ SELECT is(pg_temp.rb(), '[16.00, 3, 3]'::jsonb,
     'a child write moves the totals again, over every child: the missing function is recreated and the stale body replaced');
 UPDATE rb_parent SET total = 999 WHERE label = 'P';
 SELECT is(pg_temp.rb() -> 0, '16.00'::jsonb,
-    'and a hand-written total is replaced by the computed one: the guard is back');
+    'and a total a client writes is replaced by the computed one: the guard is back');
 SELECT throws_ok($$SELECT rollup_rebuild_all()$$, '42501', 'permission denied for function rollup_rebuild_all',
     'an administrator through the API cannot call it');
 
@@ -1157,12 +1163,12 @@ CREATE FUNCTION pg_temp.rx_err(p_sql TEXT) RETURNS JSONB LANGUAGE sql AS $$
 $$;
 
 CREATE FUNCTION pg_temp.rx_filter(p_filter TEXT) RETURNS JSONB LANGUAGE sql AS $$
-    SELECT pg_temp.rx_err(format('SELECT rollup_filter_sql(%L::jsonb, ''rf_rows'', ''c'')', p_filter))
+    SELECT pg_temp.rx_err(format('SELECT jsonlogic_to_sql_condition(%L::jsonb, ''rf_rows'', ''c'')', p_filter))
 $$;
 
 CREATE FUNCTION pg_temp.rx_problem(p_problem TEXT) RETURNS JSONB LANGUAGE sql AS $$
-    SELECT jsonb_build_object('code', '90265',
-                              'message', 'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
+    SELECT jsonb_build_object('code', '90927',
+                              'message', 'The JsonLogic condition cannot be compiled to SQL: ${problem}',
                               'hint', jsonb_build_object('problem', p_problem))
 $$;
 
@@ -1170,7 +1176,7 @@ CREATE FUNCTION pg_temp.rx_count(p_filter TEXT) RETURNS INTEGER LANGUAGE plpgsql
 DECLARE
     v_count INTEGER;
 BEGIN
-    EXECUTE format('SELECT count(*)::int FROM public.rf_rows c WHERE %s', rollup_filter_sql(p_filter::jsonb, 'rf_rows', 'c')) INTO v_count;
+    EXECUTE format('SELECT count(*)::int FROM public.rf_rows c WHERE %s', jsonlogic_to_sql_condition(p_filter::jsonb, 'rf_rows', 'c')) INTO v_count;
     RETURN v_count;
 END;
 $$;
@@ -1230,14 +1236,14 @@ SELECT is(pg_temp.rx_filter('{"==": [{"var": "n"}, true]}'), pg_temp.rx_problem(
     'a boolean against an integer column is refused');
 SELECT is(pg_temp.rx_filter('{"==": [{"var": "t"}, false]}'), pg_temp.rx_problem('boolean false compared with a column of type text'),
     'and against a text column');
-SELECT is(pg_temp.rx_err($$SELECT rollup_filter_literal('[1]'::jsonb, 'text', 'other')$$),
+SELECT is(pg_temp.rx_err($$SELECT jsonlogic_to_sql_condition_literal('[1]'::jsonb, 'text', 'other')$$),
     pg_temp.rx_problem('a literal must be a string, a number, a boolean or null'),
     'a literal that is an array is refused; the operand check keeps one from reaching the literal compiler');
 
 -- A column the filter cannot compare.
-SELECT is(pg_temp.rx_filter('{"==": [{"var": "j"}, 1]}'), pg_temp.rx_problem('column j has type jsonb, which a rollup filter cannot compare'),
+SELECT is(pg_temp.rx_filter('{"==": [{"var": "j"}, 1]}'), pg_temp.rx_problem('column j has type jsonb, which a filter cannot compare'),
     'a JSON column is outside the allowed types');
-SELECT is(pg_temp.rx_filter('{"==": [{"var": "raw"}, "x"]}'), pg_temp.rx_problem('column raw has type bytea, which a rollup filter cannot compare'),
+SELECT is(pg_temp.rx_filter('{"==": [{"var": "raw"}, "x"]}'), pg_temp.rx_problem('column raw has type bytea, which a filter cannot compare'),
     'and so is a binary one');
 
 -- The arguments of a date operator.
@@ -1253,15 +1259,15 @@ SELECT is(pg_temp.rx_filter('{"==": [{"date_add": [{"var": "d"}, {"var": "t"}, "
 
 -- Conditions that compile: a boolean is a condition, {} is always true, and a
 -- boolean literal meets a boolean column or another literal.
-SELECT is(rollup_filter_sql('true', 'rf_rows', 'c'), 'TRUE', 'a boolean true is a condition');
-SELECT is(rollup_filter_sql('false', 'rf_rows', 'c'), 'FALSE', 'and false');
-SELECT is(rollup_filter_sql('{"and": [true, false]}', 'rf_rows', 'c'), '(TRUE AND FALSE)', 'inside an and');
-SELECT is(rollup_filter_sql('{"or": [{}, {"var": "b"}]}', 'rf_rows', 'c'), '(TRUE OR c.b)', 'an empty object inside a condition is true');
-SELECT is(rollup_filter_sql('{"==": [{"var": "b"}, true]}', 'rf_rows', 'c'), '(c.b IS NOT DISTINCT FROM TRUE)',
+SELECT is(jsonlogic_to_sql_condition('true', 'rf_rows', 'c'), 'TRUE', 'a boolean true is a condition');
+SELECT is(jsonlogic_to_sql_condition('false', 'rf_rows', 'c'), 'FALSE', 'and false');
+SELECT is(jsonlogic_to_sql_condition('{"and": [true, false]}', 'rf_rows', 'c'), '(TRUE AND FALSE)', 'inside an and');
+SELECT is(jsonlogic_to_sql_condition('{"or": [{}, {"var": "b"}]}', 'rf_rows', 'c'), '(TRUE OR c.b)', 'an empty object inside a condition is true');
+SELECT is(jsonlogic_to_sql_condition('{"==": [{"var": "b"}, true]}', 'rf_rows', 'c'), '(c.b IS NOT DISTINCT FROM TRUE)',
     'a boolean literal against a boolean column is TRUE');
-SELECT is(rollup_filter_sql('{"!=": [{"var": "b"}, false]}', 'rf_rows', 'c'), '(c.b IS DISTINCT FROM FALSE)',
+SELECT is(jsonlogic_to_sql_condition('{"!=": [{"var": "b"}, false]}', 'rf_rows', 'c'), '(c.b IS DISTINCT FROM FALSE)',
     'and false is FALSE');
-SELECT is(rollup_filter_sql('{"==": [true, false]}', 'rf_rows', 'c'), '(TRUE IS NOT DISTINCT FROM FALSE)',
+SELECT is(jsonlogic_to_sql_condition('{"==": [true, false]}', 'rf_rows', 'c'), '(TRUE IS NOT DISTINCT FROM FALSE)',
     'two boolean literals keep their own type');
 SELECT is(pg_temp.rx_count('{"==": [{"var": "b"}, true]}'), 1, 'a boolean column equal to true matches its one true row');
 SELECT is(pg_temp.rx_count('{"==": [{"var": "b"}, false]}'), 1, 'equal to false matches the false row and not the NULL one');
@@ -1352,6 +1358,12 @@ SELECT is(pg_temp.rx_err(pg_temp.rd_def('{"link_field": "rd_child.parent_id", "f
     '{"code": "90265", "message": "Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}",
       "hint": {"table": "rd_parent", "field_name": "probe", "problem": "operator does not exist: boolean = numeric"}}'::jsonb,
     'and a boolean column against a numeric one');
+-- A rule the compiler refuses raises its own 90927 there (rx_problem); the
+-- rollup turns it into its own 90265, with its message and its table and field.
+SELECT is(pg_temp.rx_err(pg_temp.rd_def('{"link_field": "rd_child.parent_id", "function": "count", "filter": {"if": [true, 1, 0]}}')),
+    '{"code": "90265", "message": "Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}",
+      "hint": {"table": "rd_parent", "field_name": "probe", "problem": "operator if is not supported in a filter"}}'::jsonb,
+    'the compiler''s refusal reaches the writer as the rollup''s 90265, with the rollup''s message, table and field');
 
 -- A boolean is a filter: true keeps every child, false none.
 INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
@@ -1480,7 +1492,7 @@ SELECT is((SELECT jsonb_build_array(total, line_count) FROM rg_parent), '[16.00,
 -- A filter is compiled to SQL and never interpreted, but whoever writes one knows
 -- JsonLogic from validation rules and select rules, which the interpreter
 -- evaluates. So every operator of the subset runs both ways over the same rows,
--- through rollup_filter_sql and through evaluate_json_logic. Each answer is the
+-- through jsonlogic_to_sql_condition and through evaluate_json_logic. Each answer is the
 -- pair {compiled, interpreted} against the count the rows give, so two sides that
 -- agree on a wrong number do not pass.
 --
@@ -1628,7 +1640,7 @@ SELECT is(pg_temp.ru_ops('{">": [{"var": "t"}, "5"]}'), ARRAY[4, 4], 'both ways:
 SELECT is(pg_temp.rx_filter('{"in": [{"var": "n"}, ["1", "5"]]}'),
     pg_temp.rx_problem('in compares the types first: the value is a number and "1" is a string'),
     'a string in an in list against an integer column is refused');
-SELECT is(pg_temp.rx_err($$SELECT rollup_filter_sql('{"in": [{"var": "x"}, [1.5, "10.25"]]}', 'ru_op_rows', 'c')$$),
+SELECT is(pg_temp.rx_err($$SELECT jsonlogic_to_sql_condition('{"in": [{"var": "x"}, [1.5, "10.25"]]}', 'ru_op_rows', 'c')$$),
     pg_temp.rx_problem('in compares the types first: the value is a number and "10.25" is a string'),
     'and against a numeric column, one string among numbers');
 SELECT is(pg_temp.rx_filter('{"in": [{"date_part": [{"var": "d"}, "month"]}, ["1"]]}'),
@@ -1660,10 +1672,10 @@ SELECT is(pg_temp.ru_ops('{"<": [{"var": "t"}, "f"]}'), ARRAY[6, 6],
 -- === and !== compare the types first, and a column has one type. Against a
 -- literal of another JSON type the answer is the same for every row, which is
 -- never what the author meant, so the filter is refused.
-SELECT throws_ok($$SELECT rollup_filter_sql('{"===": [{"var": "n"}, "5"]}', 'ru_op_rows', 'c')$$,
-    '90265', NULL, '=== between an integer column and a string is refused');
-SELECT throws_ok($$SELECT rollup_filter_sql('{"!==": [{"var": "t"}, 5]}', 'ru_op_rows', 'c')$$,
-    '90265', NULL, '!== between a text column and a number is refused');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"===": [{"var": "n"}, "5"]}', 'ru_op_rows', 'c')$$,
+    '90927', NULL, '=== between an integer column and a string is refused');
+SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"!==": [{"var": "t"}, 5]}', 'ru_op_rows', 'c')$$,
+    '90927', NULL, '!== between a text column and a number is refused');
 -- A number is compared as it is written, not rounded to the column's scale.
 SELECT is(pg_temp.ru_ops('{"==": [{"var": "x"}, 1.501]}'), ARRAY[0, 0],
     'both ways: a number with more decimals than the column equals no value of it');

@@ -248,7 +248,7 @@ SELECT is(pg_temp.uid_rejection(),
 -- over as bare text, not JSON, and an array as jsonb's own text form, with a
 -- space after each comma. The audience check has to read both correctly, and
 -- the Neon-style tests above never produce either shape because they set
--- request.jwt.claim.aud by hand. jwt_aud = 'myapp' still applies from group 5.
+-- request.jwt.claim.aud directly. jwt_aud = 'myapp' still applies from group 5.
 SELECT pg_temp.blank_neon_claims();
 SELECT set_config('request.jwt.claims',
     '{"sub":"user2","role":"authenticated","aud":"myapp"}', true);

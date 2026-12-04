@@ -193,7 +193,7 @@ CREATE INDEX idx_entities_id_refentity ON entities(id_refentity);
 CREATE UNIQUE INDEX unique_current_type_prefix ON entities(type_prefix) WHERE type_prefix <> '';
 -- The two permission columns are RESTRICT foreign keys, so every permission
 -- delete and every rename scans them. The data dictionary builds idx_<table>_<field>
--- for a reference field it creates; these are declared by hand, so their
+-- for a reference field it creates; these are declared in the migrations, so their
 -- indexes are too.
 CREATE INDEX idx_entities_view_permission ON entities(view_permission);
 CREATE INDEX idx_entities_edit_permission ON entities(edit_permission);
@@ -254,6 +254,10 @@ CREATE TABLE IF NOT EXISTS fields (
     -- over the records of a child entity, maintained by the database. Empty
     -- for an ordinary field; the field's ctype is derived as 'rollup' from it.
     rollup JSONB NOT NULL DEFAULT '{}'::jsonb,
+    -- A filter definition (0180_managed_enable.sql): {"filter": <JsonLogic>}
+    -- of a field of format filter, which has no column; its value is computed
+    -- by the generated function <field>(<entity>). Empty for every other field.
+    filter JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- The audit columns, as on entities.
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_by BIGINT
@@ -287,7 +291,11 @@ CREATE TABLE IF NOT EXISTS fields (
 
     -- Shape only, like select_rule_is_object; the keys of a rollup definition
     -- are validated by zz_validate_rollup_field (0440_rollup.sql).
-    CONSTRAINT rollup_is_object CHECK (jsonb_typeof(rollup) = 'object')
+    CONSTRAINT rollup_is_object CHECK (jsonb_typeof(rollup) = 'object'),
+
+    -- Shape only, as for rollup; zz_validate_filter_field
+    -- (0180_managed_enable.sql) validates the definition.
+    CONSTRAINT filter_is_object CHECK (jsonb_typeof(filter) = 'object')
 );
 
 -- Add this partial unique index:

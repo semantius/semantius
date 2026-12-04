@@ -160,12 +160,15 @@ CREATE INDEX IF NOT EXISTS audit_ddl_logs_event_time
 -- =====================================================
 -- STEP 3b: DDL the data dictionary regenerates (audit.generated_ddl)
 -- =====================================================
--- A row for the current transaction while dd_refresh_family
--- (0160_dd_functions.sql) rebuilds the views, write routines and triggers of an
--- is_a/has_a family. The DDL audit skips events while it exists: the rebuild
--- follows from the change that caused it - a field or entity write, whose own
--- DDL and DML are logged - and would otherwise log a dozen rows for every
--- field edit, GRANT and REVOKE included, which carry no object to filter on.
+-- A row for the current transaction while a data dictionary generator runs:
+-- dd_refresh_family (0160_dd_functions.sql) rebuilding the views, write
+-- routines and triggers of an is_a/has_a family, the generators of the
+-- function columns (0180_managed_enable.sql), and the owner transfer of the
+-- functions they built (9900_owner_hardening.sql). The DDL audit skips events while
+-- it exists: the DDL follows from the change that caused it - a field or entity
+-- write, whose own DDL and DML are logged - and would otherwise log a dozen rows
+-- for every field edit, GRANT and REVOKE included, which carry no object to
+-- filter on. dd_generated_ddl_begin and dd_generated_ddl_end set and clear it.
 --
 -- A table the owner alone can write, not a session setting: any session can
 -- set a setting, and one that could turn the DDL audit off would let whoever
@@ -177,7 +180,7 @@ CREATE TABLE IF NOT EXISTS audit.generated_ddl (
 );
 
 COMMENT ON TABLE audit.generated_ddl IS
-'A row per transaction while dd_refresh_family rebuilds an is_a/has_a family; the DDL audit event triggers skip the events it causes. Written only by the owner.';
+'A row per transaction while a data dictionary generator runs (dd_generated_ddl_begin); the DDL audit event triggers skip the events it causes. Written only by the owner.';
 
 ALTER TABLE audit.generated_ddl ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON audit.generated_ddl FROM PUBLIC;

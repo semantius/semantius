@@ -50,7 +50,7 @@ SELECT is(
 
 -- Non-decreasing, not strictly increasing: the PostgreSQL 17 fallback has
 -- millisecond precision, so two values of the same millisecond tie on time.
--- The timestamp is read from the first 48 bits by hand because
+-- The timestamp is read from the first 48 bits in SQL because
 -- uuid_extract_timestamp() only understands version 7 from PostgreSQL 18 on.
 SELECT ok(
     (SELECT bool_and(ts >= prev_ts)
@@ -359,7 +359,7 @@ SELECT throws_ok($$ INSERT INTO entities (table_name, singular, singular_label, 
     '23514', NULL,
     'an unknown id_type is refused');
 
--- Hand-made tables, adopted two ways. Created as the owner: the request role
+-- Tables created directly in SQL, adopted two ways. Created as the owner: the request role
 -- has no CREATE in public.
 RESET ROLE;
 CREATE TABLE public.idt_hand_int4 (id serial PRIMARY KEY, label text NOT NULL DEFAULT '');

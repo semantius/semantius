@@ -275,8 +275,9 @@ ${checkoutCommands}    migrate          Process and validate app folders (requir
                      versions.json. See RELEASE.md.
                      Only migrations ADDED in <VER> may be edited; editing one an
                      earlier version shipped fails the build. Waive with
-                     --allow-edited-migrations. (--strict is the default and
-                     is ignored.)
+                     --allow-edited-migrations, which also waives an added file
+                     sorting before a shipped one when a shipped run-once file
+                     is edited too. (--strict is the default and is ignored.)
                      --check writes nothing and exits 1 when ./extension no
                      longer matches the migrations (the pgdocker extension
                      harnesses run it before installing the build).

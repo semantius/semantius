@@ -40,9 +40,9 @@ SELECT throws_like(
     'a permission an entity names cannot be deleted');
 
 -- A queue. The two permission columns are data dictionary-created references, so
--- their foreign keys come from add_dd_field rather than hand-written DDL, and
+-- their foreign keys come from add_dd_field rather than DDL declared in the migrations, and
 -- add_dd_field gives a 'restrict' reference_delete_mode the same ON DELETE
--- RESTRICT shape as the hand-written entity columns above, so it is the same
+-- RESTRICT shape as the migration-declared entity columns above, so it is the same
 -- version-dependent SQLSTATE and the same message-matching fix.
 INSERT INTO permissions (permission_name, description, module_id)
 VALUES ('pnk:queue', 'queue fixture', 1);
@@ -321,7 +321,7 @@ SELECT is(
     'deleting a permission a module merely points at clears the column (SET NULL)');
 
 -- A rename reaches the data dictionary-created columns too, not just the
--- hand-written ones GROUP 3 covers.
+-- migration-declared ones GROUP 3 covers.
 INSERT INTO permissions (permission_name, description, module_id)
 VALUES ('pnkq:alpha', 'queue rename fixture', 1);
 UPDATE queues SET manage_permission = 'pnkq:alpha' WHERE queue_name = 'pnk_q';

@@ -237,7 +237,7 @@ SELECT ok(
 -- rbac.assert_administrator_remains refuses to leave the set empty, so reaching
 -- this state needs the guard's exemption - a direct connection as a role with
 -- BYPASSRLS, which is what RESET ROLE gives here. It is worth pinning anyway,
--- because it is what an operator repairing a database by hand will hit, and
+-- because it is what an operator repairing a database directly in SQL will hit, and
 -- because it is the difference between this gate and a one-shot marker: there
 -- is no reset path and no marker row to clear.
 --

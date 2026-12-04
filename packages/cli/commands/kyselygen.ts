@@ -201,6 +201,10 @@ export function columnType(
       ? "int64"
       : keyFormat;
   }
+  // The kinds of jsonlogic (jsonlogic-select, jsonlogic-filter, ...) say what a
+  // rule is for; every one is a JSONB column like jsonlogic itself
+  // (format_to_data_type in 0160_dd_functions.sql).
+  if (format.startsWith("jsonlogic-")) format = "jsonlogic";
   switch (format) {
     case "int32":
     case "integer":
@@ -284,8 +288,10 @@ export async function kyselygenCommand(
     const entities = (await client.queryObject<EntityRecord>(
       "SELECT table_name, id_column, id_type FROM entities ORDER BY table_name COLLATE \"C\"",
     )).rows;
+    // A filter field has no column: its value is the function <field>(<entity>)
+    // the database generates, which is no part of the table's schema.
     const fields = (await client.queryObject<FieldRecord>(
-      "SELECT table_name, field_name, format, is_pk, default_value, field_order, input_type, enum_values, reference_table FROM fields ORDER BY table_name COLLATE \"C\", field_order, field_name COLLATE \"C\"",
+      "SELECT table_name, field_name, format, is_pk, default_value, field_order, input_type, enum_values, reference_table FROM fields WHERE format <> 'filter' ORDER BY table_name COLLATE \"C\", field_order, field_name COLLATE \"C\"",
     )).rows;
 
     // The format of each entity's key field, so a reference can be typed after

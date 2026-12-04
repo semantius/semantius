@@ -795,7 +795,9 @@ BEGIN
                                                 'rule', v_rule_name)::text;
         END IF;
 
-        IF v_is_managed THEN
+        -- A filter field has no column; its function is generated again under
+        -- the new name at the end of the statement (rebuild_entity_filter_functions).
+        IF v_is_managed AND dd_format_has_column(OLD.format) THEN
             -- Every stored file's value names its field (common.file_blobs), so
             -- that a client asks get_file_url for a link with the value alone;
             -- a rename would leave the old name in each of them, which

@@ -303,7 +303,7 @@ SELECT lives_ok(
 -- =====================================================
 
 -- A database can hold such a field from before the refusal existed, so the delete
--- is reproduced by hand: the row goes and the table is dropped, taking the foreign
+-- is reproduced directly in SQL: the row goes and the table is dropped, taking the foreign
 -- keys and leaving the rest.
 INSERT INTO entities (table_name, singular_label, plural_label, module_id)
 SELECT t, t, t, 1

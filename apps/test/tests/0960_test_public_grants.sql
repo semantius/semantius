@@ -11,9 +11,9 @@
 --   1. no default privilege in public reaches the request role
 --   2. every table and sequence in public that the request role must reach has
 --      an explicit grant, so no creation site was missed
---   3. a table created by hand is invisible to the request role
+--   3. a table created directly in SQL is invisible to the request role
 --   4. a table the data dictionary created is reachable, sequence included
---   5. adoption secures a hand-made table: RLS, four policies, the grants
+--   5. adoption secures a table created directly in SQL: RLS, four policies, the grants
 --   6. the internal tables _settings and _apikeys cannot be registered as
 --      entities or adopted, so adoption never opens them
 BEGIN;
@@ -65,7 +65,7 @@ SELECT is(
 );
 
 -- =====================================================
--- TEST 3: a hand-made table is invisible to the request role
+-- TEST 3: a table created directly in SQL is invisible to the request role
 -- =====================================================
 -- This is the shape such a default would make dangerous: a table created in a
 -- console, with no policies at all, served to every logged-in user.
@@ -75,7 +75,7 @@ INSERT INTO public.grant_probe_hand VALUES (1, 'not yours');
 
 SELECT ok(
     NOT has_table_privilege('semantius_user', 'public.grant_probe_hand', 'SELECT'),
-    'the request role holds no privilege on a table created by hand'
+    'the request role holds no privilege on a table created directly in SQL'
 );
 
 SELECT authenticate_as('user1');
@@ -84,7 +84,7 @@ SELECT throws_ok(
     'SELECT * FROM public.grant_probe_hand',
     '42501',
     NULL,
-    'a plain user cannot read a table created by hand'
+    'a plain user cannot read a table created directly in SQL'
 );
 
 RESET ROLE;
@@ -127,7 +127,7 @@ SELECT lives_ok(
 RESET ROLE;
 
 -- =====================================================
--- TEST 5: adoption secures a hand-made table
+-- TEST 5: adoption secures a table created directly in SQL
 -- =====================================================
 -- Flipping `managed` to true on an entity whose table already exists enables
 -- RLS, creates the four permission policies if they are absent, and grants
@@ -170,7 +170,7 @@ RESET ROLE;
 -- and would prove nothing about adoption.
 SELECT ok(
     NOT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.grant_probe_adopt'::regclass),
-    'before the flip the hand-made table has no row level security'
+    'before the flip the table created directly in SQL has no row level security'
 );
 
 SELECT ok(
@@ -186,7 +186,7 @@ RESET ROLE;
 
 SELECT ok(
     (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.grant_probe_adopt'::regclass),
-    'adoption enables row level security on a hand-made table'
+    'adoption enables row level security on a table created directly in SQL'
 );
 
 SELECT is(
@@ -221,7 +221,7 @@ SELECT ok(
 -- Adoption of a table that was already secured
 -- =====================================================
 -- The probe above has a policy of its own but row-level security switched off,
--- which is how a hand-made table normally arrives. This one has RLS actually
+-- which is how a table created directly in SQL normally arrives. This one has RLS actually
 -- enabled, and adoption configures it all the same: skipping it would leave it
 -- with its own policies, no permission policies and no grant, so the entity
 -- would claim a permission model the table does not enforce. A managed table

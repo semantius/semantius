@@ -40,11 +40,12 @@ SELECT is(
 -- markers dd_ctype_is_core does not count as core, computed_label for a
 -- label column such a rule writes, which stays core like label, and
 -- attached_to for the target of an attachable record (0450_attachables.sql),
--- core as well.
+-- core as well, and filter for a field of format filter (0180_managed_enable.sql),
+-- which is not core.
 SELECT is(
     (SELECT enum_value_list(enum_values) FROM fields WHERE table_name = 'fields' AND field_name = 'ctype'),
-    '["", "id", "label", "audit", "core", "rollup", "computed", "computed_label", "attached_to", "assignee"]'::jsonb,
-    'fields.ctype enum_values are the core markers plus rollup, computed, computed_label, attached_to and assignee');
+    '["", "id", "label", "audit", "core", "rollup", "computed", "computed_label", "attached_to", "assignee", "filter"]'::jsonb,
+    'fields.ctype enum_values are the core markers plus rollup, computed, computed_label, attached_to, assignee and filter');
 
 -- A freshly created managed table's auto-inserted timestamps carry ctype='audit'.
 INSERT INTO entities (table_name, singular, singular_label, plural_label, description,
@@ -145,7 +146,7 @@ SELECT throws_ok(
     'a core (ctype=core) metadata column cannot be deleted');
 
 -- ── A core reference keeps its foreign key: its delete mode and target are fixed ─
--- The foreign key of a core column is written by hand in the migrations, and
+-- The foreign key of a core column is declared in the migrations, and
 -- the one of modules.view_permission is deferred, which a generated one never
 -- is. A change of either attribute would have the data dictionary replace it with
 -- the generated form, so both are refused under their own codes. An ordinary
@@ -218,7 +219,7 @@ SELECT lives_ok(
 -- removed, one rule change that moves several fields at once, a rename onto
 -- a rule, and the refused rename away from one, for a plain field and for the
 -- label column.
--- The marker is never set or cleared by hand, computed is not core,
+-- The marker is never set or cleared directly, computed is not core,
 -- computed_label keeps the label's protection, and input_type stays what the
 -- author set.
 RESET ROLE;
@@ -308,23 +309,23 @@ SELECT is(
     'label:computed_label',
     'and stays the label, marked computed_label');
 
--- Never by hand: not set on a plain field, not cleared, not swapped.
+-- Never directly: not set on a plain field, not cleared, not swapped.
 SELECT throws_ok(
     $$UPDATE fields SET ctype = 'computed' WHERE table_name = 'cc_probe' AND field_name = 'qty'$$,
     '90214', NULL,
-    'the computed marker cannot be set by hand');
+    'the computed marker cannot be set directly');
 SELECT throws_ok(
     $$UPDATE fields SET ctype = 'computed_label' WHERE table_name = 'cc_probe' AND field_name = 'qty'$$,
     '90214', NULL,
-    'the computed_label marker cannot be set by hand');
+    'the computed_label marker cannot be set directly');
 SELECT throws_ok(
     $$UPDATE fields SET ctype = 'label' WHERE table_name = 'cc_probe' AND field_name = 'label'$$,
     '90214', NULL,
-    'a computed label cannot be turned back into label by hand');
+    'a computed label cannot be turned back into label directly');
 SELECT throws_ok(
     $$UPDATE fields SET ctype = '' WHERE table_name = 'cc_probe' AND field_name = 'total'$$,
     '90214', NULL,
-    'the computed marker cannot be cleared by hand');
+    'the computed marker cannot be cleared directly');
 
 -- computed_label keeps the label's protection; computed is not core.
 SELECT throws_ok(

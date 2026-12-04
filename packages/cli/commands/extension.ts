@@ -432,27 +432,43 @@ export async function extensionCommand(
       return !isFinal(m.name) && last !== undefined &&
         compareFileNames(m.name, last) < 0;
     });
-    if (misplaced.length > 0) {
-      console.error(
-        `Error: ${misplaced.length} migration(s) added since ${prev} sort ` +
-          `before a file ${prev} already shipped:`,
-      );
-      for (const m of misplaced) {
-        console.error(
-          `  - ${m.app}/${m.name} (last shipped: ${lastReleased.get(m.app)})`,
-        );
-      }
-      console.error(
-        `They would run mid-sequence on a fresh install but last on an ` +
-          `upgrade. Renumber them after the last shipped file (below ` +
-          `${FINAL_MIGRATION_NUMBER}).`,
-      );
-    }
 
     const enforce = options.allowEditedMigrations !== true;
     const complain = (msg: string) =>
       enforce ? console.error(msg) : console.warn(msg);
     const label = enforce ? "Error" : "Warning";
+
+    // A misplaced file is harmless only when no database the earlier version
+    // built can be updated by this build. That holds when the build also
+    // edits a run-once file the earlier version shipped: every one of its
+    // databases ran that file, so every runner refuses it with "replace the
+    // database with a fresh install", and no upgrade runs the misplaced file
+    // out of order. A version re-tagged before anyone kept a database of it
+    // is that case, and only that case waives the rule.
+    const waiveMisplaced = !enforce && edited.length > 0;
+    if (misplaced.length > 0) {
+      const say = waiveMisplaced ? console.warn : console.error;
+      say(
+        `${waiveMisplaced ? "Warning" : "Error"}: ${misplaced.length} ` +
+          `migration(s) added since ${prev} sort before a file ${prev} ` +
+          `already shipped:`,
+      );
+      for (const m of misplaced) {
+        say(
+          `  - ${m.app}/${m.name} (last shipped: ${lastReleased.get(m.app)})`,
+        );
+      }
+      say(
+        waiveMisplaced
+          ? `Waived by --allow-edited-migrations: the run-once files edited ` +
+            `below make every database ${prev} built a fresh install, so ` +
+            `none is upgraded out of order.`
+          : `They would run mid-sequence on a fresh install but last on an ` +
+            `upgrade. Renumber them after the last shipped file (below ` +
+            `${FINAL_MIGRATION_NUMBER}), or, for a re-tag that also edits a ` +
+            `run-once file ${prev} shipped, pass --allow-edited-migrations.`,
+      );
+    }
 
     if (edited.length > 0) {
       complain(
@@ -482,8 +498,7 @@ export async function extensionCommand(
       );
       Deno.exit(1);
     }
-    // Not waivable: a misplaced file is fixed by renaming it, never shipped.
-    if (misplaced.length > 0) Deno.exit(1);
+    if (misplaced.length > 0 && !waiveMisplaced) Deno.exit(1);
 
     const upgradeHeader = [
       `-- ${name} extension upgrade: ${prev} -> ${version}`,
@@ -1126,7 +1141,7 @@ last changed the file, and the SHA-256 of its text.
   that ran something.
 
 So a build that changed a function reaches an existing install on the next
-\`migrate()\`. A change made by hand to an object a repeatable file creates
+\`migrate()\`. A change made directly in SQL to an object a repeatable file creates
 stays until that file changes again; to re-apply that file anyway, clear its
 checksum: \`UPDATE public._versions SET checksum = NULL WHERE name = '...';\`.
 
@@ -1214,7 +1229,7 @@ psql -d newdb -c "ALTER DATABASE newdb SET intervalstyle = 'iso_8601';"
   name, the schemas and event triggers stay owned by the restorer and the
   installer's default-privilege entries are lost. Semantius's own \`rbac\`
   functions do not depend on them: each one the request role may run is
-  granted to it with its definition. A function created in \`rbac\` by hand
+  granted to it with its definition. A function created directly in \`rbac\`
   gets EXECUTE for the request role from the default-privilege entries of
   \`rbac\` only when the role they name, the installing role or
   \`semantius_owner\`, creates it; one that another role creates, the restorer
@@ -1482,7 +1497,7 @@ function assertNoTagCollisions(
  * fail `ALTER EXTENSION ... UPDATE` with 42P13. Dropping a member inside its
  * own extension's script is allowed, and the CREATE that follows makes the new
  * function a member again. The cost: an EXECUTE grant someone added on one of
- * the three by hand does not survive an upgrade. They are superuser-only by
+ * the three directly does not survive an upgrade. They are superuser-only by
  * design, and the schema grants no USAGE, so no supported setup has one.
  *
  * Exported for `extension_test.ts`, which pins the drop-before-create order.
@@ -1606,7 +1621,7 @@ export function renderInstaller(
     ? `-- The read-only functions are dropped and created again below: CREATE OR
 -- REPLACE cannot change a function's result type, so a release that changes
 -- status()'s columns would fail here otherwise. An EXECUTE grant added on one
--- of them by hand does not survive the upgrade.
+-- of them directly does not survive the upgrade.
 DROP FUNCTION IF EXISTS ${S}.status();
 DROP FUNCTION IF EXISTS ${S}.pending();
 DROP FUNCTION IF EXISTS ${S}.version();

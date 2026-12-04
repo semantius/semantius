@@ -284,10 +284,10 @@ EXPLAIN (ANALYZE, TIMING OFF, COSTS OFF) SELECT * FROM <table>;
 --    Look for: Seq Scan ... Filter: select_rule_<table>(...)
 --              Rows Removed by Filter: <large>
 
--- 2. Would the native form be indexable? Try it by hand.
+-- 2. Would the native form be indexable? Try it in SQL.
 CREATE INDEX ON <table> (<rule column>);
 ANALYZE <table>;
---    then EXPLAIN a query with the hand-written native predicate and look for
+--    then EXPLAIN a query with the native predicate written out and look for
 --    "Index Cond". If it is a Seq Scan, the shape is fast but not indexable —
 --    still worth doing, but say so when you write it down.
 ```
@@ -350,7 +350,7 @@ degrade to the interpreted form rather than raise.
 Naming a column inside an RLS policy creates a column-level dependency the
 interpreted helper never had, and the data-dictionary field lifecycle was
 written assuming no such dependency exists. Model the trigger on
-`dd_label_fn_sync_field` / `zzz_label_fn_field_*` (`0180_managed_enable.sql`) — the
+`dd_function_columns_sync_field` / `zzz_function_columns_field_*` (`0180_managed_enable.sql`) — the
 same shape, not a novel construct — with the `entities.select_rule <> '{}'` gate
 *inside* the function, because a trigger `WHEN` clause cannot query `entities`.
 
@@ -378,7 +378,7 @@ them against what a field insert costs without them. Adding a plain scalar field
 skips the label-function rebuild when it cannot change a generated body: it is
 not the entity's label column or `label_parent`, it is not named
 `<fk>_label` after a reference field, and the entity has fewer than two
-`parent` fields (`dd_label_fn_sync_field`, `0180_managed_enable.sql`). The two
+`parent` fields (`dd_function_columns_sync_field`, `0180_managed_enable.sql`). The two
 flag updates on `entities` write only when the flag actually changes. Recorded
 on 2026-09-06, such a field insert cost about 1.9 ms and two DDL events - the
 `ALTER TABLE ... ADD COLUMN` and the schema reload. Ten more would be a
@@ -416,14 +416,21 @@ neither side has to reverse-engineer the other: an operator is defined once and
 both implementations derive from that definition, instead of two independently
 written predicates having to be proven equal on cases nobody chose.
 
-### 5. The one exception: the rollup filter subset
+### 5. The one exception: the compiled condition subset
 
-A rollup field (`docs/rollup-fields.md`, `0440_rollup.sql`) aggregates child
-records inside a generated SQL aggregate that runs as the data dictionary owner on
-every child write. Its optional filter is JsonLogic, and it is **compiled**, by
-`rollup_filter_sql`, not interpreted. This is a different consumer from the
-rules above and is held to a different standard, which is what makes it
-acceptable next to §4:
+Two consumers run a JsonLogic condition as SQL, and both **compile** it with
+`jsonlogic_to_sql_condition` (`0055_jsonlogic_to_sql.sql`) instead of
+interpreting it:
+
+- a rollup field (`docs/rollup-fields.md`, `0440_rollup.sql`), whose optional
+  filter narrows the child records of a generated SQL aggregate that runs as
+  the data dictionary owner on every child write;
+- a filter field (`docs/filter-fields.md`, `0180_managed_enable.sql`), whose
+  rule is the body of a generated SQL function over the entity's row, inlined
+  into the query that filters by it.
+
+These are different consumers from the rules above and are held to a different
+standard, which is what makes them acceptable next to §4:
 
 - **It is a closed subset, not a translator.** `and`, `or`, `!`, `!!`, `==`,
   `===`, `!=`, `!==`, `<`, `<=`, `>`, `>=` (`<` and `<=` also with three
@@ -432,10 +439,15 @@ acceptable next to §4:
   column and a literal of another JSON type are refused, because the answer is
   the same for every row. So are a number against text, which the interpreter
   reads as a number, and a string in an `in` list against a number, which the
-  interpreter never finds there. Every other operator, every
-  request variable (`$user_id`,
-  `$now`, `$today`, ...), every path and every default is refused with 90265
-  naming what was refused. Nothing is approximated.
+  interpreter never finds there. Every other operator, every path and every
+  default is refused naming what was refused (90265 for a rollup, 90925
+  for a filter field). Nothing is
+  approximated. A rollup refuses every request variable: its value is stored,
+  and a stored total cannot depend on the day a child was written. A filter
+  field admits `$now` and `$today` and no other: they are constant for a
+  statement, and compile to `CURRENT_TIMESTAMP` and the UTC date, the values
+  `jl_request_context` gives a rule. `$user_id` and `$role_ids` would make the
+  value of a row depend on who reads it.
 - **Its semantics are SQL's, stated as such.** `==` and `!=` compile to
   `IS [NOT] DISTINCT FROM`, so `null` compares as JsonLogic expects; an ordering
   comparison against a NULL column excludes the row where
@@ -444,33 +456,48 @@ acceptable next to §4:
   interpreter instead: text is ordered by code point (`COLLATE "C"`), whatever
   the collation of the column, and a literal compared with a `number` column
   is cast to plain `numeric`, so it is compared as written and not rounded to
-  the column's decimals. The same rule text can
-  therefore mean something slightly different in a validation rule and in a
-  rollup filter, and the documentation of rollups says so instead of promising
-  parity.
+  the column's decimals. A date compared with a date-time is read as midnight
+  UTC, as `jl_date_utc` reads a date, whatever the session's TimeZone: neither a
+  rollup's trigger nor an inlined filter function can set the zone it runs in.
+  The same rule text can therefore mean something slightly different in a
+  validation rule and in a compiled condition, and the documentation of rollups
+  and filter fields says so instead of promising parity.
 - **The §2 and §3 rules hold.** A `var` is resolved against `pg_attribute` of
-  the child relation, never against `format`; the column type must be in an
+  the relation, never against `format`; the column type must be in an
   explicit allow-list; and the fields lifecycle rebuilds or drops the generated
   objects from AFTER triggers on `fields` and `entities`.
 - **Nothing admin-written reaches the SQL text unquoted.** Identifiers through
   `%I` after the catalog lookup, literals through `%L` with a cast to a type
-  name taken from `format_type` (plain `numeric` for a `number` column), the
-  compiled text probed with `EXPLAIN` when
-  the definition is saved, and the generated body wrapped in a dollar tag
-  derived from the body itself.
+  name taken from `format_type` (plain `numeric` for a `number` column). A
+  rollup's compiled text is probed with `EXPLAIN` when the definition is saved
+  and its generated body is wrapped in a dollar tag derived from the body
+  itself; so is a filter function's body, which PostgreSQL parses when it is
+  created, and in which every function, and every type that is not an SQL
+  keyword, is named with its schema.
 
 The subset must not grow into coercion-dependent operators (arithmetic, `cat`,
 `substr`, `if`, the other custom operators) without the equivalence proof §4
-demands for a native emission. A rollup that needs more belongs to a named
-operator defined for both implementations, or to a computed field on the child.
+demands for a native emission. A rollup or a filter that needs more belongs to a
+named operator defined for both implementations, or to a computed field.
 
-The date operators are in the subset because they need no such proof: they
-compile to calls of the same `jl_date_*` functions the interpreter runs, so there
-is no native emission to compare. `0555_test_rollup.sql` still runs each of them
-both ways over the same rows. Their arguments are limited to columns of a date,
+The date operators are in the subset because they need no open-ended proof.
+Over a column they compile to calls of the same `jl_date_*` functions the
+interpreter runs, so there is no native emission to compare, and
+`0555_test_rollup.sql` still runs each of them both ways over the same rows.
+Over arguments that are the same for every record (literals, `$now`, `$today`),
+`date_add`, `date_trunc` and `to_date` compile to native SQL, because a call per
+record of a value that cannot change across the statement costs about 12 µs per
+record for nothing. That native SQL is the arithmetic of those three functions
+themselves: a UTC timestamp to the second, plus `make_interval` or an ISO 8601
+duration, or `date_trunc`, or the date. `0556_test_filter_fields.sql` pins the
+equivalence over every unit, month ends, a leap day, durations, offsets, `$now`
+and `$today`, nested, in a session zone other than UTC. `date_part`,
+`date_diff` and `date_format` keep the call. Their arguments are limited to columns of a date,
 date-time, integer or duration type, literals and other date operators, and the
 operator is run once with sample values when the definition is saved, so a
-filter that could never work is refused there (90265). A column can still hold
+filter that could never work is refused there (90265, or 90925 for a filter
+field). A column can still hold
 a value no sample stands for: a date of `infinity`, a year beyond 9999, an
 amount beyond the integer range. The write of such a child is refused with
-90272, which names the rollup.
+90272, which names the rollup, and the read of such a record through a filter
+with 90926, which names the filter.

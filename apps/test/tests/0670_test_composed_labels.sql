@@ -234,9 +234,9 @@ SELECT throws_ok(
 -- =====================================================
 -- K. The label rebuild is skipped for a field that cannot change a body
 -- =====================================================
--- rebuild_entity_label_functions drops and recreates _label plus one function
+-- rebuild_entity_function_columns drops and recreates _label plus one function
 -- per reference field, and every one of those is a DDL event. Most fields
--- cannot change any of those bodies, so dd_label_fn_sync_field() skips the
+-- cannot change any of those bodies, so dd_function_columns_sync_field() skips the
 -- rebuild for them on INSERT. Skipping one that WAS needed fails silently - a
 -- stale <fk>_label keeps answering with the old body - so each case below
 -- checks the identity of the generated function, not just its output: a
@@ -366,13 +366,13 @@ UPDATE entities SET label_parent = 'org_id' WHERE table_name = 'lb_people';
 SELECT is((SELECT public._label(s) FROM lb_staff s WHERE s.label = 'Bob'), 'Acme › Bob',
     'family labels: the base''s identity spine composes into the subtype''s label');
 
--- An extension whose base table is not there (it was renamed by hand, say, and
+-- An extension whose base table is not there (it was renamed directly in SQL, say, and
 -- the view followed it) cannot compose its base's label, so its _label is its
 -- own local label instead of a call that names a table that is gone.
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 ALTER TABLE lb_people RENAME TO lb_people_moved;
-SELECT lives_ok($$SELECT public.rebuild_entity_label_functions('lb_contacts')$$,
+SELECT lives_ok($$SELECT public.rebuild_entity_function_columns('lb_contacts')$$,
     'family labels: the label functions of an extension are rebuilt while its base table is missing');
 SELECT is((SELECT public._label(c) FROM lb_contacts c), 'Ada',
     'family labels: and its _label is the record''s own label');

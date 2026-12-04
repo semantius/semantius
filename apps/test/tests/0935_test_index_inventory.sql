@@ -253,7 +253,7 @@ SELECT set_eq(
 -- index repeats the leading columns of another index on the same table. A
 -- query that could use the shorter one can use the longer one as well, so the
 -- shorter one is only write cost. Where the two are a reference's
--- idx_<table>_<field> and a key written by hand, the hand-written key changes
+-- idx_<table>_<field> and a key a migration declares, the migration-declared key changes
 -- its column order instead (0360_raci_setup.once.sql), because the data dictionary
 -- builds idx_<table>_<field> again whenever a fields edit rebuilds the
 -- reference's foreign key. A partial index is left out: it covers fewer rows.

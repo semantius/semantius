@@ -1049,7 +1049,7 @@ SELECT throws_ok(
 -- is_raci_actor and has_consultation take the caller's id from rbac.user_id().
 -- A context that is marked initialized for the caller's subject but carries no id
 -- names nobody: ensure_context_initialized always writes the id with the rest, so
--- only a session that writes the app.* settings by hand, as a direct SQL session
+-- only a session that writes the app.* settings itself, as a direct SQL session
 -- can, produces this state. rbac.user_id() refuses it like a session without a
 -- user (42501, 90012), so both refuse instead of answering for nobody. Each call
 -- is first made against the intact context as a control: user3 is accountable for

@@ -73,8 +73,10 @@ a file added that sorts before the tag's last file (the 9900 files run last on
 every path, so they may be added anywhere):
 
 - **The re-release check**, for a re-release of a final release, against that
-  release's own tag. `--allow-edited-migrations` does not waive it. A
-  re-release of a pre-release skips it.
+  release's own tag. A re-release of a pre-release skips it.
+  `--allow-edited-migrations` waives it, for a re-tag of a version nobody kept
+  a database of: every database the tag built is then refused with "replace".
+  A database built from the tag is stranded, as for every waiver below.
 - **The final-tag check**, for every release, against the highest released
   final tag: every database that release built must update to this one. It is
   skipped while no final release is tagged, and `--allow-edited-migrations`
@@ -252,8 +254,12 @@ the generator too. The build then refuses:
   last on an upgrade.
 
 `--allow-edited-migrations` waives the first two for a deliberate hot-patch, at
-the cost of every database built before it (see above); the third is fixed by
-renaming the file, never waived. Repeatable `.sql` and `.jsonc` files stay
+the cost of every database built before it (see above). The third is fixed by
+renaming the file. The flag waives it only when the same build also edits a
+run-once file the earlier version shipped. Every database that version built
+ran that file, so every runner refuses it with "replace", and no upgrade can
+run the added file out of order. This is the case of a re-tag that abandons the
+earlier build. Repeatable `.sql` and `.jsonc` files stay
 editable - that is their purpose. `release.sh` applies the same three rules
 against the released tags, in the checks described under "Doing it".
 

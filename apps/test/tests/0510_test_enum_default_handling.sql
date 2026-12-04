@@ -410,7 +410,7 @@ SELECT is(
     'get_schema() returns entries with a description, color and icon as stored'
 );
 
--- The core enums whose values are codes carry labels, and their hand-written
+-- The core enums whose values are codes carry labels, and their migration-declared
 -- CHECK constraints (0150_dd_bootstrap.once.sql) still hold the values alone.
 SELECT is(
     pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'valid_width')),
@@ -420,7 +420,7 @@ SELECT is(
 
 SELECT is(
     pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'valid_ctype')),
-    $$CHECK ((ctype = ANY ('{"",id,label,audit,core,rollup,computed,computed_label,attached_to,assignee}'::text[])))$$,
+    $$CHECK ((ctype = ANY ('{"",id,label,audit,core,rollup,computed,computed_label,attached_to,assignee,filter}'::text[])))$$,
     'valid_ctype holds the values of the labeled fields.ctype enum'
 );
 

@@ -66,7 +66,7 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   is read in the server's zone. `get_userinfo()` refuses such a session with
   90011, whose message gives the two statements to run. Connections opened
   before they run keep the old values until they reconnect.
-- **A function you create by hand in any of the extension's schemas is
+- **A function you create directly in SQL in any of the extension's schemas is
   PUBLIC-executable.** PostgreSQL grants EXECUTE to PUBLIC on every new
   function, and the `ALTER DEFAULT PRIVILEGES ... REVOKE EXECUTE ON FUNCTIONS
   FROM PUBLIC` entries do not change that: `pg_default_acl` records only the
@@ -76,7 +76,7 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   same entries does apply, but only to a function created by a role an entry
   names, the installing role or `semantius_owner`: such a function is
   PUBLIC-executable *and* executable by the request role through the grant. A
-  function another role creates there by hand gets no grant from them, and
+  function another role creates there directly gets no grant from them, and
   once it is revoked from PUBLIC, as `0080_rbac_functions.sql` does for the
   whole schema when it runs, only its owner and superusers can run it; the
   restore above removes the installing role's entry.
@@ -183,7 +183,7 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   role's powers; on managed platforms it runs as the installing role. An
   administrator can shape every managed table through the data dictionary. That is
   what the `admin` permission means.
-- **A table created by hand in `public` is invisible to the request role until
+- **A table created directly in SQL in `public` is invisible to the request role until
   the operator grants it.** There are no default privileges on tables or
   sequences in `public`, so a table the data dictionary did not create is
   unreachable through the Data API: a `SELECT` as the request role raises

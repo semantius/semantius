@@ -86,17 +86,22 @@ UPDATE entities e
    AND e.label_column_label IS DISTINCT FROM f.title;
 
 -- =====================================================
--- LABEL FUNCTIONS
+-- LABEL AND FILTER FUNCTIONS
 -- =====================================================
 -- Build the label functions of every entity that already exists (the core tables and any entity
--- registered before the zzz_label_fn_* triggers of 0180_managed_enable.sql were installed).
+-- registered before the zzz_function_columns_* triggers of 0180_managed_enable.sql were installed).
 -- Entities registered later get theirs from those AFTER triggers. Order-independent thanks to
--- check_function_bodies being off per build.
+-- check_function_bodies being off per build. The filter functions of the core filter fields
+-- (0150_dd_bootstrap.once.sql) follow, once every label function exists; later filter fields get
+-- theirs at the end of the statement that writes them.
 DO $$
 DECLARE r RECORD;
 BEGIN
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
-        PERFORM rebuild_entity_label_functions(r.table_name);
+        PERFORM rebuild_entity_function_columns(r.table_name);
+    END LOOP;
+    FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
+        PERFORM rebuild_entity_filter_functions(r.table_name);
     END LOOP;
 END $$;
 

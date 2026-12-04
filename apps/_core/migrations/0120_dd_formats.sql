@@ -116,6 +116,10 @@ AS $f$ SELECT $formats${
     "type": "array",
     "description": "Primary keys of records in another entity"
   },
+  "filter": {
+    "type": "boolean",
+    "description": "Predefined filter: true when the record matches the JsonLogic rule of the field's filter definition; computed by the database, the field has no column"
+  },
   "json": {
     "type": [
       "object",
@@ -160,7 +164,7 @@ AS $f$ SELECT $formats${
     ],
     "description": "JsonLogic rule deciding which records a user may read, with a true or false result; validates the same as jsonlogic"
   },
-  "filter": {
+  "jsonlogic-filter": {
     "type": [
       "object",
       "array",
@@ -208,7 +212,7 @@ AS $f$ SELECT $formats${
     ],
     "description": "JsonLogic rule whose result is the input type of a field (required, hidden, ...); validates the same as jsonlogic"
   },
-  "rollup": {
+  "jsonlogic-rollup": {
     "type": [
       "object",
       "array",

@@ -63,7 +63,7 @@ last changed the file, and the SHA-256 of its text.
   that ran something.
 
 So a build that changed a function reaches an existing install on the next
-`migrate()`. A change made by hand to an object a repeatable file creates
+`migrate()`. A change made directly in SQL to an object a repeatable file creates
 stays until that file changes again; to re-apply that file anyway, clear its
 checksum: `UPDATE public._versions SET checksum = NULL WHERE name = '...';`.
 
@@ -151,7 +151,7 @@ psql -d newdb -c "ALTER DATABASE newdb SET intervalstyle = 'iso_8601';"
   name, the schemas and event triggers stay owned by the restorer and the
   installer's default-privilege entries are lost. Semantius's own `rbac`
   functions do not depend on them: each one the request role may run is
-  granted to it with its definition. A function created in `rbac` by hand
+  granted to it with its definition. A function created directly in `rbac`
   gets EXECUTE for the request role from the default-privilege entries of
   `rbac` only when the role they name, the installing role or
   `semantius_owner`, creates it; one that another role creates, the restorer

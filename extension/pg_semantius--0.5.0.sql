@@ -219,7 +219,7 @@ BEGIN
     -- a newer bundle migrated it, or it cannot reach this bundle's schema.
     -- The handler below releases the lock, and nothing has changed.
     DECLARE
-      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.97c9a8a42202b80d1cf298a3af2b9667626c5f250bc9c1171af8bb9e033c496e","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.b98cd8dca4bdae857dfa5ebf5edd6934007faf765027c82966a835c8f59609c5","once":true},"0140_dd_schema.sql":{"value":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.070da5d42d37da10d01fcfd332c3f2577c28cd5887d03b2999da86f997e5cfb2","once":true},"0160_dd_functions.sql":{"value":"99999999999999.cb25e6b3e1d32fa05cd90b7cb8be06d549a47add4c1aedf20d5277910a2f7989","once":false},"0170_dd_rename.sql":{"value":"99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704","once":false},"0180_managed_enable.sql":{"value":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true},"0200_audit_log.sql":{"value":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false},"0210_computed_validation.sql":{"value":"99999999999999.8ca0626d9d924797186ee65e602e3eeb4833bb8d781286f2567ed156fa98064e","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true},"0250_public_functions.sql":{"value":"99999999999999.c293981df0d3cc46dabc31328cacc35b6b2d10ce8695f5f7926c714064a4a6cc","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false},"0350_raci.jsonc":{"value":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true},"0370_raci.sql":{"value":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false},"0380_webhook_receiver.jsonc":{"value":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false},"0450_attachables.sql":{"value":"99999999999999.34944ad3001d55280e20185eb520bd7302ebcc9aef690b5f08a577cfb3006eff","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true},"0490_typenumber_prefix_case.once.sql":{"value":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","once":true},"0500_dd_form_layout.once.sql":{"value":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","once":true},"9900_owner_hardening.sql":{"value":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false}}'::jsonb;
+      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0055_jsonlogic_to_sql.sql":{"value":"99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.b54fb3f6fac2f83634b1900fab25906421438ab0b069c5a67e247d915c1d5a14","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.eacfda4a61e53616a877f4af0573e802ebd36a13c011a9c6c8ab0da45d55c393","once":true},"0140_dd_schema.sql":{"value":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.a717ee4460428d55e2f4e072c4831f3c1868867da8adae51ad0450dab9419cf5","once":true},"0160_dd_functions.sql":{"value":"99999999999999.9d18e48f9118b6cd66997fedff843c7142b4ccd8120a75d31e33b7c02526c166","once":false},"0170_dd_rename.sql":{"value":"99999999999999.567361f057a8762b3cd2d2a4584763129984f4006c0e8a42ae7605941904735a","once":false},"0180_managed_enable.sql":{"value":"99999999999999.3876aa263173b65407b7fcf91902177307023e43d22d0099efdd75aa79057902","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true},"0200_audit_log.sql":{"value":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","once":false},"0210_computed_validation.sql":{"value":"99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58","once":true},"0250_public_functions.sql":{"value":"99999999999999.909c6351bead7aa41c60ae47436e3313a29e581b17264ebb7fb599d09e993b6a","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.0af43cb60a17fcccd2a62204a366c4f8f8d4b2f5b4941b0788699387c8a5dc3e","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","once":false},"0350_raci.jsonc":{"value":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true},"0370_raci.sql":{"value":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false},"0380_webhook_receiver.jsonc":{"value":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.40442925b05df26b16ae3a546a0eaa0789e43773d0fa60531ce90c8f384f59df","once":false},"0450_attachables.sql":{"value":"99999999999999.37d0c72f4b7cd1112f5e0419c297e0ba6c2096d1927b4586cf11ea93805dc63a","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true},"0490_typenumber_prefix_case.once.sql":{"value":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","once":true},"0500_dd_form_layout.once.sql":{"value":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","once":true},"9900_owner_hardening.sql":{"value":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c","once":false}}'::jsonb;
       v_newest text := '99999999999999';
       v_row    record;
       v_file   text;
@@ -3842,6 +3842,918 @@ $pgsem__core_0050_jsonlogic_sql$;
   END;
   COMMIT;
 
+  -- _core.0055_jsonlogic_to_sql.sql
+  PERFORM pg_catalog.set_config('search_path', 'public', true);
+  PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
+  PERFORM pg_catalog.set_config('check_function_bodies', 'on', true);
+  PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
+  BEGIN
+    SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0055_jsonlogic_to_sql.sql';
+    v_found := FOUND;
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8') THEN
+      v_ran := true;
+      RAISE NOTICE 'pg_semantius: applying _core.0055_jsonlogic_to_sql.sql';
+      EXECUTE $pgsem__core_0055_jsonlogic_to_sql_sql$-- =====================================================
+-- JSONLOGIC TO SQL: THE CONDITION COMPILER
+-- =====================================================
+-- Repeatable. Compiles a JsonLogic condition into the text of a SQL boolean
+-- expression over one record of a relation, for the two places a rule has to
+-- run as SQL instead of through evaluate_json_logic:
+--   * a rollup filter (0440_rollup.sql), spliced into the WHERE of a generated
+--     aggregate over the child table, alias c;
+--   * a filter field (0180_managed_enable.sql), the body of a generated SQL
+--     function over the entity's row, alias rec, which PostgreSQL inlines
+--     into the query that calls it.
+--
+-- It compiles a condition only, from a fixed subset:
+--   * a column is {"var": "<name>"}: a plain name, present in pg_attribute of
+--     the relation, of a type in the allow-list below, emitted through %I;
+--   * a literal is a string, number, boolean or null, emitted through %L with
+--     a cast to the catalog type of the column it is compared with (or its own
+--     natural type when both sides are literals);
+--   * operators are and, or, !, !!, ==, ===, !=, !==, <, <=, >, >= (the last
+--     two forms also take three operands), in with a list of literals, and a
+--     bare boolean column;
+--   * a value may also be one of the date operators, compiled to a call of the
+--     interpreter's own function for it (see jsonlogic_to_sql_condition_date_op);
+--   * a filter field may read the request variables $now and $today. A rollup
+--     may not: its value is stored, and a stored total cannot depend on the day
+--     a child was written.
+-- Anything else is refused with 90927 naming what was refused, never
+-- approximated. The semantics are SQL's, not the interpreter's coercion: ==
+-- and != are IS [NOT] DISTINCT FROM, so null compares as JsonLogic expects,
+-- while an ordering comparison with a NULL column is NULL where
+-- evaluate_json_logic would have read NULL as 0, and a string meets a number
+-- only through an explicit cast. docs/jsonlogic-optimization-candidates.md
+-- records why no larger translation is attempted.
+--
+-- 90927 carries only the problem: the compiler does not know what it compiles
+-- for. Each caller catches it and raises its own code with its own message:
+-- rollup_definition 90265 (a rollup's filter), the filter generator 90925 (a
+-- filter field's rule).
+--
+-- The compiled text depends on the session for nothing: date literals are
+-- written in UTC with an explicit offset, $today is the UTC date, and a date
+-- compared with a date-time is read as midnight UTC. A filter function is
+-- inlined, so it cannot SET timezone; a rollup's trigger functions run in the
+-- zone of whichever session writes the child.
+--
+-- There is no depth limit: an absurd rule is the same trusted-administrator
+-- cost SECURITY.md accepts for an absurd rule.
+--
+-- Every function, collation and type the compiled text names is written with
+-- its schema (jsonlogic_to_sql_condition_type for the types), because a filter
+-- function has no SET search_path: its body is resolved with the search_path
+-- of whoever calls it. Operators cannot all be written so (IS DISTINCT FROM,
+-- IN); PostgreSQL looks them up in pg_catalog first unless that search_path
+-- names pg_catalog later.
+--
+-- Generated filter functions call jsonlogic_to_sql_date_value and
+-- jsonlogic_to_sql_interval_iso by name: a change of either signature has to
+-- rebuild every filter function (rebuild_entity_filter_functions).
+
+-- No file defines these signatures; dropping them leaves a database that has
+-- them with one compiler.
+DROP FUNCTION IF EXISTS rollup_filter_sql(JSONB, TEXT, TEXT, JSONB);
+DROP FUNCTION IF EXISTS rollup_filter_cond(JSONB, TEXT, TEXT, JSONB);
+DROP FUNCTION IF EXISTS rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB);
+DROP FUNCTION IF EXISTS rollup_filter_operand(JSONB, TEXT, TEXT, JSONB);
+DROP FUNCTION IF EXISTS rollup_filter_date_op(TEXT, JSONB, TEXT, TEXT, JSONB);
+DROP FUNCTION IF EXISTS rollup_filter_date_arg(JSONB, TEXT, TEXT, JSONB);
+DROP FUNCTION IF EXISTS rollup_date_value(JSONB, TEXT, JSONB, JSONB, JSONB);
+DROP FUNCTION IF EXISTS rollup_interval_iso(INTERVAL);
+DROP FUNCTION IF EXISTS rollup_filter_literal(JSONB, TEXT, TEXT);
+DROP FUNCTION IF EXISTS rollup_filter_column(TEXT, TEXT, TEXT);
+DROP FUNCTION IF EXISTS rollup_filter_problem(TEXT);
+
+-- The message keeps its ${placeholders}: a client fills them from the JSON
+-- hint, as docs/error-contract.md describes for every code.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_problem(p_problem TEXT)
+RETURNS VOID AS $fn$
+BEGIN
+    RAISE EXCEPTION USING ERRCODE = '90927',
+        MESSAGE = 'The JsonLogic condition cannot be compiled to SQL: ${problem}',
+        HINT = jsonb_build_object('problem', p_problem)::text;
+END;
+$fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_problem(TEXT) IS
+'Raises 90927 for a condition the compiler refuses, with the problem in the hint; the caller raises its own code for what it compiled.';
+
+-- The compiler functions below take a context as their last argument:
+-- {table, field_name} of what is compiled, and kind 'filter' for a filter
+-- field (absent for a rollup). jsonlogic_to_sql_condition_date_op writes it
+-- into the SQL it emits so that an error at run time can name the field, and
+-- jsonlogic_to_sql_condition_operand reads the kind to admit $now and $today.
+
+-- A column reference. The lookup is pinned to the relation, to attnum > 0 and
+-- to columns that are not dropped, so no other table's column and no system
+-- column can be named. A column that exists physically but has no fields row
+-- is reachable, which is no leak (the aggregate and the filter read the
+-- relation's own columns anyway) and keeps the compiler independent of the
+-- data dictionary. The relation may be a view: the view of an is_a or has_a
+-- entity shows every column of its record.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
+RETURNS JSONB AS $fn$
+DECLARE
+    v_oid  OID;
+    v_type TEXT;
+BEGIN
+    IF p_name LIKE '$%' THEN
+        PERFORM jsonlogic_to_sql_condition_problem(format('%s is a request variable; a rollup filter can only use columns of the child record', p_name));
+    END IF;
+    IF p_name !~ '^[a-z_][a-z0-9_]*$' THEN
+        PERFORM jsonlogic_to_sql_condition_problem(format('var %s is not a plain column name', p_name));
+    END IF;
+    SELECT a.atttypid, pg_catalog.format_type(a.atttypid, a.atttypmod)
+      INTO v_oid, v_type
+      FROM pg_catalog.pg_attribute a
+     WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', p_rel))
+       AND a.attname = p_name
+       AND a.attnum > 0
+       AND NOT a.attisdropped;
+    IF NOT FOUND THEN
+        PERFORM jsonlogic_to_sql_condition_problem(format('column %s does not exist on %s', p_name, p_rel));
+    END IF;
+    -- The catalog type, not the field's format: format_to_data_type falls back
+    -- to TEXT for what it does not know, and a wrong type here would surface as
+    -- a planner error inside a fields trigger.
+    IF v_oid <> ALL (ARRAY['text', 'bool', 'int2', 'int4', 'int8', 'numeric', 'float4', 'float8',
+                           'date', 'timestamptz', 'time', 'uuid', 'interval']::regtype[])
+       AND v_oid <> ALL (ARRAY['common.typeid', 'common.typenumber']::regtype[]) THEN
+        PERFORM jsonlogic_to_sql_condition_problem(format('column %s has type %s, which a filter cannot compare', p_name, v_type));
+    END IF;
+    RETURN jsonb_build_object(
+        'sql',    format('%I.%I', p_alias, p_name),
+        'type',   v_type,
+        'kind',   CASE WHEN v_oid = 'bool'::regtype THEN 'bool'
+                       WHEN v_oid = 'common.typeid'::regtype THEN 'typeid'
+                       WHEN v_oid = 'common.typenumber'::regtype THEN 'typenumber'
+                       WHEN v_oid = 'interval'::regtype THEN 'interval'
+                       ELSE 'other' END,
+        'is_var', TRUE);
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_column(TEXT, TEXT, TEXT) IS
+'Resolves a var of a condition against pg_attribute of the relation and returns its SQL reference and catalog type, or raises 90927.';
+
+-- A type name from format_type, as the compiled text writes it. format_type
+-- leaves the schema off a built-in type. Those spelled as SQL keywords
+-- (boolean, integer, numeric(10,2), timestamp with time zone, ...) always mean
+-- pg_catalog's; text, date, uuid and jsonb are plain names, which a caller's
+-- search_path could resolve to another type, so they get their schema.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_type(p_type TEXT)
+RETURNS TEXT
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $$ SELECT CASE WHEN p_type IN ('text', 'date', 'uuid', 'jsonb') THEN 'pg_catalog.' || p_type ELSE p_type END $$;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_type(TEXT) IS
+'The type name p_type as compiled SQL writes it: text, date, uuid and jsonb with their schema pg_catalog, every other name (an SQL keyword or already qualified) as it is.';
+
+-- A literal, cast to the type of the column it is compared with. The type name
+-- comes from format_type, so it is safe to splice; the value goes through %L.
+-- A Typed Id or Typed Number literal is checked here because the domain's CHECK
+-- is not folded at plan time and would slip past a compile-time probe.
+--
+-- A date literal is resolved to UTC here and written out with an explicit
+-- offset. Left as the admin wrote it, a value with no offset would be read in the
+-- zone of whichever session runs the SQL, so the same rule could match
+-- different records, and 'today' would change meaning with the day.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_literal(p_node JSONB, p_type TEXT, p_kind TEXT)
+RETURNS TEXT AS $fn$
+DECLARE
+    v_text   TEXT := p_node #>> '{}';
+    v_moment TIMESTAMP;
+    -- A literal is cast to the type of its column, with one exception: the
+    -- cast to numeric(p, s) rounds to the scale, and 1.501 would then equal a
+    -- stored 1.50, which the interpreter never says. Against a numeric column
+    -- the literal is a plain numeric and is compared as it is written.
+    v_cast   TEXT := CASE WHEN p_type LIKE 'numeric%' THEN 'numeric' ELSE p_type END;
+BEGIN
+    CASE jsonb_typeof(p_node)
+        WHEN 'string' THEN
+            IF p_kind = 'bool' THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('string %s compared with a boolean column', v_text));
+            END IF;
+            IF p_kind = 'typeid' AND NOT common.typeid_check_text(v_text) THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('%s is not a well-formed Typed Id', v_text));
+            END IF;
+            IF p_kind = 'typenumber' AND NOT common.typenumber_check_text(v_text) THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('%s is not a well-formed Typed Number', v_text));
+            END IF;
+            IF p_type IN ('date', 'timestamp with time zone') THEN
+                BEGIN
+                    v_moment := jl_date_utc('filter', p_node);
+                EXCEPTION WHEN SQLSTATE '90915' OR data_exception THEN
+                    PERFORM jsonlogic_to_sql_condition_problem(format('%s is not an ISO 8601 date or date-time', v_text));
+                END;
+                RETURN format('%L::%s',
+                              to_char(v_moment, CASE p_type WHEN 'date' THEN 'YYYY-MM-DD' ELSE 'YYYY-MM-DD"T"HH24:MI:SS"+00:00"' END),
+                              jsonlogic_to_sql_condition_type(p_type));
+            END IF;
+            RETURN format('%L::%s', v_text, jsonlogic_to_sql_condition_type(COALESCE(v_cast, 'text')));
+        WHEN 'number' THEN
+            IF p_kind IN ('bool', 'typeid', 'typenumber') THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('number %s compared with a column of type %s', v_text, p_type));
+            END IF;
+            -- Cast to text, a number would equal only the value written that
+            -- way and would order as text, while the interpreter reads both
+            -- sides as numbers: '10.0' equals 10 there, '' equals 0, and '10'
+            -- is above 5. The same rule would match other rows here than in a
+            -- validation rule. Written as a string, the literal compares as
+            -- text on both sides. The value of date_format is text as well.
+            IF p_type = 'text' THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('number %s compared with text; write it as a string', v_text));
+            END IF;
+            RETURN format('%L::%s', v_text, jsonlogic_to_sql_condition_type(COALESCE(v_cast, 'numeric')));
+        WHEN 'boolean' THEN
+            IF p_type IS NOT NULL AND p_kind <> 'bool' THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('boolean %s compared with a column of type %s', v_text, p_type));
+            END IF;
+            RETURN CASE WHEN v_text = 'true' THEN 'TRUE' ELSE 'FALSE' END;
+        WHEN 'null' THEN
+            RETURN 'NULL';
+        ELSE
+            PERFORM jsonlogic_to_sql_condition_problem('a literal must be a string, a number, a boolean or null');
+    END CASE;
+    RETURN NULL;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_literal(JSONB, TEXT, TEXT) IS
+'Emits a scalar JSON literal of a condition as a quoted SQL literal cast to the given catalog type (its natural type when none), or raises 90927.';
+
+-- A duration column in ISO 8601 whatever the session's interval style, because
+-- that is the only spelling jl_date_add accepts. Compiled SQL runs in the
+-- interval style of whichever session runs it.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_interval_iso(p_value INTERVAL)
+RETURNS JSONB AS $fn$
+BEGIN
+    RETURN to_jsonb(p_value);
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp SET intervalstyle = 'iso_8601';
+
+COMMENT ON FUNCTION jsonlogic_to_sql_interval_iso(INTERVAL) IS
+'An interval as a JSON string in ISO 8601, whatever the session''s interval style. Called by compiled rollup filters and filter fields.';
+
+-- A date operator of a compiled condition, evaluated for one record.
+--
+-- The operator's unit, part, pattern and literals are checked when the
+-- definition is saved, but a column is checked with a sample value, and a
+-- column can hold what no sample stands for: a date of infinity, a year
+-- beyond 9999 or before 1, an int64 amount beyond the integer range, an amount
+-- that carries the date past the last timestamp. The operator has no answer
+-- for such a record, and counting it in or out would both be a guess, so the
+-- statement is refused: the write of a rollup's child (90272), the read of a
+-- filter field (90926). What the caller gets is this one error, which names
+-- the field, in place of whichever error the date function or a cast
+-- underneath it raised (90915, 22003, 22008); that error's code travels along
+-- as cause_code.
+--
+-- The EXCEPTION block is a subtransaction per record, paid only by a rule that
+-- uses a date operator.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_date_value(p_ctx JSONB, p_op TEXT, p_a JSONB, p_b JSONB, p_c JSONB)
+RETURNS JSONB AS $fn$
+BEGIN
+    RETURN CASE p_op
+        WHEN 'date_add'    THEN jl_date_add(p_a, p_b, p_c)
+        WHEN 'date_diff'   THEN jl_date_diff(p_a, p_b, p_c)
+        WHEN 'date_part'   THEN jl_date_part(p_a, p_b)
+        WHEN 'date_trunc'  THEN jl_date_trunc(p_a, p_b)
+        WHEN 'to_date'     THEN jl_to_date(p_a)
+        WHEN 'date_format' THEN jl_date_format(p_a, p_b)
+    END;
+EXCEPTION
+    WHEN SQLSTATE '90915' OR SQLSTATE '90916' OR SQLSTATE '90917' OR SQLSTATE '90918' OR data_exception THEN
+        IF p_ctx ->> 'kind' = 'filter' THEN
+            RAISE EXCEPTION 'Filter ${field_name} on ${table}: the rule cannot evaluate ${operator} for this record'
+                USING ERRCODE = '90926',
+                      HINT = jsonb_build_object('table', p_ctx ->> 'table', 'field_name', p_ctx ->> 'field_name',
+                                                'operator', p_op, 'cause_code', SQLSTATE)::text;
+        END IF;
+        RAISE EXCEPTION 'Rollup ${field_name} on ${table}: the filter cannot evaluate ${operator} for this record'
+            USING ERRCODE = '90272',
+                  HINT = jsonb_build_object('table', p_ctx ->> 'table', 'field_name', p_ctx ->> 'field_name',
+                                            'operator', p_op, 'cause_code', SQLSTATE)::text;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_date_value(JSONB, TEXT, JSONB, JSONB, JSONB) IS
+'A date operator of a compiled condition, evaluated for one record through the interpreter''s jl_date_* function. Raises 90272 for a rollup and 90926 for a filter field, naming the field, when the record holds a value the operator cannot read.';
+
+-- The date argument of a date operator: a date or date-time column, a request
+-- variable, a literal, or another date operator. Returns its SQL as jsonb and a
+-- value of the same kind for jsonlogic_to_sql_condition_date_op to check the
+-- operator with.
+--
+-- An argument that is the same for every record of a statement - a literal,
+-- $now, $today, or a date operator over those - also carries its value as
+-- jl_date_utc reads it: native, a UTC timestamp to the second, or a date when
+-- native_date_only. A literal is read here, once; one jl_date_utc refuses is
+-- left without a native form, and the operator's own check refuses it.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_date_arg(p_node JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
+RETURNS JSONB AS $fn$
+DECLARE
+    v_arg    JSONB;
+    v_moment TIMESTAMP;
+BEGIN
+    IF jsonb_typeof(p_node) = 'string' THEN
+        IF jl_date_is_date_only(p_node) THEN
+            RETURN jsonb_build_object('json_sql', format('%L::pg_catalog.jsonb', p_node::text), 'sample', p_node,
+                                      'native', format('%L::pg_catalog.date', p_node #>> '{}'), 'native_date_only', TRUE);
+        END IF;
+        BEGIN
+            v_moment := jl_date_utc('filter', p_node);
+        EXCEPTION WHEN SQLSTATE '90915' OR data_exception THEN
+            RETURN jsonb_build_object('json_sql', format('%L::pg_catalog.jsonb', p_node::text), 'sample', p_node);
+        END;
+        RETURN jsonb_build_object('json_sql', format('%L::pg_catalog.jsonb', p_node::text), 'sample', p_node,
+                                  'native', format('%L::timestamp', to_char(v_moment, 'YYYY-MM-DD HH24:MI:SS')),
+                                  'native_date_only', FALSE);
+    END IF;
+    IF jsonb_typeof(p_node) <> 'object' THEN
+        PERFORM jsonlogic_to_sql_condition_problem('a date operator takes a date column, a date literal or another date operator');
+    END IF;
+    v_arg := jsonlogic_to_sql_condition_operand(p_node, p_rel, p_alias, p_ctx);
+    IF v_arg ->> 'type' NOT IN ('date', 'timestamp with time zone') THEN
+        PERFORM jsonlogic_to_sql_condition_problem(format('%s is not a date', p_node));
+    END IF;
+    IF v_arg ? 'json_sql' THEN
+        RETURN v_arg;
+    END IF;
+    RETURN jsonb_build_object(
+        'json_sql', format('pg_catalog.to_jsonb(%s)', v_arg ->> 'sql'),
+        'sample',   CASE v_arg ->> 'type' WHEN 'date' THEN '"2000-01-31"'::jsonb
+                                          ELSE '"2000-01-31T00:00:00+00:00"'::jsonb END)
+        || CASE WHEN v_arg ? 'native'
+                THEN jsonb_build_object('native', v_arg -> 'native', 'native_date_only', v_arg -> 'native_date_only')
+                ELSE '{}'::jsonb END;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_date_arg(JSONB, TEXT, TEXT, JSONB) IS
+'Compiles the date argument of a date operator in a condition to SQL yielding jsonb, or raises 90927.';
+
+-- A date operator used as a value.
+--
+-- Over a column it compiles to a call of the interpreter's own jl_date_*
+-- function, through jsonlogic_to_sql_date_value: a compiled rule and a
+-- validation rule cannot disagree about it, because there is no second
+-- implementation to keep equivalent. The price is a function call per record,
+-- with a subtransaction, about 12 µs.
+--
+-- date_add, date_trunc and to_date over arguments that are the same for every
+-- record of a statement - literals, $now, $today, and such operators nested -
+-- compile to native SQL instead, which costs no call per record: a filter of
+-- date_add($now, -90, "day") over 20,000 records took about 4 ms instead of
+-- 250. The native SQL is the arithmetic of jl_date_add,
+-- jl_date_trunc and jl_to_date themselves: the UTC timestamp to the second
+-- that jl_date_utc reads, plus make_interval or an ISO 8601 duration, or
+-- date_trunc, or the date, and the result to the second as jl_date_render
+-- writes it. 0556_test_filter_fields.sql compares the two over every unit,
+-- month ends, leap days, durations, $now and $today. date_part, date_diff and
+-- date_format keep the call: they are rare over constants, and native SQL for
+-- them would need equivalence of its own.
+--
+-- The operator name reaches the SQL only after jsonlogic_to_sql_condition_operand
+-- has matched it against a fixed list, and every literal goes through %L as jsonb.
+--
+-- The arguments are checked by running the interpreter once, with a value of the
+-- right kind in place of each column. That applies its own lists of units, parts
+-- and tokens and its refusal of a time of day on a date-only value, so a rule
+-- that could never work is refused when it is saved and not when it first runs.
+-- A column can still hold a value its sample does not stand for, a date of
+-- infinity among them; jsonlogic_to_sql_date_value refuses such a record.
+--
+-- A duration column against a date column is refused here for that reason. It may
+-- hold a time of day in some rows and not others, so it would fail on a record
+-- that has nothing wrong with it.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_date_op(p_op TEXT, p_args JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
+RETURNS JSONB AS $fn$
+DECLARE
+    v_args    JSONB := CASE WHEN jsonb_typeof(p_args) = 'array' THEN p_args ELSE jsonb_build_array(p_args) END;
+    v_n       INTEGER := jsonb_array_length(CASE WHEN jsonb_typeof(p_args) = 'array' THEN p_args ELSE jsonb_build_array(p_args) END);
+    v_sql     TEXT[] := ARRAY[]::TEXT[];
+    v_samples JSONB := '[]'::jsonb;
+    v_arg     JSONB;
+    v_col     JSONB;
+    v_result  JSONB;
+    v_type    TEXT;
+    v_json    TEXT;
+    v_date    JSONB;
+    v_const   BOOLEAN := TRUE;
+    v_native  TEXT;
+    v_span    TEXT;
+    v_count   INTEGER;
+BEGIN
+    IF NOT ((p_op = 'date_add' AND v_n IN (2, 3))
+         OR (p_op = 'date_diff' AND v_n = 3)
+         OR (p_op IN ('date_part', 'date_trunc', 'date_format') AND v_n = 2)
+         OR (p_op = 'to_date' AND v_n = 1)) THEN
+        PERFORM jsonlogic_to_sql_condition_problem(format('%s has the wrong number of arguments', p_op));
+    END IF;
+
+    FOR v_i IN 0 .. v_n - 1 LOOP
+        v_arg := v_args -> v_i;
+        IF v_i = 0 OR (p_op = 'date_diff' AND v_i = 1) THEN
+            v_col := jsonlogic_to_sql_condition_date_arg(v_arg, p_rel, p_alias, p_ctx);
+            v_sql := v_sql || (v_col ->> 'json_sql');
+            v_samples := v_samples || jsonb_build_array(v_col -> 'sample');
+            v_date := COALESCE(v_date, v_col);
+            v_const := v_const AND v_col ? 'native';
+        ELSIF p_op = 'date_add' AND v_i = 1 AND jsonb_typeof(v_arg) = 'object' THEN
+            v_const := FALSE;
+            v_col := jsonlogic_to_sql_condition_operand(v_arg, p_rel, p_alias, p_ctx);
+            IF v_n = 2 THEN
+                IF v_col ->> 'kind' IS DISTINCT FROM 'interval' THEN
+                    PERFORM jsonlogic_to_sql_condition_problem(format('%s is not a duration', v_arg));
+                END IF;
+                IF jl_date_is_date_only(v_samples -> 0) THEN
+                    PERFORM jsonlogic_to_sql_condition_problem('a duration column may hold a time of day, which a date cannot take');
+                END IF;
+                v_sql := v_sql || format('public.jsonlogic_to_sql_interval_iso(%s)', v_col ->> 'sql');
+                v_samples := v_samples || '["PT0S"]'::jsonb;
+            ELSE
+                IF v_col ->> 'type' NOT IN ('smallint', 'integer', 'bigint') THEN
+                    PERFORM jsonlogic_to_sql_condition_problem(format('%s is not a whole number', v_arg));
+                END IF;
+                v_sql := v_sql || COALESCE(v_col ->> 'json_sql', format('pg_catalog.to_jsonb(%s)', v_col ->> 'sql'));
+                v_samples := v_samples || jsonb_build_array(COALESCE(v_col -> 'sample', '1'::jsonb));
+            END IF;
+        ELSIF jsonb_typeof(v_arg) = 'string' OR (p_op = 'date_add' AND v_i = 1 AND jsonb_typeof(v_arg) = 'number') THEN
+            v_sql := v_sql || format('%L::pg_catalog.jsonb', v_arg::text);
+            v_samples := v_samples || jsonb_build_array(v_arg);
+        ELSE
+            PERFORM jsonlogic_to_sql_condition_problem(format('%s takes its unit, part, pattern or amount as a literal', p_op));
+        END IF;
+    END LOOP;
+
+    BEGIN
+        v_result := evaluate_json_logic(jsonb_build_object(p_op, v_samples), '{}'::jsonb);
+    EXCEPTION
+        WHEN SQLSTATE '90915' OR SQLSTATE '90916' OR SQLSTATE '90917' OR SQLSTATE '90918' OR data_exception THEN
+            PERFORM jsonlogic_to_sql_condition_problem(format('%s cannot take the arguments %s', p_op, v_args));
+    END;
+    -- Columns are checked with values that are never null, so a null here means a
+    -- blank literal: the interpreter answers null for one before it looks at the
+    -- other arguments, which would leave them unchecked, in a rule whose value
+    -- could never be anything but null.
+    IF v_result IS NULL OR jsonb_typeof(v_result) = 'null' THEN
+        PERFORM jsonlogic_to_sql_condition_problem(format('%s cannot take a blank date or amount: %s', p_op, v_args));
+    END IF;
+
+    -- jsonlogic_to_sql_date_value takes three arguments whatever the operator.
+    WHILE cardinality(v_sql) < 3 LOOP
+        v_sql := v_sql || 'NULL::pg_catalog.jsonb'::text;
+    END LOOP;
+    v_type := CASE p_op
+        WHEN 'date_diff'   THEN 'bigint'
+        WHEN 'date_part'   THEN 'bigint'
+        WHEN 'date_format' THEN 'text'
+        WHEN 'to_date'     THEN 'date'
+        ELSE CASE WHEN jl_date_is_date_only(v_result) THEN 'date' ELSE 'timestamp with time zone' END
+    END;
+    v_json := format('public.jsonlogic_to_sql_date_value(%L::pg_catalog.jsonb, %L, %s)',
+                     COALESCE(p_ctx, '{}'::jsonb)::text, p_op, array_to_string(v_sql, ', '));
+
+    -- The arguments passed the interpreter above, so the unit is on its list,
+    -- the amount is a whole number and a date-only value takes no time of day.
+    -- The unit and the duration reach the SQL through %L, the whole number as
+    -- an integer.
+    IF v_const AND p_op IN ('date_add', 'date_trunc', 'to_date') THEN
+        IF p_op = 'date_add' AND v_n = 3 THEN
+            v_count := (v_args ->> 1)::numeric::int;
+            v_span := CASE v_args ->> 2
+                WHEN 'year'    THEN format('pg_catalog.make_interval(years => %s)', v_count)
+                WHEN 'quarter' THEN format('pg_catalog.make_interval(months => %s)', v_count * 3)
+                WHEN 'month'   THEN format('pg_catalog.make_interval(months => %s)', v_count)
+                WHEN 'week'    THEN format('pg_catalog.make_interval(weeks => %s)', v_count)
+                WHEN 'day'     THEN format('pg_catalog.make_interval(days => %s)', v_count)
+                WHEN 'hour'    THEN format('pg_catalog.make_interval(hours => %s)', v_count)
+                WHEN 'minute'  THEN format('pg_catalog.make_interval(mins => %s)', v_count)
+                ELSE                format('pg_catalog.make_interval(secs => %s)', v_count)
+            END;
+        ELSIF p_op = 'date_add' THEN
+            v_span := format('%L::interval', v_args ->> 1);
+        END IF;
+        v_native := CASE
+            WHEN p_op = 'to_date' AND (v_date -> 'native_date_only')::boolean
+                THEN v_date ->> 'native'
+            WHEN p_op = 'to_date'
+                THEN format('(%s)::pg_catalog.date', v_date ->> 'native')
+            WHEN p_op = 'date_trunc' AND (v_date -> 'native_date_only')::boolean
+                THEN format('pg_catalog.date_trunc(%L, (%s)::timestamp)::pg_catalog.date', v_args ->> 1, v_date ->> 'native')
+            WHEN p_op = 'date_trunc'
+                THEN format('pg_catalog.date_trunc(%L, %s)', v_args ->> 1, v_date ->> 'native')
+            WHEN (v_date -> 'native_date_only')::boolean
+                THEN format('((%s)::timestamp + %s)::pg_catalog.date', v_date ->> 'native', v_span)
+            ELSE format('pg_catalog.date_trunc(''second'', (%s) + %s)', v_date ->> 'native', v_span)
+        END;
+        RETURN jsonb_build_object(
+            'json_sql',         v_json,
+            'sql',              CASE WHEN v_type = 'date' THEN format('(%s)', v_native)
+                                     ELSE format('((%s) AT TIME ZONE ''UTC'')', v_native) END,
+            'type',             v_type,
+            'kind',             'other',
+            'is_var',           TRUE,
+            'sample',           v_result,
+            'native',           v_native,
+            'native_date_only', v_type = 'date');
+    END IF;
+
+    RETURN jsonb_build_object(
+        'json_sql', v_json,
+        'sql',      format('(%s #>> ''{}'')::%s', v_json, jsonlogic_to_sql_condition_type(v_type)),
+        'type',     v_type,
+        'kind',     'other',
+        'is_var',   TRUE,
+        'sample',   v_result);
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) IS
+'Compiles a date operator used as a value in a condition: over constant arguments date_add, date_trunc and to_date to native SQL with the arithmetic of their jl_date_* function, anything else to a typed call of jsonlogic_to_sql_date_value, which runs the interpreter''s jl_date_* function for each record. Raises 90927 for what it refuses.';
+
+-- An operand of a comparison: a var, a literal or a date operator. Any other
+-- operator object is refused here, which is what keeps arithmetic and the other
+-- custom operators out.
+--
+-- In a filter field, {"var": "$now"} and {"var": "$today"} are the moment and
+-- the UTC date of the statement, the values jl_request_context gives a rule.
+-- They are statement-constant, so the planner evaluates them once. No other
+-- request variable is admitted: $user_id and $role_ids would read the caller's
+-- claims, which a STABLE function of the row must not depend on.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_operand(p_node JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
+RETURNS JSONB AS $fn$
+DECLARE
+    v_op TEXT;
+BEGIN
+    IF jsonb_typeof(p_node) = 'object' THEN
+        IF (SELECT count(*) FROM jsonb_object_keys(p_node)) <> 1 THEN
+            PERFORM jsonlogic_to_sql_condition_problem('an operator object has exactly one key');
+        END IF;
+        SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
+        IF v_op = ANY (ARRAY['date_add', 'date_diff', 'date_part', 'date_trunc', 'to_date', 'date_format']) THEN
+            RETURN jsonlogic_to_sql_condition_date_op(v_op, p_node -> v_op, p_rel, p_alias, p_ctx);
+        END IF;
+        IF v_op <> 'var' THEN
+            PERFORM jsonlogic_to_sql_condition_problem(format('operator %s cannot be used as a value in a filter', v_op));
+        END IF;
+        IF jsonb_typeof(p_node -> 'var') <> 'string' THEN
+            PERFORM jsonlogic_to_sql_condition_problem('var takes a plain column name, without a path or a default');
+        END IF;
+        IF p_ctx ->> 'kind' = 'filter' AND (p_node ->> 'var') LIKE '$%' THEN
+            CASE p_node ->> 'var'
+                WHEN '$now' THEN
+                    RETURN jsonb_build_object('sql', 'CURRENT_TIMESTAMP', 'type', 'timestamp with time zone',
+                                              'kind', 'other', 'is_var', TRUE,
+                                              'native', 'pg_catalog.date_trunc(''second'', CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')',
+                                              'native_date_only', FALSE);
+                WHEN '$today' THEN
+                    RETURN jsonb_build_object('sql', '(CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::pg_catalog.date', 'type', 'date',
+                                              'kind', 'other', 'is_var', TRUE,
+                                              'native', '(CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::pg_catalog.date',
+                                              'native_date_only', TRUE);
+                ELSE
+                    PERFORM jsonlogic_to_sql_condition_problem(format(
+                        '%s is a request variable; a filter field can use only $now and $today', p_node ->> 'var'));
+            END CASE;
+        END IF;
+        RETURN jsonlogic_to_sql_condition_column(p_node ->> 'var', p_rel, p_alias);
+    ELSIF jsonb_typeof(p_node) IN ('string', 'number', 'boolean', 'null') THEN
+        RETURN jsonb_build_object('literal', p_node, 'is_var', FALSE);
+    END IF;
+    PERFORM jsonlogic_to_sql_condition_problem('an operand must be a column (var), a literal or null');
+    RETURN NULL;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB) IS
+'Classifies an operand of a comparison in a condition as a column, a request variable of a filter field ($now, $today), a date operator or a literal, or raises 90927.';
+
+-- The operands of one comparison, as SQL. The first column among them anchors
+-- the type every literal is cast to, so '5' meets a numeric column as a number
+-- and a date column as a date; with no column the literals keep their own type.
+--
+-- A date compared with a date-time is read as midnight UTC. Left to PostgreSQL,
+-- the implicit cast from date to timestamptz takes midnight in the session's
+-- TimeZone, and the same rule would match other records for a client in
+-- another zone.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_operands(p_args JSONB, p_rel TEXT, p_alias TEXT, p_allow_null BOOLEAN, p_ctx JSONB DEFAULT NULL)
+RETURNS TEXT[] AS $fn$
+DECLARE
+    v_node   JSONB;
+    v_op     JSONB;
+    v_ops    JSONB[] := ARRAY[]::JSONB[];
+    v_anchor JSONB;
+    v_out    TEXT[] := ARRAY[]::TEXT[];
+    v_mixed  BOOLEAN;
+BEGIN
+    FOR v_node IN SELECT a FROM jsonb_array_elements(p_args) a LOOP
+        v_op := jsonlogic_to_sql_condition_operand(v_node, p_rel, p_alias, p_ctx);
+        -- A duration column exists here only to be an argument of date_add.
+        IF v_op ->> 'kind' = 'interval' THEN
+            PERFORM jsonlogic_to_sql_condition_problem(format('column %s has type interval, which a filter cannot compare', v_node ->> 'var'));
+        END IF;
+        v_ops := v_ops || v_op;
+    END LOOP;
+    SELECT bool_or(o ->> 'type' = 'date') AND bool_or(o ->> 'type' = 'timestamp with time zone')
+      INTO v_mixed
+      FROM unnest(v_ops) o
+     WHERE (o ->> 'is_var')::boolean;
+    IF v_mixed THEN
+        SELECT array_agg(CASE WHEN (o ->> 'is_var')::boolean AND o ->> 'type' = 'date'
+                              THEN o || jsonb_build_object(
+                                       'sql',  format('((%s)::timestamp AT TIME ZONE ''UTC'')', o ->> 'sql'),
+                                       'type', 'timestamp with time zone')
+                              ELSE o END ORDER BY n)
+          INTO v_ops
+          FROM unnest(v_ops) WITH ORDINALITY AS t(o, n);
+    END IF;
+    FOREACH v_op IN ARRAY v_ops LOOP
+        IF v_anchor IS NULL AND (v_op ->> 'is_var')::boolean THEN
+            v_anchor := v_op;
+        END IF;
+    END LOOP;
+    FOREACH v_op IN ARRAY v_ops LOOP
+        IF (v_op ->> 'is_var')::boolean THEN
+            v_out := v_out || (v_op ->> 'sql');
+        ELSE
+            IF jsonb_typeof(v_op -> 'literal') = 'null' AND NOT p_allow_null THEN
+                PERFORM jsonlogic_to_sql_condition_problem('null can only be compared with == or !=');
+            END IF;
+            v_out := v_out || jsonlogic_to_sql_condition_literal(v_op -> 'literal', v_anchor ->> 'type', v_anchor ->> 'kind');
+        END IF;
+    END LOOP;
+    RETURN v_out;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) IS
+'Compiles the operands of one comparison in a condition to SQL, casting every literal to the type of the first column among them and a date compared with a date-time to midnight UTC.';
+
+-- A condition. Recursive for and, or, ! and !!.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_cond(p_node JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
+RETURNS TEXT AS $fn$
+DECLARE
+    v_op    TEXT;
+    v_args  JSONB;
+    v_n     INTEGER;
+    v_parts TEXT[];
+    v_item  JSONB;
+    v_col   JSONB;
+    v_var   JSONB;
+    v_lit   JSONB;
+    v_json  TEXT;
+    v_coll  TEXT := '';
+BEGIN
+    IF jsonb_typeof(p_node) = 'boolean' THEN
+        RETURN CASE WHEN (p_node #>> '{}') = 'true' THEN 'TRUE' ELSE 'FALSE' END;
+    END IF;
+    IF jsonb_typeof(p_node) <> 'object' THEN
+        PERFORM jsonlogic_to_sql_condition_problem('a condition must be a comparison, and, or, !, a boolean column or a boolean');
+    END IF;
+    IF p_node = '{}'::jsonb THEN
+        RETURN 'TRUE';
+    END IF;
+    -- One key, always: a second key would be silently dropped by a compiler
+    -- that read the first, and silently is the one way this must not fail.
+    IF (SELECT count(*) FROM jsonb_object_keys(p_node)) <> 1 THEN
+        PERFORM jsonlogic_to_sql_condition_problem('an operator object has exactly one key');
+    END IF;
+    SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
+    v_args := p_node -> v_op;
+    -- JsonLogic lets a single argument stand alone: {"!": x} is {"!": [x]}.
+    IF jsonb_typeof(v_args) <> 'array' THEN
+        v_args := jsonb_build_array(v_args);
+    END IF;
+    v_n := jsonb_array_length(v_args);
+
+    CASE v_op
+        WHEN 'and', 'or' THEN
+            IF v_n < 1 THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('%s needs at least one condition', v_op));
+            END IF;
+            SELECT array_agg(jsonlogic_to_sql_condition_cond(a, p_rel, p_alias, p_ctx) ORDER BY i) INTO v_parts
+              FROM jsonb_array_elements(v_args) WITH ORDINALITY AS t(a, i);
+            RETURN '(' || array_to_string(v_parts, CASE v_op WHEN 'and' THEN ' AND ' ELSE ' OR ' END) || ')';
+        WHEN '!', '!!' THEN
+            IF v_n <> 1 THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('%s takes exactly one condition', v_op));
+            END IF;
+            RETURN CASE v_op WHEN '!' THEN 'NOT (' ELSE '(' END || jsonlogic_to_sql_condition_cond(v_args -> 0, p_rel, p_alias, p_ctx) || ')';
+        WHEN '==', '===', '!=', '!==' THEN
+            IF v_n <> 2 THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('%s takes exactly two operands', v_op));
+            END IF;
+            -- === and !== compare the types first, and a column has one type:
+            -- against a literal of another JSON type the answer is the same
+            -- for every row, which is never what the author meant. The
+            -- compiled comparison casts the literal, so it would answer
+            -- otherwise than the interpreter. null is of every type here.
+            IF v_op IN ('===', '!==') THEN
+                FOR v_item IN SELECT jsonlogic_to_sql_condition_operand(a, p_rel, p_alias, p_ctx)
+                                FROM jsonb_array_elements(v_args) a LOOP
+                    IF (v_item ->> 'is_var')::boolean THEN
+                        v_var := COALESCE(v_var, v_item);
+                    ELSIF v_item ? 'literal' THEN
+                        v_lit := v_item -> 'literal';
+                    END IF;
+                END LOOP;
+                IF v_var IS NOT NULL AND v_lit IS NOT NULL AND jsonb_typeof(v_lit) <> 'null' THEN
+                    v_json := CASE
+                        WHEN v_var ->> 'kind' = 'bool' THEN 'boolean'
+                        WHEN v_var ->> 'type' LIKE 'numeric%'
+                          OR v_var ->> 'type' IN ('smallint', 'integer', 'bigint', 'real', 'double precision') THEN 'number'
+                        ELSE 'string' END;
+                    IF jsonb_typeof(v_lit) <> v_json THEN
+                        PERFORM jsonlogic_to_sql_condition_problem(format(
+                            '%s compares the types first: the column holds a %s and %s is a %s',
+                            v_op, v_json, v_lit::text, jsonb_typeof(v_lit)));
+                    END IF;
+                END IF;
+            END IF;
+            v_parts := jsonlogic_to_sql_condition_operands(v_args, p_rel, p_alias, TRUE, p_ctx);
+            RETURN format('(%s IS %sDISTINCT FROM %s)',
+                          v_parts[1], CASE WHEN v_op IN ('==', '===') THEN 'NOT ' ELSE '' END, v_parts[2]);
+        WHEN '<', '<=', '>', '>=' THEN
+            IF v_n NOT IN (2, 3) OR (v_n = 3 AND v_op NOT IN ('<', '<=')) THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('%s takes two operands (three for < and <=)', v_op));
+            END IF;
+            -- Text is ordered by code point, as the interpreter orders it,
+            -- whatever the collation of the column or of the database: under a
+            -- linguistic collation the same rule would match other rows here
+            -- than in a validation rule. The collation of one operand decides
+            -- for the comparison.
+            IF EXISTS (SELECT 1
+                         FROM jsonb_array_elements(v_args) a
+                        CROSS JOIN LATERAL jsonlogic_to_sql_condition_operand(a, p_rel, p_alias, p_ctx) o
+                        WHERE (o ->> 'is_var')::boolean AND o ->> 'type' = 'text') THEN
+                v_coll := ' COLLATE pg_catalog."C"';
+            END IF;
+            v_parts := jsonlogic_to_sql_condition_operands(v_args, p_rel, p_alias, FALSE, p_ctx);
+            IF v_n = 3 THEN
+                RETURN format('(%s %s %s%s AND %s %s %s%s)',
+                              v_parts[1], v_op, v_parts[2], v_coll, v_parts[2], v_op, v_parts[3], v_coll);
+            END IF;
+            RETURN format('(%s %s %s%s)', v_parts[1], v_op, v_parts[2], v_coll);
+        WHEN 'in' THEN
+            IF v_n <> 2 OR jsonb_typeof(v_args -> 1) <> 'array' THEN
+                PERFORM jsonlogic_to_sql_condition_problem('in takes a value and a list of literals');
+            END IF;
+            IF jsonb_array_length(v_args -> 1) = 0 THEN
+                PERFORM jsonlogic_to_sql_condition_problem('the list of in is empty');
+            END IF;
+            FOR v_item IN SELECT a FROM jsonb_array_elements(v_args -> 1) a LOOP
+                IF jsonb_typeof(v_item) NOT IN ('string', 'number', 'boolean') THEN
+                    PERFORM jsonlogic_to_sql_condition_problem('the list of in holds literals only');
+                END IF;
+            END LOOP;
+            -- The value comes first, so it anchors the cast of every list entry.
+            -- The interpreter looks for the value itself in the list, where a
+            -- number equals no string, so against a number a string entry would
+            -- match through its cast here and never in a validation rule. It is
+            -- refused, as === refuses a literal of another type. A number entry
+            -- against text is refused by jsonlogic_to_sql_condition_literal.
+            -- Against == the interpreter reads a string as a number too, so ==
+            -- takes one.
+            v_col := jsonlogic_to_sql_condition_operand(v_args -> 0, p_rel, p_alias, p_ctx);
+            IF (v_col ->> 'is_var')::boolean
+               AND (v_col ->> 'type' LIKE 'numeric%'
+                    OR v_col ->> 'type' IN ('smallint', 'integer', 'bigint', 'real', 'double precision')) THEN
+                FOR v_item IN SELECT a FROM jsonb_array_elements(v_args -> 1) a LOOP
+                    IF jsonb_typeof(v_item) = 'string' THEN
+                        PERFORM jsonlogic_to_sql_condition_problem(format(
+                            'in compares the types first: the value is a number and %s is a string', v_item::text));
+                    END IF;
+                END LOOP;
+            END IF;
+            v_parts := jsonlogic_to_sql_condition_operands(jsonb_build_array(v_args -> 0) || (v_args -> 1), p_rel, p_alias, FALSE, p_ctx);
+            RETURN format('(%s IN (%s))', v_parts[1], array_to_string(v_parts[2:], ', '));
+        WHEN 'var' THEN
+            v_col := jsonlogic_to_sql_condition_operand(p_node, p_rel, p_alias, p_ctx);
+            IF v_col ->> 'kind' <> 'bool' THEN
+                PERFORM jsonlogic_to_sql_condition_problem(format('column %s is not boolean; compare it with == or similar', p_node ->> 'var'));
+            END IF;
+            RETURN v_col ->> 'sql';
+        ELSE
+            PERFORM jsonlogic_to_sql_condition_problem(format('operator %s is not supported in a filter', v_op));
+    END CASE;
+    RETURN NULL;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB) IS
+'Compiles one JsonLogic condition of the subset to a parenthesized SQL boolean expression over the record alias, or raises 90927.';
+
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition(p_rule JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
+RETURNS TEXT AS $fn$
+BEGIN
+    IF p_rule IS NULL OR p_rule = '{}'::jsonb THEN
+        RETURN 'TRUE';
+    END IF;
+    RETURN jsonlogic_to_sql_condition_cond(p_rule, p_rel, p_alias, p_ctx);
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition(JSONB, TEXT, TEXT, JSONB) IS
+'Compiles a JsonLogic condition (the subset and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format, plus $now and $today in a filter field) to a SQL boolean over the given relation and alias. Identifiers through %I after a catalog lookup, literals through %L cast to the column''s catalog type, every other operator refused with 90927. An empty rule is TRUE.';
+
+-- A field rename rewrites the rules that name the field. jsonb prints a var as
+-- "var": "<name>", which is the one form a column reference has in the subset
+-- above, so the rewrite is a text replacement, the way rename_dd_jsonlogic_refs
+-- rewrites set_record names.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_rename_var(p_rule JSONB, p_old TEXT, p_new TEXT)
+RETURNS JSONB
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $fn$
+    SELECT replace(p_rule::text,
+                   format('"var": %s', to_jsonb(p_old)::text),
+                   format('"var": %s', to_jsonb(p_new)::text))::jsonb
+$fn$;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_rename_var(JSONB, TEXT, TEXT) IS
+'Rewrites every {"var": "<old>"} of a compiled condition to {"var": "<new>"}. Used when a field is renamed, for rollup filters and filter fields alike.';
+
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_problem(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_column(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_type(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_literal(JSONB, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_interval_iso(INTERVAL) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_date_value(JSONB, TEXT, JSONB, JSONB, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_date_arg(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_rename_var(JSONB, TEXT, TEXT) FROM PUBLIC;
+
+-- A filter function is SECURITY INVOKER and inlined into the caller's query,
+-- so a reader runs these two itself. Both compute only from their arguments.
+GRANT EXECUTE ON FUNCTION jsonlogic_to_sql_date_value(JSONB, TEXT, JSONB, JSONB, JSONB) TO semantius_user;
+GRANT EXECUTE ON FUNCTION jsonlogic_to_sql_interval_iso(INTERVAL) TO semantius_user;
+
+-- On an upgrade the data dictionary's definer code already runs as semantius_owner,
+-- while a function that is new in this file, or has a new parameter list,
+-- stays owned by the installer until 9900_owner_hardening.sql runs last. A
+-- module applied in between writes fields through that code, which compiles
+-- rollup filters and filter fields with the functions below, and a write to a
+-- rollup's child under a filter with a date operator calls
+-- jsonlogic_to_sql_date_value from the generated maintenance function.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION
+            jsonlogic_to_sql_condition_problem(TEXT),
+            jsonlogic_to_sql_condition_column(TEXT, TEXT, TEXT),
+            jsonlogic_to_sql_condition_type(TEXT),
+            jsonlogic_to_sql_condition_literal(JSONB, TEXT, TEXT),
+            jsonlogic_to_sql_date_value(JSONB, TEXT, JSONB, JSONB, JSONB),
+            jsonlogic_to_sql_interval_iso(INTERVAL),
+            jsonlogic_to_sql_condition_date_arg(JSONB, TEXT, TEXT, JSONB),
+            jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, JSONB),
+            jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB),
+            jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB),
+            jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB),
+            jsonlogic_to_sql_condition(JSONB, TEXT, TEXT, JSONB),
+            jsonlogic_to_sql_condition_rename_var(JSONB, TEXT, TEXT)
+        TO semantius_owner;
+    END IF;
+END $$;
+$pgsem__core_0055_jsonlogic_to_sql_sql$;
+      SET CONSTRAINTS ALL IMMEDIATE;
+      INSERT INTO public._versions (name, checksum)
+        VALUES ('_core.0055_jsonlogic_to_sql.sql', '99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8')
+        ON CONFLICT (name) DO UPDATE
+        SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
+      v_applied := v_applied + 1;
+    ELSE
+      v_skipped := v_skipped + 1;
+    END IF;
+  EXCEPTION WHEN OTHERS THEN
+    -- Without this the whole embedded migration is reported as CONTEXT.
+    GET STACKED DIAGNOSTICS
+      v_state  = RETURNED_SQLSTATE,
+      v_msg    = MESSAGE_TEXT,
+      v_detail = PG_EXCEPTION_DETAIL,
+      v_hint   = PG_EXCEPTION_HINT,
+      v_ctx    = PG_EXCEPTION_CONTEXT;
+    IF v_failed_file IS NULL THEN
+      v_failed_file := '_core.0055_jsonlogic_to_sql.sql';
+      v_fail_state := v_state;
+      v_fail_msg := v_msg;
+      v_fail_detail := coalesce(v_detail, '');
+      v_fail_hint := coalesce(nullif(v_hint, ''), 'at: ' ||
+                     split_part(coalesce(v_ctx, ''), E'\n', 1));
+    ELSE
+      v_also := v_also || format(E'\n%s also failed afterwards: %s (SQLSTATE %s)',
+                                 '_core.0055_jsonlogic_to_sql.sql', v_msg, v_state);
+    END IF;
+  END;
+  COMMIT;
+
   -- _core.0060_rbac_schema.once.sql
   PERFORM pg_catalog.set_config('search_path', 'public', true);
   PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
@@ -4409,7 +5321,7 @@ $pgsem__core_0070_rbac_schema_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0080_rbac_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0080_rbac_functions.sql';
       EXECUTE $pgsem__core_0080_rbac_functions_sql$-- =====================================================
@@ -5796,7 +6708,7 @@ BEGIN
         END IF;
     END IF;
     -- ensure_context_initialized writes the id together with the rest of the
-    -- context, so a context that holds none was written by hand: the app.*
+    -- context, so a context that holds none was written by the session itself: the app.*
     -- settings are ordinary GUCs. It names nobody, so it is refused as a session
     -- without a user, which rbac.user_id_or_null() turns into NULL like any other.
     -- A cached value that is not a number still fails its cast.
@@ -6026,7 +6938,7 @@ REVOKE EXECUTE ON FUNCTION rbac.scope_closure() FROM semantius_user;
 $pgsem__core_0080_rbac_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0080_rbac_functions.sql', '99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5')
+        VALUES ('_core.0080_rbac_functions.sql', '99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -6232,7 +7144,7 @@ $pgsem__core_0090_rbac_seed_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0100_rbac_rls.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0100_rbac_rls.sql';
       EXECUTE $pgsem__core_0100_rbac_rls_sql$-- =====================================================
@@ -6282,8 +7194,8 @@ ALTER TABLE permission_hierarchy ENABLE ROW LEVEL SECURITY;
 -- None here. These tables are data dictionary entities (0150_dd_bootstrap.once.sql registers them),
 -- and the data dictionary owns every policy named <table>_{select,insert,update,
 -- delete}_policy: it drops and re-creates them whenever the entity's
--- view_permission, edit_permission or select_rule changes. A hand-written
--- copy would be replaced by the first such change and would overwrite the
+-- view_permission, edit_permission or select_rule changes. A copy made
+-- outside the data dictionary would be replaced by the first such change and would overwrite the
 -- data dictionary's version whenever this file ran again. create_entity_policies()
 -- generates them once the data dictionary exists (0240_dd_bootstrap_complete.once.sql),
 -- and modules gets its per-row rule from its select_rule in the same file. Until then RLS is on with no policy,
@@ -6302,7 +7214,7 @@ CREATE POLICY versions_select_policy ON _versions
 
 -- There is deliberately no ALTER DEFAULT PRIVILEGES for tables or sequences in
 -- this schema. A default grant would reach every table created in public from
--- then on, including one made by hand in a console, and such a table has no
+-- then on, including one created directly in SQL, and such a table has no
 -- policies: the grant is the whole of its access control, so the Data API would
 -- serve all of its rows to every logged-in user. The grant is therefore issued
 -- per table, at each site that creates one the request role must reach - the
@@ -6820,7 +7732,7 @@ REVOKE EXECUTE ON FUNCTION rbac.record_actor() FROM PUBLIC;
 $pgsem__core_0100_rbac_rls_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0100_rbac_rls.sql', '99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824')
+        VALUES ('_core.0100_rbac_rls.sql', '99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -6931,7 +7843,7 @@ $pgsem__core_0110_rbac_grants_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0120_dd_formats.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.97c9a8a42202b80d1cf298a3af2b9667626c5f250bc9c1171af8bb9e033c496e') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b54fb3f6fac2f83634b1900fab25906421438ab0b069c5a67e247d915c1d5a14') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0120_dd_formats.sql';
       EXECUTE $pgsem__core_0120_dd_formats_sql$-- =====================================================
@@ -6971,7 +7883,10 @@ AS $f$ SELECT $formats${
     "description": "Date and time, RFC 3339 (2026-09-15T14:30:00Z)"
   },
   "reference": {
-    "type": "integer",
+    "type": [
+      "integer",
+      "string"
+    ],
     "description": "Key of a record in another entity"
   },
   "enum": {
@@ -7011,7 +7926,10 @@ AS $f$ SELECT $formats${
     "description": "Duration, ISO 8601 (P3DT4H)"
   },
   "parent": {
-    "type": "integer",
+    "type": [
+      "integer",
+      "string"
+    ],
     "description": "Key of the record that owns this one"
   },
   "email": {
@@ -7041,6 +7959,14 @@ AS $f$ SELECT $formats${
   "reference-polymorph": {
     "type": "string",
     "description": "Key of a record in one of several entities, written <table>:<key> (users:42, tickets:tkt_01h2x)"
+  },
+  "multi-reference": {
+    "type": "array",
+    "description": "Primary keys of records in another entity"
+  },
+  "filter": {
+    "type": "boolean",
+    "description": "Predefined filter: true when the record matches the JsonLogic rule of the field's filter definition; computed by the database, the field has no column"
   },
   "json": {
     "type": [
@@ -7073,6 +7999,78 @@ AS $f$ SELECT $formats${
       "null"
     ],
     "description": "JsonLogic rule, checked against the operators of the Semantius backend"
+  },
+  "jsonlogic-select": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "JsonLogic rule deciding which records a user may read, with a true or false result; validates the same as jsonlogic"
+  },
+  "jsonlogic-filter": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Filter definition, an object with its JsonLogic rule under filter, deciding which records are included; the rule validates the same as jsonlogic"
+  },
+  "jsonlogic-validation": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Validation rules, an array of {code, message, jsonlogic}; validates the same as jsonlogic"
+  },
+  "jsonlogic-computed": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Computed fields, an array of {name, jsonlogic}; validates the same as jsonlogic"
+  },
+  "jsonlogic-input-type": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "JsonLogic rule whose result is the input type of a field (required, hidden, ...); validates the same as jsonlogic"
+  },
+  "jsonlogic-rollup": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Rollup definition, an object with its JsonLogic rule under filter; the rule validates the same as jsonlogic"
   },
   "uuid": {
     "type": "string",
@@ -7183,7 +8181,7 @@ REVOKE EXECUTE ON FUNCTION dd_formats() FROM PUBLIC;
 $pgsem__core_0120_dd_formats_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0120_dd_formats.sql', '99999999999999.97c9a8a42202b80d1cf298a3af2b9667626c5f250bc9c1171af8bb9e033c496e')
+        VALUES ('_core.0120_dd_formats.sql', '99999999999999.b54fb3f6fac2f83634b1900fab25906421438ab0b069c5a67e247d915c1d5a14')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7418,7 +8416,7 @@ CREATE INDEX idx_entities_id_refentity ON entities(id_refentity);
 CREATE UNIQUE INDEX unique_current_type_prefix ON entities(type_prefix) WHERE type_prefix <> '';
 -- The two permission columns are RESTRICT foreign keys, so every permission
 -- delete and every rename scans them. The data dictionary builds idx_<table>_<field>
--- for a reference field it creates; these are declared by hand, so their
+-- for a reference field it creates; these are declared in the migrations, so their
 -- indexes are too.
 CREATE INDEX idx_entities_view_permission ON entities(view_permission);
 CREATE INDEX idx_entities_edit_permission ON entities(edit_permission);
@@ -7479,6 +8477,10 @@ CREATE TABLE IF NOT EXISTS fields (
     -- over the records of a child entity, maintained by the database. Empty
     -- for an ordinary field; the field's ctype is derived as 'rollup' from it.
     rollup JSONB NOT NULL DEFAULT '{}'::jsonb,
+    -- A filter definition (0180_managed_enable.sql): {"filter": <JsonLogic>}
+    -- of a field of format filter, which has no column; its value is computed
+    -- by the generated function <field>(<entity>). Empty for every other field.
+    filter JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- The audit columns, as on entities.
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_by BIGINT
@@ -7512,7 +8514,11 @@ CREATE TABLE IF NOT EXISTS fields (
 
     -- Shape only, like select_rule_is_object; the keys of a rollup definition
     -- are validated by zz_validate_rollup_field (0440_rollup.sql).
-    CONSTRAINT rollup_is_object CHECK (jsonb_typeof(rollup) = 'object')
+    CONSTRAINT rollup_is_object CHECK (jsonb_typeof(rollup) = 'object'),
+
+    -- Shape only, as for rollup; zz_validate_filter_field
+    -- (0180_managed_enable.sql) validates the definition.
+    CONSTRAINT filter_is_object CHECK (jsonb_typeof(filter) = 'object')
 );
 
 -- Add this partial unique index:
@@ -7572,7 +8578,7 @@ COMMENT ON DOMAIN public."*/*" IS
 $pgsem__core_0130_dd_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.b98cd8dca4bdae857dfa5ebf5edd6934007faf765027c82966a835c8f59609c5')
+        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.eacfda4a61e53616a877f4af0573e802ebd36a13c011a9c6c8ab0da45d55c393')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7858,7 +8864,7 @@ $pgsem__core_0140_dd_schema_sql$;
 -- replaces the entity's view_permission for row access, so the entity's
 -- view_permission ('admin') then only decides who sees the modules entity
 -- itself: its row here, and its schema through get_schema() and its siblings.
--- Expressing the rule as metadata rather than as a hand-written policy is what
+-- Expressing the rule as metadata rather than as a policy a migration declares is what
 -- lets get_record_by_id and set_record, which apply the data dictionary's
 -- predicate, return exactly what RLS returns.
 --
@@ -7925,9 +8931,10 @@ DECLARE
   width_values TEXT[] := ARRAY(
     SELECT e ->> 'value' FROM jsonb_array_elements(width_entries) WITH ORDINALITY AS t(e, n) ORDER BY n
   );
-  -- rollup (0440_rollup.sql) and computed (0210_computed_validation.sql) are
-  -- derived from a rollup definition and from the entity's computed_fields; they
-  -- are the two managed markers that do not make a core column (dd_ctype_is_core).
+  -- rollup (0440_rollup.sql), computed (0210_computed_validation.sql) and filter
+  -- (0180_managed_enable.sql) are derived from a rollup definition, from the
+  -- entity's computed_fields and from a field of format filter; they are the
+  -- managed markers that do not make a core column (dd_ctype_is_core).
   -- computed_label is derived the same way for the label column, and stays core
   -- like label.
   -- attached_to marks the field of an attachable entity that holds its parent
@@ -7942,7 +8949,8 @@ DECLARE
                            {"value": "computed", "label": "Computed (by a rule of the entity)"},
                            {"value": "computed_label", "label": "Computed display label (by a rule of the entity)"},
                            {"value": "attached_to", "label": "Attached to (the parent record)"},
-                           {"value": "assignee", "label": "Assignee (who the record is assigned to)"}]';
+                           {"value": "assignee", "label": "Assignee (who the record is assigned to)"},
+                           {"value": "filter", "label": "Filter (computed by the database)"}]';
   ctype_values TEXT[] := ARRAY(
     SELECT e ->> 'value' FROM jsonb_array_elements(ctype_entries) WITH ORDINALITY AS t(e, n) ORDER BY n
   );
@@ -8012,11 +9020,11 @@ BEGIN
       ('fields', 'title',                'Title',                'Display name of the field. Left empty, it is generated from field_name (address_line_1 -> Address Line 1); on an entity''s label field, without a leading entity name (company_name on companies -> Name).', '',         'text',      FALSE, 50,     'default',  'default', 'label', TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'description',          'Description',          '',                                                                       '',         'text',      FALSE, 60,     'default',  'w',       'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'is_pk',                'Is Primary Key',       'Cannot change after the field is created',                                                                       '',         'boolean',   FALSE, 70,     'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
-      ('fields', 'default_value',        'Default Value',        'Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP',                                                                       '',         'text',      FALSE, 90,     'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","file"]]},"hidden","default"]}'::jsonb),
+      ('fields', 'default_value',        'Default Value',        'Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP',                                                                       '',         'text',      FALSE, 90,     'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","file","filter"]]},"hidden","default"]}'::jsonb),
       ('fields', 'field_order',          'Field Order',          '',                                                                       '',         'int32',     FALSE, 100,    'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'input_type',           'Input Type',           'How the UI presents the field for input; input_type_rule can override it per record',                                                                       'default',  'enum',      FALSE, 110,    'required', 'default', 'core',  FALSE, to_jsonb(input_type_values),     '',          '',        '', '{}'::jsonb),
       ('fields', 'width',                'Width',                'default (automatic), s (small), m (medium), w (wide)',                                                                       'default',  'enum',      FALSE, 120,    'required', 'default', 'core',  FALSE, width_entries,                  '',          '',        '', '{}'::jsonb),
-      ('fields', 'ctype',                'Column Type',          'Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity''s computed_fields rules writes, computed_label the label column when such a rule writes it, attached_to the field holding the record reference of an attachable record''s parent, set on insert and never changed, and assignee a reference to users or roles that names who the records are assigned to, which counts while the entity is attachable. A form shows rollup, computed and computed_label fields disabled. Derived, never set by hand, except assignee, which may be set and cleared.', '',         'enum',      FALSE, 130,    'default',  'default', 'core',  FALSE, ctype_entries,                  '',          '',        '', '{}'::jsonb),
+      ('fields', 'ctype',                'Column Type',          'Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity''s computed_fields rules writes, computed_label the label column when such a rule writes it, attached_to the field holding the record reference of an attachable record''s parent, set on insert and never changed, assignee a reference to users or roles that names who the records are assigned to, which counts while the entity is attachable, and filter a field of format filter, whose value the generated function <field>(<entity>) computes from its filter definition. A form shows rollup, computed, computed_label and filter fields disabled. Derived, never set directly, except assignee, which may be set and cleared.', '',         'enum',      FALSE, 130,    'default',  'default', 'core',  FALSE, ctype_entries,                  '',          '',        '', '{}'::jsonb),
       ('fields', 'searchable',           'Searchable',           'Whether the field''s text is part of the entity''s full-text search (search_vector). Left out on insert, it is true for a text or multiline field and false for any other. The label field an entity is created with is searchable, except on a link table, whose label stays empty. Changing the searchable fields of an entity rewrites its table.', '',         'boolean',   FALSE, 150,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["string","text","multiline","markdown","html","code"]]},"default","hidden"]}'::jsonb),
       ('fields', 'enum_values',          'Enum Values',          'JSON array in display order. Each entry is a value or a {"value", "label"} object with an optional "description", "color" and "icon", e.g. ["active", {"value": "on_hold", "label": "On hold", "color": "amber"}]',                                      '',         'json',      FALSE, 160,    'hidden',   'w',       'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"enum"]},"required","hidden"]}'::jsonb),
       ('fields', 'precision',            'Precision',            'Decimal scale (digits after the decimal point) used when generating NUMERIC columns for number formats',  '2',        'int32',     FALSE, 170,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"number"]},"required","hidden"]}'::jsonb),
@@ -8025,11 +9033,12 @@ BEGIN
       ('fields', 'relationship_label',   'Relationship Label',   'Verb describing what the referenced entity does to/with this entity (e.g. employs, heads). Used for ER diagram and navigation labels.', 'has',      'text',      FALSE, 200,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]}'::jsonb),
       ('fields', 'singular_label_parent','Singular Label Parent','Custom singular label for this entity''s records where the parent entity lists them, when format is parent; overrides this entity''s singular_label there when set','',        'text',      FALSE, 210,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]}'::jsonb),
       ('fields', 'plural_label_parent',  'Plural Label Parent',  'Custom plural label for this entity''s records where the parent entity lists them, when format is parent; overrides this entity''s plural_label there when set', '',         'text',      FALSE, 220,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]}'::jsonb),
-      ('fields', 'unique_value',         'Unique Value',         'When enabled, values in this column must be unique. NULL and empty strings are not checked.', '', 'boolean', FALSE, 230, 'hidden',  'default', 'core', FALSE, NULL,                           '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","multiline","markdown","html","code","json","file","jsonlogic","object","array"]]},"hidden","default"]}'::jsonb),
+      ('fields', 'unique_value',         'Unique Value',         'When enabled, values in this column must be unique. NULL and empty strings are not checked.', '', 'boolean', FALSE, 230, 'hidden',  'default', 'core', FALSE, NULL,                           '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","multiline","markdown","html","code","json","file","jsonlogic","jsonlogic-select","filter","jsonlogic-filter","jsonlogic-validation","jsonlogic-computed","jsonlogic-input-type","jsonlogic-rollup","object","array"]]},"hidden","default"]}'::jsonb),
       ('fields', 'cube_type',            'Cube Type',            'Role of the field in the generated OLAP cube (dimension or measure); auto lets the platform choose, disabled leaves the field out',                                                                       'auto',     'enum',      FALSE, 240,    'required', 'default', 'core',  FALSE, to_jsonb(cube_type_values),      '',          '',        '', '{}'::jsonb),
-      ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
+      ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic-input-type', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'catalog_field_code',   'Catalog Field Code',   'Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 260, 'default', 'default', 'core', FALSE, NULL,           '',          '',        '', '{}'::jsonb),
-      ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'json', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{}'::jsonb),
+      ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'jsonlogic-rollup', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{}'::jsonb),
+      ('fields', 'filter',               'Filter',               'Filter definition of a field of format filter, empty for every other field. Key: filter (JsonLogic over the entity''s record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format and the request variables $now and $today). The field has no column: the database generates the function <field>(<entity>), which tells whether a record matches and which PostgREST serves as a computed column (GET /<entity>?<field>=is.true), and sets ctype to filter.', '', 'jsonlogic-filter', FALSE, 280, 'hidden', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"required","hidden"]}'::jsonb),
       ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
 
@@ -8066,9 +9075,9 @@ VALUES
     ('entities', 'searchable',     'Searchable',     'Auto-computed: true when any field of the entity''s record is searchable, the fields of its is_a or has_a bases included', '',    'boolean',   FALSE, 190, 'disabled', 'default', 'core', FALSE, '', '',        '', NULL),
     ('entities', 'is_child',       'Is Child',       'Auto-computed from the parent fields', '',       'boolean',   FALSE, 200, 'disabled', 'default', 'core', FALSE, '', '',        '', NULL),
     ('entities', 'audit_log',      'Audit Log',      'When enabled, DML operations on this table are logged to audit_record_logs', 'false', 'boolean', FALSE, 230, 'default', 'default', 'core', FALSE, '', '', 'has', NULL),
-    ('entities', 'computed_fields','Computed Fields', 'JsonLogic derivations evaluated on every write',        '[]',           'jsonlogic', FALSE, 260, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
-    ('entities', 'validation_rules','Validation Rules','JsonLogic invariants that must hold for the write to succeed','[]',   'jsonlogic', FALSE, 270, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
-    ('entities', 'select_rule',    'Select Rule',    'JsonLogic rule for the per-row SELECT, UPDATE and DELETE RLS policies',         '',             'jsonlogic', FALSE, 280, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
+    ('entities', 'computed_fields','Computed Fields', 'JsonLogic derivations evaluated on every write',        '[]',           'jsonlogic-computed', FALSE, 260, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
+    ('entities', 'validation_rules','Validation Rules','JsonLogic invariants that must hold for the write to succeed','[]',   'jsonlogic-validation', FALSE, 270, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
+    ('entities', 'select_rule',    'Select Rule',    'JsonLogic rule for the per-row SELECT, UPDATE and DELETE RLS policies',         '',             'jsonlogic-select', FALSE, 280, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
     ('entities', 'entity_type',    'Entity Type',    'What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities with no payload fields of its own; the platform labels its rows by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default).', 'unclassified', 'enum', FALSE, 240, 'required', 's', 'core', FALSE, '', '', '', '[{"value": "operational_workflow", "label": "Operational workflow"}, {"value": "operational_record", "label": "Operational record"}, {"value": "catalog", "label": "Catalog"}, {"value": "junction", "label": "Junction"}, {"value": "computed", "label": "Computed"}, {"value": "unclassified", "label": "Unclassified"}]'::jsonb),
     ('entities', 'catalog_entity_code',    'Catalog Entity Code',    'Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 290, 'default', 'default', 'core', FALSE, '', '', '', NULL),
     ('entities', 'catalog_owner_module', 'Catalog Owner Module', 'For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local.', '', 'text', FALSE, 300, 'default', 'default', 'core', FALSE, '', '', '', NULL),
@@ -8163,6 +9172,22 @@ VALUES
     -- disabled, not readonly: an edit form sends a readonly field back on save,
     -- which would write the last_seen it loaded over a newer login's.
     ('users', 'last_seen', 'Last Seen', '', 'date-time', FALSE, 60, 'disabled', 'default', 'core', FALSE, '', '', '', FALSE);
+
+-- Predefined filters of users and entities (format filter, docs/filter-fields.md):
+-- computed columns without a column of their own, read as GET
+-- /users?is_active_agent=is.true. 0240_dd_bootstrap_complete.once.sql generates
+-- their functions once the generator exists. ctype is given here because
+-- zz_validate_filter_field, which sets it on every later filter field, does not
+-- exist yet. disabled, not readonly, for the reason given at last_seen: an
+-- edit form would send the value back, and there is no column to write it to.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, filter)
+VALUES
+    ('users', 'is_active_user', 'Active users', 'People who can sign in: not disabled, and not an agent', 'filter', FALSE, 110, 'disabled', 'default', 'filter', FALSE,
+     '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, false]}]}}'),
+    ('users', 'is_active_agent', 'Active agents', 'Agents (service principals) that can sign in: not disabled', 'filter', FALSE, 120, 'disabled', 'default', 'filter', FALSE,
+     '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, true]}]}}'),
+    ('entities', 'is_attachable', 'Attachable entities', 'Entities whose records are attached to records of other entities, as comments, files and tasks are', 'filter', FALSE, 360, 'disabled', 'default', 'filter', FALSE,
+     '{"filter": {"==": [{"var": "attachable"}, true]}}');
 
 -- Insert fields metadata for modules table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, enum_values, default_value)
@@ -8270,7 +9295,7 @@ VALUES
 $pgsem__core_0150_dd_bootstrap_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.070da5d42d37da10d01fcfd332c3f2577c28cd5887d03b2999da86f997e5cfb2')
+        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.a717ee4460428d55e2f4e072c4831f3c1868867da8adae51ad0450dab9419cf5')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -8307,7 +9332,7 @@ $pgsem__core_0150_dd_bootstrap_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0160_dd_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.cb25e6b3e1d32fa05cd90b7cb8be06d549a47add4c1aedf20d5277910a2f7989') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.9d18e48f9118b6cd66997fedff843c7142b4ccd8120a75d31e33b7c02526c166') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0160_dd_functions.sql';
       EXECUTE $pgsem__core_0160_dd_functions_sql$-- =====================================================
@@ -8354,17 +9379,31 @@ BEGIN
         WHEN 'date-time' THEN 'TIMESTAMPTZ'
         WHEN 'duration' THEN 'INTERVAL'
         
-        -- Boolean format
+        -- Boolean formats. A filter field has no column (dd_format_has_column):
+        -- its value is the boolean its generated function returns, and this is
+        -- the type that function returns and get_schema reports.
         WHEN 'boolean' THEN 'BOOLEAN'
+        WHEN 'filter' THEN 'BOOLEAN'
         
         -- JSON formats. jsonlogic is stored as JSONB, unlike jsonata: a JSONata
         -- expression is source text, a JsonLogic rule is itself a JSON value that
-        -- evaluate_json_logic() walks as jsonb.
+        -- evaluate_json_logic() walks as jsonb. Its kinds say what the value is
+        -- for and are JSON values all the same: a rule (jsonlogic-select,
+        -- jsonlogic-input-type), an array of rule entries (jsonlogic-validation,
+        -- jsonlogic-computed) or a definition object with its rule under
+        -- filter (jsonlogic-filter, jsonlogic-rollup). Each needs its own
+        -- branch, because a format not listed here falls through to TEXT.
         WHEN 'json' THEN 'JSONB'
         -- A file field holds the file's metadata; its bytes are in <t>_blobs
         -- (dd_ensure_file_blobs).
         WHEN 'file' THEN 'JSONB'
         WHEN 'jsonlogic' THEN 'JSONB'
+        WHEN 'jsonlogic-select' THEN 'JSONB'
+        WHEN 'jsonlogic-filter' THEN 'JSONB'
+        WHEN 'jsonlogic-validation' THEN 'JSONB'
+        WHEN 'jsonlogic-computed' THEN 'JSONB'
+        WHEN 'jsonlogic-input-type' THEN 'JSONB'
+        WHEN 'jsonlogic-rollup' THEN 'JSONB'
         WHEN 'object' THEN 'JSONB'
         WHEN 'array' THEN 'JSONB'
         
@@ -8405,6 +9444,57 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_dollar_quote(TEXT) IS
 'Wraps a generated function body in a dollar tag derived from the body, so no quoted literal inside it can end the body early when the CREATE FUNCTION is executed. Used by every data dictionary generator.';
+
+-- Every function a generator builds names that generator in a comment line at
+-- the top of its body, "-- Generated by <generator>", which PostgreSQL keeps in
+-- pg_proc.prosrc. Three readers tell the generated copies apart by it: TEST 2.6
+-- of 0900_test_security.sql, which leaves a copy to its generator's audit; the
+-- coverage report (packages/cli/commands/coverage.ts), which reports the copies
+-- per template; and rebuild_entity_function_columns (0180_managed_enable.sql),
+-- which drops the label and url functions it built before and no longer
+-- builds. The marker is not put in the function's COMMENT: that is its
+-- description, which PostgREST serves in its OpenAPI.
+CREATE OR REPLACE FUNCTION dd_generated_body(p_generator TEXT, p_body TEXT)
+RETURNS TEXT
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $$ SELECT dd_dollar_quote(E'\n-- Generated by ' || p_generator || E'\n' || p_body) $$;
+
+COMMENT ON FUNCTION dd_generated_body(TEXT, TEXT) IS
+'A generated function body with the line "-- Generated by <generator>" at its top, wrapped by dd_dollar_quote. The marker the security test, the coverage report and the label generator''s stale drop read from pg_proc.prosrc.';
+
+-- The DDL a generator runs follows from the field or entity write that caused
+-- it, and that write is what the DDL audit records. While audit.generated_ddl
+-- holds a row for the transaction, the audit's event triggers skip the events
+-- (0200_audit_log.sql): a rebuild would otherwise log a dozen rows for every
+-- field edit, GRANT and REVOKE included, which carry no object to filter on.
+-- The outermost generator owns the row: dd_generated_ddl_begin answers TRUE
+-- when this call inserted it, and dd_generated_ddl_end removes it only then.
+-- An error rolls the row back with everything else. PL/pgSQL, so the bodies
+-- bind audit.generated_ddl (0190_audit_log.once.sql) when they run.
+CREATE OR REPLACE FUNCTION dd_generated_ddl_begin()
+RETURNS BOOLEAN AS $$
+DECLARE
+    v_marked BOOLEAN;
+BEGIN
+    INSERT INTO audit.generated_ddl DEFAULT VALUES ON CONFLICT DO NOTHING RETURNING TRUE INTO v_marked;
+    RETURN coalesce(v_marked, FALSE);
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_generated_ddl_begin() IS
+'Marks the transaction in audit.generated_ddl so the DDL audit skips a generator''s DDL; TRUE when this call set the mark, which it then removes with dd_generated_ddl_end.';
+
+CREATE OR REPLACE FUNCTION dd_generated_ddl_end(p_marked BOOLEAN)
+RETURNS VOID AS $$
+BEGIN
+    IF p_marked THEN
+        DELETE FROM audit.generated_ddl WHERE transaction_id = pg_current_xact_id();
+    END IF;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_generated_ddl_end(BOOLEAN) IS
+'Removes the mark dd_generated_ddl_begin set, when that call set it.';
 
 -- =====================================================
 -- ENTITY FAMILIES (id_type is_a and has_a)
@@ -8801,7 +9891,7 @@ COMMENT ON FUNCTION dd_check_id_column(TEXT, TEXT, TEXT) IS
 -- root's prefix alone would refuse every subtype insert.
 --
 -- Only tables the data dictionary builds the key of get these triggers; the
--- bootstrap tables are set up by hand, some on purpose with none
+-- bootstrap tables are declared in the migrations, some on purpose with none
 -- (0070_rbac_schema.sql).
 CREATE OR REPLACE FUNCTION dd_install_id_triggers(p_table_name TEXT, p_id_column TEXT, p_id_type TEXT, p_type_prefix TEXT)
 RETURNS VOID AS $$
@@ -9172,6 +10262,45 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION is_nullable IS
 'Determines whether a column should allow NULL values based on its format. Returns TRUE for the reference, date, time, date-time and uuid formats.';
+
+-- =====================================================
+-- FORMATS WITHOUT A COLUMN
+-- =====================================================
+-- A field of format filter has no column: its value is computed by the
+-- function <field>(<entity>) that rebuild_entity_filter_functions
+-- (0180_managed_enable.sql) generates from its filter definition. Every path
+-- that would add, alter or rename a field's column asks this one predicate, so
+-- none of them creates a column that no other path would keep in step.
+CREATE OR REPLACE FUNCTION dd_format_has_column(p_format TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $$ SELECT p_format IS DISTINCT FROM 'filter' $$;
+
+COMMENT ON FUNCTION dd_format_has_column(TEXT) IS
+'FALSE for the formats whose field has no column (filter); the field DDL skips them.';
+
+-- A filter function (rebuild_entity_filter_functions, 0180_managed_enable.sql):
+-- a boolean function in public of one argument named rec, named after a field
+-- of format filter. The family dependents check and the reserved-name check of
+-- a filter field tell one apart from somebody else's function by the filter
+-- field it is named after, not by the "-- Generated by" line at the top of its
+-- body, which any function can carry.
+CREATE OR REPLACE FUNCTION dd_is_filter_function(p_oid OID)
+RETURNS BOOLEAN
+LANGUAGE sql STABLE SET search_path = public, pg_temp
+AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_proc p
+         WHERE p.oid = p_oid
+           AND p.pronamespace = 'public'::regnamespace
+           AND p.pronargs = 1
+           AND p.proargnames[1] = 'rec'
+           AND p.prorettype = 'boolean'::regtype
+           AND EXISTS (SELECT 1 FROM fields f WHERE f.format = 'filter' AND f.field_name = p.proname))
+$$;
+
+COMMENT ON FUNCTION dd_is_filter_function(OID) IS
+'TRUE for a generated filter function: a boolean function in public of one argument named rec, named after a field of format filter.';
 
 -- =====================================================
 -- UNIQUE VALUE PREDICATE
@@ -10459,6 +11588,9 @@ CREATE OR REPLACE TRIGGER update_table_comment_trigger
 -- 'assignee' (0450_attachables.sql) marks a reference to users or roles that names
 -- who an attachable record is assigned to. The administrator sets and clears it on
 -- an ordinary field, which stays theirs to rename, change and delete: not core.
+-- 'filter' (0180_managed_enable.sql) marks a field of format filter, whose value
+-- a generated function computes; the administrator renames and deletes it like
+-- any field: not core.
 -- One predicate rather than a condition repeated at every site, so the two
 -- directions cannot drift apart: a site that forgot a derived marker would lock
 -- that field, a site that forgot the core markers would unlock a key column.
@@ -10466,10 +11598,10 @@ CREATE OR REPLACE FUNCTION dd_ctype_is_core(p_ctype TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE
 SET search_path = public, pg_temp
-AS $$ SELECT coalesce(p_ctype, '') NOT IN ('', 'rollup', 'computed', 'assignee') $$;
+AS $$ SELECT coalesce(p_ctype, '') NOT IN ('', 'rollup', 'computed', 'assignee', 'filter') $$;
 
 COMMENT ON FUNCTION dd_ctype_is_core(TEXT) IS
-'TRUE when a ctype marks a core column (id, label, computed_label, attached_to, audit, core) that the data dictionary protects from deletion, rename, and changes of format, default, reference table and delete mode. Empty, rollup, computed and assignee are not core.';
+'TRUE when a ctype marks a core column (id, label, computed_label, attached_to, audit, core) that the data dictionary protects from deletion, rename, and changes of format, default, reference table and delete mode. Empty, rollup, computed, assignee and filter are not core.';
 
 REVOKE EXECUTE ON FUNCTION dd_ctype_is_core(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dd_ctype_is_core(TEXT) TO semantius_user;
@@ -10579,7 +11711,7 @@ CREATE OR REPLACE TRIGGER fields_ctype_lock
 -- are stored in it (90299, rename_dd_table and
 -- validate_field_rename_and_format).
 --
--- <t>_blobs is generated (dd_sync_file_blobs), never written by hand:
+-- <t>_blobs is generated (dd_sync_file_blobs), never created any other way:
 --   id          generated record_id || '.' || field_name, the key, as the
 --               junction tables have it
 --   record_id   the type of <t>'s key; <t>_blobs_record_id_fkey to the record,
@@ -10888,7 +12020,7 @@ BEGIN
             v_blobs, v_key_type, v_blobs || '_pkey', v_blobs || '_key',
             v_blobs || '_record_id_fkey', v_rel, v_entity.id_column);
         EXECUTE format('COMMENT ON TABLE public.%I IS %L', v_blobs,
-            format('Files of %s: the bytes of each file field, one row per record and field. Generated by dd_sync_file_blobs.', p_table_name));
+            format('Files of %s: the bytes of each file field, one row per record and field.', p_table_name));
 
         -- The record exists in every level of the entity, root first, each
         -- read through its own row security.
@@ -11008,6 +12140,10 @@ BEGIN
             END IF;
         END IF;
         RAISE NOTICE 'Skipping field addition for "%.%" (table managed=false)', NEW.table_name, NEW.field_name;
+        RETURN NEW;
+    END IF;
+
+    IF NOT dd_format_has_column(NEW.format) THEN
         RETURN NEW;
     END IF;
     
@@ -11327,7 +12463,7 @@ BEGIN
                       HINT = jsonb_build_object('field_name', OLD.field_name)::text;
         END IF;
 
-        -- The foreign key of a core column is written by hand in the
+        -- The foreign key of a core column is declared in the
         -- migrations, some in a form the data dictionary does not generate: the one
         -- of modules.view_permission, created at the end of
         -- 0090_rbac_seed.once.sql, is deferred, which RESTRICT never is. A
@@ -11392,6 +12528,13 @@ BEGIN
         END IF;
 
         RAISE NOTICE 'Skipping DDL operations for "%.%" (table managed=false)', NEW.table_name, NEW.field_name;
+        RETURN NEW;
+    END IF;
+
+    -- A filter field has no column to change; its function is generated
+    -- again at the end of the statement (rebuild_entity_filter_functions,
+    -- 0180_managed_enable.sql).
+    IF NOT dd_format_has_column(NEW.format) THEN
         RETURN NEW;
     END IF;
 
@@ -11718,6 +12861,14 @@ BEGIN
     
     IF NOT v_is_managed THEN
         RAISE NOTICE 'Skipping field deletion for "%.%" (table managed=false)', OLD.table_name, OLD.field_name;
+        RETURN OLD;
+    END IF;
+
+    -- A filter field has no column to drop, and its function goes by name in
+    -- dd_function_columns_sync_field (0180_managed_enable.sql). The dependents
+    -- check below would no longer find the deleted field that explains the
+    -- function on a family view, and refuse it as somebody else's object.
+    IF NOT dd_format_has_column(OLD.format) THEN
         RETURN OLD;
     END IF;
     
@@ -12372,15 +13523,26 @@ BEGIN
         PERFORM update_table_searchable_flag(v_table_name);
     END LOOP;
 
-    -- Last: the views of a family show the columns this statement added,
+    -- The views of a family show the columns this statement added,
     -- renamed or dropped, and its search_vectors, which the rebuild above may
     -- have dropped with CASCADE. Reads and returns when no family is touched.
     PERFORM dd_refresh_family(p_touched);
+
+    -- Last: the filter functions, compiled against every column this statement
+    -- added, renamed or dropped (rebuild_entity_filter_functions,
+    -- 0180_managed_enable.sql). The family refresh above built those of the
+    -- entities below an is_a root with their views. Returns at once for an
+    -- entity without filter fields.
+    FOREACH v_table_name IN ARRAY coalesce(p_touched, ARRAY[]::TEXT[]) LOOP
+        CONTINUE WHEN EXISTS (SELECT 1 FROM entities e
+                               WHERE e.table_name = v_table_name AND e.id_type IN ('is_a', 'has_a'));
+        PERFORM rebuild_entity_filter_functions(v_table_name);
+    END LOOP;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION apply_field_searchable_change IS
-'Rebuilds search_vector for every table in p_rebuild, recomputes entities.searchable for every table in p_touched and rebuilds the is_a/has_a families among them. Called once per statement by the handle_field_searchable_* triggers.';
+'Rebuilds search_vector for every table in p_rebuild, recomputes entities.searchable for every table in p_touched, rebuilds the is_a/has_a families among them and generates their filter functions. Called once per statement by the handle_field_searchable_* triggers.';
 
 -- =====================================================
 -- TRIGGER FUNCTIONS: Handle field searchable changes
@@ -13708,11 +14870,11 @@ CREATE OR REPLACE FUNCTION common.%1$I(p_op text, p_old %2$s, p_new %2$s, p_from
 RETURNS %2$s
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_catalog, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601'
 AS %3$s;
-$FUNC$, v_fn, v_type, dd_dollar_quote(v_body));
+$FUNC$, v_fn, v_type, dd_generated_body('dd_refresh_family', v_body));
     EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I(text, %s, %s, boolean) FROM PUBLIC', v_fn, v_type, v_type);
     EXECUTE format('GRANT EXECUTE ON FUNCTION common.%I(text, %s, %s, boolean) TO semantius_user', v_fn, v_type, v_type);
     EXECUTE format('COMMENT ON FUNCTION common.%I(text, %s, %s, boolean) IS %L', v_fn, v_type, v_type,
-        format('Writes (insert/update/delete) one record whose own type is "%s": every part of it, the rules of every derived level, locking every written level first. Returns the stored record, or NULL when the caller may not write a part. Generated by dd_refresh_family.', p_table_name));
+        format('Writes (insert/update/delete) one record whose own type is "%s": every part of it, the rules of every derived level, locking every written level first. Returns the stored record, or NULL when the caller may not write a part.', p_table_name));
 END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
@@ -13826,7 +14988,7 @@ CREATE OR REPLACE FUNCTION common.%I()
 RETURNS trigger
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_catalog, pg_temp
 AS %s;
-$FUNC$, v_fn, dd_dollar_quote(format($BODY$
+$FUNC$, v_fn, dd_generated_body('dd_refresh_family', format($BODY$
 #variable_conflict use_variable
 DECLARE
     v_res public.%2$I;%3$s
@@ -13857,7 +15019,7 @@ $BODY$,
 
     EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', v_fn);
     EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
-        format('INSTEAD OF INSERT OR UPDATE OR DELETE trigger of the view "%s": writes through common.record_write_<type> of the record''s own type. Generated by dd_refresh_family.', p_table_name));
+        format('INSTEAD OF INSERT OR UPDATE OR DELETE trigger of the view "%s": writes through common.record_write_<type> of the record''s own type.', p_table_name));
     EXECUTE format(
         'CREATE OR REPLACE TRIGGER view_write INSTEAD OF INSERT OR UPDATE OR DELETE ON public.%I
             FOR EACH ROW EXECUTE FUNCTION common.%I()',
@@ -13899,7 +15061,7 @@ CREATE OR REPLACE FUNCTION common.%I()
 RETURNS trigger
 LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_catalog, pg_temp
 AS %s;
-$FUNC$, v_fn, dd_dollar_quote(format($BODY$
+$FUNC$, v_fn, dd_generated_body('dd_refresh_family', format($BODY$
 #variable_conflict use_variable
 DECLARE%2$s
 BEGIN
@@ -13921,7 +15083,7 @@ $BODY$,
 
     EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', v_fn);
     EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
-        format('BEFORE UPDATE OR DELETE trigger of the is_a root "%s": carries a direct write of a subtype record down to the write routine of its own type. Generated by dd_refresh_family.', p_root));
+        format('BEFORE UPDATE OR DELETE trigger of the is_a root "%s": carries a direct write of a subtype record down to the write routine of its own type.', p_root));
     EXECUTE format(
         'CREATE OR REPLACE TRIGGER a_is_a_dispatch BEFORE UPDATE OR DELETE ON public.%I
             FOR EACH ROW EXECUTE FUNCTION common.%I()',
@@ -14034,8 +15196,9 @@ COMMENT ON FUNCTION common.is_a_part_missing(TEXT, TEXT) IS
 -- what depends on that: the view's own rule, column defaults and row type
 -- (with its array type), its view_write trigger, the write, view trigger and
 -- dispatch routines, the one-argument _label / <fk>_label / <f>_url functions
--- of its row type (rebuild_entity_label_functions drops every one of those
--- itself), and the select_rule functions.
+-- and filter functions of its row type (the generators and
+-- dd_function_columns_sync_field drop every one of those themselves), and the
+-- select_rule functions.
 CREATE OR REPLACE FUNCTION dd_generated_view_dependent(p_classid OID, p_objid OID, p_views OID[])
 RETURNS BOOLEAN AS $$
     SELECT CASE p_classid
@@ -14063,13 +15226,14 @@ RETURNS BOOLEAN AS $$
                                 AND (p.proname LIKE 'select\_rule\_%'
                                      OR (p.pronargs = 1
                                          AND (p.proname = '_label' OR p.proname LIKE '%\_label'
-                                              OR p.proname LIKE '%\_url'))))))
+                                              OR p.proname LIKE '%\_url'
+                                              OR dd_is_filter_function(p.oid)))))))
         ELSE FALSE
     END;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_generated_view_dependent(OID, OID, OID[]) IS
-'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the data dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label, <fk>_label or <f>_url function, or select_rule function.';
+'TRUE when the object (pg_depend classid, objid) that depends on one of the family views p_views is one the data dictionary generates for them: a view''s rule, column default, row or array type, view_write trigger, write/view-trigger/dispatch routine, _label, <fk>_label, <f>_url or filter function, or select_rule function.';
 
 -- The objects that depend on the views p_views, directly or through a
 -- generated object, and are not generated themselves; each with the view it
@@ -14155,7 +15319,7 @@ COMMENT ON FUNCTION dd_check_family_dependents(TEXT[]) IS
 -- Rebuilds every family that contains one of the given entities: the views,
 -- the write routines and view triggers, the root's assign trigger (with the
 -- subtype prefixes) and dispatch trigger, the has_a delete guard, and the
--- label functions. It runs at the end of every statement on fields (from
+-- label, url and filter functions. It runs at the end of every statement on fields (from
 -- apply_field_searchable_change, after all row-level DDL), and after a change
 -- to a family's members; for an entity outside every family it only reads and
 -- returns, so an ordinary field write costs no more than before. A root that
@@ -14189,11 +15353,8 @@ BEGIN
 
     SET LOCAL client_min_messages = WARNING;
 
-    -- The rebuild follows from the change that caused it, and that change is
-    -- what the DDL audit records: while this row exists its event triggers
-    -- skip the rebuild's DDL (audit.log_ddl_event in 0200_audit_log.sql). The
-    -- outermost call owns the row; an error rolls it back with everything else.
-    INSERT INTO audit.generated_ddl DEFAULT VALUES ON CONFLICT DO NOTHING RETURNING TRUE INTO v_marked;
+    -- Kept out of the DDL audit (dd_generated_ddl_begin).
+    v_marked := dd_generated_ddl_begin();
 
     FOR v_root IN SELECT e.* FROM entities e WHERE e.table_name = ANY (v_roots) LOOP
         -- In a module-delete cascade the root may already be gone.
@@ -14250,22 +15411,21 @@ BEGIN
                 v_root.table_name, v_root.id_column, v_guard);
         END IF;
 
-        -- 5. The label functions of the views.
+        -- 5. The label, url and filter functions of the views.
         FOR r IN
             SELECT d.table_name FROM dd_descendants(v_root.table_name) d ORDER BY d.depth, d.table_name
         LOOP
-            PERFORM rebuild_entity_label_functions(r.table_name);
+            PERFORM rebuild_entity_function_columns(r.table_name);
+            PERFORM rebuild_entity_filter_functions(r.table_name);
         END LOOP;
     END LOOP;
 
-    IF v_marked THEN
-        DELETE FROM audit.generated_ddl WHERE transaction_id = pg_current_xact_id();
-    END IF;
+    PERFORM dd_generated_ddl_end(v_marked);
 END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_refresh_family(TEXT[]) IS
-'Rebuilds the families containing any of the given entities: views, write routines, view triggers, the root''s assign trigger and dispatch trigger, the has_a delete guard and the label functions, keeping that DDL out of the DDL audit (audit.generated_ddl). Returns at once, without writing, when none of them belongs to a family.';
+'Rebuilds the families containing any of the given entities: views, write routines, view triggers, the root''s assign trigger and dispatch trigger, the has_a delete guard and the function columns (label, url and filter functions), keeping that DDL out of the DDL audit (audit.generated_ddl). Returns at once, without writing, when none of them belongs to a family.';
 
 -- A family member renamed or deleted: the rest of its family is rebuilt under
 -- the new name, or without it. After the rename triggers of 0170_dd_rename.sql
@@ -14871,6 +16031,11 @@ REVOKE EXECUTE ON FUNCTION dd_key_prefix_sql(TEXT, TEXT, TEXT, TEXT) FROM PUBLIC
 REVOKE EXECUTE ON FUNCTION dd_sync_typeid_prefix() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION format_to_data_type(TEXT, SMALLINT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_dollar_quote(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_generated_body(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_format_has_column(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_is_filter_function(OID) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_generated_ddl_begin() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_generated_ddl_end(BOOLEAN) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION field_data_type(TEXT, SMALLINT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION enum_value_list(JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION effective_enum_values(TEXT, JSONB) FROM PUBLIC;
@@ -14991,7 +16156,7 @@ REVOKE EXECUTE ON FUNCTION update_entity_policies() FROM PUBLIC;
 $pgsem__core_0160_dd_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0160_dd_functions.sql', '99999999999999.cb25e6b3e1d32fa05cd90b7cb8be06d549a47add4c1aedf20d5277910a2f7989')
+        VALUES ('_core.0160_dd_functions.sql', '99999999999999.9d18e48f9118b6cd66997fedff843c7142b4ccd8120a75d31e33b7c02526c166')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -15028,7 +16193,7 @@ $pgsem__core_0160_dd_functions_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0170_dd_rename.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.567361f057a8762b3cd2d2a4584763129984f4006c0e8a42ae7605941904735a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0170_dd_rename.sql';
       EXECUTE $pgsem__core_0170_dd_rename_sql$-- =====================================================
@@ -15828,7 +16993,9 @@ BEGIN
                                                 'rule', v_rule_name)::text;
         END IF;
 
-        IF v_is_managed THEN
+        -- A filter field has no column; its function is generated again under
+        -- the new name at the end of the statement (rebuild_entity_filter_functions).
+        IF v_is_managed AND dd_format_has_column(OLD.format) THEN
             -- Every stored file's value names its field (common.file_blobs), so
             -- that a client asks get_file_url for a link with the value alone;
             -- a rename would leave the old name in each of them, which
@@ -16013,7 +17180,7 @@ REVOKE EXECUTE ON FUNCTION validate_field_rename_and_format() FROM PUBLIC;
 $pgsem__core_0170_dd_rename_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0170_dd_rename.sql', '99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704')
+        VALUES ('_core.0170_dd_rename.sql', '99999999999999.567361f057a8762b3cd2d2a4584763129984f4006c0e8a42ae7605941904735a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -16050,7 +17217,7 @@ $pgsem__core_0170_dd_rename_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0180_managed_enable.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3876aa263173b65407b7fcf91902177307023e43d22d0099efdd75aa79057902') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0180_managed_enable.sql';
       EXECUTE $pgsem__core_0180_managed_enable_sql$-- =====================================================
@@ -16089,6 +17256,12 @@ DECLARE
     v_idx_name        TEXT;
     v_on_delete       TEXT;
 BEGIN
+    -- A filter field has no column: enable_dd_table and update_dd_field reach
+    -- here for every field whose column is missing, and that is never one to add.
+    IF NOT dd_format_has_column(p_field.format) THEN
+        RETURN;
+    END IF;
+
     SET LOCAL client_min_messages = WARNING;
 
     -- Convert format to PostgreSQL data type
@@ -16459,7 +17632,7 @@ BEGIN
     -- period: while the entity was unmanaged, update_entity_policies did not
     -- run for it, so a change of edit_permission never reached that policy,
     -- and keeping it would keep INSERT on the permission of that time. A
-    -- hand-written policy of that name is replaced as well. SELECT, UPDATE and
+    -- policy of that name made outside the data dictionary is replaced as well. SELECT, UPDATE and
     -- DELETE come from build_select_rule_policy, the one generator of those
     -- three, which drops and recreates them the same way: the select_rule when
     -- one is set, else view_permission, and for UPDATE and DELETE the edit
@@ -16553,7 +17726,7 @@ BEGIN
     END LOOP;
 
     -- The id column's sequence, granted here rather than beside the table grant
-    -- above because on the hand-made path the column may only have been added by
+    -- above because on the path that adopts a table created directly in SQL the column may only have been added by
     -- the loop above, and pg_get_serial_sequence raises on a column that does
     -- not exist. A table whose key is not a serial has no sequence and needs no
     -- grant. The table grant is unconditional, so this one is too: the
@@ -16838,12 +18011,15 @@ $$;
 COMMENT ON FUNCTION dd_spine_parent(TEXT) IS
 'Returns the identity-spine parent of an entity (the reference_table of its label_parent field), or '''' when it has no spine. Used by validate_label_parent to walk the chain for cycles.';
 
--- (Re)generate _label and every <fk>_label for one entity from current metadata + physical columns.
+-- (Re)generate the label and url function columns of one entity - _label, every <fk>_label,
+-- attached_to_label and every <f>_url - from current metadata + physical columns. The filter
+-- functions are the entity's other function columns; rebuild_entity_filter_functions below
+-- generates those.
 -- Defensive: only references columns/tables that physically exist, so it produces valid SQL for any
 -- entity shape (core meta-tables, composite-PK junctions, dangling references). check_function_bodies
 -- is disabled around the CREATEs so order-independent / mutually-referential generation never fails;
 -- the bodies are validated at first call instead.
-CREATE OR REPLACE FUNCTION rebuild_entity_label_functions(p_table_name TEXT)
+CREATE OR REPLACE FUNCTION rebuild_entity_function_columns(p_table_name TEXT)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
@@ -16865,6 +18041,7 @@ DECLARE
     v_base        TEXT;
     v_id_col      TEXT;
     v_attachable  TEXT;
+    v_marked      BOOLEAN;
     r             RECORD;
 BEGIN
     -- Skip when the entity metadata or the physical table is absent, which is
@@ -16886,12 +18063,16 @@ BEGIN
     v_saved := current_setting('check_function_bodies');
     PERFORM set_config('check_function_bodies', 'off', true);
 
+    -- Kept out of the DDL audit (dd_generated_ddl_begin, 0160_dd_functions.sql).
+    v_marked := dd_generated_ddl_begin();
+
     -- Drop every label and <f>_url function currently bound to this row type (clears stale
-    -- companions after a field rename / drop / format change before recreating the live set). A
-    -- name ending in
-    -- _label is not enough to tell one: select_rule_<entity> of an entity named ..._label ends
-    -- in it too, and takes the same one argument. What this function generated says so in
-    -- its comment.
+    -- companions after a field rename / drop / format change before recreating the live set).
+    -- A name ending in _label is not enough to tell one: select_rule_<entity> of an entity
+    -- named ..._label ends in it too, and takes the same one argument. What this function
+    -- generated says so at the top of its body (dd_generated_body). Filter functions carry
+    -- the marker of rebuild_entity_filter_functions, and are dropped by name where a filter
+    -- field is renamed or deleted (dd_function_columns_sync_field).
     FOR r IN
         SELECT p.oid::regprocedure AS sig
         FROM pg_proc p
@@ -16900,7 +18081,7 @@ BEGIN
           AND (p.proname = '_label' OR p.proname LIKE '%\_label' OR p.proname LIKE '%\_url')
           AND p.pronargs = 1
           AND p.proargtypes[0] = to_regtype(v_rowtype)::oid
-          AND pg_catalog.obj_description(p.oid, 'pg_proc') LIKE '%Generated by rebuild_entity_label_functions%'
+          AND p.prosrc LIKE '%-- Generated by rebuild_entity_function_columns%'
     LOOP
         -- Build the statement first, then EXECUTE the variable: the plpgsql_check
         -- profiler re-evaluates an EXECUTE's string expression after the statement
@@ -16991,7 +18172,7 @@ BEGIN
     EXECUTE format(
         'CREATE OR REPLACE FUNCTION public._label(rec %s) RETURNS text '
         'LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
-        v_rowtype, dd_dollar_quote(' ' || v_body || ' '));
+        v_rowtype, dd_generated_body('rebuild_entity_function_columns', ' ' || v_body || ' '));
     -- Computed-label functions are SECURITY INVOKER (default): keep them off PUBLIC but executable
     -- by the request role so they work as PostgREST computed columns and in nested _label calls.
     EXECUTE format('REVOKE EXECUTE ON FUNCTION public._label(%s) FROM PUBLIC', v_rowtype);
@@ -16999,7 +18180,7 @@ BEGIN
     EXECUTE format(
         'COMMENT ON FUNCTION public._label(%s) IS %L',
         v_rowtype,
-        format('Composed record label for entity "%s" (PostgREST computed column). Generated by rebuild_entity_label_functions from entity/field metadata.', p_table_name));
+        format('Composed record label for entity "%s" (PostgREST computed column).', p_table_name));
 
     -- <fk>_label companion for every reference/parent field (referenced record's composed label).
     -- For an is_a or has_a entity these are the reference fields of the whole
@@ -17025,14 +18206,14 @@ BEGIN
             'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS text '
             'LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
             r.field_name || '_label', v_rowtype,
-            dd_dollar_quote(format(' SELECT public._label(p) FROM public.%I p WHERE p.%I = rec.%I ',
+            dd_generated_body('rebuild_entity_function_columns', format(' SELECT public._label(p) FROM public.%I p WHERE p.%I = rec.%I ',
                                    r.reference_table, v_parent_id, r.field_name)));
         EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name || '_label', v_rowtype);
         EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(%s) TO semantius_user', r.field_name || '_label', v_rowtype);
         EXECUTE format(
             'COMMENT ON FUNCTION public.%I(%s) IS %L',
             r.field_name || '_label', v_rowtype,
-            format('Composed label of the "%s" record referenced by %s.%s (PostgREST computed column). Generated by rebuild_entity_label_functions.', r.reference_table, p_table_name, r.field_name));
+            format('Composed label of the "%s" record referenced by %s.%s (PostgREST computed column).', r.reference_table, p_table_name, r.field_name));
     END LOOP;
 
     -- attached_to_label for the target of an attachable record or a link
@@ -17051,13 +18232,13 @@ BEGIN
         EXECUTE format(
             'CREATE OR REPLACE FUNCTION public.attached_to_label(rec %s) RETURNS text '
             'LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
-            v_rowtype, dd_dollar_quote(' SELECT ' || dd_attach_case_sql(v_attachable, 'rec.attached_to', 'label') || ' '));
+            v_rowtype, dd_generated_body('rebuild_entity_function_columns', ' SELECT ' || dd_attach_case_sql(v_attachable, 'rec.attached_to', 'label') || ' '));
         EXECUTE format('REVOKE EXECUTE ON FUNCTION public.attached_to_label(%s) FROM PUBLIC', v_rowtype);
         EXECUTE format('GRANT EXECUTE ON FUNCTION public.attached_to_label(%s) TO semantius_user', v_rowtype);
         EXECUTE format(
             'COMMENT ON FUNCTION public.attached_to_label(%s) IS %L',
             v_rowtype,
-            format('Composed label of the record %s.attached_to names (PostgREST computed column), for a caller who sees it. Generated by rebuild_entity_label_functions.', p_table_name));
+            format('Composed label of the record %s.attached_to names (PostgREST computed column), for a caller who sees it.', p_table_name));
     END IF;
 
     -- <f>_url for every file field of the record, inherited ones included: a
@@ -17085,7 +18266,7 @@ BEGIN
             'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS text '
             'LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS %s',
             r.field_name || '_url', v_rowtype,
-            dd_dollar_quote(format(
+            dd_generated_body('rebuild_entity_function_columns', format(
                 ' BEGIN PERFORM rbac.uid(); '
                 'RETURN common.file_sign(%L, (rec.%I)::text, %L, '
                 '(ceil(extract(epoch FROM now()) / 600) * 600 + 300)::bigint); END ',
@@ -17095,22 +18276,177 @@ BEGIN
         EXECUTE format(
             'COMMENT ON FUNCTION public.%I(%s) IS %L',
             r.field_name || '_url', v_rowtype,
-            format('Signed download URL of the file in %s.%s (PostgREST computed column), for a caller who may read the record. Generated by rebuild_entity_label_functions.', p_table_name, r.field_name));
+            format('Signed download URL of the file in %s.%s (PostgREST computed column), for a caller who may read the record.', p_table_name, r.field_name));
     END LOOP;
 
     PERFORM set_config('check_function_bodies', v_saved, true);
+    PERFORM dd_generated_ddl_end(v_marked);
 END;
 $fn$;
 
-COMMENT ON FUNCTION rebuild_entity_label_functions(TEXT) IS
-'Regenerates the _label, <fk>_label, attached_to_label and <f>_url PostgREST computed-column
-functions for one entity from current metadata + physical columns. SECURITY DEFINER (creates
+COMMENT ON FUNCTION rebuild_entity_function_columns(TEXT) IS
+'Regenerates the label and url function columns of one entity, functions PostgREST serves as its
+computed columns: _label, <fk>_label, attached_to_label and <f>_url, from current metadata + physical
+columns (rebuild_entity_filter_functions generates the filter functions). SECURITY DEFINER (creates
 functions) but the generated label functions are SECURITY INVOKER so composed labels respect each
 caller''s row-level read permissions. The exception is <f>_url, a signed download URL per file field:
 SECURITY DEFINER, because it calls common.file_sign, which checks the caller''s right to read the
 record itself. For an is_a or has_a entity they are functions of its view: _label is its base''s
 composed label, and every reference and file field of the record gets its <fk>_label or <f>_url.
 The family refresh calls it for those.';
+
+-- The body of the filter function of field p_field_name, declared on entity
+-- p_field_table, on the row of entity p_table_name (the same entity, or one
+-- below it that inherits the field): its rule compiled over p_table_name's
+-- relation, alias rec, and never NULL. rebuild_entity_filter_functions writes
+-- it under its marker, and 0910_test_no_unsafe_functions.sql compiles it again
+-- to tell a generated filter function from any other function of that shape.
+CREATE OR REPLACE FUNCTION dd_filter_function_sql(p_table_name TEXT, p_field_table TEXT, p_field_name TEXT, p_rule JSONB)
+RETURNS TEXT
+LANGUAGE sql STABLE
+SET search_path = public, pg_temp
+AS $fn$
+    SELECT format('SELECT COALESCE((%s), FALSE)',
+                  jsonlogic_to_sql_condition(p_rule, p_table_name, 'rec',
+                      jsonb_build_object('kind', 'filter', 'table', p_field_table, 'field_name', p_field_name)))
+$fn$;
+
+COMMENT ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) IS
+'The SQL body of a filter function: SELECT COALESCE((<rule compiled over the entity''s relation, alias rec>), FALSE). Raises 90927 for a rule the compiler refuses.';
+
+REVOKE EXECUTE ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM PUBLIC;
+
+-- The filter functions of one entity: <f> for every filter field of its record,
+-- inherited ones included, whether the record matches the field's filter
+-- definition, compiled to SQL by jsonlogic_to_sql_condition
+-- (0055_jsonlogic_to_sql.sql) over the entity's relation, which for an is_a or
+-- has_a entity is its view.
+--
+-- Called at the end of every statement on fields (apply_field_searchable_change,
+-- 0160_dd_functions.sql), for the entities below an is_a root by the family
+-- refresh once their views are built again, and after a change of the entity
+-- itself (dd_function_columns_sync_entity): a rule reads columns other
+-- rows of the same statement may add, and AFTER STATEMENT triggers run after
+-- every AFTER ROW trigger, so every one of them exists by then. A row-level
+-- trigger would see the filter row of a multi-row INSERT before the row that
+-- adds the column it reads had its own triggers run.
+--
+-- The body is one SELECT, without SET. A function with a SET clause or
+-- SECURITY DEFINER is never inlined; this one is, so WHERE <f>(t) becomes the
+-- predicate itself instead of a call per row. It is SECURITY INVOKER and reads
+-- nothing but its argument, so the caller's search_path, with which its names
+-- are resolved, changes only the caller's own query; the compiler writes every
+-- function and type it names with its schema all the same.
+--
+-- The body is a string, not SQL-standard (RETURN): from PostgreSQL 18.7 on
+-- (CVE-2026-6460) a function with an SQL-standard body over a table's row type
+-- blocks ADD COLUMN with a default, the search_vector rebuild and every ALTER
+-- COLUMN TYPE of that table. A string body records no dependency on the
+-- columns it reads; the rule is compiled again at the end of every statement
+-- on the entity's fields, so a deleted column it reads fails that compile
+-- (90925) and a renamed one is rewritten in the rule.
+--
+-- COALESCE because the value is a boolean, never NULL, as the interpreter's
+-- jl_truthy reads a null. check_function_bodies is on for the CREATE, so a
+-- rule the relation cannot answer fails here, as 90925, and not when it is
+-- first read.
+--
+-- A filter function is named after its field, so this cannot tell an old one
+-- from a function of somebody else; the one of a renamed or deleted filter
+-- field is dropped by name (dd_drop_filter_function).
+CREATE OR REPLACE FUNCTION rebuild_entity_filter_functions(p_table_name TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+SET check_function_bodies = on
+AS $fn$
+DECLARE
+    v_rowtype TEXT := format('public.%I', p_table_name);
+    v_sql     TEXT;
+    v_hint    TEXT;
+    v_marked  BOOLEAN;
+    r         RECORD;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM entities WHERE table_name = p_table_name)
+       OR to_regclass(v_rowtype) IS NULL
+       OR NOT EXISTS (SELECT 1 FROM dd_family_fields(p_table_name) f WHERE f.format = 'filter') THEN
+        RETURN;
+    END IF;
+
+    v_marked := dd_generated_ddl_begin();
+
+    FOR r IN
+        SELECT f.table_name, f.field_name, f.title, f.description, f.filter
+        FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
+        WHERE f.format = 'filter'
+        ORDER BY f.ordinality
+    LOOP
+        BEGIN
+            v_sql := dd_filter_function_sql(p_table_name, r.table_name, r.field_name, r.filter -> 'filter');
+            EXECUTE format(
+                'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS boolean LANGUAGE sql STABLE AS %s',
+                r.field_name, v_rowtype, dd_generated_body('rebuild_entity_filter_functions', v_sql));
+        -- What a definition can make fail: the compiler's 90927, and the
+        -- errors of parsing the body (class 42: a column, a type or an operator
+        -- the relation does not have; class 22: a literal). A lock timeout, a
+        -- deadlock or a serialization failure keeps its own SQLSTATE, so a
+        -- caller can still retry.
+        EXCEPTION WHEN SQLSTATE '90927' OR syntax_error_or_access_rule_violation OR data_exception THEN
+            GET STACKED DIAGNOSTICS v_hint = PG_EXCEPTION_HINT;
+            RAISE EXCEPTION 'Filter ${field_name} on ${table} has an invalid definition: ${problem}'
+                USING ERRCODE = '90925',
+                      HINT = jsonb_build_object('table', r.table_name, 'field_name', r.field_name,
+                                                'problem', CASE WHEN SQLSTATE = '90927'
+                                                                THEN v_hint::jsonb ->> 'problem'
+                                                                ELSE SQLERRM END)::text;
+        END;
+        EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name, v_rowtype);
+        EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(%s) TO semantius_user', r.field_name, v_rowtype);
+        -- The field's description is what PostgREST and its clients read about
+        -- the filter, synonyms and all; its title stands in when it is empty,
+        -- as every function carries a comment.
+        EXECUTE format('COMMENT ON FUNCTION public.%I(%s) IS %L', r.field_name, v_rowtype,
+                       coalesce(nullif(r.description, ''), r.title));
+    END LOOP;
+
+    PERFORM dd_generated_ddl_end(v_marked);
+END;
+$fn$;
+
+COMMENT ON FUNCTION rebuild_entity_filter_functions(TEXT) IS
+'Regenerates the filter functions of one entity, one per filter field of its record: <field>(<entity>) RETURNS boolean, an SQL function compiled from the field''s filter definition, which PostgreSQL inlines into the query that filters by it and PostgREST serves as a computed column. Raises 90925 for a rule it cannot compile. Called at the end of every statement on fields and by the family refresh.';
+
+REVOKE EXECUTE ON FUNCTION rebuild_entity_filter_functions(TEXT) FROM PUBLIC;
+
+-- Drops the filter function <p_field>(<entity>) of the entity and of every
+-- entity below it, whose views inherit the field, when the field is renamed or
+-- deleted (dd_function_columns_sync_field).
+CREATE OR REPLACE FUNCTION dd_drop_filter_function(p_table_name TEXT, p_field TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+    v_marked BOOLEAN := dd_generated_ddl_begin();
+    v_entity TEXT;
+BEGIN
+    FOR v_entity IN
+        SELECT p_table_name
+        UNION ALL
+        SELECT d.table_name FROM dd_descendants(p_table_name) d
+    LOOP
+        CONTINUE WHEN pg_catalog.to_regtype(format('public.%I', v_entity)) IS NULL;
+        EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I)', p_field, v_entity);
+    END LOOP;
+    PERFORM dd_generated_ddl_end(v_marked);
+END;
+$fn$;
+
+COMMENT ON FUNCTION dd_drop_filter_function(TEXT, TEXT) IS
+'Drops the filter function of field p_field on the entity and on every entity below it, kept out of the DDL audit.';
+
+REVOKE EXECUTE ON FUNCTION dd_drop_filter_function(TEXT, TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- RESERVED FIELD-NAME NAMESPACE
@@ -17196,7 +18532,7 @@ COMMENT ON TRIGGER a_field_name_length_trigger ON fields IS
 -- =====================================================
 -- A table whose name starts with "_" is an internal table (_settings, _apikeys,
 -- _versions). Such a table is protected by having no permission model at all:
--- a deny-all policy, or one hand-written policy, and SECURITY DEFINER functions
+-- a deny-all policy, or one policy its migration declares, and SECURITY DEFINER functions
 -- as its readers. Registering it as an entity gives it one. A managed entity
 -- gets the four permission policies and the table grant, and PostgreSQL ORs
 -- permissive policies together, so every holder of the entity's
@@ -17442,11 +18778,115 @@ COMMENT ON TRIGGER a_keep_label_parent_format_trigger ON fields IS
 'Refuses a format change that would leave an entity''s label_parent naming a field that is no reference.';
 
 -- =====================================================
+-- FILTER FIELDS
+-- =====================================================
+-- A field of format filter has no column. Its value is computed by the
+-- function <field>(<entity>) that rebuild_entity_filter_functions generates
+-- from fields.filter, {"filter": <JsonLogic>}, and PostgREST serves it as a
+-- computed column: GET /<entity>?<field>=is.true&select=...,<field>.
+--
+-- This trigger checks the definition and derives ctype filter. It does not
+-- compile the rule: the columns the rule reads may be created by other rows
+-- of the same statement. rebuild_entity_filter_functions compiles it at the
+-- end of the statement, and refuses what cannot be compiled with 90925 too.
+--
+-- The function is named after the field, so a few names are refused:
+--   * <x>_label and <x>_url, which the generator gives the label and url
+--     functions of reference and file fields added later;
+--   * select_rule_<x>, which build_select_rule_policy drops with CASCADE;
+--   * the name of any function in pg_catalog, which an exact-match overload on
+--     the entity's row type would take over wherever the search_path reaches
+--     public: a filter named to_jsonb would answer the to_jsonb(NEW) of every
+--     generated trigger of the entity;
+--   * the name of any other function in public, unless it is a filter function
+--     too (dd_is_filter_function), so filters of the same name on several
+--     entities are overloads of one another.
+CREATE OR REPLACE FUNCTION zz_validate_filter_field()
+RETURNS TRIGGER AS $fn$
+DECLARE
+    v_problem TEXT;
+BEGIN
+    -- A table rename cascades to fields.table_name and changes nothing else.
+    IF TG_OP = 'UPDATE'
+       AND current_setting('dd.table_rename', TRUE) IS NOT DISTINCT FROM OLD.table_name || ':' || NEW.table_name THEN
+        RETURN NEW;
+    END IF;
+
+    IF TG_OP = 'UPDATE' AND (OLD.format = 'filter') <> (NEW.format = 'filter') THEN
+        v_problem := 'the format filter is set when the field is created and never changed';
+    ELSIF NEW.format <> 'filter' THEN
+        IF NEW.filter <> '{}'::jsonb THEN
+            v_problem := 'a filter definition needs the format filter';
+        END IF;
+    ELSIF NOT (NEW.filter ? 'filter') OR NEW.filter - 'filter' <> '{}'::jsonb
+          OR jsonb_typeof(NEW.filter -> 'filter') NOT IN ('object', 'boolean') THEN
+        v_problem := 'the definition holds exactly the key filter, a JsonLogic rule';
+    ELSIF NEW.is_pk THEN
+        v_problem := 'a filter field cannot be the key';
+    ELSIF NEW.input_type = 'required' THEN
+        v_problem := 'a filter field cannot be required: its value is computed';
+    ELSIF NEW.searchable THEN
+        v_problem := 'a filter field cannot be searchable: it has no column';
+    ELSIF NEW.unique_value THEN
+        v_problem := 'a filter field cannot be unique';
+    ELSIF NEW.rollup <> '{}'::jsonb THEN
+        v_problem := 'a filter field cannot be a rollup';
+    ELSIF EXISTS (SELECT 1
+                    FROM entities e, jsonb_array_elements(e.computed_fields) c
+                   WHERE e.table_name = NEW.table_name
+                     AND c ->> 'name' = NEW.field_name) THEN
+        v_problem := 'a computed_fields rule of the entity writes it, and a field has one derivation';
+    ELSIF NEW.field_name LIKE '%\_label' OR NEW.field_name LIKE '%\_url'
+          OR NEW.field_name LIKE 'select\_rule\_%'
+          OR EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
+                      WHERE p.proname = NEW.field_name
+                        AND (p.pronamespace = 'pg_catalog'::regnamespace
+                             OR (p.pronamespace = 'public'::regnamespace
+                                 AND NOT dd_is_filter_function(p.oid)))) THEN
+        v_problem := format('the name %s is taken by a function, or reserved for one the data dictionary generates', NEW.field_name);
+    END IF;
+
+    IF v_problem IS NOT NULL THEN
+        RAISE EXCEPTION 'Filter ${field_name} on ${table} has an invalid definition: ${problem}'
+            USING ERRCODE = '90925',
+                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                            'problem', v_problem)::text;
+    END IF;
+
+    -- ctype is what tells a client the database computes the value, so it
+    -- renders a visible filter field disabled, as a rollup or computed one.
+    IF NEW.format = 'filter' THEN
+        NEW.ctype := 'filter';
+    END IF;
+    RETURN NEW;
+END;
+$fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION zz_validate_filter_field() IS
+'BEFORE INSERT OR UPDATE trigger function on fields: validates the filter definition of a field of format filter (90925), refuses a definition on any other field and a format change into or out of filter, and derives ctype filter. The rule is compiled by rebuild_entity_filter_functions at the end of the statement.';
+
+CREATE OR REPLACE TRIGGER zz_validate_filter_field
+    BEFORE INSERT OR UPDATE ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION zz_validate_filter_field();
+
+-- =====================================================
 -- LIFECYCLE WIRING  (zzz_ names → fire AFTER the structural DD triggers)
 -- =====================================================
 -- One generator, driven by the same metadata get_schema reads, kept in sync by lightweight AFTER
 -- triggers rather than by editing the structural trigger functions.
-CREATE OR REPLACE FUNCTION dd_label_fn_sync_entity()
+-- No file defines these triggers and functions; dropping them leaves a
+-- database that has them with one set of function-column triggers.
+DROP TRIGGER IF EXISTS zzz_label_fn_entity_insert_trigger ON entities;
+DROP TRIGGER IF EXISTS zzz_label_fn_entity_update_trigger ON entities;
+DROP TRIGGER IF EXISTS zzz_label_fn_field_insert_trigger ON fields;
+DROP TRIGGER IF EXISTS zzz_label_fn_field_delete_trigger ON fields;
+DROP TRIGGER IF EXISTS zzz_label_fn_field_update_trigger ON fields;
+DROP FUNCTION IF EXISTS dd_label_fn_sync_entity();
+DROP FUNCTION IF EXISTS dd_label_fn_sync_field();
+DROP FUNCTION IF EXISTS rebuild_entity_label_functions(TEXT);
+
+CREATE OR REPLACE FUNCTION dd_function_columns_sync_entity()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -17455,21 +18895,25 @@ BEGIN
     IF TG_OP = 'UPDATE' AND OLD.table_name IS DISTINCT FROM NEW.table_name THEN
         -- Table rename: rebuild self under the new name, and every entity whose generated bodies
         -- hard-code the old name (reference_table already cascaded to the new name by then).
-        PERFORM rebuild_entity_label_functions(NEW.table_name);
-        PERFORM rebuild_entity_label_functions(s.t)
+        PERFORM rebuild_entity_function_columns(NEW.table_name);
+        PERFORM rebuild_entity_function_columns(s.t)
           FROM (SELECT DISTINCT table_name AS t FROM fields WHERE reference_table = NEW.table_name) s;
     ELSE
-        PERFORM rebuild_entity_label_functions(NEW.table_name);
+        PERFORM rebuild_entity_function_columns(NEW.table_name);
     END IF;
+    -- An entity made managed gets the columns its filters read only now.
+    PERFORM rebuild_entity_filter_functions(NEW.table_name);
     RETURN NULL;
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION dd_label_fn_sync_field()
+CREATE OR REPLACE FUNCTION dd_function_columns_sync_field()
 RETURNS TRIGGER
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
+DECLARE
+    v_marked BOOLEAN;
 BEGIN
     -- Skip the rebuild when the new field cannot change a generated body: it
     -- emits DDL per reference and file field, on every field insert. A file
@@ -17503,22 +18947,54 @@ BEGIN
         RETURN NULL;
     END IF;
 
-    PERFORM rebuild_entity_label_functions(COALESCE(NEW.table_name, OLD.table_name));
+    v_marked := dd_generated_ddl_begin();
+
+    -- A renamed field may be read by the filters of its entity and of the
+    -- entities below it, whose views show it. PostgreSQL carried the rename
+    -- into their functions' bodies; the definitions follow here, before the
+    -- rebuild compiles them again. The UPDATE runs these triggers for those
+    -- rows in turn.
+    IF TG_OP = 'UPDATE' AND OLD.field_name <> NEW.field_name THEN
+        UPDATE fields f
+           SET filter = jsonb_set(f.filter, '{filter}',
+                                  jsonlogic_to_sql_condition_rename_var(f.filter -> 'filter', OLD.field_name, NEW.field_name))
+         WHERE f.format = 'filter'
+           AND f.table_name IN (SELECT NEW.table_name
+                                UNION ALL
+                                SELECT d.table_name FROM dd_descendants(NEW.table_name) d)
+           AND jsonlogic_to_sql_condition_rename_var(f.filter -> 'filter', OLD.field_name, NEW.field_name)
+               IS DISTINCT FROM f.filter -> 'filter';
+    END IF;
+
+    -- A filter function is named after its field, so the rebuild cannot tell
+    -- an old one from a function of somebody else: the one of a renamed or
+    -- deleted filter field goes here, by its old name, on the entity and on
+    -- every entity below it, whose views inherit it. Before the family refresh
+    -- at the end of the statement looks for objects on those views that the
+    -- data dictionary did not generate (90256), where it would no longer find
+    -- the field that explains it.
+    IF OLD.format = 'filter' AND (TG_OP = 'DELETE' OR OLD.field_name <> NEW.field_name) THEN
+        PERFORM dd_drop_filter_function(OLD.table_name, OLD.field_name);
+    END IF;
+
+    PERFORM rebuild_entity_function_columns(COALESCE(NEW.table_name, OLD.table_name));
+
+    PERFORM dd_generated_ddl_end(v_marked);
     RETURN NULL;
 END;
 $$;
 
-COMMENT ON FUNCTION dd_label_fn_sync_entity() IS
-'Trigger function that regenerates the entity''s _label / <fk>_label computed-column functions after an entities row changes, by calling rebuild_entity_label_functions.';
-COMMENT ON FUNCTION dd_label_fn_sync_field() IS
-'Trigger function that regenerates the owning entity''s _label / <fk>_label / <f>_url computed-column functions after a fields row changes, by calling rebuild_entity_label_functions. An INSERT that cannot change a generated body skips the rebuild.';
+COMMENT ON FUNCTION dd_function_columns_sync_entity() IS
+'Trigger function that regenerates the entity''s function columns (_label, <fk>_label, attached_to_label, <f>_url, filters) after an entities row changes, by calling rebuild_entity_function_columns and rebuild_entity_filter_functions.';
+COMMENT ON FUNCTION dd_function_columns_sync_field() IS
+'Trigger function that regenerates the owning entity''s label and url function columns after a fields row changes, by calling rebuild_entity_function_columns, after rewriting the filters that read a renamed field and dropping the function of a renamed or deleted filter field. An INSERT that cannot change a generated body skips the rebuild. The filter functions are generated at the end of the statement (apply_field_searchable_change).';
 
-CREATE OR REPLACE TRIGGER zzz_label_fn_entity_insert_trigger
+CREATE OR REPLACE TRIGGER zzz_function_columns_entity_insert_trigger
     AFTER INSERT ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION dd_label_fn_sync_entity();
+    EXECUTE FUNCTION dd_function_columns_sync_entity();
 
-CREATE OR REPLACE TRIGGER zzz_label_fn_entity_update_trigger
+CREATE OR REPLACE TRIGGER zzz_function_columns_entity_update_trigger
     AFTER UPDATE ON entities
     FOR EACH ROW
     WHEN (OLD.table_name   IS DISTINCT FROM NEW.table_name
@@ -17526,31 +19002,32 @@ CREATE OR REPLACE TRIGGER zzz_label_fn_entity_update_trigger
        OR OLD.entity_type  IS DISTINCT FROM NEW.entity_type
        OR OLD.label_column IS DISTINCT FROM NEW.label_column
        OR OLD.managed      IS DISTINCT FROM NEW.managed)
-    EXECUTE FUNCTION dd_label_fn_sync_entity();
+    EXECUTE FUNCTION dd_function_columns_sync_entity();
 
-CREATE OR REPLACE TRIGGER zzz_label_fn_field_insert_trigger
+CREATE OR REPLACE TRIGGER zzz_function_columns_field_insert_trigger
     AFTER INSERT ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION dd_label_fn_sync_field();
+    EXECUTE FUNCTION dd_function_columns_sync_field();
 
-CREATE OR REPLACE TRIGGER zzz_label_fn_field_delete_trigger
+CREATE OR REPLACE TRIGGER zzz_function_columns_field_delete_trigger
     AFTER DELETE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION dd_label_fn_sync_field();
+    EXECUTE FUNCTION dd_function_columns_sync_field();
 
-CREATE OR REPLACE TRIGGER zzz_label_fn_field_update_trigger
+CREATE OR REPLACE TRIGGER zzz_function_columns_field_update_trigger
     AFTER UPDATE ON fields
     FOR EACH ROW
     WHEN (OLD.field_name      IS DISTINCT FROM NEW.field_name
        OR OLD.format          IS DISTINCT FROM NEW.format
        OR OLD.reference_table IS DISTINCT FROM NEW.reference_table)
-    EXECUTE FUNCTION dd_label_fn_sync_field();
+    EXECUTE FUNCTION dd_function_columns_sync_field();
 
-REVOKE EXECUTE ON FUNCTION rebuild_entity_label_functions(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rebuild_entity_function_columns(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION reserve_field_namespace() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION validate_label_parent() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION dd_label_fn_sync_entity() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION dd_label_fn_sync_field() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION zz_validate_filter_field() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_function_columns_sync_entity() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_function_columns_sync_field() FROM PUBLIC;
 -- Pure predicates: off PUBLIC (TEST 2.2) but available to the request role.
 REVOKE EXECUTE ON FUNCTION dd_is_fk_format(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_is_junction(TEXT) FROM PUBLIC;
@@ -17561,7 +19038,7 @@ GRANT EXECUTE ON FUNCTION dd_spine_parent(TEXT) TO semantius_user;
 $pgsem__core_0180_managed_enable_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0180_managed_enable.sql', '99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6')
+        VALUES ('_core.0180_managed_enable.sql', '99999999999999.3876aa263173b65407b7fcf91902177307023e43d22d0099efdd75aa79057902')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -17763,12 +19240,15 @@ CREATE INDEX IF NOT EXISTS audit_ddl_logs_event_time
 -- =====================================================
 -- STEP 3b: DDL the data dictionary regenerates (audit.generated_ddl)
 -- =====================================================
--- A row for the current transaction while dd_refresh_family
--- (0160_dd_functions.sql) rebuilds the views, write routines and triggers of an
--- is_a/has_a family. The DDL audit skips events while it exists: the rebuild
--- follows from the change that caused it - a field or entity write, whose own
--- DDL and DML are logged - and would otherwise log a dozen rows for every
--- field edit, GRANT and REVOKE included, which carry no object to filter on.
+-- A row for the current transaction while a data dictionary generator runs:
+-- dd_refresh_family (0160_dd_functions.sql) rebuilding the views, write
+-- routines and triggers of an is_a/has_a family, the generators of the
+-- function columns (0180_managed_enable.sql), and the owner transfer of the
+-- functions they built (9900_owner_hardening.sql). The DDL audit skips events while
+-- it exists: the DDL follows from the change that caused it - a field or entity
+-- write, whose own DDL and DML are logged - and would otherwise log a dozen rows
+-- for every field edit, GRANT and REVOKE included, which carry no object to
+-- filter on. dd_generated_ddl_begin and dd_generated_ddl_end set and clear it.
 --
 -- A table the owner alone can write, not a session setting: any session can
 -- set a setting, and one that could turn the DDL audit off would let whoever
@@ -17780,7 +19260,7 @@ CREATE TABLE IF NOT EXISTS audit.generated_ddl (
 );
 
 COMMENT ON TABLE audit.generated_ddl IS
-'A row per transaction while dd_refresh_family rebuilds an is_a/has_a family; the DDL audit event triggers skip the events it causes. Written only by the owner.';
+'A row per transaction while a data dictionary generator runs (dd_generated_ddl_begin); the DDL audit event triggers skip the events it causes. Written only by the owner.';
 
 ALTER TABLE audit.generated_ddl ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON audit.generated_ddl FROM PUBLIC;
@@ -17799,7 +19279,7 @@ GRANT USAGE ON SCHEMA audit TO semantius_user;
 $pgsem__core_0190_audit_log_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0190_audit_log.once.sql', '99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f')
+        VALUES ('_core.0190_audit_log.once.sql', '99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -17836,7 +19316,7 @@ $pgsem__core_0190_audit_log_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0200_audit_log.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0200_audit_log.sql';
       EXECUTE $pgsem__core_0200_audit_log_sql$-- =====================================================
@@ -18358,17 +19838,20 @@ COMMENT ON FUNCTION audit.disable_tracking IS
 -- which commands matter, and a command type nobody thought to enumerate would
 -- pass through an evidence table leaving nothing behind.
 --
--- Four filters, in the order they are applied:
---   1. a family rebuild - every event while audit.generated_ddl holds a row
---      for this transaction, i.e. while dd_refresh_family (0160_dd_functions.sql)
---      regenerates an is_a/has_a family's views, routines and triggers. That
---      DDL follows from the change that caused it, which is logged; the GRANT
---      and REVOKE events among it carry no identity, so a shape filter like
---      filter 4 could not reach them. The table is the owner's alone
---      (0190_audit_log.once.sql says why that matters). This filter is checked
---      once per event, before the loop over pg_event_trigger_ddl_commands(),
---      and returns early; the other three filters act per object, inside the
---      loop.
+-- Three filters, in the order they are applied:
+--   1. generated DDL - every event while audit.generated_ddl holds a row for
+--      this transaction, i.e. while a generator runs (dd_generated_ddl_begin,
+--      0160_dd_functions.sql): dd_refresh_family regenerating an is_a/has_a
+--      family's views, routines and triggers, and the generators of the label,
+--      url and filter functions. That DDL follows from the change that caused
+--      it, which is logged; the GRANT and REVOKE events among it carry no
+--      identity, so no filter on the object could reach them. The table is
+--      the owner's alone (0190_audit_log.once.sql says why that matters). This
+--      filter is checked once per event, before the loop over
+--      pg_event_trigger_ddl_commands(), and returns early; the other two
+--      filters act per object, inside the loop. A function of the shape the
+--      generators build, created or dropped by anybody outside them, is
+--      logged like any other DDL.
 --   2. in_extension - objects an extension script created belong to that
 --      extension, not to this database's schema history.
 --   3. schema scope - only the schemas Semantius owns are evidence. DDL in a
@@ -18380,26 +19863,13 @@ COMMENT ON FUNCTION audit.disable_tracking IS
 --      throw away the privilege history this table exists to keep. CREATE
 --      SCHEMA also reports no schema (its identity is the new schema's name),
 --      so creating a schema is always logged, foreign ones included.
---   4. generated label companions - rebuild_entity_label_functions (0180_managed_enable.sql)
---      drops and recreates the whole set of <name>_label(rowtype) functions on
---      any field edit, so these events are churn, not history. This reaches
---      only the CREATE/ALTER FUNCTION and COMMENT events: the matching GRANT
---      and REVOKE events carry a NULL object_identity, so roughly half the
---      churn is unfilterable by any predicate this function can see.
---      A generated companion is recognized by its argument - one parameter,
---      typed as the row type of a registered entity - not by its name alone,
---      so a hand-written function whose name ends in _label is audited like
---      any other. public.snake_to_label(text) is one and would otherwise be
---      lost. An entity whose name needs quoting is audited too, because the
---      quotes travel into the identity and match no table_name; no such entity
---      exists today.
 --
 -- Two limitations, both accepted:
---   - GRANT and REVOKE, kept for the reason filter 3 gives, cannot be
---     recognized as label churn either, and on the extension install path their
---     query_text is only the migrate() call that issued them. Recovering the
---     target from the DDL text was considered and declined: that is a parser
---     for an open-ended grammar, feeding an evidence table.
+--   - GRANT and REVOKE, kept for the reason filter 3 gives, carry no target,
+--     and on the extension install path their query_text is only the
+--     migrate() call that issued them. Recovering the target from the DDL text
+--     was considered and declined: that is a parser for an open-ended grammar,
+--     feeding an evidence table.
 --   - Dropping a schema is logged too, by the sibling below, for the reason
 --     filter 3 gives for creating one and with the same consequence.
 --
@@ -18427,22 +19897,6 @@ BEGIN
         CONTINUE WHEN obj.schema_name IS NOT NULL
                   AND (starts_with(obj.schema_name, 'pg_temp')
                        OR obj.schema_name NOT IN ('public', 'common', 'rbac', 'audit', 'pgmq'));
-        -- The name alone is not enough. A generated companion is
-        -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label, or <field>_url for a file field's signed download URL
-        -- - so what identifies it is its argument: one parameter,
-        -- typed as the row type of a registered entity. A suffix match on the
-        -- name catches public.snake_to_label(text) as well, and that one is
-        -- history, not churn. Bracket expressions, not backslash escapes: the
-        -- body is re-parsed at first execution, so a session with
-        -- standard_conforming_strings = off would otherwise turn this pattern
-        -- into an invalid regexp.
-        CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
-                  AND COALESCE(
-                          substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
-                              IN (SELECT e.table_name FROM public.entities e),
-                          FALSE);
         INSERT INTO public.audit_ddl_logs (user_id, command_tag, object_type, object_identity, query_text)
         VALUES (v_user_id, obj.command_tag, COALESCE(obj.object_type, ''), COALESCE(obj.object_identity, ''),
                 left(current_query(), 8192));
@@ -18451,7 +19905,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION audit.log_ddl_event IS
-'Event trigger function that captures DDL commands and logs them to audit_ddl_logs with JWT user_id. Skips generated label companions and the DDL of an is_a/has_a family rebuild (audit.generated_ddl).';
+'Event trigger function that captures DDL commands and logs them to audit_ddl_logs with JWT user_id. Skips the DDL a data dictionary generator runs (audit.generated_ddl).';
 
 DROP EVENT TRIGGER IF EXISTS track_ddl_changes;
 CREATE EVENT TRIGGER track_ddl_changes
@@ -18478,12 +19932,13 @@ COMMENT ON EVENT TRIGGER track_ddl_changes IS
 -- unaudited - which is exactly the case where the audit itself is being
 -- destroyed, and where a row would have nowhere to go regardless.
 --
--- Five conditions decide what is recorded, each removing a specific kind of
+-- Four conditions decide what is recorded, each removing a specific kind of
 -- churn, tested in this order. The first depends on the transaction, not on a
--- dropped object, so it is tested once, before the loop; the other four are
+-- dropped object, so it is tested once, before the loop; the other three are
 -- tested for each dropped object:
---   - not a family rebuild, the sibling's filter 1: dd_refresh_family drops and
---     recreates the views of a family on every field edit.
+--   - not generated DDL, the sibling's filter 1: while a data dictionary
+--     generator runs (audit.generated_ddl), the views of a family it drops and
+--     the label, url and filter functions it replaces are not logged.
 --   - original only. A DROP TABLE reports the whole dependency closure of the
 --     table: measured on PostgreSQL 18, a table as plain as
 --     (id serial PRIMARY KEY) reports eight objects - the table, its sequence,
@@ -18500,11 +19955,6 @@ COMMENT ON EVENT TRIGGER track_ddl_changes IS
 --     dropping the extension has to leave every core table untouched,
 --     audit_ddl_logs included, because that inertness is what makes DROP
 --     EXTENSION safe to run on a database whose data is being kept.
---   - not a generated label companion. rebuild_entity_label_functions (0180_managed_enable.sql)
---     issues DROP FUNCTION IF EXISTS on every label companion on every field
---     edit; without this filter the churn the scoped audit keeps out on the
---     create side comes straight back in through this door. Same pattern and
---     same caveats as the sibling above.
 CREATE OR REPLACE FUNCTION audit.log_drop_event()
 RETURNS event_trigger
 SECURITY DEFINER
@@ -18533,22 +19983,6 @@ BEGIN
             COALESCE(obj.schema_name, '') IN ('public', 'common', 'rbac', 'audit', 'pgmq')
             OR (obj.schema_name IS NULL AND obj.object_type = 'schema')
         );
-        -- The name alone is not enough. A generated companion is
-        -- <field>_label(<entity rowtype>) - or plain _label for the composed
-        -- record label, or <field>_url for a file field's signed download URL
-        -- - so what identifies it is its argument: one parameter,
-        -- typed as the row type of a registered entity. A suffix match on the
-        -- name catches public.snake_to_label(text) as well, and that one is
-        -- history, not churn. Bracket expressions, not backslash escapes: the
-        -- body is re-parsed at first execution, so a session with
-        -- standard_conforming_strings = off would otherwise turn this pattern
-        -- into an invalid regexp.
-        CONTINUE WHEN obj.object_type = 'function'
-                  AND obj.object_identity ~ '(^|[.])[^.(]*_(label|url)[(]'
-                  AND COALESCE(
-                          substring(obj.object_identity from '[(](?:[^.)]+[.])?([^.)]+)[)]$')
-                              IN (SELECT e.table_name FROM public.entities e),
-                          FALSE);
         INSERT INTO public.audit_ddl_logs (user_id, command_tag, object_type, object_identity, query_text)
         VALUES (v_user_id, tg_tag, COALESCE(obj.object_type, ''), COALESCE(obj.object_identity, ''),
                 left(current_query(), 8192));
@@ -18557,7 +19991,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION audit.log_drop_event IS
-'Event trigger function (sql_drop) that logs dropped objects in the Semantius schemas to audit_ddl_logs with JWT user_id. Returns early once audit_ddl_logs itself is gone, so a teardown can drop the remaining tables in any order, and during an is_a/has_a family rebuild (audit.generated_ddl).';
+'Event trigger function (sql_drop) that logs dropped objects in the Semantius schemas to audit_ddl_logs with JWT user_id. Returns early once audit_ddl_logs itself is gone, so a teardown can drop the remaining tables in any order, and while a generator runs (audit.generated_ddl).';
 
 DROP EVENT TRIGGER IF EXISTS track_ddl_drops;
 CREATE EVENT TRIGGER track_ddl_drops
@@ -18780,7 +20214,7 @@ REVOKE EXECUTE ON FUNCTION manage_audit_log() FROM PUBLIC;
 $pgsem__core_0200_audit_log_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0200_audit_log.sql', '99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4')
+        VALUES ('_core.0200_audit_log.sql', '99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -18817,7 +20251,7 @@ $pgsem__core_0200_audit_log_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0210_computed_validation.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.8ca0626d9d924797186ee65e602e3eeb4833bb8d781286f2567ed156fa98064e') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0210_computed_validation.sql';
       EXECUTE $pgsem__core_0210_computed_validation_sql$-- =====================================================
@@ -19350,6 +20784,7 @@ DECLARE
     v_rules_block TEXT := '';
     v_item JSONB;
     v_name TEXT;
+    v_ctype TEXT;
     v_path_sql TEXT;
     v_logic_lit TEXT;
     v_code TEXT;
@@ -19448,12 +20883,17 @@ BEGIN
         PERFORM dd_check_rule_entry(p_table_name, 'computed_fields', v_idx, v_item);
         -- A rollup column takes its value from other records, and a rule
         -- writing it would run after the rollup guard and overwrite the
-        -- aggregate: one derivation per field (the other direction is 90261).
-        IF EXISTS (SELECT 1 FROM fields f
-                    WHERE f.table_name = p_table_name AND f.field_name = v_name AND f.rollup <> '{}'::jsonb) THEN
-            RAISE EXCEPTION 'computed_fields[${index}] on ${table} names the rollup field ${field_name}'
+        -- aggregate; a filter field has no column a rule could write. One
+        -- derivation per field (the other direction is 90261 for a rollup and
+        -- 90925 for a filter).
+        SELECT f.ctype INTO v_ctype FROM fields f
+         WHERE f.table_name = p_table_name AND f.field_name = v_name
+           AND (f.rollup <> '{}'::jsonb OR f.format = 'filter');
+        IF FOUND THEN
+            RAISE EXCEPTION 'computed_fields[${index}] on ${table} names the ${ctype} field ${field_name}'
                 USING ERRCODE = '90907',
-                      HINT = jsonb_build_object('index', v_idx, 'table', p_table_name, 'field_name', v_name)::text;
+                      HINT = jsonb_build_object('index', v_idx, 'table', p_table_name, 'field_name', v_name,
+                                                'ctype', v_ctype)::text;
         END IF;
         v_logic_lit := quote_literal((v_item -> 'jsonlogic')::text);
         SELECT 'ARRAY[' || string_agg(quote_literal(part), ',') || ']::text[]'
@@ -19580,7 +21020,7 @@ $BLOCK$,
     -- every other function that turns a row into rule data.
     v_body := format($FUNC$
 CREATE OR REPLACE FUNCTION common.%I(p_mode text, p_old jsonb, p_data jsonb) RETURNS jsonb AS %s LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
-$FUNC$, v_rules_name, dd_dollar_quote(format($RULES$
+$FUNC$, v_rules_name, dd_generated_body('build_record_logic_trigger', format($RULES$
 DECLARE
     v_data jsonb;
     v_result jsonb;
@@ -19612,7 +21052,7 @@ $RULES$, v_extra_ctx, v_rules_block)));
     EXECUTE format(
         'COMMENT ON FUNCTION common.%I(text, jsonb, jsonb) IS %L',
         v_rules_name,
-        format('Evaluates the computed_fields and validation_rules of entity "%s" over a record (p_mode insert/update/delete, p_old the previous record, p_data the record written) and returns the record with the computed values applied. Generated by build_record_logic_trigger.', p_table_name));
+        format('Evaluates the computed_fields and validation_rules of entity "%s" over a record (p_mode insert/update/delete, p_old the previous record, p_data the record written) and returns the record with the computed values applied.', p_table_name));
 
     IF v_derived THEN
         IF NOT v_had_rules THEN
@@ -19648,7 +21088,7 @@ $WB$;
     -- removed (OLD), which is also $old.
     v_body := format($FUNC$
 CREATE FUNCTION public.%I() RETURNS TRIGGER AS %s LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
-$FUNC$, v_fn_name, dd_dollar_quote(format($TRIG$
+$FUNC$, v_fn_name, dd_generated_body('build_record_logic_trigger', format($TRIG$
 DECLARE
     v_data jsonb;
 BEGIN
@@ -19676,7 +21116,7 @@ $TRIG$, v_rules_name,
     EXECUTE format(
         'COMMENT ON FUNCTION public.%I() IS %L',
         v_fn_name,
-        format('Per-row BEFORE INSERT/UPDATE/DELETE trigger function evaluating computed_fields and validation_rules for entity "%s" through common.%s. Generated by build_record_logic_trigger.', p_table_name, v_rules_name));
+        format('Per-row BEFORE INSERT/UPDATE/DELETE trigger function evaluating computed_fields and validation_rules for entity "%s" through common.%s.', p_table_name, v_rules_name));
 
     -- The firing order of the data dictionary's BEFORE row triggers around the
     -- rules. PostgreSQL fires a table's BEFORE triggers of one event in name
@@ -20643,9 +22083,9 @@ CREATE FUNCTION public.%I(p_row public.%I, p_ctx jsonb) RETURNS BOOLEAN AS %s LA
 
 CREATE FUNCTION public.%I(p_row public.%I) RETURNS BOOLEAN AS %s LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
 $FUNC$, v_fn_name, v_rel,
-        dd_dollar_quote(v_predicate),
+        dd_generated_body('build_select_rule_policy', v_predicate),
         v_fn_name, v_rel,
-        dd_dollar_quote(format($SEL$
+        dd_generated_body('build_select_rule_policy', format($SEL$
     SELECT public.%I(p_row, %s);
 $SEL$, v_fn_name, v_ctx)));
 
@@ -20660,14 +22100,14 @@ $SEL$, v_fn_name, v_ctx)));
     EXECUTE format(
         'COMMENT ON FUNCTION public.%I(public.%I, jsonb) IS %L',
         v_fn_name, v_rel,
-        format('Per-row FOR SELECT RLS predicate evaluating the select_rule JsonLogic for entity "%s" against a caller-supplied statement context. Generated by build_select_rule_policy.', p_table_name));
+        format('Per-row FOR SELECT RLS predicate evaluating the select_rule JsonLogic for entity "%s" against a caller-supplied statement context.', p_table_name));
 
     EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(public.%I) FROM PUBLIC', v_fn_name, v_rel);
     EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(public.%I) TO semantius_user', v_fn_name, v_rel);
     EXECUTE format(
         'COMMENT ON FUNCTION public.%I(public.%I) IS %L',
         v_fn_name, v_rel,
-        format('Per-row FOR SELECT RLS predicate evaluating the select_rule JsonLogic for entity "%s", resolving the request context itself. Generated by build_select_rule_policy.', p_table_name));
+        format('Per-row FOR SELECT RLS predicate evaluating the select_rule JsonLogic for entity "%s", resolving the request context itself.', p_table_name));
 
     -- The context sub-select is uncorrelated, so the planner lifts it to an
     -- InitPlan and resolves the request once per statement rather than once per
@@ -20757,7 +22197,7 @@ $SEL$, v_fn_name, v_ctx)));
     -- dd_dollar_quote.
     EXECUTE format($FUNC$
 CREATE OR REPLACE FUNCTION common.%I() RETURNS TRIGGER AS %s LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
-$FUNC$, v_mark_name, dd_dollar_quote(format($MARK$
+$FUNC$, v_mark_name, dd_generated_body('build_select_rule_policy', format($MARK$
 DECLARE
     v_secret TEXT;
 BEGIN
@@ -20787,7 +22227,7 @@ $MARK$, v_entity.id_column, v_rel)));
     EXECUTE format(
         'COMMENT ON FUNCTION common.%I() IS %L',
         v_mark_name,
-        format('BEFORE INSERT OR UPDATE row trigger function of zz_row_move on the table of entity "%s": leaves the token of the row being written in the transaction-local setting app.row_move, so that row passes the select_rule when PostgreSQL holds the new row to the read policy, and keeps the secret it reads in app.row_move_secret for the rest of the transaction. An INSERT whose key is already stored is not marked. Generated by build_select_rule_policy.', p_table_name));
+        format('BEFORE INSERT OR UPDATE row trigger function of zz_row_move on the table of entity "%s": leaves the token of the row being written in the transaction-local setting app.row_move, so that row passes the select_rule when PostgreSQL holds the new row to the read policy, and keeps the secret it reads in app.row_move_secret for the rest of the transaction. An INSERT whose key is already stored is not marked.', p_table_name));
 
     -- The name zz_row_move sorts after every other BEFORE ROW trigger of an entity
     -- table, so the key is the one the row is stored under: a Typed Id is assigned by a
@@ -20864,7 +22304,7 @@ REVOKE EXECUTE ON FUNCTION manage_select_rule_policy() FROM PUBLIC;
 $pgsem__core_0210_computed_validation_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0210_computed_validation.sql', '99999999999999.8ca0626d9d924797186ee65e602e3eeb4833bb8d781286f2567ed156fa98064e')
+        VALUES ('_core.0210_computed_validation.sql', '99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -21529,17 +22969,22 @@ UPDATE entities e
    AND e.label_column_label IS DISTINCT FROM f.title;
 
 -- =====================================================
--- LABEL FUNCTIONS
+-- LABEL AND FILTER FUNCTIONS
 -- =====================================================
 -- Build the label functions of every entity that already exists (the core tables and any entity
--- registered before the zzz_label_fn_* triggers of 0180_managed_enable.sql were installed).
+-- registered before the zzz_function_columns_* triggers of 0180_managed_enable.sql were installed).
 -- Entities registered later get theirs from those AFTER triggers. Order-independent thanks to
--- check_function_bodies being off per build.
+-- check_function_bodies being off per build. The filter functions of the core filter fields
+-- (0150_dd_bootstrap.once.sql) follow, once every label function exists; later filter fields get
+-- theirs at the end of the statement that writes them.
 DO $$
 DECLARE r RECORD;
 BEGIN
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
-        PERFORM rebuild_entity_label_functions(r.table_name);
+        PERFORM rebuild_entity_function_columns(r.table_name);
+    END LOOP;
+    FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
+        PERFORM rebuild_entity_filter_functions(r.table_name);
     END LOOP;
 END $$;
 
@@ -21609,7 +23054,7 @@ SELECT create_entity_policies(t)
 $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0240_dd_bootstrap_complete.once.sql', '99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d')
+        VALUES ('_core.0240_dd_bootstrap_complete.once.sql', '99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -21646,7 +23091,7 @@ $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0250_public_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.c293981df0d3cc46dabc31328cacc35b6b2d10ce8695f5f7926c714064a4a6cc') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.909c6351bead7aa41c60ae47436e3313a29e581b17264ebb7fb599d09e993b6a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0250_public_functions.sql';
       EXECUTE $pgsem__core_0250_public_functions_sql$-- =====================================================
@@ -21960,6 +23405,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- first time an entity changes its key.
             field_json_type(f.format, f.reference_table) AS json_type,
             f.rollup,
+            f.filter,
             ent.id_column AS entity_id_column,
             ent.id_type AS entity_id_type
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
@@ -22012,6 +23458,14 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         CASE
             WHEN rollup <> '{}'::jsonb
             THEN jsonb_build_object('rollup', rollup)
+            ELSE '{}'::jsonb
+        END ||
+        -- A filter field has no column: its value is computed by the function
+        -- <field>(<entity>) from its definition, so a client reads it by
+        -- naming it and never writes it.
+        CASE
+            WHEN format = 'filter'
+            THEN jsonb_build_object('filter', filter, 'writable', false)
             ELSE '{}'::jsonb
         END ||
         -- A field of an is_a or has_a entity's record that one of its bases
@@ -22074,6 +23528,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- Add default field separately to handle type conversion properly
         CASE
+            -- A filter field is never written, so it has no default.
+            WHEN format = 'filter' THEN '{}'::jsonb
             -- Enum: use effective default (its explicit default, else '')
             WHEN format = 'enum' THEN
                 jsonb_build_object('default', effective_enum_default(default_value, input_type, enum_values))
@@ -22102,7 +23558,9 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             WHEN json_type::text = '"string"' AND format NOT IN ('reference', 'parent')
                  AND coalesce(ctype, '') <> 'id' THEN jsonb_build_object('default', '')
             -- For JSON types without explicit default, add empty object default
-            WHEN format IN ('json', 'jsonlogic', 'file') THEN jsonb_build_object('default', '{}'::jsonb)
+            WHEN format IN ('json', 'jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
+                            'jsonlogic-computed', 'jsonlogic-input-type', 'jsonlogic-rollup', 'file')
+                THEN jsonb_build_object('default', '{}'::jsonb)
             ELSE '{}'::jsonb
         END) AS property,
         -- The key is required when the caller supplies it (bigint, text) and
@@ -22113,7 +23571,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
              AND field_name != entity_id_column
              AND field_name NOT IN ('created_at', 'updated_at')
              AND default_value IS NULL
-             AND format NOT IN ('json', 'jsonlogic', 'file'))) AS is_required
+             AND format NOT IN ('json', 'jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
+                                'jsonlogic-computed', 'jsonlogic-input-type', 'jsonlogic-rollup', 'file', 'filter'))) AS is_required
     FROM ordered_fields
     ORDER BY ord;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
@@ -22674,7 +24133,7 @@ GRANT EXECUTE ON FUNCTION public.fix_id_sequence(TEXT) TO semantius_user;
 $pgsem__core_0250_public_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0250_public_functions.sql', '99999999999999.c293981df0d3cc46dabc31328cacc35b6b2d10ce8695f5f7926c714064a4a6cc')
+        VALUES ('_core.0250_public_functions.sql', '99999999999999.909c6351bead7aa41c60ae47436e3313a29e581b17264ebb7fb599d09e993b6a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -23421,7 +24880,7 @@ $pgsem__core_0280_apikeys_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0290_ensure_entities.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0af43cb60a17fcccd2a62204a366c4f8f8d4b2f5b4941b0788699387c8a5dc3e') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0290_ensure_entities.sql';
       EXECUTE $pgsem__core_0290_ensure_entities_sql$-- =====================================================
@@ -23735,6 +25194,7 @@ DECLARE
     v_batch_table TEXT;
     v_order     JSONB;
     v_deferred  JSONB;
+    v_filters   JSONB;
     v_exists    BOOLEAN;
     v_last      BOOLEAN;
     v_b         JSONB;
@@ -24144,7 +25604,7 @@ BEGIN
 
     -- ---------------------------------------------------------------
     -- 4. Fields, in array order. Consecutive new fields of one entity are
-    --    inserted by one statement, as a hand-written migration would, so
+    --    inserted by one statement, as a migration's own INSERT would, so
     --    the data dictionary's statement-level work (the search_vector rebuild)
     --    runs once for them and the physical column order is array order.
     --
@@ -24155,23 +25615,31 @@ BEGIN
     --    field to exist. Its column therefore lands after the entity's other
     --    columns. This step stays before step 5, whose computed_fields may
     --    name a rollup column.
+    --
+    --    A filter field (format filter) comes last of all: its function is
+    --    compiled at the end of the statement that writes its row, against
+    --    the columns its entity has by then, and its rule may read any of
+    --    them, a rollup column included.
     -- ---------------------------------------------------------------
     v_order := '[]'::jsonb;
     v_deferred := '[]'::jsonb;
+    v_filters := '[]'::jsonb;
     FOR v_entry IN SELECT e FROM jsonb_array_elements(v_entries) e LOOP
         v_entity := v_entry -> 'entity';
         CONTINUE WHEN NOT (v_entity ? 'fields');
         v_table := v_entity ->> 'table_name';
         FOR v_field IN SELECT f FROM jsonb_array_elements(v_entity -> 'fields') f LOOP
             v_item := jsonb_build_object('table_name', v_table, 'field', v_field);
-            IF coalesce(v_field -> 'rollup', '{}'::jsonb) <> '{}'::jsonb THEN
+            IF v_field ->> 'format' = 'filter' THEN
+                v_filters := v_filters || jsonb_build_array(v_item);
+            ELSIF coalesce(v_field -> 'rollup', '{}'::jsonb) <> '{}'::jsonb THEN
                 v_deferred := v_deferred || jsonb_build_array(v_item);
             ELSE
                 v_order := v_order || jsonb_build_array(v_item);
             END IF;
         END LOOP;
     END LOOP;
-    v_order := v_order || v_deferred;
+    v_order := v_order || v_deferred || v_filters;
 
     -- A trailing JSON null ends the loop with one more pass, so the pending
     -- inserts are flushed from the same place as everywhere else.
@@ -24205,9 +25673,10 @@ BEGIN
 
         IF v_exists THEN
             -- ctype is set when a field is created. A derived marker counts as
-            -- the marker it is derived from: the data dictionary writes 'rollup'
-            -- and 'computed' itself when a definition or rule names a plain
-            -- field, and 'computed_label' when a rule names the label column.
+            -- the marker it is derived from: the data dictionary writes 'rollup',
+            -- 'computed' and 'filter' itself when a definition, a rule or the
+            -- format filter makes a field one, and 'computed_label' when a rule
+            -- names the label column.
             -- A document is applied before its computed_fields (they are
             -- deferred) and again after, and an export carries whichever
             -- marker it saw, so neither is asking for a change.
@@ -24470,7 +25939,7 @@ REVOKE EXECUTE ON FUNCTION public.ensure_entities(JSONB) FROM PUBLIC;
 $pgsem__core_0290_ensure_entities_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0290_ensure_entities.sql', '99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3')
+        VALUES ('_core.0290_ensure_entities.sql', '99999999999999.0af43cb60a17fcccd2a62204a366c4f8f8d4b2f5b4941b0788699387c8a5dc3e')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -27045,7 +28514,7 @@ $pgsem__core_0330_queue_setup_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0340_queue.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0340_queue.sql';
       EXECUTE $pgsem__core_0340_queue_sql$-- =====================================================
@@ -27380,7 +28849,7 @@ BEGIN
 
         -- DROP before CREATE, not CREATE OR REPLACE: a trigger of this name may
         -- have outlived an earlier mapping (its queue deleted while
-        -- queue_before_delete is switched off) or have been created by hand,
+        -- queue_before_delete is switched off) or have been created directly in SQL,
         -- and dropping first makes the install idempotent for the events this
         -- handler covers. The triggers of the
         -- other events are gone already when a mapping is edited:
@@ -27425,7 +28894,7 @@ BEGIN
     -- Every event name, not just the ones the handler covers: an edited
     -- mapping drops the names of its old queue whatever its old handler
     -- installed. A trigger that outlives its mapping (its queue deleted while
-    -- queue_before_delete is switched off, or one created by hand) finds the
+    -- queue_before_delete is switched off, or one created directly in SQL) finds the
     -- mapping of its table, not of its name. While the table is not mapped it
     -- enqueues nothing and costs a lookup on every write; once the table is
     -- mapped again, it sends its event to that mapping's queue, whether the
@@ -27701,7 +29170,7 @@ GRANT EXECUTE ON FUNCTION public.queue_delete(TEXT, BIGINT) TO semantius_user;
 $pgsem__core_0340_queue_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0340_queue.sql', '20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005')
+        VALUES ('_core.0340_queue.sql', '99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -29074,7 +30543,7 @@ $pgsem__core_0400_dashboard_jsonc$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0410_user_bookmarks.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0410_user_bookmarks.jsonc';
       EXECUTE $pgsem__core_0410_user_bookmarks_jsonc$SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$// User bookmarks: personal bookmarks (favorites) saved by users. Each bookmark
@@ -29082,10 +30551,10 @@ $pgsem__core_0400_dashboard_jsonc$;
 // reference (0160_dd_functions.sql) is entity_name, ':' and entity_id; users
 // see and edit only their own.
 //
-// Everything is metadata, with no hand-written trigger or policy: the
+// Everything is metadata, with no trigger or policy declared in SQL: the
 // data dictionary regenerates its own objects (compute_validate_*, the four
 // <table>_*_policy) whenever an entity's rules or permissions change, and a
-// hand-written replacement would be lost or would overwrite them.
+// replacement declared in SQL would be lost or would overwrite them.
 {
   "version": 1,
   "entities": [
@@ -29154,7 +30623,7 @@ $pgsem_jsonc$));
 $pgsem__core_0410_user_bookmarks_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0410_user_bookmarks.jsonc', '99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9')
+        VALUES ('_core.0410_user_bookmarks.jsonc', '99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -29465,7 +30934,7 @@ $pgsem__core_0430_required_field_description_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0440_rollup.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.40442925b05df26b16ae3a546a0eaa0789e43773d0fa60531ce90c8f384f59df') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0440_rollup.sql';
       EXECUTE $pgsem__core_0440_rollup_sql$-- =====================================================
@@ -29486,20 +30955,25 @@ $pgsem__core_0430_required_field_description_once_sql$;
 --     UPDATE recomputes every rollup column using that link for them, and writes
 --     a parent only when a value moved.
 --   * common.rollup_guard_<parent>() behind the row trigger a_rollup_guard on
---     the parent table: a rollup column cannot be written by hand. On INSERT it
+--     the parent table: no client can write a rollup column. On INSERT it
 --     is the empty aggregate, on UPDATE a changed value is recomputed, so the
 --     stored value is the truth whoever wrote the row.
 --   * The parent's update_<parent>_updated_at and audit_i_u_d triggers carry
 --     the rollup columns as ignored columns: a child write that only moves a
 --     total is not an edit of the parent record.
 --
--- The filter is JsonLogic compiled to SQL by rollup_filter_sql: a fixed subset
--- (and, or, !, !!, ==, ===, !=, !==, <, <=, >, >=, in with a literal list, var
+-- The filter is JsonLogic compiled to SQL by jsonlogic_to_sql_condition
+-- (0055_jsonlogic_to_sql.sql), which filter fields share: a fixed subset (and,
+-- or, !, !!, ==, ===, !=, !==, <, <=, >, >=, in with a literal list, var
 -- naming a column of the child record). Identifiers reach the SQL only after a
 -- catalog lookup and through %I, literals only through %L with a cast to the
 -- column's catalog type, and everything else is refused when the definition is
 -- saved. docs/rollup-fields.md has the rules, docs/jsonlogic-optimization-
 -- candidates.md records why this subset exists next to the one interpreter.
+--
+-- The compiled filter is probed with EXPLAIN when the definition is saved,
+-- before anything is generated from it (rollup_sync_field), so a cast that
+-- cannot succeed fails there and not at the first child write.
 --
 -- Everything here binds late (PL/pgSQL), so the generated functions reference
 -- the tables of the moment they are built; renames and deletes rebuild or drop
@@ -29557,648 +31031,6 @@ COMMENT ON FUNCTION rollup_guard_name(TEXT) IS
 
 REVOKE EXECUTE ON FUNCTION rollup_object_name(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rollup_guard_name(TEXT) FROM PUBLIC;
-
--- =====================================================
--- The filter compiler
--- =====================================================
--- A rollup filter is JsonLogic, but it runs inside a generated SQL aggregate
--- as the data dictionary owner, so it is compiled, not interpreted, and compiled
--- from a fixed subset:
---   * a column is {"var": "<name>"}: a plain name, present in pg_attribute of
---     the child table, of a type in the allow-list below, emitted through %I;
---   * a literal is a string, number, boolean or null, emitted through %L with
---     a cast to the catalog type of the column it is compared with (or its own
---     natural type when both sides are literals);
---   * operators are and, or, !, !!, ==, ===, !=, !==, <, <=, >, >= (the last
---     two forms also take three operands), in with a list of literals, and a
---     bare boolean column;
---   * a value may also be one of the date operators, compiled to a call of the
---     interpreter's own function for it (see rollup_filter_date_op).
--- Anything else is refused with 90265 naming what was refused, never
--- approximated. The semantics are SQL's, not the interpreter's coercion: ==
--- and != are IS [NOT] DISTINCT FROM, so null compares as JsonLogic expects,
--- while an ordering comparison with a NULL column excludes the row where
--- evaluate_json_logic would have read NULL as 0, and a string meets a number
--- only through an explicit cast. docs/jsonlogic-optimization-candidates.md
--- records why no larger translation is attempted.
---
--- The compiled text is probed with EXPLAIN when the definition is saved, before
--- anything is generated from it (rollup_sync_field), so a cast that cannot
--- succeed fails there and not at the first child write. There is no depth
--- limit: an absurd filter is the same trusted-administrator cost SECURITY.md
--- accepts for an absurd rule.
-
-CREATE OR REPLACE FUNCTION rollup_filter_problem(p_problem TEXT)
-RETURNS VOID AS $fn$
-BEGIN
-    PERFORM rollup_refuse('90265',
-        'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
-        jsonb_build_object('problem', p_problem));
-END;
-$fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_problem(TEXT) IS
-'Raises 90265 for a filter the rollup compiler refuses; rollup_definition adds the field''s table and name to the hint.';
-
-REVOKE EXECUTE ON FUNCTION rollup_filter_problem(TEXT) FROM PUBLIC;
-
--- The compiler functions below take the rollup's table and field name as their
--- last argument and hand it down to rollup_filter_date_op, which writes it into
--- the SQL it emits so that an error on a child write can name the rollup. It
--- defaults to NULL, so each DROP removes the signature without it: left in
--- place, a call that gives no rollup would match both.
-
--- A column reference. The lookup is pinned to the child relation, to attnum > 0
--- and to columns that are not dropped, so no other table's column and no system
--- column can be named; a column that exists physically but has no fields row
--- is reachable, which is no leak (the aggregate reads the child's own columns
--- as the owner anyway) and keeps the compiler independent of the data dictionary.
-CREATE OR REPLACE FUNCTION rollup_filter_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_oid  OID;
-    v_type TEXT;
-BEGIN
-    IF p_name LIKE '$%' THEN
-        PERFORM rollup_filter_problem(format('%s is a request variable; a rollup filter can only use columns of the child record', p_name));
-    END IF;
-    IF p_name !~ '^[a-z_][a-z0-9_]*$' THEN
-        PERFORM rollup_filter_problem(format('var %s is not a plain column name', p_name));
-    END IF;
-    SELECT a.atttypid, pg_catalog.format_type(a.atttypid, a.atttypmod)
-      INTO v_oid, v_type
-      FROM pg_catalog.pg_attribute a
-     WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', p_rel))
-       AND a.attname = p_name
-       AND a.attnum > 0
-       AND NOT a.attisdropped;
-    IF NOT FOUND THEN
-        PERFORM rollup_filter_problem(format('column %s does not exist on %s', p_name, p_rel));
-    END IF;
-    -- The catalog type, not the field's format: format_to_data_type falls back
-    -- to TEXT for what it does not know, and a wrong type here would surface as
-    -- a planner error inside a fields trigger.
-    IF v_oid <> ALL (ARRAY['text', 'bool', 'int2', 'int4', 'int8', 'numeric', 'float4', 'float8',
-                           'date', 'timestamptz', 'time', 'uuid', 'interval']::regtype[])
-       AND v_oid <> ALL (ARRAY['common.typeid', 'common.typenumber']::regtype[]) THEN
-        PERFORM rollup_filter_problem(format('column %s has type %s, which a rollup filter cannot compare', p_name, v_type));
-    END IF;
-    RETURN jsonb_build_object(
-        'sql',    format('%I.%I', p_alias, p_name),
-        'type',   v_type,
-        'kind',   CASE WHEN v_oid = 'bool'::regtype THEN 'bool'
-                       WHEN v_oid = 'common.typeid'::regtype THEN 'typeid'
-                       WHEN v_oid = 'common.typenumber'::regtype THEN 'typenumber'
-                       WHEN v_oid = 'interval'::regtype THEN 'interval'
-                       ELSE 'other' END,
-        'is_var', TRUE);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_column(TEXT, TEXT, TEXT) IS
-'Resolves a var of a rollup filter against pg_attribute of the child relation and returns its SQL reference and catalog type, or raises 90265.';
-
--- A literal, cast to the type of the column it is compared with. The type name
--- comes from format_type, so it is safe to splice; the value goes through %L.
--- A Typed Id or Typed Number literal is checked here because the domain's CHECK
--- is not folded at plan time and would slip past the EXPLAIN probe.
---
--- A date literal is resolved to UTC here and written out with an explicit
--- offset. Left as the admin wrote it, a value with no offset would be read in the
--- zone of whichever session writes the child, so the same filter could count
--- different records, and 'today' would change meaning with the day.
-CREATE OR REPLACE FUNCTION rollup_filter_literal(p_node JSONB, p_type TEXT, p_kind TEXT)
-RETURNS TEXT AS $fn$
-DECLARE
-    v_text   TEXT := p_node #>> '{}';
-    v_moment TIMESTAMP;
-    -- A literal is cast to the type of its column, with one exception: the
-    -- cast to numeric(p, s) rounds to the scale, and 1.501 would then equal a
-    -- stored 1.50, which the interpreter never says. Against a numeric column
-    -- the literal is a plain numeric and is compared as it is written.
-    v_cast   TEXT := CASE WHEN p_type LIKE 'numeric%' THEN 'numeric' ELSE p_type END;
-BEGIN
-    CASE jsonb_typeof(p_node)
-        WHEN 'string' THEN
-            IF p_kind = 'bool' THEN
-                PERFORM rollup_filter_problem(format('string %s compared with a boolean column', v_text));
-            END IF;
-            IF p_kind = 'typeid' AND NOT common.typeid_check_text(v_text) THEN
-                PERFORM rollup_filter_problem(format('%s is not a well-formed Typed Id', v_text));
-            END IF;
-            IF p_kind = 'typenumber' AND NOT common.typenumber_check_text(v_text) THEN
-                PERFORM rollup_filter_problem(format('%s is not a well-formed Typed Number', v_text));
-            END IF;
-            IF p_type IN ('date', 'timestamp with time zone') THEN
-                BEGIN
-                    v_moment := jl_date_utc('rollup filter', p_node);
-                EXCEPTION WHEN SQLSTATE '90915' OR data_exception THEN
-                    PERFORM rollup_filter_problem(format('%s is not an ISO 8601 date or date-time', v_text));
-                END;
-                RETURN format('%L::%s',
-                              to_char(v_moment, CASE p_type WHEN 'date' THEN 'YYYY-MM-DD' ELSE 'YYYY-MM-DD"T"HH24:MI:SS"+00:00"' END),
-                              p_type);
-            END IF;
-            RETURN format('%L::%s', v_text, COALESCE(v_cast, 'text'));
-        WHEN 'number' THEN
-            IF p_kind IN ('bool', 'typeid', 'typenumber') THEN
-                PERFORM rollup_filter_problem(format('number %s compared with a column of type %s', v_text, p_type));
-            END IF;
-            -- Cast to text, a number would equal only the value written that
-            -- way and would order as text, while the interpreter reads both
-            -- sides as numbers: '10.0' equals 10 there, '' equals 0, and '10'
-            -- is above 5. The same rule would count other rows here than in a
-            -- validation rule. Written as a string, the literal compares as
-            -- text on both sides. The value of date_format is text as well.
-            IF p_type = 'text' THEN
-                PERFORM rollup_filter_problem(format('number %s compared with text; write it as a string', v_text));
-            END IF;
-            RETURN format('%L::%s', v_text, COALESCE(v_cast, 'numeric'));
-        WHEN 'boolean' THEN
-            IF p_type IS NOT NULL AND p_kind <> 'bool' THEN
-                PERFORM rollup_filter_problem(format('boolean %s compared with a column of type %s', v_text, p_type));
-            END IF;
-            RETURN CASE WHEN v_text = 'true' THEN 'TRUE' ELSE 'FALSE' END;
-        WHEN 'null' THEN
-            RETURN 'NULL';
-        ELSE
-            PERFORM rollup_filter_problem('a literal must be a string, a number, a boolean or null');
-    END CASE;
-    RETURN NULL;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_literal(JSONB, TEXT, TEXT) IS
-'Emits a scalar JSON literal of a rollup filter as a quoted SQL literal cast to the given catalog type (its natural type when none), or raises 90265.';
-
--- A duration column in ISO 8601 whatever the session's interval style, because
--- that is the only spelling jl_date_add accepts. The generated rollup triggers run
--- in the style of whichever session writes the child.
-CREATE OR REPLACE FUNCTION rollup_interval_iso(p_value INTERVAL)
-RETURNS JSONB AS $fn$
-BEGIN
-    RETURN to_jsonb(p_value);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp SET intervalstyle = 'iso_8601';
-
-COMMENT ON FUNCTION rollup_interval_iso(INTERVAL) IS
-'An interval as a JSON string in ISO 8601, whatever the session''s interval style. Used by compiled rollup filters.';
-
--- A date operator of a compiled filter, evaluated for one child.
---
--- The operator's unit, part, pattern and literals are checked when the
--- definition is saved, but a column is checked with a sample value, and a
--- column can hold what no sample stands for: a date of infinity, a year
--- beyond 9999 or before 1, an int64 amount beyond the integer range, an amount
--- that carries the date past the last timestamp. The operator has no answer
--- for such a child, and counting it in or out would both be a guess, so the
--- write of that child is refused. What the writer gets is this one error,
--- which names the rollup, in place of whichever error the date function or a
--- cast underneath it raised (90915, 22003, 22008); that error's code travels
--- along as cause_code.
---
--- The EXCEPTION block is a subtransaction per child of the parent being
--- recomputed, paid only by a filter that uses a date operator.
-CREATE OR REPLACE FUNCTION rollup_date_value(p_rollup JSONB, p_op TEXT, p_a JSONB, p_b JSONB, p_c JSONB)
-RETURNS JSONB AS $fn$
-BEGIN
-    RETURN CASE p_op
-        WHEN 'date_add'    THEN jl_date_add(p_a, p_b, p_c)
-        WHEN 'date_diff'   THEN jl_date_diff(p_a, p_b, p_c)
-        WHEN 'date_part'   THEN jl_date_part(p_a, p_b)
-        WHEN 'date_trunc'  THEN jl_date_trunc(p_a, p_b)
-        WHEN 'to_date'     THEN jl_to_date(p_a)
-        WHEN 'date_format' THEN jl_date_format(p_a, p_b)
-    END;
-EXCEPTION
-    WHEN SQLSTATE '90915' OR SQLSTATE '90916' OR SQLSTATE '90917' OR SQLSTATE '90918' OR data_exception THEN
-        RAISE EXCEPTION 'Rollup ${field_name} on ${table}: the filter cannot evaluate ${operator} for this record'
-            USING ERRCODE = '90272',
-                  HINT = jsonb_build_object('table', p_rollup ->> 'table', 'field_name', p_rollup ->> 'field_name',
-                                            'operator', p_op, 'cause_code', SQLSTATE)::text;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_date_value(JSONB, TEXT, JSONB, JSONB, JSONB) IS
-'A date operator of a compiled rollup filter, evaluated for one child through the interpreter''s jl_date_* function. Raises 90272, naming the rollup, when the child holds a value the operator cannot read.';
-
--- The date argument of a date operator: a date or date-time column, a literal, or
--- another date operator. Returns its SQL as jsonb and a value of the same kind for
--- rollup_filter_date_op to check the operator with.
-CREATE OR REPLACE FUNCTION rollup_filter_date_arg(p_node JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_arg JSONB;
-BEGIN
-    IF jsonb_typeof(p_node) = 'string' THEN
-        RETURN jsonb_build_object('json_sql', format('%L::jsonb', p_node::text), 'sample', p_node);
-    END IF;
-    IF jsonb_typeof(p_node) <> 'object' THEN
-        PERFORM rollup_filter_problem('a date operator takes a date column, a date literal or another date operator');
-    END IF;
-    v_arg := rollup_filter_operand(p_node, p_rel, p_alias, p_rollup);
-    IF v_arg ->> 'type' NOT IN ('date', 'timestamp with time zone') THEN
-        PERFORM rollup_filter_problem(format('%s is not a date', p_node));
-    END IF;
-    IF v_arg ? 'json_sql' THEN
-        RETURN v_arg;
-    END IF;
-    RETURN jsonb_build_object(
-        'json_sql', format('to_jsonb(%s)', v_arg ->> 'sql'),
-        'sample',   CASE v_arg ->> 'type' WHEN 'date' THEN '"2000-01-31"'::jsonb
-                                          ELSE '"2000-01-31T00:00:00+00:00"'::jsonb END);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_date_arg(JSONB, TEXT, TEXT, JSONB) IS
-'Compiles the date argument of a date operator in a rollup filter to SQL yielding jsonb, or raises 90265.';
-
--- A date operator used as a value.
---
--- It compiles to a call of the interpreter's own jl_date_* function, through
--- rollup_date_value, not to a native expression, which is what lets a date
--- operator be in this subset at all: a filter and a validation rule cannot
--- disagree about it, because there is no second implementation to keep
--- equivalent. The price is a function call per child of the one parent being
--- recomputed.
---
--- The operator name reaches the SQL only after rollup_filter_operand has matched
--- it against a fixed list, and every literal goes through %L as jsonb.
---
--- The arguments are checked by running the interpreter once, with a value of the
--- right kind in place of each column. That applies its own lists of units, parts
--- and tokens and its refusal of a time of day on a date-only value, so a filter
--- that could never work is refused when it is saved and not at the first child
--- write. A column can still hold a value its sample does not stand for, a date
--- of infinity among them; rollup_date_value refuses the write of such a child.
---
--- A duration column against a date column is refused here for that reason. It may
--- hold a time of day in some rows and not others, so it would fail on a child write
--- that has nothing wrong with it.
-CREATE OR REPLACE FUNCTION rollup_filter_date_op(p_op TEXT, p_args JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_args    JSONB := CASE WHEN jsonb_typeof(p_args) = 'array' THEN p_args ELSE jsonb_build_array(p_args) END;
-    v_n       INTEGER := jsonb_array_length(CASE WHEN jsonb_typeof(p_args) = 'array' THEN p_args ELSE jsonb_build_array(p_args) END);
-    v_sql     TEXT[] := ARRAY[]::TEXT[];
-    v_samples JSONB := '[]'::jsonb;
-    v_arg     JSONB;
-    v_col     JSONB;
-    v_result  JSONB;
-    v_type    TEXT;
-    v_json    TEXT;
-BEGIN
-    IF NOT ((p_op = 'date_add' AND v_n IN (2, 3))
-         OR (p_op = 'date_diff' AND v_n = 3)
-         OR (p_op IN ('date_part', 'date_trunc', 'date_format') AND v_n = 2)
-         OR (p_op = 'to_date' AND v_n = 1)) THEN
-        PERFORM rollup_filter_problem(format('%s has the wrong number of arguments', p_op));
-    END IF;
-
-    FOR v_i IN 0 .. v_n - 1 LOOP
-        v_arg := v_args -> v_i;
-        IF v_i = 0 OR (p_op = 'date_diff' AND v_i = 1) THEN
-            v_col := rollup_filter_date_arg(v_arg, p_rel, p_alias, p_rollup);
-            v_sql := v_sql || (v_col ->> 'json_sql');
-            v_samples := v_samples || jsonb_build_array(v_col -> 'sample');
-        ELSIF p_op = 'date_add' AND v_i = 1 AND jsonb_typeof(v_arg) = 'object' THEN
-            v_col := rollup_filter_operand(v_arg, p_rel, p_alias, p_rollup);
-            IF v_n = 2 THEN
-                IF v_col ->> 'kind' IS DISTINCT FROM 'interval' THEN
-                    PERFORM rollup_filter_problem(format('%s is not a duration', v_arg));
-                END IF;
-                IF jl_date_is_date_only(v_samples -> 0) THEN
-                    PERFORM rollup_filter_problem('a duration column may hold a time of day, which a date cannot take');
-                END IF;
-                v_sql := v_sql || format('rollup_interval_iso(%s)', v_col ->> 'sql');
-                v_samples := v_samples || '["PT0S"]'::jsonb;
-            ELSE
-                IF v_col ->> 'type' NOT IN ('smallint', 'integer', 'bigint') THEN
-                    PERFORM rollup_filter_problem(format('%s is not a whole number', v_arg));
-                END IF;
-                v_sql := v_sql || COALESCE(v_col ->> 'json_sql', format('to_jsonb(%s)', v_col ->> 'sql'));
-                v_samples := v_samples || jsonb_build_array(COALESCE(v_col -> 'sample', '1'::jsonb));
-            END IF;
-        ELSIF jsonb_typeof(v_arg) = 'string' OR (p_op = 'date_add' AND v_i = 1 AND jsonb_typeof(v_arg) = 'number') THEN
-            v_sql := v_sql || format('%L::jsonb', v_arg::text);
-            v_samples := v_samples || jsonb_build_array(v_arg);
-        ELSE
-            PERFORM rollup_filter_problem(format('%s takes its unit, part, pattern or amount as a literal', p_op));
-        END IF;
-    END LOOP;
-
-    BEGIN
-        v_result := evaluate_json_logic(jsonb_build_object(p_op, v_samples), '{}'::jsonb);
-    EXCEPTION
-        WHEN SQLSTATE '90915' OR SQLSTATE '90916' OR SQLSTATE '90917' OR SQLSTATE '90918' OR data_exception THEN
-            PERFORM rollup_filter_problem(format('%s cannot take the arguments %s', p_op, v_args));
-    END;
-    -- Columns are checked with values that are never null, so a null here means a
-    -- blank literal: the interpreter answers null for one before it looks at the
-    -- other arguments, which would leave them unchecked, in a filter whose value
-    -- could never be anything but null.
-    IF v_result IS NULL OR jsonb_typeof(v_result) = 'null' THEN
-        PERFORM rollup_filter_problem(format('%s cannot take a blank date or amount: %s', p_op, v_args));
-    END IF;
-
-    -- rollup_date_value takes three arguments whatever the operator.
-    WHILE cardinality(v_sql) < 3 LOOP
-        v_sql := v_sql || 'NULL::jsonb'::text;
-    END LOOP;
-    v_type := CASE p_op
-        WHEN 'date_diff'   THEN 'bigint'
-        WHEN 'date_part'   THEN 'bigint'
-        WHEN 'date_format' THEN 'text'
-        WHEN 'to_date'     THEN 'date'
-        ELSE CASE WHEN jl_date_is_date_only(v_result) THEN 'date' ELSE 'timestamp with time zone' END
-    END;
-    v_json := format('rollup_date_value(%L::jsonb, %L, %s)',
-                     COALESCE(p_rollup, '{}'::jsonb)::text, p_op, array_to_string(v_sql, ', '));
-    RETURN jsonb_build_object(
-        'json_sql', v_json,
-        'sql',      format('(%s #>> ''{}'')::%s', v_json, v_type),
-        'type',     v_type,
-        'kind',     'other',
-        'is_var',   TRUE,
-        'sample',   v_result);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) IS
-'Compiles a date operator used as a value in a rollup filter to a typed call of rollup_date_value, which runs the interpreter''s jl_date_* function for each child, or raises 90265.';
-
--- An operand of a comparison: a var, a literal or a date operator. Any other
--- operator object is refused here, which is what keeps arithmetic and the other
--- custom operators out.
-CREATE OR REPLACE FUNCTION rollup_filter_operand(p_node JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS JSONB AS $fn$
-DECLARE
-    v_op TEXT;
-BEGIN
-    IF jsonb_typeof(p_node) = 'object' THEN
-        IF (SELECT count(*) FROM jsonb_object_keys(p_node)) <> 1 THEN
-            PERFORM rollup_filter_problem('an operator object has exactly one key');
-        END IF;
-        SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
-        IF v_op = ANY (ARRAY['date_add', 'date_diff', 'date_part', 'date_trunc', 'to_date', 'date_format']) THEN
-            RETURN rollup_filter_date_op(v_op, p_node -> v_op, p_rel, p_alias, p_rollup);
-        END IF;
-        IF v_op <> 'var' THEN
-            PERFORM rollup_filter_problem(format('operator %s cannot be used as a value in a rollup filter', v_op));
-        END IF;
-        IF jsonb_typeof(p_node -> 'var') <> 'string' THEN
-            PERFORM rollup_filter_problem('var takes a plain column name, without a path or a default');
-        END IF;
-        RETURN rollup_filter_column(p_node ->> 'var', p_rel, p_alias);
-    ELSIF jsonb_typeof(p_node) IN ('string', 'number', 'boolean', 'null') THEN
-        RETURN jsonb_build_object('literal', p_node, 'is_var', FALSE);
-    END IF;
-    PERFORM rollup_filter_problem('an operand must be a column (var), a literal or null');
-    RETURN NULL;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_operand(JSONB, TEXT, TEXT, JSONB) IS
-'Classifies an operand of a rollup filter comparison as a column or a literal, or raises 90265.';
-
--- The operands of one comparison, as SQL. The first column among them anchors
--- the type every literal is cast to, so '5' meets a numeric column as a number
--- and a date column as a date; with no column the literals keep their own type.
-CREATE OR REPLACE FUNCTION rollup_filter_operands(p_args JSONB, p_rel TEXT, p_alias TEXT, p_allow_null BOOLEAN, p_rollup JSONB DEFAULT NULL)
-RETURNS TEXT[] AS $fn$
-DECLARE
-    v_node   JSONB;
-    v_op     JSONB;
-    v_ops    JSONB[] := ARRAY[]::JSONB[];
-    v_anchor JSONB;
-    v_out    TEXT[] := ARRAY[]::TEXT[];
-BEGIN
-    FOR v_node IN SELECT a FROM jsonb_array_elements(p_args) a LOOP
-        v_op := rollup_filter_operand(v_node, p_rel, p_alias, p_rollup);
-        -- A duration column exists here only to be an argument of date_add.
-        IF v_op ->> 'kind' = 'interval' THEN
-            PERFORM rollup_filter_problem(format('column %s has type interval, which a rollup filter cannot compare', v_node ->> 'var'));
-        END IF;
-        v_ops := v_ops || v_op;
-        IF v_anchor IS NULL AND (v_op ->> 'is_var')::boolean THEN
-            v_anchor := v_op;
-        END IF;
-    END LOOP;
-    FOREACH v_op IN ARRAY v_ops LOOP
-        IF (v_op ->> 'is_var')::boolean THEN
-            v_out := v_out || (v_op ->> 'sql');
-        ELSE
-            IF jsonb_typeof(v_op -> 'literal') = 'null' AND NOT p_allow_null THEN
-                PERFORM rollup_filter_problem('null can only be compared with == or !=');
-            END IF;
-            v_out := v_out || rollup_filter_literal(v_op -> 'literal', v_anchor ->> 'type', v_anchor ->> 'kind');
-        END IF;
-    END LOOP;
-    RETURN v_out;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) IS
-'Compiles the operands of one rollup filter comparison to SQL, casting every literal to the type of the first column among them.';
-
--- A condition. Recursive for and, or, ! and !!.
-CREATE OR REPLACE FUNCTION rollup_filter_cond(p_node JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS TEXT AS $fn$
-DECLARE
-    v_op    TEXT;
-    v_args  JSONB;
-    v_n     INTEGER;
-    v_parts TEXT[];
-    v_item  JSONB;
-    v_col   JSONB;
-    v_var   JSONB;
-    v_lit   JSONB;
-    v_json  TEXT;
-    v_coll  TEXT := '';
-BEGIN
-    IF jsonb_typeof(p_node) = 'boolean' THEN
-        RETURN CASE WHEN (p_node #>> '{}') = 'true' THEN 'TRUE' ELSE 'FALSE' END;
-    END IF;
-    IF jsonb_typeof(p_node) <> 'object' THEN
-        PERFORM rollup_filter_problem('a condition must be a comparison, and, or, !, a boolean column or a boolean');
-    END IF;
-    IF p_node = '{}'::jsonb THEN
-        RETURN 'TRUE';
-    END IF;
-    -- One key, always: a second key would be silently dropped by a compiler
-    -- that read the first, and silently is the one way this must not fail.
-    IF (SELECT count(*) FROM jsonb_object_keys(p_node)) <> 1 THEN
-        PERFORM rollup_filter_problem('an operator object has exactly one key');
-    END IF;
-    SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
-    v_args := p_node -> v_op;
-    -- JsonLogic lets a single argument stand alone: {"!": x} is {"!": [x]}.
-    IF jsonb_typeof(v_args) <> 'array' THEN
-        v_args := jsonb_build_array(v_args);
-    END IF;
-    v_n := jsonb_array_length(v_args);
-
-    CASE v_op
-        WHEN 'and', 'or' THEN
-            IF v_n < 1 THEN
-                PERFORM rollup_filter_problem(format('%s needs at least one condition', v_op));
-            END IF;
-            SELECT array_agg(rollup_filter_cond(a, p_rel, p_alias, p_rollup) ORDER BY i) INTO v_parts
-              FROM jsonb_array_elements(v_args) WITH ORDINALITY AS t(a, i);
-            RETURN '(' || array_to_string(v_parts, CASE v_op WHEN 'and' THEN ' AND ' ELSE ' OR ' END) || ')';
-        WHEN '!', '!!' THEN
-            IF v_n <> 1 THEN
-                PERFORM rollup_filter_problem(format('%s takes exactly one condition', v_op));
-            END IF;
-            RETURN CASE v_op WHEN '!' THEN 'NOT (' ELSE '(' END || rollup_filter_cond(v_args -> 0, p_rel, p_alias, p_rollup) || ')';
-        WHEN '==', '===', '!=', '!==' THEN
-            IF v_n <> 2 THEN
-                PERFORM rollup_filter_problem(format('%s takes exactly two operands', v_op));
-            END IF;
-            -- === and !== compare the types first, and a column has one type:
-            -- against a literal of another JSON type the answer is the same
-            -- for every row, which is never what the author meant. The
-            -- compiled comparison casts the literal, so it would answer
-            -- otherwise than the interpreter. null is of every type here.
-            IF v_op IN ('===', '!==') THEN
-                FOR v_item IN SELECT rollup_filter_operand(a, p_rel, p_alias, p_rollup)
-                                FROM jsonb_array_elements(v_args) a LOOP
-                    IF (v_item ->> 'is_var')::boolean THEN
-                        v_var := COALESCE(v_var, v_item);
-                    ELSIF v_item ? 'literal' THEN
-                        v_lit := v_item -> 'literal';
-                    END IF;
-                END LOOP;
-                IF v_var IS NOT NULL AND v_lit IS NOT NULL AND jsonb_typeof(v_lit) <> 'null' THEN
-                    v_json := CASE
-                        WHEN v_var ->> 'kind' = 'bool' THEN 'boolean'
-                        WHEN v_var ->> 'type' LIKE 'numeric%'
-                          OR v_var ->> 'type' IN ('smallint', 'integer', 'bigint', 'real', 'double precision') THEN 'number'
-                        ELSE 'string' END;
-                    IF jsonb_typeof(v_lit) <> v_json THEN
-                        PERFORM rollup_filter_problem(format(
-                            '%s compares the types first: the column holds a %s and %s is a %s',
-                            v_op, v_json, v_lit::text, jsonb_typeof(v_lit)));
-                    END IF;
-                END IF;
-            END IF;
-            v_parts := rollup_filter_operands(v_args, p_rel, p_alias, TRUE, p_rollup);
-            RETURN format('(%s IS %sDISTINCT FROM %s)',
-                          v_parts[1], CASE WHEN v_op IN ('==', '===') THEN 'NOT ' ELSE '' END, v_parts[2]);
-        WHEN '<', '<=', '>', '>=' THEN
-            IF v_n NOT IN (2, 3) OR (v_n = 3 AND v_op NOT IN ('<', '<=')) THEN
-                PERFORM rollup_filter_problem(format('%s takes two operands (three for < and <=)', v_op));
-            END IF;
-            -- Text is ordered by code point, as the interpreter orders it,
-            -- whatever the collation of the column or of the database: under a
-            -- linguistic collation the same rule would count other rows here
-            -- than in a validation rule. The collation of one operand decides
-            -- for the comparison.
-            IF EXISTS (SELECT 1
-                         FROM jsonb_array_elements(v_args) a
-                        CROSS JOIN LATERAL rollup_filter_operand(a, p_rel, p_alias, p_rollup) o
-                        WHERE (o ->> 'is_var')::boolean AND o ->> 'type' = 'text') THEN
-                v_coll := ' COLLATE "C"';
-            END IF;
-            v_parts := rollup_filter_operands(v_args, p_rel, p_alias, FALSE, p_rollup);
-            IF v_n = 3 THEN
-                RETURN format('(%s %s %s%s AND %s %s %s%s)',
-                              v_parts[1], v_op, v_parts[2], v_coll, v_parts[2], v_op, v_parts[3], v_coll);
-            END IF;
-            RETURN format('(%s %s %s%s)', v_parts[1], v_op, v_parts[2], v_coll);
-        WHEN 'in' THEN
-            IF v_n <> 2 OR jsonb_typeof(v_args -> 1) <> 'array' THEN
-                PERFORM rollup_filter_problem('in takes a value and a list of literals');
-            END IF;
-            IF jsonb_array_length(v_args -> 1) = 0 THEN
-                PERFORM rollup_filter_problem('the list of in is empty');
-            END IF;
-            FOR v_item IN SELECT a FROM jsonb_array_elements(v_args -> 1) a LOOP
-                IF jsonb_typeof(v_item) NOT IN ('string', 'number', 'boolean') THEN
-                    PERFORM rollup_filter_problem('the list of in holds literals only');
-                END IF;
-            END LOOP;
-            -- The value comes first, so it anchors the cast of every list entry.
-            -- The interpreter looks for the value itself in the list, where a
-            -- number equals no string, so against a number a string entry would
-            -- match through its cast here and never in a validation rule. It is
-            -- refused, as === refuses a literal of another type. A number entry
-            -- against text is refused by rollup_filter_literal. Against == the
-            -- interpreter reads a string as a number too, so == takes one.
-            v_col := rollup_filter_operand(v_args -> 0, p_rel, p_alias, p_rollup);
-            IF (v_col ->> 'is_var')::boolean
-               AND (v_col ->> 'type' LIKE 'numeric%'
-                    OR v_col ->> 'type' IN ('smallint', 'integer', 'bigint', 'real', 'double precision')) THEN
-                FOR v_item IN SELECT a FROM jsonb_array_elements(v_args -> 1) a LOOP
-                    IF jsonb_typeof(v_item) = 'string' THEN
-                        PERFORM rollup_filter_problem(format(
-                            'in compares the types first: the value is a number and %s is a string', v_item::text));
-                    END IF;
-                END LOOP;
-            END IF;
-            v_parts := rollup_filter_operands(jsonb_build_array(v_args -> 0) || (v_args -> 1), p_rel, p_alias, FALSE, p_rollup);
-            RETURN format('(%s IN (%s))', v_parts[1], array_to_string(v_parts[2:], ', '));
-        WHEN 'var' THEN
-            v_col := rollup_filter_operand(p_node, p_rel, p_alias, p_rollup);
-            IF v_col ->> 'kind' <> 'bool' THEN
-                PERFORM rollup_filter_problem(format('column %s is not boolean; compare it with == or similar', p_node ->> 'var'));
-            END IF;
-            RETURN v_col ->> 'sql';
-        ELSE
-            PERFORM rollup_filter_problem(format('operator %s is not supported in a rollup filter', v_op));
-    END CASE;
-    RETURN NULL;
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_cond(JSONB, TEXT, TEXT, JSONB) IS
-'Compiles one JsonLogic condition of the rollup subset to a parenthesized SQL boolean expression over the child alias, or raises 90265.';
-
-CREATE OR REPLACE FUNCTION rollup_filter_sql(p_filter JSONB, p_rel TEXT, p_alias TEXT, p_rollup JSONB DEFAULT NULL)
-RETURNS TEXT AS $fn$
-BEGIN
-    IF p_filter IS NULL OR p_filter = '{}'::jsonb THEN
-        RETURN 'TRUE';
-    END IF;
-    RETURN rollup_filter_cond(p_filter, p_rel, p_alias, p_rollup);
-END;
-$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION rollup_filter_sql(JSONB, TEXT, TEXT, JSONB) IS
-'Compiles a rollup filter (the JsonLogic subset and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format) to a SQL boolean over the given child relation and alias. Identifiers through %I after a catalog lookup, literals through %L cast to the column''s catalog type, every other operator refused with 90265. An empty filter is TRUE.';
-
-REVOKE EXECUTE ON FUNCTION rollup_filter_column(TEXT, TEXT, TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_literal(JSONB, TEXT, TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_interval_iso(INTERVAL) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_date_value(JSONB, TEXT, JSONB, JSONB, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_date_arg(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_operand(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_cond(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_filter_sql(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
-
--- On an upgrade the data dictionary's definer code already runs as semantius_owner,
--- while a function that is new in this file, or has a new parameter list,
--- stays owned by the installer until 9900_owner_hardening.sql runs last. A
--- module applied in between writes fields through that code, which compiles
--- the filter of a rollup with the functions below, and a write to a child
--- under a filter with a date operator calls rollup_date_value from the
--- generated maintenance function.
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
-        GRANT EXECUTE ON FUNCTION
-            rollup_date_value(JSONB, TEXT, JSONB, JSONB, JSONB),
-            rollup_filter_date_arg(JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_date_op(TEXT, JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_operand(JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB),
-            rollup_filter_cond(JSONB, TEXT, TEXT, JSONB),
-            rollup_filter_sql(JSONB, TEXT, TEXT, JSONB)
-        TO semantius_owner;
-    END IF;
-END $$;
 
 -- =====================================================
 -- The definition, resolved and validated
@@ -30535,9 +31367,9 @@ BEGIN
     IF v_child.managed AND pg_catalog.to_regclass(format('public.%I', v_child_rel)) IS NOT NULL
        AND (v_col_type IS NOT NULL OR NOT v_parent.managed) THEN
         BEGIN
-            v_filter_sql := rollup_filter_sql(v_filter, v_child_rel, 'c', v_ctx);
+            v_filter_sql := jsonlogic_to_sql_condition(v_filter, v_child_rel, 'c', v_ctx);
         EXCEPTION
-            WHEN SQLSTATE '90265' THEN
+            WHEN SQLSTATE '90927' THEN
                 GET STACKED DIAGNOSTICS v_hint = PG_EXCEPTION_HINT;
                 PERFORM rollup_refuse('90265',
                     'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
@@ -30633,22 +31465,24 @@ COMMENT ON FUNCTION rollup_value_sql(JSONB, TEXT) IS
 
 REVOKE EXECUTE ON FUNCTION rollup_value_sql(JSONB, TEXT) FROM PUBLIC;
 
--- The body goes through dd_dollar_quote (0160_dd_functions.sql), like
+-- The body goes through dd_generated_body (0160_dd_functions.sql), like
 -- every generated body: a filter literal cannot end it early inside the
--- EXECUTE that creates the function.
-CREATE OR REPLACE FUNCTION rollup_create_function(p_name TEXT, p_body TEXT)
+-- EXECUTE that creates the function, and it names the generator that built it.
+DROP FUNCTION IF EXISTS rollup_create_function(TEXT, TEXT);
+
+CREATE OR REPLACE FUNCTION rollup_create_function(p_name TEXT, p_generator TEXT, p_body TEXT)
 RETURNS VOID AS $fn$
 BEGIN
     EXECUTE format('CREATE FUNCTION common.%I() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS %s',
-                   p_name, dd_dollar_quote(p_body));
+                   p_name, dd_generated_body(p_generator, p_body));
     EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', p_name);
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_create_function(TEXT, TEXT) IS
-'Creates a generated SECURITY DEFINER trigger function in common from its PL/pgSQL body, wrapped by dd_dollar_quote so no literal in it can end the body early.';
+COMMENT ON FUNCTION rollup_create_function(TEXT, TEXT, TEXT) IS
+'Creates a generated SECURITY DEFINER trigger function in common from its PL/pgSQL body, wrapped by dd_generated_body so no literal in it can end the body early and the body names the generator that built it.';
 
-REVOKE EXECUTE ON FUNCTION rollup_create_function(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rollup_create_function(TEXT, TEXT, TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- The maintenance function and its triggers on the child
@@ -30747,7 +31581,7 @@ BEGIN
     -- self-referencing table (a tree) it fires this very function. An empty
     -- transition table therefore returns at once: that is what ends the climb
     -- at the root, and what keeps a no-op from running forever.
-    PERFORM rollup_create_function(v_fn, format($B$
+    PERFORM rollup_create_function(v_fn, 'rollup_build_link', format($B$
 BEGIN
     IF TG_OP = 'INSERT' THEN
         IF NOT EXISTS (SELECT 1 FROM new_rows) THEN RETURN NULL; END IF;
@@ -30773,7 +31607,7 @@ $B$, v_lock_head || v_ins || v_lock_tail, v_head || v_ins || v_tail,
      v_lock_head || v_all || v_lock_tail, v_head || v_all || v_tail));
 
     EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
-        format('Statement-level trigger function on %s: locks the parent records a statement touched (every parent after TRUNCATE) in key order, then recomputes for them the rollup columns %s of %s that aggregate over %s.%s. Generated by rollup_build_link.',
+        format('Statement-level trigger function on %s: locks the parent records a statement touched (every parent after TRUNCATE) in key order, then recomputes for them the rollup columns %s of %s that aggregate over %s.%s.',
                v_rel, v_cols, v_parent, p_child, p_link));
     EXECUTE format('CREATE TRIGGER %I AFTER INSERT ON public.%I REFERENCING NEW TABLE AS new_rows FOR EACH STATEMENT EXECUTE FUNCTION common.%I()',
                    v_fn || '_ins', v_rel, v_fn);
@@ -30801,8 +31635,8 @@ REVOKE EXECUTE ON FUNCTION rollup_build_link(TEXT, TEXT) FROM PUBLIC;
 -- column is the empty aggregate (no child can reference a key that does not
 -- exist yet, and NEW.<key> is not read, so the key may still be unassigned);
 -- BEFORE UPDATE a changed value is recomputed, which costs the maintenance
--- function a second computation when a value moves and costs a hand-written
--- value its effect. a_rollup_guard sorts before compute_validate_trigger, so
+-- function a second computation when a value moves and costs a value a client
+-- writes its effect. a_rollup_guard sorts before compute_validate_trigger, so
 -- computed fields see the true value.
 --
 -- The same function keeps the parent's updated_at and audit triggers in step:
@@ -30857,7 +31691,7 @@ BEGIN
           INTO v_ins, v_upd, v_cols
           FROM unnest(v_defs) WITH ORDINALITY AS t(d, i);
 
-        PERFORM rollup_create_function(v_fn, format($B$
+        PERFORM rollup_create_function(v_fn, 'rollup_build_guard', format($B$
 BEGIN
     IF TG_OP = 'INSERT' THEN
 %s
@@ -30868,7 +31702,7 @@ BEGIN
 END;
 $B$, v_ins, v_upd));
         EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
-            format('BEFORE INSERT OR UPDATE row trigger function on %s: keeps the rollup columns %s at their computed value, whoever writes the row. Generated by rollup_build_guard.', v_rel, v_cols));
+            format('BEFORE INSERT OR UPDATE row trigger function on %s: keeps the rollup columns %s at their computed value, whoever writes the row.', v_rel, v_cols));
         EXECUTE format('CREATE TRIGGER a_rollup_guard BEFORE INSERT OR UPDATE ON public.%I FOR EACH ROW EXECUTE FUNCTION common.%I()',
                        v_rel, v_fn);
     END IF;
@@ -30988,14 +31822,10 @@ REVOKE EXECUTE ON FUNCTION rollup_sync_field(fields, BOOLEAN) FROM PUBLIC;
 -- field, as their value field, or as a var in their filter. The definitions
 -- are rewritten, which rebuilds them through zz_rollup_field_change; the
 -- maintenance function named after the old link field is dropped first, as
--- the rebuild creates it under the new name. The filter is rewritten by text
--- the way rename_dd_jsonlogic_refs rewrites set_record names: jsonb prints a
--- var as "var": "<name>", which is the one form a plain column reference has.
+-- the rebuild creates it under the new name. The filter's vars are rewritten
+-- by jsonlogic_to_sql_condition_rename_var, which filter fields share.
 CREATE OR REPLACE FUNCTION rollup_rename_field_refs(p_table TEXT, p_old TEXT, p_new TEXT)
 RETURNS VOID AS $fn$
-DECLARE
-    v_old_var TEXT := format('"var": %s', to_jsonb(p_old)::text);
-    v_new_var TEXT := format('"var": %s', to_jsonb(p_new)::text);
 BEGIN
     EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', rollup_object_name(p_table, p_old));
     UPDATE fields
@@ -31007,10 +31837,10 @@ BEGIN
        AND split_part(rollup ->> 'link_field', '.', 1) = p_table
        AND rollup ->> 'value_field' = p_old;
     UPDATE fields
-       SET rollup = jsonb_set(rollup, '{filter}', replace((rollup -> 'filter')::text, v_old_var, v_new_var)::jsonb)
+       SET rollup = jsonb_set(rollup, '{filter}', jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new))
      WHERE rollup <> '{}'::jsonb
        AND split_part(rollup ->> 'link_field', '.', 1) = p_table
-       AND position(v_old_var IN (rollup -> 'filter')::text) > 0;
+       AND jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new) IS DISTINCT FROM rollup -> 'filter';
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
@@ -31360,7 +32190,7 @@ REVOKE EXECUTE ON FUNCTION zz_rollup_entity_delete() FROM PUBLIC;
 $pgsem__core_0440_rollup_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0440_rollup.sql', '99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df')
+        VALUES ('_core.0440_rollup.sql', '99999999999999.40442925b05df26b16ae3a546a0eaa0789e43773d0fa60531ce90c8f384f59df')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31397,7 +32227,7 @@ $pgsem__core_0440_rollup_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0450_attachables.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.34944ad3001d55280e20185eb520bd7302ebcc9aef690b5f08a577cfb3006eff') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.37d0c72f4b7cd1112f5e0419c297e0ba6c2096d1927b4586cf11ea93805dc63a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0450_attachables.sql';
       EXECUTE $pgsem__core_0450_attachables_sql$-- =====================================================
@@ -31466,7 +32296,7 @@ $pgsem__core_0440_rollup_sql$;
 --                             (0210_computed_validation.sql) from
 --                             dd_attach_policy_terms
 --   attached_to_label         the target's composed label
---                             (rebuild_entity_label_functions,
+--                             (rebuild_entity_function_columns,
 --                             0180_managed_enable.sql)
 -- dd_attach_refresh rebuilds what depends on the targets and settings
 -- whenever they change.
@@ -31715,8 +32545,8 @@ CREATE OR REPLACE TRIGGER check_entity_attach_trigger
 --   insert, delete  the data dictionary creates the link entity when its
 --                   entity becomes attachable and drops it when the entity
 --                   leaves attachable (dd_attach_entity_changed). One inserted
---                   by hand belongs to no attachable entity; one deleted by
---                   hand takes the table the attachable entity keeps its links
+--                   directly belongs to no attachable entity; one deleted
+--                   directly takes the table the attachable entity keeps its links
 --                   in.
 --   table_name      the delete step of every target names the link table
 --                   (dd_build_attached_triggers) and is not rebuilt when only
@@ -31742,7 +32572,7 @@ CREATE OR REPLACE TRIGGER check_entity_attach_trigger
 --                   row but not its table.
 --   entity_type     junction, as the data dictionary creates it: only a junction
 --                   labels a link row by its attachable record
---                   (rebuild_entity_label_functions, 0180_managed_enable.sql),
+--                   (rebuild_entity_function_columns, 0180_managed_enable.sql),
 --                   and the link row's own label is left empty, so with any
 --                   other type every link row would show no label. The
 --                   fallback junction test, two parent fields, does not hold
@@ -32516,7 +33346,7 @@ BEGIN
     END IF;
 
     EXECUTE format('CREATE FUNCTION common.%I(p_keys text[]) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS %s',
-                   v_fn, dd_dollar_quote(format($B$
+                   v_fn, dd_generated_body('dd_build_attached_triggers', format($B$
 DECLARE
     v_refs TEXT[];%3$s
 BEGIN
@@ -32530,7 +33360,7 @@ $B$, v_ref, v_del,
          CASE WHEN v_hit THEN E'\n    v_hit  TEXT;' ELSE '' END)));
     EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I(text[]) FROM PUBLIC', v_fn);
     EXECUTE format('COMMENT ON FUNCTION common.%I(text[]) IS %L', v_fn,
-        format('The delete step of %s for the given keys: refuses or cascades the records attached to them and removes their link rows. Run by common.attached_step after a delete, and by dd_attach_target_purge when a module delete drops the table. Generated by dd_build_attached_triggers.', p_root));
+        format('The delete step of %s for the given keys: refuses or cascades the records attached to them and removes their link rows. Run by common.attached_step after a delete, and by dd_attach_target_purge when a module delete drops the table.', p_root));
     EXECUTE format('CREATE OR REPLACE TRIGGER attached_del AFTER DELETE ON public.%I REFERENCING OLD TABLE AS old_rows
                         FOR EACH STATEMENT EXECUTE FUNCTION common.attached_step(%L)', p_root, v_root.id_column);
     EXECUTE format('CREATE OR REPLACE TRIGGER attached_trc BEFORE TRUNCATE ON public.%I
@@ -32622,7 +33452,7 @@ BEGIN
          ORDER BY a.table_name
     LOOP
         PERFORM build_select_rule_policy(r.table_name);
-        PERFORM rebuild_entity_label_functions(r.table_name);
+        PERFORM rebuild_entity_function_columns(r.table_name);
         v_rel := dd_relation(r.table_name, r.id_type);
         IF r.attachable THEN
             EXECUTE format('CREATE OR REPLACE TRIGGER d_attach_check BEFORE INSERT OR UPDATE ON public.%I
@@ -32637,7 +33467,7 @@ BEGIN
         SELECT l.table_name INTO v_link FROM entities l WHERE l.link_of = r.table_name;
         IF v_link IS NOT NULL AND to_regclass(format('public.%I', v_link)) IS NOT NULL THEN
             PERFORM build_select_rule_policy(v_link);
-            PERFORM rebuild_entity_label_functions(v_link);
+            PERFORM rebuild_entity_function_columns(v_link);
             EXECUTE format('CREATE OR REPLACE TRIGGER d_attach_check BEFORE INSERT OR UPDATE OR DELETE ON public.%I
                                 FOR EACH ROW EXECUTE FUNCTION common.attach_check()', v_link);
         END IF;
@@ -32999,7 +33829,7 @@ END $$;
 $pgsem__core_0450_attachables_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0450_attachables.sql', '99999999999999.34944ad3001d55280e20185eb520bd7302ebcc9aef690b5f08a577cfb3006eff')
+        VALUES ('_core.0450_attachables.sql', '99999999999999.37d0c72f4b7cd1112f5e0419c297e0ba6c2096d1927b4586cf11ea93805dc63a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -33947,7 +34777,7 @@ $pgsem__core_0500_dd_form_layout_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.9900_owner_hardening.sql';
     v_found := FOUND;
-    IF v_ran OR (v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561')) THEN
+    IF v_ran OR (v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c')) THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.9900_owner_hardening.sql';
       EXECUTE $pgsem__core_9900_owner_hardening_sql$-- =====================================================
@@ -33992,6 +34822,7 @@ $pgsem__core_0500_dd_form_layout_once_sql$;
 DO $$
 DECLARE
     r RECORD;
+    v_marked BOOLEAN;
 BEGIN
     -- rolsuper, not the is_superuser GUC: the GUC reports the OUTER user, so a
     -- SECURITY DEFINER wrapper run by a non-superuser would report 'on' and
@@ -34098,8 +34929,18 @@ BEGIN
     END LOOP;
 
     -- Functions and procedures (this is what makes SECURITY DEFINER code run as semantius_owner).
+    --
+    -- A function a data dictionary generator built changes owner as that
+    -- generator's own DDL, which the DDL audit does not log (dd_generated_ddl_begin,
+    -- 0160_dd_functions.sql): on a fresh install every label and url function
+    -- built before this file would otherwise log its owner change. Such a
+    -- function says so at the top of its body (dd_generated_body). A pass that
+    -- failed before 0160_dd_functions.sql has neither the helpers nor a
+    -- generated function; PL/pgSQL resolves a statement only when it runs, so
+    -- the calls below are reached only when the helpers exist.
     FOR r IN
-        SELECT p.oid::regprocedure AS signature, p.prokind
+        SELECT p.oid, p.oid::regprocedure AS signature, p.prokind,
+               p.prosrc ~ '^[[:space:]]*-- Generated by ' AS marked
         FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname IN ('public', 'common', 'rbac', 'audit', 'pgmq')
@@ -34112,9 +34953,16 @@ BEGIN
                 AND d.refclassid = 'pg_extension'::regclass
                 AND d.deptype = 'e')
     LOOP
+        v_marked := FALSE;
+        IF r.marked THEN
+            v_marked := dd_generated_ddl_begin();
+        END IF;
         EXECUTE format('ALTER %s %s OWNER TO semantius_owner',
             CASE r.prokind WHEN 'p' THEN 'PROCEDURE' WHEN 'a' THEN 'AGGREGATE' ELSE 'FUNCTION' END,
             r.signature);
+        IF v_marked THEN
+            PERFORM dd_generated_ddl_end(v_marked);
+        END IF;
     END LOOP;
 
     -- Standalone types: enums, domains, ranges and free-standing composite types
@@ -34188,7 +35036,7 @@ END $$;
 $pgsem__core_9900_owner_hardening_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.9900_owner_hardening.sql', '99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561')
+        VALUES ('_core.9900_owner_hardening.sql', '99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -34290,7 +35138,7 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_pending$
 DECLARE
-  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.97c9a8a42202b80d1cf298a3af2b9667626c5f250bc9c1171af8bb9e033c496e","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.b98cd8dca4bdae857dfa5ebf5edd6934007faf765027c82966a835c8f59609c5","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.070da5d42d37da10d01fcfd332c3f2577c28cd5887d03b2999da86f997e5cfb2","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.cb25e6b3e1d32fa05cd90b7cb8be06d549a47add4c1aedf20d5277910a2f7989","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.8ca0626d9d924797186ee65e602e3eeb4833bb8d781286f2567ed156fa98064e","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.c293981df0d3cc46dabc31328cacc35b6b2d10ce8695f5f7926c714064a4a6cc","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.34944ad3001d55280e20185eb520bd7302ebcc9aef690b5f08a577cfb3006eff","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true,"final":false},{"app":"_core","name":"_core.0490_typenumber_prefix_case.once.sql","checksum":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","once":true,"final":false},{"app":"_core","name":"_core.0500_dd_form_layout.once.sql","checksum":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561","once":false,"final":true}]'::jsonb;
+  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0055_jsonlogic_to_sql.sql","checksum":"99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.b54fb3f6fac2f83634b1900fab25906421438ab0b069c5a67e247d915c1d5a14","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.eacfda4a61e53616a877f4af0573e802ebd36a13c011a9c6c8ab0da45d55c393","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.a717ee4460428d55e2f4e072c4831f3c1868867da8adae51ad0450dab9419cf5","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.9d18e48f9118b6cd66997fedff843c7142b4ccd8120a75d31e33b7c02526c166","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.567361f057a8762b3cd2d2a4584763129984f4006c0e8a42ae7605941904735a","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.3876aa263173b65407b7fcf91902177307023e43d22d0099efdd75aa79057902","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.909c6351bead7aa41c60ae47436e3313a29e581b17264ebb7fb599d09e993b6a","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.0af43cb60a17fcccd2a62204a366c4f8f8d4b2f5b4941b0788699387c8a5dc3e","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.40442925b05df26b16ae3a546a0eaa0789e43773d0fa60531ce90c8f384f59df","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.37d0c72f4b7cd1112f5e0419c297e0ba6c2096d1927b4586cf11ea93805dc63a","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","once":true,"final":false},{"app":"_core","name":"_core.0490_typenumber_prefix_case.once.sql","checksum":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","once":true,"final":false},{"app":"_core","name":"_core.0500_dd_form_layout.once.sql","checksum":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c","once":false,"final":true}]'::jsonb;
   f       jsonb;
   v_app   text;
   v_ran   boolean := false;
@@ -34354,9 +35202,9 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_status$
 DECLARE
-  v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0430_required_field_description.once.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.0480_reference_table_write_once.once.sql', '_core.0490_typenumber_prefix_case.once.sql', '_core.0500_dd_form_layout.once.sql', '_core.9900_owner_hardening.sql'];
+  v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0055_jsonlogic_to_sql.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0430_required_field_description.once.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.0480_reference_table_write_once.once.sql', '_core.0490_typenumber_prefix_case.once.sql', '_core.0500_dd_form_layout.once.sql', '_core.9900_owner_hardening.sql'];
   v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql', '_core.0430_required_field_description.once.sql', '_core.0480_reference_table_write_once.once.sql', '_core.0490_typenumber_prefix_case.once.sql', '_core.0500_dd_form_layout.once.sql']::text[];
-  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","_core.0046_typeid.once.sql":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0060_rbac_schema.once.sql":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","_core.0070_rbac_schema.sql":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","_core.0080_rbac_functions.sql":"99999999999999.23113f5a1554ffff60fbbb7510778bc1bd255e6623a5edfc9730f7519e659bf5","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.11b401330e9e7edd59ee0092b9bf91c920b8b8117c62435c499e2818f55bd824","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.97c9a8a42202b80d1cf298a3af2b9667626c5f250bc9c1171af8bb9e033c496e","_core.0130_dd_schema.once.sql":"99999999999999.b98cd8dca4bdae857dfa5ebf5edd6934007faf765027c82966a835c8f59609c5","_core.0140_dd_schema.sql":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","_core.0150_dd_bootstrap.once.sql":"99999999999999.070da5d42d37da10d01fcfd332c3f2577c28cd5887d03b2999da86f997e5cfb2","_core.0160_dd_functions.sql":"99999999999999.cb25e6b3e1d32fa05cd90b7cb8be06d549a47add4c1aedf20d5277910a2f7989","_core.0170_dd_rename.sql":"99999999999999.b6aadf7a0b5bb63100879a7554122255ab478ccfa602335372368d77ca6f1704","_core.0180_managed_enable.sql":"99999999999999.010cfb50fd07dd4df5bb01545e93973e008d9e498f34e1a2ef7a17ac445730b6","_core.0190_audit_log.once.sql":"99999999999999.13f5eba40136abfdce8b6910935fcd03e183f4544cc797f1ac004ad794507c8f","_core.0200_audit_log.sql":"99999999999999.f8a69c2f713d0a988acc60bfa48b181cdf01f77bf0bc36e566fdd0207054d7a4","_core.0210_computed_validation.sql":"99999999999999.8ca0626d9d924797186ee65e602e3eeb4833bb8d781286f2567ed156fa98064e","_core.0220_entity_insert_defaults.sql":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","_core.0230_entity_order_column.sql":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.74f4aa2c9af51dd44b674e6a18d671b573877cf95c0db3ee029614c02397799d","_core.0250_public_functions.sql":"99999999999999.c293981df0d3cc46dabc31328cacc35b6b2d10ce8695f5f7926c714064a4a6cc","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.1b3abd4a3e440472013392fa854852ecca7acdb23d6d059eb56cf51b5d97e9d3","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"20261123164322.ca6b5dd197a148ab6859eadc17c6bce1a813e08f96cb903062178099ad896005","_core.0350_raci.jsonc":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","_core.0360_raci_setup.once.sql":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","_core.0370_raci.sql":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","_core.0380_webhook_receiver.jsonc":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.196ae3ce9ac89cadf5b4e9f61c8dbdacf1d3aa7050e1e964131ade44a69c31f9","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.6288927ff9eecbf436f09a83e3159a7b6b2f0881a2002f8ef9f8affd097eb8df","_core.0450_attachables.sql":"99999999999999.34944ad3001d55280e20185eb520bd7302ebcc9aef690b5f08a577cfb3006eff","_core.0460_tasks_files_comments.jsonc":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","_core.0470_tasks_files_comments.sql":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","_core.0480_reference_table_write_once.once.sql":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","_core.0490_typenumber_prefix_case.once.sql":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","_core.0500_dd_form_layout.once.sql":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","_core.9900_owner_hardening.sql":"99999999999999.22ff43b96b2a0e5d79b35321cf24d6b6a01595b1ddd37735fff1aa089262b561"}'::jsonb;
+  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","_core.0046_typeid.once.sql":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0055_jsonlogic_to_sql.sql":"99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8","_core.0060_rbac_schema.once.sql":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","_core.0070_rbac_schema.sql":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","_core.0080_rbac_functions.sql":"99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.b54fb3f6fac2f83634b1900fab25906421438ab0b069c5a67e247d915c1d5a14","_core.0130_dd_schema.once.sql":"99999999999999.eacfda4a61e53616a877f4af0573e802ebd36a13c011a9c6c8ab0da45d55c393","_core.0140_dd_schema.sql":"99999999999999.b69fef0e442b0801a4275a2673f1e1a81f55a0b11e3625bd7948a0a3b7579b2b","_core.0150_dd_bootstrap.once.sql":"99999999999999.a717ee4460428d55e2f4e072c4831f3c1868867da8adae51ad0450dab9419cf5","_core.0160_dd_functions.sql":"99999999999999.9d18e48f9118b6cd66997fedff843c7142b4ccd8120a75d31e33b7c02526c166","_core.0170_dd_rename.sql":"99999999999999.567361f057a8762b3cd2d2a4584763129984f4006c0e8a42ae7605941904735a","_core.0180_managed_enable.sql":"99999999999999.3876aa263173b65407b7fcf91902177307023e43d22d0099efdd75aa79057902","_core.0190_audit_log.once.sql":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","_core.0200_audit_log.sql":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","_core.0210_computed_validation.sql":"99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639","_core.0220_entity_insert_defaults.sql":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","_core.0230_entity_order_column.sql":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58","_core.0250_public_functions.sql":"99999999999999.909c6351bead7aa41c60ae47436e3313a29e581b17264ebb7fb599d09e993b6a","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.0af43cb60a17fcccd2a62204a366c4f8f8d4b2f5b4941b0788699387c8a5dc3e","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","_core.0350_raci.jsonc":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","_core.0360_raci_setup.once.sql":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","_core.0370_raci.sql":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","_core.0380_webhook_receiver.jsonc":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.40442925b05df26b16ae3a546a0eaa0789e43773d0fa60531ce90c8f384f59df","_core.0450_attachables.sql":"99999999999999.37d0c72f4b7cd1112f5e0419c297e0ba6c2096d1927b4586cf11ea93805dc63a","_core.0460_tasks_files_comments.jsonc":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","_core.0470_tasks_files_comments.sql":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","_core.0480_reference_table_write_once.once.sql":"99999999999999.fd5222669122a7de67ae3b18cc71d068a84ebda8dd9028a541b91af4d8b3377f","_core.0490_typenumber_prefix_case.once.sql":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","_core.0500_dd_form_layout.once.sql":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","_core.9900_owner_hardening.sql":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c"}'::jsonb;
 BEGIN
   extversion := semantius.version();
   db_version := NULL;

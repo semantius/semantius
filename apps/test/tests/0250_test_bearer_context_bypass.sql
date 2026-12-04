@@ -15,7 +15,7 @@
 --   * the two readers of the user id outside rbac (audit.current_user_id and
 --     the generated compute/validate trigger) go through rbac: they resolve
 --     the user even when nothing initialized the context before the write, and
---     a hand-written app.current_user_id does not reach them.
+--     a session-written app.current_user_id does not reach them.
 BEGIN;
 
 SELECT plan(11);
@@ -62,12 +62,12 @@ INSERT INTO bearer_probe (label) VALUES ('first statement');
 SELECT is((SELECT writer_id FROM bearer_probe WHERE label = 'first statement'), 1003::bigint,
     '$user_id: derived on the first statement of an uninitialized context');
 
--- A hand-written app.current_user_id without an initialized context is ignored.
+-- A session-written app.current_user_id without an initialized context is ignored.
 SELECT set_config('app.context_initialized', '', true);
 SELECT set_config('app.current_user_id', '1002', true);
 INSERT INTO bearer_probe (label) VALUES ('forged setting');
 SELECT is((SELECT writer_id FROM bearer_probe WHERE label = 'forged setting'), 1003::bigint,
-    '$user_id: a hand-written app.current_user_id is not read raw');
+    '$user_id: a session-written app.current_user_id is not read raw');
 
 -- =====================================================
 -- GROUP 4: audit.current_user_id derives the user the same way
@@ -80,9 +80,9 @@ SELECT set_config('app.current_user_id', '1002', true);
 SELECT is(audit.current_user_id(), 1003::bigint,
     'audit.current_user_id: derived from the JWT, not from app.current_user_id');
 SELECT is(rbac.user_id_or_null(), 1003::bigint,
-    'user_id_or_null: unaffected by a hand-written app.current_user_id');
+    'user_id_or_null: unaffected by a session-written app.current_user_id');
 SELECT is(current_setting('app.current_user_id', true), '1003',
-    'ensure_context_initialized: the rebuild overwrote the hand-written value');
+    'ensure_context_initialized: the rebuild overwrote the session-written value');
 
 DELETE FROM entities WHERE table_name = 'bearer_probe';
 

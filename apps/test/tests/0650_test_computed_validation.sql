@@ -1166,7 +1166,7 @@ SELECT is(
 -- The builder asked about a name that is no entity
 -- =====================================================
 -- It drops whatever rule function and trigger function exist under that name
--- and leaves. No entity can leave them behind, so they are made by hand as the
+-- and leaves. No entity can leave them behind, so they are created directly in SQL as the
 -- owner; the builder runs as the data dictionary's owner, which drops only what it
 -- owns.
 
