@@ -47,12 +47,23 @@ BEGIN
         
         -- JSON formats. jsonlogic is stored as JSONB, unlike jsonata: a JSONata
         -- expression is source text, a JsonLogic rule is itself a JSON value that
-        -- evaluate_json_logic() walks as jsonb.
+        -- evaluate_json_logic() walks as jsonb. Its kinds say what the value is
+        -- for and are JSON values all the same: a rule (jsonlogic-select,
+        -- jsonlogic-input-type), an array of rule entries (jsonlogic-validation,
+        -- jsonlogic-computed) or a definition object with its rule under
+        -- filter (filter, rollup). Each needs its own branch, because a format
+        -- not listed here falls through to TEXT.
         WHEN 'json' THEN 'JSONB'
         -- A file field holds the file's metadata; its bytes are in <t>_blobs
         -- (dd_ensure_file_blobs).
         WHEN 'file' THEN 'JSONB'
         WHEN 'jsonlogic' THEN 'JSONB'
+        WHEN 'jsonlogic-select' THEN 'JSONB'
+        WHEN 'filter' THEN 'JSONB'
+        WHEN 'jsonlogic-validation' THEN 'JSONB'
+        WHEN 'jsonlogic-computed' THEN 'JSONB'
+        WHEN 'jsonlogic-input-type' THEN 'JSONB'
+        WHEN 'rollup' THEN 'JSONB'
         WHEN 'object' THEN 'JSONB'
         WHEN 'array' THEN 'JSONB'
         

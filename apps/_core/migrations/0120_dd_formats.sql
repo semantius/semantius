@@ -35,7 +35,10 @@ AS $f$ SELECT $formats${
     "description": "Date and time, RFC 3339 (2026-09-15T14:30:00Z)"
   },
   "reference": {
-    "type": "integer",
+    "type": [
+      "integer",
+      "string"
+    ],
     "description": "Key of a record in another entity"
   },
   "enum": {
@@ -75,7 +78,10 @@ AS $f$ SELECT $formats${
     "description": "Duration, ISO 8601 (P3DT4H)"
   },
   "parent": {
-    "type": "integer",
+    "type": [
+      "integer",
+      "string"
+    ],
     "description": "Key of the record that owns this one"
   },
   "email": {
@@ -105,6 +111,10 @@ AS $f$ SELECT $formats${
   "reference-polymorph": {
     "type": "string",
     "description": "Key of a record in one of several entities, written <table>:<key> (users:42, tickets:tkt_01h2x)"
+  },
+  "multi-reference": {
+    "type": "array",
+    "description": "Primary keys of records in another entity"
   },
   "json": {
     "type": [
@@ -137,6 +147,78 @@ AS $f$ SELECT $formats${
       "null"
     ],
     "description": "JsonLogic rule, checked against the operators of the Semantius backend"
+  },
+  "jsonlogic-select": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "JsonLogic rule deciding which records a user may read, with a true or false result; validates the same as jsonlogic"
+  },
+  "filter": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Filter definition, an object with its JsonLogic rule under filter, deciding which records are included; the rule validates the same as jsonlogic"
+  },
+  "jsonlogic-validation": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Validation rules, an array of {code, message, jsonlogic}; validates the same as jsonlogic"
+  },
+  "jsonlogic-computed": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Computed fields, an array of {name, jsonlogic}; validates the same as jsonlogic"
+  },
+  "jsonlogic-input-type": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "JsonLogic rule whose result is the input type of a field (required, hidden, ...); validates the same as jsonlogic"
+  },
+  "rollup": {
+    "type": [
+      "object",
+      "array",
+      "string",
+      "number",
+      "integer",
+      "boolean",
+      "null"
+    ],
+    "description": "Rollup definition, an object with its JsonLogic rule under filter; the rule validates the same as jsonlogic"
   },
   "uuid": {
     "type": "string",

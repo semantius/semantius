@@ -35,8 +35,8 @@ GRANT SELECT ON fmt_keys TO PUBLIC;
 -- The list
 -- =====================================================
 SELECT is(
-    (SELECT count(*)::int FROM fmt_keys), 50,
-    'dd_formats() should hold the 50 formats of formats.json'
+    (SELECT count(*)::int FROM fmt_keys), 57,
+    'dd_formats() should hold the 57 formats of formats.json'
 );
 
 SELECT ok(
@@ -111,7 +111,9 @@ SELECT is_empty(
 -- jsonlogic sits next to jsonata as a custom format, but it is stored like json:
 -- a JsonLogic rule is a JSON value that evaluate_json_logic() walks as jsonb,
 -- while a JSONata expression is source text. The data dictionary's own rule columns
--- carry the format so a UI can offer a rule editor instead of a raw JSON box.
+-- carry one of its kinds (jsonlogic-select, jsonlogic-validation, jsonlogic-computed,
+-- jsonlogic-input-type, rollup), which says what the value is for, so a UI can offer
+-- a rule editor instead of a raw JSON box.
 --
 -- Fixtures: ONE ephemeral entity `jl_fmt_probe` created in-tx as user3 (module
 -- _core, public:read / admin, managed) with a single jsonlogic field.
@@ -127,9 +129,11 @@ SELECT ok(
     'fields.format enum_values should list jsonlogic'
 );
 
-SELECT is(
-    format_to_data_type('jsonlogic'), 'JSONB',
-    'jsonlogic should map to a JSONB column'
+SELECT is_empty(
+    $$ SELECT k FROM unnest(ARRAY['jsonlogic', 'jsonlogic-select', 'filter', 'jsonlogic-validation',
+                                  'jsonlogic-computed', 'jsonlogic-input-type', 'rollup']) AS k
+       WHERE format_to_data_type(k) IS DISTINCT FROM 'JSONB' $$,
+    'jsonlogic and its kinds should map to a JSONB column'
 );
 
 SELECT is(
@@ -138,12 +142,18 @@ SELECT is(
 );
 
 -- =====================================================
--- The data dictionary columns that hold JsonLogic use it
+-- The data dictionary columns that hold JsonLogic use the kind of what they hold
 -- =====================================================
 SELECT set_eq(
-    $$SELECT id FROM fields WHERE format = 'jsonlogic' AND table_name IN ('entities', 'fields')$$,
-    ARRAY['entities.computed_fields', 'entities.validation_rules', 'entities.select_rule', 'fields.input_type_rule'],
-    'the four JsonLogic rule columns should have format jsonlogic'
+    $$SELECT id, format FROM fields
+       WHERE (format = 'jsonlogic' OR format LIKE 'jsonlogic-%' OR format IN ('filter', 'rollup'))
+         AND table_name IN ('entities', 'fields')$$,
+    $$VALUES ('entities.select_rule', 'jsonlogic-select'),
+             ('entities.validation_rules', 'jsonlogic-validation'),
+             ('entities.computed_fields', 'jsonlogic-computed'),
+             ('fields.input_type_rule', 'jsonlogic-input-type'),
+             ('fields.rollup', 'rollup')$$,
+    'the five JsonLogic columns of the data dictionary should each have the format of their kind'
 );
 
 -- =====================================================

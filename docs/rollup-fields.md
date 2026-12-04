@@ -143,88 +143,88 @@ a write that changes nothing does not move `updated_at` or `updated_by` (the beh
 real column of the parent changes, the audit row still carries the rollup
 columns in `record` and `old_record`; only the gate ignores them.
 
-## The filter
+  ## The filter
 
-The filter is JsonLogic over the child record, compiled to SQL by
-`rollup_filter_sql`, never interpreted: it runs inside a generated aggregate as
-the owner on every child write. It is a closed subset, and
-`docs/jsonlogic-optimization-candidates.md` §5 records why that subset exists
-next to the one interpreter:
+  The filter is JsonLogic over the child record, compiled to SQL by
+  `rollup_filter_sql`, never interpreted: it runs inside a generated aggregate as
+  the owner on every child write. It is a closed subset, and
+  `docs/jsonlogic-optimization-candidates.md` §5 records why that subset exists
+  next to the one interpreter:
 
-| JsonLogic | SQL |
-|---|---|
-| `{"and": [a, b, ...]}`, `{"or": [...]}` | `(a AND b)`, `(a OR b)` |
-| `{"!": x}`, `{"!!": x}` | `NOT (x)`, `(x)` |
-| `==`, `===` / `!=`, `!==` | `a IS NOT DISTINCT FROM b` / `a IS DISTINCT FROM b`, so `null` compares as JsonLogic expects. `===` and `!==` compare the types first, so a literal of another JSON type than the column's is refused: a string against a number column, a number against a text column |
-| `<`, `<=`, `>`, `>=` | `a < b`; `<` and `<=` also take three operands (`a < b AND b < c`). A NULL side yields NULL and **excludes** the row, where the interpreter would read NULL as 0. Text is ordered by code point (`COLLATE "C"`), as the interpreter orders it, whatever the collation of the column |
-| `{"in": [x, [l1, l2]]}` | `x IN (l1, l2)`, literals only in the list, never empty. A string in the list against a number is refused: the interpreter looks for the value itself in the list, where a number equals no string |
-| `{"var": "column"}` | the child's column: a plain name, present in the catalog, of type text, boolean, integer, numeric, float, date, timestamp, time, uuid, Typed Id or Typed Number. A Typed Id or Typed Number literal compared with one is checked against its grammar |
-| a string, number or boolean | a literal cast to the type of the column it is compared with. Against a `number` column it is compared as it is written, not rounded to the column's decimals: `1.501` equals no value of a two-decimal column. A number against text (a text column or `date_format`) is refused: cast to text it would equal only the value written that way and order as text, where the interpreter reads both sides as numbers and `"10.0"` equals 10. Written as a string, it is text on both sides |
-| a bare `{"var": "flag"}` | a boolean column as a condition |
-| `date_add`, `date_diff`, `date_part`, `date_trunc`, `to_date`, `date_format` as a value | a call of the interpreter's own `jl_date_*` function for each child, so the filter and a validation rule cannot disagree |
+  | JsonLogic | SQL |
+  |---|---|
+  | `{"and": [a, b, ...]}`, `{"or": [...]}` | `(a AND b)`, `(a OR b)` |
+  | `{"!": x}`, `{"!!": x}` | `NOT (x)`, `(x)` |
+  | `==`, `===` / `!=`, `!==` | `a IS NOT DISTINCT FROM b` / `a IS DISTINCT FROM b`, so `null` compares as JsonLogic expects. `===` and `!==` compare the types first, so a literal of another JSON type than the column's is refused: a string against a number column, a number against a text column |
+  | `<`, `<=`, `>`, `>=` | `a < b`; `<` and `<=` also take three operands (`a < b AND b < c`). A NULL side yields NULL and **excludes** the row, where the interpreter would read NULL as 0. Text is ordered by code point (`COLLATE "C"`), as the interpreter orders it, whatever the collation of the column |
+  | `{"in": [x, [l1, l2]]}` | `x IN (l1, l2)`, literals only in the list, never empty. A string in the list against a number is refused: the interpreter looks for the value itself in the list, where a number equals no string |
+  | `{"var": "column"}` | the child's column: a plain name, present in the catalog, of type text, boolean, integer, numeric, float, date, timestamp, time, uuid, Typed Id or Typed Number. A Typed Id or Typed Number literal compared with one is checked against its grammar |
+  | a string, number or boolean | a literal cast to the type of the column it is compared with. Against a `number` column it is compared as it is written, not rounded to the column's decimals: `1.501` equals no value of a two-decimal column. A number against text (a text column or `date_format`) is refused: cast to text it would equal only the value written that way and order as text, where the interpreter reads both sides as numbers and `"10.0"` equals 10. Written as a string, it is text on both sides |
+  | a bare `{"var": "flag"}` | a boolean column as a condition |
+  | `date_add`, `date_diff`, `date_part`, `date_trunc`, `to_date`, `date_format` as a value | a call of the interpreter's own `jl_date_*` function for each child, so the filter and a validation rule cannot disagree |
 
-A date operator takes a date or date-time column, an ISO 8601 literal or another
-date operator as its date. Its unit, part or pattern is a literal, and its amount
-is a literal or an integer column. A duration column is accepted only as the
-duration of `date_add` on a date-time, because on a date column a value with a
-time of day would fail an otherwise valid child write. Everything the operator
-would refuse is refused when the definition is saved, and so is a blank date or
-amount, whose value could only ever be null.
+  A date operator takes a date or date-time column, an ISO 8601 literal or another
+  date operator as its date. Its unit, part or pattern is a literal, and its amount
+  is a literal or an integer column. A duration column is accepted only as the
+  duration of `date_add` on a date-time, because on a date column a value with a
+  time of day would fail an otherwise valid child write. Everything the operator
+  would refuse is refused when the definition is saved, and so is a blank date or
+  amount, whose value could only ever be null.
 
-A column can still hold a value the operator has no answer for: a date of
-`infinity`, a year beyond 9999, an amount beyond the integer range, or one that
-carries the date past the last timestamp. Counting such a child in or out
-would both be a guess, so its write is refused with 90272, which names the
-rollup.
+  A column can still hold a value the operator has no answer for: a date of
+  `infinity`, a year beyond 9999, an amount beyond the integer range, or one that
+  carries the date past the last timestamp. Counting such a child in or out
+  would both be a guess, so its write is refused with 90272, which names the
+  rollup.
 
-A date literal compared with a date or date-time column has to be ISO 8601 and is
-read in UTC.
+  A date literal compared with a date or date-time column has to be ISO 8601 and is
+  read in UTC.
 
-A date operator in the filter costs one function call per sibling, with an
-exception block, a subtransaction each time (`rollup_date_value`); every other
-operator is SQL the aggregate evaluates itself. On the local pgdocker container,
-on 2026-11-15, one child write under a parent with 10,000 children took 89 to
-97 ms with a `date_part` filter and 1.1 to 1.9 ms with a plain one.
+  A date operator in the filter costs one function call per sibling, with an
+  exception block, a subtransaction each time (`rollup_date_value`); every other
+  operator is SQL the aggregate evaluates itself. On the local pgdocker container,
+  on 2026-11-15, one child write under a parent with 10,000 children took 89 to
+  97 ms with a `date_part` filter and 1.1 to 1.9 ms with a plain one.
 
-**Where the compiled filter answers otherwise than the interpreter.** The
-filter compares values of the column's type, the interpreter the JSON a row
-turns into. Four places follow from that and are meant:
+  **Where the compiled filter answers otherwise than the interpreter.** The
+  filter compares values of the column's type, the interpreter the JSON a row
+  turns into. Four places follow from that and are meant:
 
-- `!` over a comparison that is NULL. SQL's `NOT` keeps NULL, so a row whose
-  column is NULL is in neither `{">": [{"var": "n"}, 5]}` nor its negation.
-  The interpreter always answers true or false, so the row is in one of the
-  two. Write `{"or": [{"==": [{"var": "n"}, null]}, ...]}` to count it.
-- A date-time literal equals the column whatever its spelling:
-  `2026-02-20T12:00:00Z` and `2026-02-20T12:00:00+00:00` are one moment. The
-  interpreter compares the text.
-- A UUID literal equals the column in capitals as in lower case.
-- A number with a fraction against an integer column is refused when the
-  definition is saved, where the interpreter would compare the two numbers.
+  - `!` over a comparison that is NULL. SQL's `NOT` keeps NULL, so a row whose
+    column is NULL is in neither `{">": [{"var": "n"}, 5]}` nor its negation.
+    The interpreter always answers true or false, so the row is in one of the
+    two. Write `{"or": [{"==": [{"var": "n"}, null]}, ...]}` to count it.
+  - A date-time literal equals the column whatever its spelling:
+    `2026-02-20T12:00:00Z` and `2026-02-20T12:00:00+00:00` are one moment. The
+    interpreter compares the text.
+  - A UUID literal equals the column in capitals as in lower case.
+  - A number with a fraction against an integer column is refused when the
+    definition is saved, where the interpreter would compare the two numbers.
 
-Where a literal of another type than its value would count other rows on the
-two sides (`===` or `!==` across types, a number against text, a string in an
-`in` list against a number), the filter is refused when the definition is
-saved instead.
+  Where a literal of another type than its value would count other rows on the
+  two sides (`===` or `!==` across types, a number against text, a string in an
+  `in` list against a number), the filter is refused when the definition is
+  saved instead.
 
-One insert of several fields may create a child's fields and the rollups over
-them together: a definition may name, as its `link_field`, its `value_field` or
-in its filter, a field whose row comes earlier in the same statement. A field
-whose row comes later is refused as if it did not exist.
+  One insert of several fields may create a child's fields and the rollups over
+  them together: a definition may name, as its `link_field`, its `value_field` or
+  in its filter, a field whose row comes earlier in the same statement. A field
+  whose row comes later is refused as if it did not exist.
 
-Everything else is refused when the definition is saved (90265) and the error
-names what was refused: any other operator (`if`, arithmetic, `cat`,
-`substr`, `merge`, `missing`, `some`, the other custom operators), a request
-variable (`$user_id`, `$now`, `$today`: a rollup can only be kept correct by
-triggers if it depends on the child row alone), a path, a `var` with a
-default, an operator object with two keys, a literal the column cannot be cast
-from (caught by an `EXPLAIN` probe at save time, so not at the first child
-write).
+  Everything else is refused when the definition is saved (90265) and the error
+  names what was refused: any other operator (`if`, arithmetic, `cat`,
+  `substr`, `merge`, `missing`, `some`, the other custom operators), a request
+  variable (`$user_id`, `$now`, `$today`: a rollup can only be kept correct by
+  triggers if it depends on the child row alone), a path, a `var` with a
+  default, an operator object with two keys, a literal the column cannot be cast
+  from (caught by an `EXPLAIN` probe at save time, so not at the first child
+  write).
 
-Why this is safe to run as the owner: a column name reaches the SQL only after
-it was found in `pg_attribute` of the child relation and only through `%I`; a
-literal only through `%L` with a cast to a type name taken from the catalog;
-operators come from a fixed list; and the generated body is wrapped in a
-dollar tag derived from the body itself, so no literal can end it early.
+  Why this is safe to run as the owner: a column name reaches the SQL only after
+  it was found in `pg_attribute` of the child relation and only through `%I`; a
+  literal only through `%L` with a cast to a type name taken from the catalog;
+  operators come from a fixed list; and the generated body is wrapped in a
+  dollar tag derived from the body itself, so no literal can end it early.
 
 ## Lifecycle
 

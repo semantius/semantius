@@ -451,7 +451,9 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             WHEN json_type::text = '"string"' AND format NOT IN ('reference', 'parent')
                  AND coalesce(ctype, '') <> 'id' THEN jsonb_build_object('default', '')
             -- For JSON types without explicit default, add empty object default
-            WHEN format IN ('json', 'jsonlogic', 'file') THEN jsonb_build_object('default', '{}'::jsonb)
+            WHEN format IN ('json', 'jsonlogic', 'jsonlogic-select', 'filter', 'jsonlogic-validation',
+                            'jsonlogic-computed', 'jsonlogic-input-type', 'rollup', 'file')
+                THEN jsonb_build_object('default', '{}'::jsonb)
             ELSE '{}'::jsonb
         END) AS property,
         -- The key is required when the caller supplies it (bigint, text) and
@@ -462,7 +464,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
              AND field_name != entity_id_column
              AND field_name NOT IN ('created_at', 'updated_at')
              AND default_value IS NULL
-             AND format NOT IN ('json', 'jsonlogic', 'file'))) AS is_required
+             AND format NOT IN ('json', 'jsonlogic', 'jsonlogic-select', 'filter', 'jsonlogic-validation',
+                                'jsonlogic-computed', 'jsonlogic-input-type', 'rollup', 'file'))) AS is_required
     FROM ordered_fields
     ORDER BY ord;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
