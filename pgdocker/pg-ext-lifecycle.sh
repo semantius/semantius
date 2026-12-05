@@ -915,7 +915,7 @@ DROP EVENT TRIGGER IF EXISTS pgrst_drop_watch;
 DROP OWNED BY semantius_owner CASCADE;
 DROP SCHEMA IF EXISTS common, rbac, audit, pgmq CASCADE;
 DROP TABLE IF EXISTS public._versions;
-DROP OWNED BY semantius_user, authenticated, semantius_authenticator;
+DROP OWNED BY semantius_user, authenticated, semantius_authenticator, semantius_anonymous;
 SQL
 check "no event triggers left" "0" "$(psqlq life2t "SELECT count(*) FROM pg_event_trigger")"
 check "no default ACL is left" "" \

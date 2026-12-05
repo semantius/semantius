@@ -1260,9 +1260,9 @@ DROP EVENT TRIGGER track_ddl_changes, track_ddl_drops, pgrst_ddl_watch, pgrst_dr
 DROP OWNED BY semantius_owner CASCADE;      -- deletes all Semantius data
 DROP SCHEMA IF EXISTS common, rbac, audit, pgmq CASCADE;
 DROP TABLE IF EXISTS public._versions;
-DROP OWNED BY semantius_user, authenticated, semantius_authenticator;
+DROP OWNED BY semantius_user, authenticated, semantius_authenticator, semantius_anonymous;
 -- only if no other database in this cluster uses them:
-DROP ROLE semantius_user, authenticated, semantius_authenticator, semantius_owner;
+DROP ROLE semantius_user, authenticated, semantius_authenticator, semantius_anonymous, semantius_owner;
 \`\`\`
 
 The event triggers go first because they fire on every drop below them. The
