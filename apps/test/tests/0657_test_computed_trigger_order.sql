@@ -13,7 +13,7 @@
 -- Fixture entities use the 'ct' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(37);
+SELECT plan(39);
 
 SELECT authenticate_as('user3');
 
@@ -127,6 +127,22 @@ SELECT is(pg_temp.before_triggers('public.files', 16),
 -- A link row's delete asks its record's rules in the attach step.
 SELECT is(pg_temp.before_triggers('public.tasks_links', 8), 'd_attach_check',
     'order: BEFORE DELETE of a link table, the attach step');
+
+-- The write triggers of a multi-reference (entities.attachables): the BEFORE
+-- one takes the array last, under the key every other trigger leaves, the
+-- AFTER one writes the junction once every other AFTER ROW trigger has run,
+-- create_table_trigger and the attachable switch included.
+SELECT ok(pg_temp.before_triggers('public.entities', 4) LIKE '%, zz_row_move, zzzz_multi_reference_set'
+          AND pg_temp.before_triggers('public.entities', 16) LIKE '%, update_entities_updated_at, %, zz_row_move, zzzz_multi_reference_set',
+    'order: BEFORE INSERT and UPDATE of entities end with zz_row_move, then the multi-reference write, after updated_at');
+
+SELECT is(
+    (SELECT string_agg(tgname::text, ', ' ORDER BY tgname::text COLLATE "C")
+       FROM (SELECT tgname FROM pg_trigger
+              WHERE tgrelid = 'public.entities'::regclass AND NOT tgisinternal AND (tgtype & (3 | 4)) = (1 | 4)
+              ORDER BY tgname::text COLLATE "C" DESC LIMIT 2) t),
+    'zzz_function_columns_entity_insert_trigger, zzzz_multi_reference_apply',
+    'order: AFTER INSERT of entities ends with the multi-reference write, after the function columns');
 
 -- =====================================================
 -- PART 2: the typeid and typenumber keys

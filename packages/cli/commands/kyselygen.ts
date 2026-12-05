@@ -36,7 +36,11 @@
 
 import { Client } from "@postgres";
 import { dirname } from "@std/path";
-import { isFkFormat, referenceTarget } from "./reference_table.ts";
+import {
+  isFkFormat,
+  multiReferenceTarget,
+  referenceTarget,
+} from "./reference_table.ts";
 
 interface ModuleRecord {
   id: number;
@@ -95,10 +99,12 @@ function key(name: string): string {
   return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name) ? name : JSON.stringify(name);
 }
 
-/** Mirror of public.is_nullable(format). */
+/**
+ * Mirror of public.is_nullable(format), for the formats that have a column (a
+ * multi-reference has none; its write column is typed by multiReferenceSetType).
+ */
 function isNullable(format: string): boolean {
-  return format === "reference" || format === "multi-reference" ||
-    format === "date" || format === "date-time";
+  return format === "reference" || format === "date" || format === "date-time";
 }
 
 /**
@@ -188,6 +194,49 @@ export function columnType(
   keyFormatByTable: Map<string, string>,
   idType?: string,
 ): string {
+  let base = scalarType(field, used, keyFormatByTable);
+  if (!field.is_pk && isNullable(field.format)) base = `${base} | null`;
+  if (isGenerated(field, idType)) base = `Generated<${base}>`;
+  return base;
+}
+
+/**
+ * The Kysely type of the write column <field>_set of a multi-reference field: a
+ * nullable array of the type of its target's key (field_data_type() in the
+ * database), or of a number when the target is unknown, as the database falls
+ * back to BIGINT[]. The field itself has no column: its values are the function
+ * <field>(<entity>) the database generates, which is no part of the table's
+ * schema.
+ */
+export function multiReferenceSetType(
+  target: string | undefined,
+  used: Set<Alias>,
+  keyFormatByTable: Map<string, string>,
+): string {
+  const element = scalarType(
+    {
+      table_name: "",
+      field_name: "",
+      format: "reference",
+      is_pk: false,
+      default_value: "",
+      field_order: 0,
+      input_type: "default",
+      enum_values: null,
+      reference_table: target ?? "",
+    },
+    used,
+    keyFormatByTable,
+  );
+  return /^\w+$/.test(element) ? `${element}[] | null` : `(${element})[] | null`;
+}
+
+/** The type of a field's value, before nullability and Generated<…>. */
+function scalarType(
+  field: FieldRecord,
+  used: Set<Alias>,
+  keyFormatByTable: Map<string, string>,
+): string {
   let base: string;
   // A reference is typed after the key it points at, not after its own format:
   // the column has that key's type, so a reference to `users` is a number and
@@ -216,7 +265,6 @@ export function columnType(
     case "int64":
     case "reference":
     case "parent":
-    case "multi-reference":
       base = "number";
       break;
     case "number":
@@ -263,9 +311,6 @@ export function columnType(
     default: // text and every other string-like format
       base = "string";
   }
-
-  if (!field.is_pk && isNullable(field.format)) base = `${base} | null`;
-  if (isGenerated(field, idType)) base = `Generated<${base}>`;
   return base;
 }
 
@@ -288,7 +333,9 @@ export async function kyselygenCommand(
       "SELECT table_name, id_column, id_type FROM entities ORDER BY table_name COLLATE \"C\"",
     )).rows;
     // A filter field has no column: its value is the function <field>(<entity>)
-    // the database generates, which is no part of the table's schema.
+    // the database generates, which is no part of the table's schema. A
+    // multi-reference has none either, and stands for its write column
+    // <field>_set below.
     const fields = (await client.queryObject<FieldRecord>(
       "SELECT table_name, field_name, format, is_pk, default_value, field_order, input_type, enum_values, reference_table FROM fields WHERE format <> 'filter' ORDER BY table_name COLLATE \"C\", field_order, field_name COLLATE \"C\"",
     )).rows;
@@ -315,6 +362,22 @@ export async function kyselygenCommand(
       fieldsByTable.get(f.table_name)!.push(f);
     }
 
+    // The entity each multi-reference holds keys of, read through its junction.
+    const referenceTableOf = new Map(
+      fields.map((f) => [`${f.table_name}.${f.field_name}`, f.reference_table] as const),
+    );
+    const multiTargets = new Map<string, string | undefined>();
+    for (const f of fields) {
+      if (f.format !== "multi-reference") continue;
+      multiTargets.set(
+        `${f.table_name}.${f.field_name}`,
+        multiReferenceTarget(
+          f.reference_table ?? "",
+          (table, field) => referenceTableOf.get(`${table}.${field}`),
+        ),
+      );
+    }
+
     // Single file, kysely-codegen style: helper aliases, every table interface,
     // then the `DB` map. Tables (and the DB keys) are sorted by physical name.
     const allTables = entities.map((e) => e.table_name).sort();
@@ -323,6 +386,7 @@ export async function kyselygenCommand(
       fieldsByTable,
       keyFormatByTable,
       idTypeByTable,
+      multiTargets,
     );
 
     const dir = dirname(outputFile);
@@ -357,6 +421,7 @@ function renderFile(
   fieldsByTable: Map<string, FieldRecord[]>,
   keyFormatByTable: Map<string, string>,
   idTypeByTable: Map<string, string>,
+  multiTargets: Map<string, string | undefined>,
 ): string {
   const used = new Set<Alias>();
   let needGenerated = false;
@@ -367,6 +432,18 @@ function renderFile(
     const colLines: string[] = [];
     const idType = idTypeByTable.get(table);
     for (const field of fieldList) {
+      if (field.format === "multi-reference") {
+        colLines.push(
+          `  ${key(`${field.field_name}_set`)}: ${
+            multiReferenceSetType(
+              multiTargets.get(`${table}.${field.field_name}`),
+              used,
+              keyFormatByTable,
+            )
+          };`,
+        );
+        continue;
+      }
       if (isGenerated(field, idType)) needGenerated = true;
       colLines.push(
         `  ${key(field.field_name)}: ${

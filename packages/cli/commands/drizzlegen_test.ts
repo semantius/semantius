@@ -11,6 +11,7 @@ import {
   effectiveEnumValues,
   type EnumEntry,
   type FieldRecord,
+  multiReferenceSetBuilder,
 } from "./drizzlegen.ts";
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -110,13 +111,17 @@ Deno.test("drizzlegen: a filtered reference is typed after its entity's key", ()
   assert(fn === "text", `entities:is_active should build text, got ${fn}`);
 });
 
-// multi-reference stores its value as a reference does, for now.
-Deno.test("drizzlegen: multi-reference is typed and defaulted as a reference", () => {
-  const keys = new Map([["entities", "string"]]);
-  const typed = baseBuilder(field("multi-reference", { reference_table: "entities:is_active" }), keys);
+// A multi-reference has no column: its values are the rows of its junction. It
+// is written through <field>_set, an array of its target's key type, which the
+// caller makes an array (.array()); the field never builds a column of its own.
+Deno.test("drizzlegen: a multi-reference's write column is typed after its target's key", () => {
+  const keys = new Map([["entities", "string"], ["users", "int64"]]);
+  const mr = field("multi-reference", { field_name: "attachables", reference_table: "entity_attachables:attachable" });
+  const typed = multiReferenceSetBuilder(mr, "entities", keys);
   assert(typed.fn === "text", `a multi-reference to entities should build text, got ${typed.fn}`);
-  const unknown = baseBuilder(field("multi-reference", { reference_table: "nowhere" }), keys);
+  assert(typed.args === '"attachables_set"', `the write column should be attachables_set, got ${typed.args}`);
+  const numeric = multiReferenceSetBuilder(mr, "users", keys);
+  assert(numeric.fn === "bigint", `a multi-reference to users should build bigint, got ${numeric.fn}`);
+  const unknown = multiReferenceSetBuilder(mr, undefined, keys);
   assert(unknown.fn === "bigint", `a multi-reference to an unknown entity should build bigint, got ${unknown.fn}`);
-  const modifier = defaultModifier(field("multi-reference", { reference_table: "users", default_value: "1" }));
-  assert(modifier === "", `a multi-reference default should be skipped, got ${modifier}`);
 });

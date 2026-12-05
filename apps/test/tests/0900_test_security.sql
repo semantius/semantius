@@ -127,6 +127,7 @@ SELECT is(
             'raci_install_or_drop_gate_trigger',
             'rebuild_entity_function_columns',
             'rebuild_entity_filter_functions',
+            'rebuild_entity_multi_references',
             -- Counts the enabled Administrators for rbac.assert_administrator_remains.
             -- It must answer for a session that carries no claims at all - a
             -- direct connection without BYPASSRLS, such as a superuser that
@@ -303,7 +304,7 @@ SELECT n, TRUE FROM unnest(ARRAY[
             'public.dd_required_test', 'public.dd_sync_audit_fks', 'public.dd_sync_typeid_prefix', 'public.dd_typeid_trigger_args',
             'public.dd_unique_predicate', 'public.delete_dd_field', 'public.delete_dd_table',
             'public.enable_dd_table', 'public.ensure_entities', 'public.ensure_entities_insert_rows',
-            'public.ensure_entities_row', 'public.field_data_type',
+            'public.ensure_entities_row', 'public.dd_reference_lookup',
             'public.get_record_by_id', 'public.handle_entity_order_column', 'public.manage_audit_log',
             'public.manage_record_logic_trigger', 'public.manage_select_rule_policy', 'public.queue_event_drop_triggers',
             'public.queue_event_install_triggers', 'public.quote_default_value', 'public.raci_sync_triggers',
@@ -314,7 +315,7 @@ SELECT n, TRUE FROM unnest(ARRAY[
             'public.jsonlogic_to_sql_condition_operand', 'public.jsonlogic_to_sql_condition_operands', 'public.rollup_rename_field_refs',
             'public.jsonlogic_to_sql_condition_caller', 'public.jsonlogic_to_sql_condition_filter', 'public.jsonlogic_to_sql_condition_nullable',
             'public.dd_generated_body', 'public.dd_drop_filter_function', 'public.rebuild_entity_filter_functions',
-            'public.dd_filter_function_sql',
+            'public.dd_filter_function_sql', 'public.dd_drop_multi_reference', 'public.rebuild_entity_multi_references',
             'public.rollup_sync_field', 'public.rollup_value_sql', 'public.update_dd_field',
             'public.update_dd_table_comment', 'public.update_entity_policies', 'public.update_search_vector_column',
             'public.validate_field_rename_and_format', 'public.zz_rollup_entity_change', 'public.zz_rollup_entity_delete',
@@ -326,8 +327,9 @@ SELECT n, TRUE FROM unnest(ARRAY[
 UNION ALL
 SELECT n, FALSE FROM unnest(ARRAY[
             'public.check_entity_rules', 'public.dd_rule_naming_field',
-            -- The problem text of 90925, and the JSON text of a var.
-            'public.zz_validate_filter_field', 'public.jsonlogic_to_sql_condition_rename_var'
+            -- The problem texts of 90925, 91104 and 91103, and the JSON text of a var.
+            'public.zz_validate_filter_field', 'public.dd_multi_reference_resolve',
+            'public.jsonlogic_to_sql_condition_rename_var'
         ]) AS n;
 
 CREATE TEMP VIEW sec_sql_scan AS

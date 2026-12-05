@@ -39,6 +39,155 @@ COMMENT ON FUNCTION dd_ancestors(TEXT) IS
 REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dd_ancestors(TEXT) TO semantius_user;
 
+-- =====================================================
+-- THE JUNCTION A MULTI-REFERENCE READS THROUGH
+-- =====================================================
+-- A field of format multi-reference on entity <owner> holds several keys of
+-- one entity, its target. They are the rows of a junction entity, named in
+-- reference_table as <junction> or <junction>:<field>. Of the junction's
+-- parent fields, the named field holds the values and points at the target,
+-- and the back field points at the owner. This is the one place that knows
+-- how a value resolves:
+--   1. with no field given, the junction has exactly two parent fields;
+--   2. of those, exactly one points at an entity other than the owner, and it
+--      is the named field; a junction that links two records of the owner
+--      (both fields point at it) needs the field named;
+--   3. a field given must be a parent field of the junction, and its entity is
+--      the target;
+--   4. exactly one other parent field points at the owner: the back field.
+-- "Other than the owner" means the owner's own table: an owner is a plain
+-- entity (no is_a or has_a level above or below it), which the field's own
+-- validator holds (91104). The junction is a managed entity of entity_type
+-- junction, not an is_a or has_a entity: its rows must be plain rows of one
+-- table, written with ON CONFLICT on the pair.
+--
+-- Every reader of a multi-reference resolves through here: the validation of
+-- the field and ensure_entities directly, and the rebuild of its generated
+-- objects, the type functions and get_schema through dd_reference_lookup
+-- (0160_dd_functions.sql), which adds the target, its key type and the pick
+-- list. A rebuild resolves again after any change to the junction or its
+-- fields, so a change that breaks the resolution is refused there (91103)
+-- rather than leaving the field reading through a junction that no longer
+-- fits.
+--
+-- Here rather than beside the generator in 0180_managed_enable.sql because
+-- 0150_dd_bootstrap.once.sql seeds two multi-reference fields while
+-- validate_reference_table below is active, and the validation needs no more
+-- than this returns. p_owner NULL resolves a stored value alone, with its
+-- field named, which is all a type function has; there is then no back field.
+-- p_raise FALSE returns a row of NULLs instead of raising, for the type
+-- functions, which must answer for any value a format change may pass them
+-- before the field's own validator refuses it. Reading entities and fields as
+-- the definer's code that calls it: every caller is data dictionary code or
+-- get_schema, which runs as the owner.
+CREATE OR REPLACE FUNCTION dd_multi_reference_resolve(
+    p_owner TEXT,
+    p_reference_table TEXT,
+    p_field_name TEXT DEFAULT NULL,
+    p_raise BOOLEAN DEFAULT TRUE,
+    OUT junction TEXT,
+    OUT named_field TEXT,
+    OUT back_field TEXT)
+AS $$
+DECLARE
+    v_junction TEXT := dd_reference_target(p_reference_table);
+    v_field    TEXT := dd_reference_filter(p_reference_table);
+    v_entity   entities%ROWTYPE;
+    v_parents  TEXT[];
+    v_targets  TEXT[];
+    v_others   TEXT[];
+    v_backs    TEXT[];
+    v_problem  TEXT;
+BEGIN
+    SELECT * INTO v_entity FROM entities e WHERE e.table_name = v_junction;
+    IF NOT FOUND THEN
+        v_problem := format('%s is not an entity', v_junction);
+    ELSIF v_entity.entity_type IS DISTINCT FROM 'junction' THEN
+        v_problem := format('%s is not a junction: its entity_type is %s', v_junction, v_entity.entity_type);
+    ELSIF NOT v_entity.managed THEN
+        v_problem := format('%s is not managed', v_junction);
+    ELSIF v_entity.id_type IN ('is_a', 'has_a') THEN
+        v_problem := format('%s is an %s entity', v_junction, v_entity.id_type);
+    END IF;
+
+    IF v_problem IS NULL THEN
+        SELECT array_agg(f.field_name ORDER BY f.field_order, f.field_name),
+               array_agg(dd_reference_target(f.reference_table) ORDER BY f.field_order, f.field_name)
+          INTO v_parents, v_targets
+          FROM fields f
+         WHERE f.table_name = v_junction
+           AND f.format = 'parent';
+        v_parents := coalesce(v_parents, ARRAY[]::TEXT[]);
+        v_targets := coalesce(v_targets, ARRAY[]::TEXT[]);
+
+        IF v_field = '' THEN
+            IF p_owner IS NULL THEN
+                v_problem := 'a stored value names its field';
+            ELSIF cardinality(v_parents) <> 2 THEN
+                v_problem := format('%s has %s parent fields, not 2', v_junction, cardinality(v_parents));
+            ELSE
+                SELECT array_agg(p.f) INTO v_others
+                  FROM unnest(v_parents, v_targets) AS p(f, t)
+                 WHERE p.t <> p_owner;
+                IF cardinality(coalesce(v_others, ARRAY[]::TEXT[])) <> 1 THEN
+                    v_problem := format('%s has %s parent fields that point at an entity other than %s, not 1, so the field must be named (%s:<field>)',
+                                        v_junction, cardinality(coalesce(v_others, ARRAY[]::TEXT[])), p_owner, v_junction);
+                ELSE
+                    v_field := v_others[1];
+                END IF;
+            END IF;
+        ELSIF NOT v_field = ANY (v_parents) THEN
+            v_problem := format('%s is not a parent field of %s', v_field, v_junction);
+        END IF;
+    END IF;
+
+    IF v_problem IS NULL THEN
+        junction := v_junction;
+        named_field := v_field;
+        IF p_owner IS NOT NULL THEN
+            SELECT array_agg(p.f) INTO v_backs
+              FROM unnest(v_parents, v_targets) AS p(f, t)
+             WHERE p.t = p_owner
+               AND p.f <> v_field;
+            IF cardinality(coalesce(v_backs, ARRAY[]::TEXT[])) <> 1 THEN
+                v_problem := format('%s needs exactly one parent field other than %s that points at %s, and has %s',
+                                    v_junction, v_field, p_owner, cardinality(coalesce(v_backs, ARRAY[]::TEXT[])));
+            ELSE
+                back_field := v_backs[1];
+            END IF;
+        END IF;
+    END IF;
+
+    IF v_problem IS NOT NULL THEN
+        junction := NULL;
+        named_field := NULL;
+        back_field := NULL;
+        IF p_raise THEN
+            RAISE EXCEPTION 'Field ${field_name} on ${table} cannot read through ${junction}: ${problem}'
+                USING ERRCODE = '91103',
+                      HINT = jsonb_build_object('field_name', p_field_name, 'table', p_owner,
+                                                'junction', v_junction, 'problem', v_problem)::text;
+        END IF;
+    END IF;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) IS
+'Resolves the reference_table of a multi-reference field of entity p_owner, <junction> or <junction>:<field>: the junction, its parent field that holds the values (named_field) and its parent field that points back at the owner (back_field). Raises 91103 for a value that does not resolve, or with p_raise FALSE returns NULLs. With p_owner NULL it resolves a stored value alone, without a back field. dd_reference_lookup adds the target and its key type.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) FROM PUBLIC;
+
+-- On an upgrade the data dictionary's definer code already runs as
+-- semantius_owner, while a function new in this file stays owned by the
+-- installer until 9900_owner_hardening.sql runs last, and a .jsonc file in
+-- between fires the triggers that call it.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) TO semantius_owner;
+    END IF;
+END $$;
+
 -- Create trigger function to validate reference_table when not empty
 -- We use a trigger instead of CHECK constraint to allow subqueries
 -- SECURITY DEFINER because a locking read is subject to the UPDATE policy of
@@ -50,6 +199,7 @@ DECLARE
     v_target TEXT := dd_reference_target(NEW.reference_table);
     v_filter TEXT := dd_reference_filter(NEW.reference_table);
     v_old    TEXT := CASE WHEN TG_OP = 'UPDATE' THEN OLD.reference_table END;
+    v_mr     RECORD;
 BEGIN
     -- Only a reference being set is validated. One that is not changing was
     -- checked when it was set and delete_dd_table keeps its entity from going
@@ -86,6 +236,31 @@ BEGIN
         END IF;
     END IF;
 
+    -- A multi-reference names a junction, and its field part names the
+    -- junction's parent field that holds the values. Given without one, the
+    -- field the resolution finds is written into the row, so every later
+    -- reader, the rename cascades and the write-once rule (90289) see the
+    -- whole value. Every BEFORE trigger on fields that reads the field part
+    -- sorts after this one. 90223 and the default validators sort earlier and
+    -- read the value only through field_data_type, which answers for a value
+    -- that does not resolve yet. A value that resolves to the stored one is
+    -- unchanged and goes no further. The named and the back field hold their rows for the reason
+    -- given for the filter field below: the rebuild refuses a change of the
+    -- junction that breaks the resolution (91103), and cannot see a field
+    -- write that has not committed.
+    IF NEW.format = 'multi-reference' THEN
+        v_mr := dd_multi_reference_resolve(NEW.table_name, NEW.reference_table, NEW.field_name);
+        NEW.reference_table := v_mr.junction || ':' || v_mr.named_field;
+        IF NEW.reference_table IS NOT DISTINCT FROM v_old THEN
+            RETURN NEW;
+        END IF;
+        PERFORM 1 FROM fields f
+         WHERE f.table_name = v_mr.junction
+           AND f.field_name IN (v_mr.named_field, v_mr.back_field)
+           FOR KEY SHARE;
+        RETURN NEW;
+    END IF;
+
     -- The filter names a boolean or filter field of the record the entity
     -- stores: its own or one of an entity it is based on (dd_ancestors, the
     -- entity included). The same reasoning as for the entity holds that
@@ -114,7 +289,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION validate_reference_table IS
-'Trigger function that validates a reference_table being set: <table> or <table>:<field> (91100), an entity that exists (90212), and a filter that is a boolean or filter field of that entity''s record (91101). It holds the entity''s row and the filter field''s row until the field commits, so a concurrent delete of either cannot miss the field. A reference that is not changing is not checked again. Enforced via trigger (not a CHECK) so it can run a subquery.';
+'Trigger function that validates a reference_table being set: <table> or <table>:<field> (91100), an entity that exists (90212), and a filter that is a boolean or filter field of that entity''s record (91101). For a multi-reference the value names a junction, which dd_multi_reference_resolve resolves (91103); a value given without its field is stored with the field the resolution finds. It holds the entity''s row and the filter field''s row, or the junction''s named and back field, until the field commits, so a concurrent delete of either cannot miss the field. A reference that is not changing is not checked again. Enforced via trigger (not a CHECK) so it can run a subquery.';
 
 CREATE OR REPLACE TRIGGER validate_reference_table_trigger
     BEFORE INSERT OR UPDATE ON fields

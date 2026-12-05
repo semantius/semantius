@@ -1500,7 +1500,7 @@ CREATE OR REPLACE TRIGGER zz_attach_entity_delete_trigger
 CREATE OR REPLACE FUNCTION check_field_assignee()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF NOT (NEW.format IN ('reference', 'multi-reference')
+    IF NOT (NEW.format = 'reference'
             AND dd_reference_target(NEW.reference_table) IN ('users', 'roles')
             AND EXISTS (SELECT 1 FROM entities e
                          WHERE e.table_name = NEW.table_name AND e.id_type NOT IN ('is_a', 'has_a'))) THEN

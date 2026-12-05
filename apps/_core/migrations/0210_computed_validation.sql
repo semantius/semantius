@@ -529,6 +529,7 @@ DECLARE
     v_item JSONB;
     v_name TEXT;
     v_ctype TEXT;
+    v_mr_field TEXT;
     v_path_sql TEXT;
     v_logic_lit TEXT;
     v_code TEXT;
@@ -638,6 +639,24 @@ BEGIN
                 USING ERRCODE = '90907',
                       HINT = jsonb_build_object('index', v_idx, 'table', p_table_name, 'field_name', v_name,
                                                 'ctype', v_ctype)::text;
+        END IF;
+        -- A multi-reference has no column either, and its write column
+        -- <field>_set holds NULL in storage, which a client's write fills only
+        -- for the write triggers to take: a rule writing it would turn a
+        -- record edit into a write of the junction. The field's validator
+        -- refuses the same rule from the field's side (zz_validate_filter_field,
+        -- 0180_managed_enable.sql), with the same code and problem.
+        SELECT f.field_name INTO v_mr_field FROM fields f
+         WHERE f.table_name = p_table_name AND f.format = 'multi-reference'
+           AND v_name IN (f.field_name, f.field_name || '_set');
+        IF FOUND THEN
+            RAISE EXCEPTION 'Multi-reference ${field_name} on ${table} has an invalid definition: ${problem}'
+                USING ERRCODE = '91104',
+                      HINT = jsonb_build_object('table', p_table_name, 'field_name', v_mr_field,
+                                                'problem', CASE WHEN v_name = v_mr_field
+                                                                THEN 'a computed_fields rule of the entity writes it, and a field has one derivation'
+                                                                ELSE format('a computed_fields rule of the entity writes %s, its write column, which holds NULL in storage', v_name)
+                                                           END)::text;
         END IF;
         v_logic_lit := quote_literal((v_item -> 'jsonlogic')::text);
         SELECT 'ARRAY[' || string_agg(quote_literal(part), ',') || ']::text[]'
@@ -885,6 +904,19 @@ $TRIG$, v_rules_name,
     --                                  (0470_tasks_files_comments.sql), from the
     --                                  metadata e_file_blobs wrote
     --           zz_key_check_insert    the prefix of a key a rule wrote
+    --           zz_row_move            the token of the row being written, for
+    --                                  the read policy (build_select_rule_policy)
+    --           zzzz_multi_reference_set
+    --                                  the arrays written to the write columns
+    --                                  of the multi-references, taken under the
+    --                                  key the row is stored under, which every
+    --                                  trigger before it may have set
+    --                                  (rebuild_entity_multi_references,
+    --                                  0180_managed_enable.sql); its AFTER
+    --                                  partner zzzz_multi_reference_apply sorts
+    --                                  after every AFTER ROW trigger, so the
+    --                                  record exists as they leave it when its
+    --                                  junction rows are written
     --   UPDATE  a_is_a_dispatch        on an is_a root: a subtype record goes
     --                                  to its write routine, whose own rules
     --                                  run first
@@ -910,6 +942,12 @@ $TRIG$, v_rules_name,
     --                                  the new one as $now; a write that
     --                                  changed nothing keeps updated_by too
     --           zz_key_check_update    a key a rule changed
+    --           zz_row_move            as on INSERT
+    --           zzzz_multi_reference_set
+    --                                  as on INSERT, and after
+    --                                  update_<table>_updated_at, which so sees
+    --                                  the array and counts its write as a
+    --                                  change of the record
     --   DELETE  a_has_a_guard          on a has_a base: a base record with
     --                                  extensions is refused before anything
     --                                  else runs

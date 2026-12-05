@@ -93,15 +93,26 @@ UPDATE entities e
 -- Entities registered later get theirs from those AFTER triggers. Order-independent thanks to
 -- check_function_bodies being off per build. The filter functions of the core filter fields
 -- (0150_dd_bootstrap.once.sql) follow, once every label function exists; later filter fields get
--- theirs at the end of the statement that writes them.
+-- theirs at the end of the statement that writes them. Then the objects of the two core
+-- multi-references, entities.attachables and roles.permission_names: the read functions
+-- attachables(entities) and permission_names(roles), the write columns attachables_set and
+-- permission_names_set, both TEXT[], and the write triggers on entities and roles. Their
+-- junctions already carry a unique index on the pair of fields, which the rebuild finds. The
+-- entity names are read into an array first: the rebuild adds a column to entities, which
+-- PostgreSQL refuses while a loop of this session is still reading that table.
 DO $$
-DECLARE r RECORD;
+DECLARE
+    r RECORD;
+    v_table TEXT;
 BEGIN
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
         PERFORM rebuild_entity_function_columns(r.table_name);
     END LOOP;
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
         PERFORM rebuild_entity_filter_functions(r.table_name);
+    END LOOP;
+    FOREACH v_table IN ARRAY ARRAY(SELECT table_name FROM entities ORDER BY table_name) LOOP
+        PERFORM rebuild_entity_multi_references(v_table);
     END LOOP;
 END $$;
 

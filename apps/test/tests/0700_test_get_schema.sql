@@ -829,12 +829,13 @@ SELECT is(
 
 -- Test that the 'table' object in get_schema output includes all columns from the entities table.
 -- The 'table' object is the entity's row; a filter field (entities.is_attachable) is computed by
--- a function and has no column in it.
+-- a function and has no column in it, and a multi-reference (entities.attachables) is read
+-- through its junction.
 WITH expected_fields AS (
     SELECT field_name
     FROM fields
     WHERE table_name = 'entities'
-      AND format <> 'filter'
+      AND format NOT IN ('filter', 'multi-reference')
 ),
 actual_table_keys AS (
     SELECT jsonb_object_keys(public.get_schema('fields')::jsonb->'table') AS key_name

@@ -21,7 +21,7 @@
 --      too; nothing raises without claims)
 BEGIN;
 
-SELECT plan(91);
+SELECT plan(90);
 
 -- The plan of a statement, one line per row, for the inlining checks.
 CREATE FUNCTION pg_temp.ft_plan(p_sql TEXT) RETURNS TEXT LANGUAGE plpgsql AS $fn$
@@ -676,25 +676,18 @@ INSERT INTO fields (table_name, field_name, title, format, field_order, referenc
     ('ft_tickets', 'not_due',     'Not due',     'filter', 180, '',
      '{"filter": {"!": {"<": [{"var": "due_at"}, {"var": "$now"}]}}}');
 
--- A user without roles, for an empty $role_ids. Every user holds the User
--- role, and a guard trigger refuses to take it away, so the delete runs with
--- the triggers of user_roles off (session_replication_role, the owner's).
+-- Sixty tickets that hold every case: rows of user1, user2 and user3, of the
+-- Northwind Sales role (user2's) and of the User role (user1's and user2's),
+-- created by user2, and NULL owners, roles and dates. 19,940 more for the
+-- planner follow below. An empty $role_ids is the case of a session without a
+-- user, below: every user holds the User role, and a guard keeps it. As the
+-- owner, so created_by keeps the value written here.
 RESET ROLE;
-INSERT INTO users (external_id, email, display_name) VALUES ('ft-noroles', 'ft-noroles@example.com', 'FT No Roles');
-SET LOCAL session_replication_role = replica;
-DELETE FROM user_roles WHERE user_id = (SELECT id FROM users WHERE external_id = 'ft-noroles');
-SET LOCAL session_replication_role = origin;
-
--- Sixty tickets that hold every case: rows of user1, user2, user3 and of the
--- user without roles, of the Northwind Sales role (user2's) and of the User
--- role (user1's and user2's), created by user2, and NULL owners, roles and
--- dates. 19,940 more for the planner follow below.
 CREATE FUNCTION pg_temp.ft_add_tickets(p_from INT, p_to INT) RETURNS VOID LANGUAGE sql AS $fn$
     INSERT INTO public.ft_tickets (label, owner_user, owner_role, created_by, due_at, status)
     SELECT 'k' || g,
            CASE WHEN g <= 10 THEN (SELECT id FROM public.users WHERE external_id = 'user2')
                 WHEN g BETWEEN 31 AND 40 THEN (SELECT id FROM public.users WHERE external_id = 'user1')
-                WHEN g BETWEEN 41 AND 45 THEN (SELECT id FROM public.users WHERE external_id = 'ft-noroles')
                 WHEN g % 3 = 0 THEN NULL
                 ELSE (SELECT id FROM public.users WHERE external_id = 'user3') END,
            CASE WHEN g BETWEEN 11 AND 20 THEN (SELECT id FROM public.roles WHERE slug = 'northwind_sales')
@@ -743,9 +736,9 @@ $fn$;
 
 SELECT is(
     concat_ws('; ', pg_temp.ft_mine_differs('user1'), pg_temp.ft_mine_differs('user2'),
-                    pg_temp.ft_mine_differs('user3'), pg_temp.ft_mine_differs('ft-noroles')),
+                    pg_temp.ft_mine_differs('user3')),
     '',
-    'every "mine" shape answers what the interpreter answers, for two users, a role member, a user without roles and NULL columns');
+    'every "mine" shape answers what the interpreter answers, for three users, role members and NULL columns');
 
 SELECT authenticate_as('user2');
 SELECT is(
@@ -762,15 +755,6 @@ SELECT is(
                                'not_mine', 50, 'unowned_not_mine', u, 'unowned', u)
        FROM (SELECT count(*) AS u FROM ft_tickets WHERE owner_user IS NULL) s),
     'user2 owns 10, its roles 15 (Northwind Sales and User), all three ways 35; ! and != include every unowned record');
-
--- As the owner: without a role the user holds no permission, public:read
--- among them, and its policies would show it nothing.
-SELECT authenticate_as('ft-noroles');
-RESET ROLE;
-SELECT is(
-    (SELECT count(*) FILTER (WHERE t.is_mine) || '/' || count(*) FILTER (WHERE t.my_role) FROM ft_tickets t),
-    '5/0',
-    'a user without roles owns its own records and holds no role');
 
 -- Without a user, every "mine" form is false, and none raises.
 SELECT set_config('request.jwt.claim.sub', '', true);

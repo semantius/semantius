@@ -206,9 +206,9 @@ same name on several entities are overloads of one another and are allowed.
 
 ## Filters on references
 
-A reference, parent or multi-reference field may narrow the records its lookup
-offers to those where a boolean or filter field of the referenced entity is
-true. `fields.reference_table` then holds `<table>:<field>`:
+A reference or parent field may narrow the records its lookup offers to those
+where a boolean or filter field of the referenced entity is true.
+`fields.reference_table` then holds `<table>:<field>`:
 
 ```jsonc
 { "field_name": "assigned_to", "format": "reference", "reference_table": "users:is_active_user" }
@@ -244,3 +244,8 @@ comes from.
 - **ensure_entities** writes a reference with its entity first and its filter
   after every field of the document exists, so the field it names may come
   later in the file, a filter field last of all.
+
+A multi-reference uses the same `<table>:<field>` form for another purpose:
+there the table is its junction and the field the junction's parent field that
+holds its values (`docs/multi-reference.md`). Its pick list is that parent
+field's own filter.

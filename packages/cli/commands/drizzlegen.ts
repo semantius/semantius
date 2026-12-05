@@ -4,9 +4,10 @@
  * Generates a Drizzle ORM schema from the Semantius catalog (modules -> entities
  * -> fields). Emits ONE TypeScript file per module (named by module_slug) plus an
  * index.ts barrel, covering every entity defined in the catalog. Foreign-key
- * fields (format 'reference' / 'parent' / 'multi-reference') become Drizzle .references() and
+ * fields (format 'reference' / 'parent') become Drizzle .references() and
  * relations() so the relational query API and Drizzle Studio's relationship view
- * both work.
+ * both work. A multi-reference field has no column: it becomes its write column
+ * <field>_set, an array of its target's key type.
  *
  * The type mapping mirrors public.format_to_data_type(), public.is_nullable()
  * and dd_id_column_ddl() from apps/_core/migrations/0160_dd_functions.sql, so
@@ -22,7 +23,12 @@
 
 import { Client } from "@postgres";
 import { join } from "@std/path";
-import { type FkFormat, isFkFormat, referenceTarget } from "./reference_table.ts";
+import {
+  type FkFormat,
+  isFkFormat,
+  multiReferenceTarget,
+  referenceTarget,
+} from "./reference_table.ts";
 
 interface ModuleRecord {
   id: number;
@@ -100,10 +106,12 @@ function sanitizeSlug(s: string): string {
   return r || "module";
 }
 
-/** Mirror of public.is_nullable(format). */
+/**
+ * Mirror of public.is_nullable(format), for the formats that have a column (a
+ * multi-reference has none; its write column is always nullable).
+ */
 function isNullable(format: string): boolean {
-  return format === "reference" || format === "multi-reference" ||
-    format === "date" || format === "date-time";
+  return format === "reference" || format === "date" || format === "date-time";
 }
 
 /**
@@ -202,7 +210,6 @@ export function baseBuilder(
       return { fn: "integer", args: name };
     case "reference":
     case "parent":
-    case "multi-reference":
       return { fn: "bigint", args: `${name}, { mode: "number" }` };
     case "int64":
       return { fn: "bigint", args: `${name}, { mode: "number" }` };
@@ -255,6 +262,31 @@ export function baseBuilder(
     default:
       return { fn: "text", args: name };
   }
+}
+
+/**
+ * The builder of the write column <field>_set of a multi-reference field, whose
+ * elements have the type of its target's key, as field_data_type() types them
+ * in the database; bigint when the target is unknown, as the database falls
+ * back to BIGINT[]. The caller adds .array(), and the column stays nullable
+ * without a default: NULL in storage, and NULL means "not sent".
+ */
+export function multiReferenceSetBuilder(
+  field: FieldRecord,
+  target: string | undefined,
+  keyFormatByTable: Map<string, string>,
+): { fn: string; args: string } {
+  const { fn, args } = baseBuilder(
+    {
+      ...field,
+      field_name: `${field.field_name}_set`,
+      format: "reference",
+      is_pk: false,
+      reference_table: target ?? "",
+    },
+    keyFormatByTable,
+  );
+  return { fn, args };
 }
 
 /** Best-effort default modifier, kept conservative to stay type-safe. */
@@ -314,7 +346,9 @@ export async function drizzlegenCommand(
       "SELECT table_name, module_id, id_column, id_type, description FROM entities ORDER BY table_name COLLATE \"C\"",
     )).rows;
     // A filter field has no column: its value is the function <field>(<entity>)
-    // the database generates, which is no part of the table's schema.
+    // the database generates, which is no part of the table's schema. A
+    // multi-reference has none either, and stands for its write column
+    // <field>_set below.
     const fields = (await client.queryObject<FieldRecord>(
       "SELECT table_name, field_name, format, is_pk, default_value, field_order, input_type, enum_values, precision, reference_table, reference_delete_mode FROM fields WHERE format <> 'filter' ORDER BY table_name COLLATE \"C\", field_order, field_name COLLATE \"C\"",
     )).rows;
@@ -359,6 +393,22 @@ export async function drizzlegenCommand(
       if (f.field_name === tableToIdCol.get(f.table_name)) {
         keyFormatByTable.set(f.table_name, f.format);
       }
+    }
+
+    // The entity each multi-reference holds keys of, read through its junction.
+    const referenceTableOf = new Map(
+      fields.map((f) => [`${f.table_name}.${f.field_name}`, f.reference_table] as const),
+    );
+    const multiTargets = new Map<string, string | undefined>();
+    for (const f of fields) {
+      if (f.format !== "multi-reference") continue;
+      multiTargets.set(
+        `${f.table_name}.${f.field_name}`,
+        multiReferenceTarget(
+          f.reference_table ?? "",
+          (table, field) => referenceTableOf.get(`${table}.${field}`),
+        ),
+      );
     }
 
     // --- resolve foreign keys (skip dangling targets) ------------------------
@@ -436,6 +486,7 @@ export async function drizzlegenCommand(
         keyFormatByTable,
         idTypeByTable,
         fieldsByTable,
+        multiTargets,
         fks,
         oneName,
         manyName,
@@ -479,6 +530,7 @@ interface RenderCtx {
   keyFormatByTable: Map<string, string>;
   idTypeByTable: Map<string, string>;
   fieldsByTable: Map<string, FieldRecord[]>;
+  multiTargets: Map<string, string | undefined>;
   fks: Fk[];
   oneName: Map<string, string>;
   manyName: Map<string, string>;
@@ -517,6 +569,17 @@ function renderModuleFile(
     // --- columns ---
     const colLines: string[] = [];
     for (const field of fieldList) {
+      if (field.format === "multi-reference") {
+        const { fn, args } = multiReferenceSetBuilder(
+          field,
+          ctx.multiTargets.get(`${table}.${field.field_name}`),
+          ctx.keyFormatByTable,
+        );
+        pgCore.add(fn);
+        if (fn === "bytea") needBytea = true;
+        colLines.push(`  ${camelCase(`${field.field_name}_set`)}: ${fn}(${args}).array(),`);
+        continue;
+      }
       const prop = camelCase(field.field_name);
       const { fn, args, modifier } = baseBuilder(
         field,

@@ -246,9 +246,15 @@ SET search_path = public, pg_catalog, pg_temp
 AS $fn$
 DECLARE
     -- Keys the export carries but nothing writes: computed by the platform or
-    -- implied by the document's structure.
+    -- implied by the document's structure. The write columns <field>_set of the
+    -- multi-references of entities and roles (entities.attachables,
+    -- roles.permission_names) are among them, with any value: an export
+    -- carries them as they are stored, NULL, and a document grants through its
+    -- entity_attachables and role_permissions sections, so a second route
+    -- would write what those do not list.
     c_entity_ignored CONSTANT TEXT[] := ARRAY['searchable', 'is_child', 'plural', 'id',
-        'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector'];
+        'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector']
+        || dd_multi_reference_write_columns('entities');
     -- id_column and id_type are create-only because the key column is named
     -- and typed from them when the table is created (rules 90253 and 90233
     -- refuse a change), and id_refentity because
@@ -277,6 +283,9 @@ DECLARE
         'created_by', 'updated_by', 'search_vector'];
     c_role_ignored CONSTANT TEXT[] := ARRAY['id', 'module_id', 'created_at', 'updated_at',
         'created_by', 'updated_by', 'search_vector'];
+    -- Columns of roles, so a role row of the document may carry them, and
+    -- dropped before the row is written, as the entities' are above.
+    c_role_write_columns CONSTANT TEXT[] := dd_multi_reference_write_columns('roles');
     c_role_create_only CONSTANT TEXT[] := ARRAY['origin', 'slug'];
 
     v_entity_keys     TEXT[];
@@ -310,6 +319,7 @@ DECLARE
     v_order     JSONB;
     v_deferred  JSONB;
     v_filters   JSONB;
+    v_multi     JSONB;
     v_filtered  JSONB;
     v_name      TEXT;
     v_exists    BOOLEAN;
@@ -597,7 +607,7 @@ BEGIN
         FOR v_item IN SELECT e FROM jsonb_array_elements(coalesce(definition -> 'roles', '[]')) e LOOP
             v_status := ensure_entities_row('roles',
                 jsonb_build_object('slug', v_item -> 'slug'),
-                v_item || jsonb_build_object('module_id', v_module_id),
+                (v_item - c_role_write_columns) || jsonb_build_object('module_id', v_module_id),
                 c_role_create_only || ARRAY['module_id'], 'role ' || (v_item ->> 'slug'));
             IF v_status <> 'unchanged' THEN
                 v_summary := jsonb_insert(v_summary, ARRAY['roles', v_status, '-1'], v_item -> 'slug', true);
@@ -743,10 +753,18 @@ BEGIN
     --    field, and validate_reference_table refuses a field it cannot find
     --    (91101). So the field is written with its entity alone, and its
     --    filter by the pass after this loop, once every field exists.
+    --
+    --    A multi-reference comes after all of them, filter fields included,
+    --    and is written whole: it reads through a junction and its parent
+    --    fields, which may come later in the document, and its value is
+    --    resolved (and refused, 91103) when its row is written. A document
+    --    value that names the junction alone matches the stored
+    --    <junction>:<field> it resolves to, so a rerun reports no change.
     -- ---------------------------------------------------------------
     v_order := '[]'::jsonb;
     v_deferred := '[]'::jsonb;
     v_filters := '[]'::jsonb;
+    v_multi := '[]'::jsonb;
     v_filtered := '[]'::jsonb;
     FOR v_entry IN SELECT e FROM jsonb_array_elements(v_entries) e LOOP
         v_entity := v_entry -> 'entity';
@@ -754,7 +772,9 @@ BEGIN
         v_table := v_entity ->> 'table_name';
         FOR v_field IN SELECT f FROM jsonb_array_elements(v_entity -> 'fields') f LOOP
             v_item := jsonb_build_object('table_name', v_table, 'field', v_field);
-            IF v_field ->> 'format' = 'filter' THEN
+            IF v_field ->> 'format' = 'multi-reference' THEN
+                v_multi := v_multi || jsonb_build_array(v_item);
+            ELSIF v_field ->> 'format' = 'filter' THEN
                 v_filters := v_filters || jsonb_build_array(v_item);
             ELSIF coalesce(v_field -> 'rollup', '{}'::jsonb) <> '{}'::jsonb THEN
                 v_deferred := v_deferred || jsonb_build_array(v_item);
@@ -763,7 +783,7 @@ BEGIN
             END IF;
         END LOOP;
     END LOOP;
-    v_order := v_order || v_deferred || v_filters;
+    v_order := v_order || v_deferred || v_filters || v_multi;
 
     -- A trailing JSON null ends the loop with one more pass, so the pending
     -- inserts are flushed from the same place as everywhere else.
@@ -776,9 +796,22 @@ BEGIN
             v_field := v_item -> 'field';
             v_row := v_field - c_field_ignored;
             v_exists := EXISTS (SELECT 1 FROM fields WHERE table_name = v_table AND field_name = v_field ->> 'field_name');
+            -- A stored multi-reference keeps its resolved value when the
+            -- document names the same junction without its field and it still
+            -- resolves to the stored value; anything else is compared as it is.
+            IF v_field ->> 'format' = 'multi-reference' THEN
+                IF v_exists AND dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) = ''
+                   AND (SELECT f.reference_table FROM fields f
+                         WHERE f.table_name = v_table AND f.field_name = v_field ->> 'field_name')
+                       IS NOT DISTINCT FROM
+                       (SELECT r.junction || ':' || r.named_field
+                          FROM dd_multi_reference_resolve(v_table, v_row ->> 'reference_table',
+                                                          v_field ->> 'field_name', FALSE) r) THEN
+                    v_row := v_row - 'reference_table';
+                END IF;
             -- A new field is created with its entity; an existing one keeps
             -- its reference_table here, so a rerun compares it only once.
-            IF dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) <> '' THEN
+            ELSIF dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) <> '' THEN
                 v_filtered := v_filtered || jsonb_build_array(jsonb_build_object(
                     'table_name', v_table, 'field_name', v_field ->> 'field_name',
                     'reference_table', v_row ->> 'reference_table'));

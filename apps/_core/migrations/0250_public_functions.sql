@@ -234,6 +234,34 @@ REVOKE EXECUTE ON FUNCTION public.get_schema_children(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_schema_children(TEXT) TO semantius_user;
 
 -- =====================================================
+-- THE SHAPE OF A KEY (Internal helper)
+-- =====================================================
+
+-- A Typed Id or Typed Number key, and every reference to one, is described by
+-- its shape: both are key types, not field formats (the format stays string),
+-- so the schema is where a client learns what a valid value looks like. The
+-- pattern accepts any valid prefix; which prefix a new id must carry, and the
+-- digits of a Typed Number, are enforced by the database on insert, and a
+-- reference may hold ids minted under an entity's earlier prefix or digits.
+-- The property of a key or a reference carries it, and the items of a
+-- multi-reference.
+CREATE OR REPLACE FUNCTION public.dd_key_pattern(p_key_type REGTYPE)
+RETURNS JSONB AS $$
+    SELECT CASE p_key_type
+        WHEN 'common.typeid'::regtype
+        THEN jsonb_build_object('pattern', '^([a-z]([a-z_]{0,61}[a-z])?_)?[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$')
+        WHEN 'common.typenumber'::regtype
+        THEN jsonb_build_object('pattern', '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$')
+        ELSE '{}'::jsonb
+    END
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION public.dd_key_pattern(REGTYPE) IS
+'The JSON Schema pattern of a key of the given type, {"pattern": ...} for a Typed Id or Typed Number key, {} for any other. Used by dd_schema_properties.';
+
+REVOKE EXECUTE ON FUNCTION public.dd_key_pattern(REGTYPE) FROM PUBLIC;
+
+-- =====================================================
 -- SCHEMA PROPERTIES OF AN ENTITY (Internal helper)
 -- =====================================================
 
@@ -292,34 +320,44 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- and nothing else.
             (t.table_name IS NOT NULL AND dd_entity_viewable(t.table_name)) AS reference_visible,
             -- The key type the property holds a value of: the entity's own for
-            -- its key column, the referenced entity's for a reference, as the
-            -- key column declares it (dd_key_type), so an is_a or has_a key is
-            -- its root's Typed Id or Typed Number. An entity without a table
-            -- has no key column yet, so there it is the type its id_type will
-            -- give the key, as field_data_type types a reference to it. Drives
-            -- the key pattern below. It describes the values of this field's
-            -- own column, so it stays when the referenced entity is hidden, as
-            -- the JSON type does.
+            -- its key column (dd_key_type), the referenced entity's for a
+            -- reference and the target's for a multi-reference
+            -- (dd_reference_lookup), as the key column declares it, so an is_a
+            -- or has_a key is its root's Typed Id or Typed Number. An entity
+            -- without a table has no key column yet, so there it is the type
+            -- its id_type will give the key, as field_data_type types a
+            -- reference to it. Drives the key pattern below. It describes the
+            -- values of this field, so it stays when the referenced entity is
+            -- hidden, as the JSON type does.
             CASE
                 WHEN f.table_name = p_table_name AND f.field_name = ent.id_column
                 THEN coalesce(dd_key_type(p_table_name), dd_id_type_data_type(ent.id_type)::regtype)
-                WHEN dd_is_fk_format(f.format)
-                THEN coalesce(dd_key_type(dd_reference_target(f.reference_table)), dd_id_type_data_type(t.id_type)::regtype)
+                ELSE lk.key_type::regtype
             END AS key_type,
             -- The property's JSON type. A reference takes the type of the key it
             -- points at, so entities/permissions come out "string" and users
             -- "integer"; a hard-coded list of text-keyed tables would go stale the
-            -- first time an entity changes its key.
+            -- first time an entity changes its key. A multi-reference is an
+            -- array, whose items are typed as a reference to its target.
             field_json_type(f.format, f.reference_table) AS json_type,
+            CASE WHEN f.format = 'multi-reference' THEN field_json_type('reference', lk.target) END AS items_json_type,
+            lk.junction,
+            lk.named_field,
+            lk.back_field,
+            lk.reference_table_name,
             f.rollup,
             f.filter,
             ent.id_column AS entity_id_column,
             ent.id_type AS entity_id_type
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
         CROSS JOIN ent
-        -- The entity of <table>:<field>; the property keeps the stored value,
-        -- filter included, for the client to split.
-        LEFT JOIN entities t ON dd_reference_target(f.reference_table) = t.table_name
+        -- What the field points at (dd_reference_lookup): for a reference the
+        -- entity of <table>:<field>, whose property keeps the stored value,
+        -- filter included, for the client to split; for a multi-reference the
+        -- target its junction's named field points at, resolved as the field
+        -- was, with the named field's own reference_table as the pick list.
+        LEFT JOIN LATERAL dd_reference_lookup(f.format, f.reference_table, f.table_name, f.field_name) lk ON TRUE
+        LEFT JOIN entities t ON t.table_name = lk.target
         WHERE NOT p_own_only
            OR (f.table_name = p_table_name AND f.field_name <> ent.id_column)
     )
@@ -386,17 +424,24 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             ELSE '{}'::jsonb
         END ||
         -- A Typed Id or Typed Number key, and every reference to one, is
-        -- described by its shape: both are key types, not field formats (the
-        -- format stays string), so this is where a client learns what a valid
-        -- value looks like. The pattern accepts any valid prefix; which
-        -- prefix a new id must carry, and the digits of a Typed Number, are
-        -- enforced by the database on insert, and a reference may hold ids
-        -- minted under an entity's earlier prefix or digits.
-        CASE key_type
-            WHEN 'common.typeid'::regtype
-            THEN jsonb_build_object('pattern', '^([a-z]([a-z_]{0,61}[a-z])?_)?[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$')
-            WHEN 'common.typenumber'::regtype
-            THEN jsonb_build_object('pattern', '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$')
+        -- described by its shape (dd_key_pattern).
+        CASE WHEN format = 'multi-reference' THEN '{}'::jsonb ELSE dd_key_pattern(key_type) END ||
+        -- A multi-reference: an array of its target's keys, described by the
+        -- type and shape of one key; the value stored, the junction it reads
+        -- through, and in reference_table_name the table its lookup reads, the
+        -- named field's own reference_table with the filter of its pick list,
+        -- which a client splits as it splits reference_table. A client reads
+        -- the field by its name and writes the array to <field>_set, which this
+        -- property does not describe; the convention belongs to the format.
+        CASE
+            WHEN format = 'multi-reference' AND junction IS NOT NULL
+            THEN jsonb_build_object(
+                'items', jsonb_build_object('type', items_json_type) || dd_key_pattern(key_type),
+                'reference_table', reference_table,
+                'relationship_label', relationship_label,
+                'junction', jsonb_build_object('table', junction, 'field', named_field, 'back_field', back_field),
+                'reference_table_name', reference_table_name
+            )
             ELSE '{}'::jsonb
         END ||
         -- Add enum field if enum_values is present
@@ -405,7 +450,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             THEN jsonb_build_object('enum', effective_enum_values(input_type, enum_values))
             ELSE '{}'::jsonb
         END ||
-        -- Add reference_table field if format is 'reference', 'parent' or 'multi-reference'
+        -- Add reference_table field if format is 'reference' or 'parent'
         CASE
             WHEN dd_is_fk_format(format) AND reference_table != ''
             THEN jsonb_build_object(
@@ -415,9 +460,10 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             )
             ELSE '{}'::jsonb
         END ||
-        -- and what it takes from the referenced entity's row, for a caller who sees it
+        -- and what it takes from the referenced entity's row, for a caller who
+        -- sees it; for a multi-reference, its target's
         CASE
-            WHEN dd_is_fk_format(format) AND reference_table != '' AND reference_visible
+            WHEN (dd_is_fk_format(format) OR format = 'multi-reference') AND reference_table != '' AND reference_visible
             THEN jsonb_build_object(
                 'reference_table_id_column', reference_table_id_column,
                 'reference_table_label_column', reference_table_label_column,
@@ -437,8 +483,9 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- Add default field separately to handle type conversion properly
         CASE
-            -- A filter field is never written, so it has no default.
-            WHEN format = 'filter' THEN '{}'::jsonb
+            -- A filter field is never written, so it has no default, and a
+            -- multi-reference is written through its write column.
+            WHEN format IN ('filter', 'multi-reference') THEN '{}'::jsonb
             -- Enum: use effective default (its explicit default, else '')
             WHEN format = 'enum' THEN
                 jsonb_build_object('default', effective_enum_default(default_value, input_type, enum_values))
@@ -676,6 +723,9 @@ BEGIN
     -- three permission columns and the default_*_role_ids are readable only with 'admin' or
     -- the module's own view_permission, which this SECURITY DEFINER function bypasses, and
     -- an entity's view_permission is often public:read. They stay in get_user_modules().
+    -- The write columns <field>_set of the multi-references of entities
+    -- (entities.attachables) are left out of it: they are NULL in storage, and
+    -- the schema does not describe them anywhere.
     -- "extensions" is present only on a has_a base, "attachable" and "attach_targets" only
     -- on an attachable entity; "attachables" is always present, [] on an entity that is no
     -- target. json_object_agg over the ordered pairs keeps the key order a client sees,
@@ -688,7 +738,9 @@ BEGIN
           (2, '$id', to_json('https://example.com/schemas/' || p_table_name || '.schema.json')),
           (3, 'title', to_json(v_table_record.singular_label)),
           (4, 'description', to_json(v_table_record.description)),
-          (5, 'table', to_json(to_jsonb(v_table_record) || jsonb_build_object(
+          (5, 'table', to_json(to_jsonb(v_table_record)
+                  - dd_multi_reference_write_columns('entities')
+                  || jsonb_build_object(
                   'module_slug',
                   (SELECT m.module_slug FROM modules m WHERE m.id = v_table_record.module_id)))),
           (6, 'type', to_json('object'::text)),
@@ -901,13 +953,16 @@ BEGIN
 
             UNION
 
-            -- All entities referenced via reference_table from fields of module entities
+            -- All entities referenced via reference_table from fields of module
+            -- entities. Not through a multi-reference, whose reference_table
+            -- names its junction: the cube has no column to join it by.
             SELECT dd_reference_target(f.reference_table)
             FROM fields f
             JOIN entities fe ON fe.table_name = f.table_name
             JOIN modules m ON m.id = fe.module_id
             WHERE m.module_slug = p_module_name
               AND f.reference_table != ''
+              AND f.format <> 'multi-reference'
               AND dd_entity_viewable(fe.table_name)
         )
         ORDER BY e.table_name

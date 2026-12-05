@@ -74,6 +74,7 @@ export const entities = pgTable("entities", {
   catalogEntityCode: text("catalog_entity_code").notNull(),
   catalogOwnerModule: text("catalog_owner_module").notNull(),
   catalogEntityAliases: jsonb("catalog_entity_aliases").notNull(),
+  attachablesSet: text("attachables_set").array(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
@@ -233,6 +234,7 @@ export const roles = pgTable("roles", {
   description: text("description").notNull(),
   origin: text("origin", { enum: ["system", "model", "model_master", "user", ""] }).notNull().default("user"),
   moduleId: bigint("module_id", { mode: "number" }).references((): AnyPgColumn => modules.id, { onDelete: "set null" }),
+  permissionNamesSet: text("permission_names_set").array(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });

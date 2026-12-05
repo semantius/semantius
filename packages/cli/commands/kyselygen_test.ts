@@ -10,6 +10,7 @@ import {
   effectiveEnumValues,
   type EnumEntry,
   type FieldRecord,
+  multiReferenceSetType,
 } from "./kyselygen.ts";
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -98,11 +99,14 @@ Deno.test("kyselygen: a filtered reference is typed after its entity's key", () 
   assert(type === "string | null", `entities:is_active should be string | null, got ${type}`);
 });
 
-// multi-reference stores its value as a reference does, for now.
-Deno.test("kyselygen: multi-reference is typed as a reference", () => {
-  const keys = new Map([["entities", "string"]]);
-  const typed = columnType(field("multi-reference", { reference_table: "entities:is_active" }), new Set(), keys);
-  assert(typed === "string | null", `a multi-reference to entities should be string | null, got ${typed}`);
-  const unknown = columnType(field("multi-reference", { reference_table: "nowhere" }), new Set(), keys);
-  assert(unknown === "number | null", `a multi-reference to an unknown entity should be number | null, got ${unknown}`);
+// A multi-reference has no column: its values are the rows of its junction. It
+// is written through <field>_set, a nullable array of its target's key type.
+Deno.test("kyselygen: a multi-reference's write column is an array of its target's key", () => {
+  const keys = new Map([["entities", "string"], ["users", "int64"]]);
+  const typed = multiReferenceSetType("entities", new Set(), keys);
+  assert(typed === "string[] | null", `a multi-reference to entities should be string[] | null, got ${typed}`);
+  const numeric = multiReferenceSetType("users", new Set(), keys);
+  assert(numeric === "number[] | null", `a multi-reference to users should be number[] | null, got ${numeric}`);
+  const unknown = multiReferenceSetType(undefined, new Set(), keys);
+  assert(unknown === "number[] | null", `a multi-reference to an unknown entity should be number[] | null, got ${unknown}`);
 });

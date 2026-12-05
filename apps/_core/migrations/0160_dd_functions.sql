@@ -26,8 +26,11 @@ BEGIN
         -- what an entity gets unless it declares otherwise.
         WHEN 'reference' THEN 'BIGINT'
         WHEN 'parent' THEN 'BIGINT'
-        WHEN 'multi-reference' THEN 'BIGINT'
-        
+        -- A multi-reference has no column (dd_format_has_column): this is the
+        -- type of its values, which its function returns and its write column
+        -- holds, for a junction that does not resolve.
+        WHEN 'multi-reference' THEN 'BIGINT[]'
+
         -- Number formats
         WHEN 'float' THEN 'REAL'
         WHEN 'double' THEN 'DOUBLE PRECISION'
@@ -767,6 +770,96 @@ COMMENT ON FUNCTION dd_id_sequence_sync(TEXT, BOOLEAN) IS
 'Moves the sequence of an entity''s keys (dd_id_sequence) past the highest key its table has, never lower, with the root table locked: past max(id) for a numeric key, past the highest number of the entity''s current prefix among the root''s keys for a typenumber key. p_is_called FALSE sets the next value, TRUE only catches a sequence that is behind up to the highest key, as handed out. Returns the next value, or NULL for an entity without a sequence.';
 
 -- =====================================================
+-- HELPER FUNCTION: WHAT A REFERENCE POINTS AT
+-- =====================================================
+-- The one answer to "which entity does this field point at, and what is its
+-- key", from a field's format and reference_table:
+--   reference_table_name  the table a lookup of the field reads, with its
+--                         optional filter. For a reference or a parent that is
+--                         the value itself (users:is_active_user). The value of
+--                         a multi-reference names its junction
+--                         (entity_attachables:attachable), so there it is the
+--                         reference_table of the junction's named field
+--                         (entities:is_attachable), the pick list of its values.
+--   target                the entity of reference_table_name, whose keys the
+--                         field holds.
+--   key_type              the type of the target's key column.
+--   junction, named_field, back_field
+--                         for a multi-reference, how its value resolves; the
+--                         back field only with p_owner given.
+-- NULLs for any other format, for an empty reference_table, and for a
+-- multi-reference that does not resolve.
+--
+-- The resolution rules of a multi-reference are dd_multi_reference_resolve's
+-- (0140_dd_schema.sql), which the validation of the field needs before this
+-- file runs; this reads on from what the resolver returns. p_owner,
+-- p_field_name and p_raise go to the resolver: the rebuild of the generated
+-- objects passes all three and so resolves each field once, refused with 91103,
+-- while the type functions have the stored value alone and get NULLs for a
+-- value that does not resolve, such as one a format change passes before the
+-- field's own validator refuses it.
+--
+-- The key type has two sources, in order:
+--   1. the declared type of the target's key column in the catalog, when the
+--      target has a physical table (for an is_a or has_a entity, its view);
+--   2. the target's id_type, when it is registered but its table does not
+--      exist yet (an unmanaged entity, or one whose table is created later in
+--      the same definition) - the type its key will get.
+-- It is upper-cased as field_data_type answers (see there).
+CREATE OR REPLACE FUNCTION dd_reference_lookup(
+    p_format TEXT,
+    p_reference_table TEXT,
+    p_owner TEXT DEFAULT NULL,
+    p_field_name TEXT DEFAULT NULL,
+    p_raise BOOLEAN DEFAULT FALSE,
+    OUT reference_table_name TEXT,
+    OUT target TEXT,
+    OUT key_type TEXT,
+    OUT junction TEXT,
+    OUT named_field TEXT,
+    OUT back_field TEXT)
+AS $$
+DECLARE
+    v_mr RECORD;
+BEGIN
+    IF coalesce(p_reference_table, '') = '' THEN
+        RETURN;
+    ELSIF dd_is_fk_format(p_format) THEN
+        reference_table_name := p_reference_table;
+    ELSIF p_format = 'multi-reference' THEN
+        v_mr := dd_multi_reference_resolve(p_owner, p_reference_table, p_field_name, p_raise);
+        IF v_mr.junction IS NULL THEN
+            RETURN;
+        END IF;
+        junction := v_mr.junction;
+        named_field := v_mr.named_field;
+        back_field := v_mr.back_field;
+        SELECT f.reference_table INTO reference_table_name
+          FROM fields f
+         WHERE f.table_name = v_mr.junction AND f.field_name = v_mr.named_field;
+    ELSE
+        RETURN;
+    END IF;
+
+    target := dd_reference_target(reference_table_name);
+    SELECT COALESCE(
+               (SELECT upper(pg_catalog.format_type(a.atttypid, a.atttypmod))
+                  FROM pg_catalog.pg_attribute a
+                 WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', e.table_name))::oid
+                   AND a.attname = e.id_column
+                   AND a.attnum > 0
+                   AND NOT a.attisdropped),
+               dd_id_type_data_type(e.id_type))
+      INTO key_type
+      FROM entities e
+     WHERE e.table_name = dd_reference_lookup.target;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_reference_lookup(TEXT, TEXT, TEXT, TEXT, BOOLEAN) IS
+'What a reference, parent or multi-reference field points at: the table its lookup reads with its filter (reference_table_name; for a multi-reference the reference_table of the junction''s named field), the entity whose keys it holds (target) and the type of that key (key_type, upper-cased), and for a multi-reference its junction, named field and, with p_owner, back field (dd_multi_reference_resolve). NULLs for other formats and for a value that does not resolve; p_raise TRUE raises 91103 for a multi-reference instead.';
+
+-- =====================================================
 -- HELPER FUNCTION: FIELD TO COLUMN DATA TYPE
 -- =====================================================
 -- The type a field's column actually gets. For everything except a reference
@@ -780,23 +873,23 @@ COMMENT ON FUNCTION dd_id_sequence_sync(TEXT, BOOLEAN) IS
 -- makes the ADD CONSTRAINT fail. Reading the key is the only answer that is
 -- right for every entity.
 --
--- Three sources, in order:
---   1. the declared type of the referenced key column in the catalog, when
---      the referenced entity has a physical table;
---   2. the referenced entity's id_type, when it is registered but its table
---      does not exist yet (an unmanaged entity, or one whose table is created
---      later in the same definition) - the type its key will get;
---   3. the format, which gives BIGINT for reference and parent, when the
---      referenced entity is unknown. With no table to point at, the ADD
---      CONSTRAINT then fails on the missing relation.
+-- The key type is dd_reference_lookup's: the catalog type of the referenced
+-- key column, else the type the referenced entity's id_type gives it. When the
+-- referenced entity is unknown, the format gives BIGINT for reference and
+-- parent; with no table to point at, the ADD CONSTRAINT then fails on the
+-- missing relation.
 --
 -- The result is upper-cased so quote_default_value's INTEGER/BOOLEAN tests and
 -- the DDL builders' NOT NULL default table keep matching on it. A key declared
 -- with the common.typeid domain comes back as COMMON.TYPEID: format_type()
--- schema-qualifies it because this function's search_path does not include
+-- schema-qualifies it because the lookup's search_path does not include
 -- `common`, and the DDL builders emit the type unquoted, so PostgreSQL folds
 -- it back to common.typeid. Quoting it would break that, which is why the
 -- builders interpolate it with %s rather than %I.
+--
+-- A multi-reference has no column, but its values have a type: the array of
+-- its target's key type, which its function returns and its write column
+-- holds. A value that does not resolve falls back to the format's BIGINT[].
 CREATE OR REPLACE FUNCTION field_data_type(
     p_format TEXT,
     p_precision SMALLINT DEFAULT NULL,
@@ -804,31 +897,14 @@ CREATE OR REPLACE FUNCTION field_data_type(
 )
 RETURNS TEXT AS $$
     SELECT COALESCE(
-        CASE
-            WHEN dd_is_fk_format(p_format) AND COALESCE(p_reference_table, '') <> '' THEN COALESCE(
-                (
-                    SELECT upper(pg_catalog.format_type(a.atttypid, a.atttypmod))
-                    FROM entities e
-                    JOIN pg_catalog.pg_attribute a
-                      ON a.attrelid = pg_catalog.to_regclass(format('public.%I', e.table_name))::oid
-                     AND a.attname = e.id_column
-                     AND a.attnum > 0
-                     AND NOT a.attisdropped
-                    WHERE e.table_name = dd_reference_target(p_reference_table)
-                ),
-                (
-                    SELECT dd_id_type_data_type(e.id_type)
-                    FROM entities e
-                    WHERE e.table_name = dd_reference_target(p_reference_table)
-                )
-            )
-        END,
+        (SELECT l.key_type || CASE WHEN p_format = 'multi-reference' THEN '[]' ELSE '' END
+           FROM dd_reference_lookup(p_format, p_reference_table) l),
         format_to_data_type(p_format, p_precision)
     );
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION field_data_type IS
-'PostgreSQL type for a field''s column. Same as format_to_data_type except for reference, parent and multi-reference (dd_is_fk_format), which take the type of the referenced entity''s key column so the foreign key can be created: the catalog type when the table exists, else the type the entity''s id_type gives its key. Falls back to the format (BIGINT) when the referenced entity is unknown.';
+'PostgreSQL type for a field''s column. Same as format_to_data_type except for reference and parent (dd_is_fk_format), which take the type of the referenced entity''s key column so the foreign key can be created: the catalog type when the table exists, else the type the entity''s id_type gives its key, and multi-reference, which takes the array of the type of its target''s key (dd_reference_lookup). Falls back to the format (BIGINT, BIGINT[]) when the referenced entity is unknown.';
 
 -- =====================================================
 -- HELPER FUNCTION: FORMAT TO JSON SCHEMA TYPE
@@ -862,16 +938,18 @@ COMMENT ON FUNCTION format_to_json_type IS
 -- the format is what keeps them agreeing when a key is declared as something
 -- narrower than its column type, because format_to_json_type is the one
 -- mapping either side consults. The format stands when the referenced entity is
--- unknown or has no field row for its key column.
+-- unknown or has no field row for its key column. The referenced entity is
+-- dd_reference_lookup's target. A multi-reference is an array, as its format
+-- says; get_schema types its items as a reference to its target.
 CREATE OR REPLACE FUNCTION field_json_type(p_format TEXT, p_reference_table TEXT DEFAULT NULL)
 RETURNS JSONB AS $$
     SELECT COALESCE(
         CASE
-            WHEN dd_is_fk_format(p_format) AND COALESCE(p_reference_table, '') <> '' THEN (
+            WHEN dd_is_fk_format(p_format) THEN (
                 SELECT format_to_json_type(rf.format)
-                FROM entities e
+                FROM dd_reference_lookup(p_format, p_reference_table) l
+                JOIN entities e ON e.table_name = l.target
                 JOIN fields rf ON rf.table_name = e.table_name AND rf.field_name = e.id_column
-                WHERE e.table_name = dd_reference_target(p_reference_table)
             )
         END,
         format_to_json_type(p_format)
@@ -879,14 +957,16 @@ RETURNS JSONB AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION field_json_type IS
-'JSON Schema type for a field''s property. Same as format_to_json_type except for reference, parent and multi-reference (dd_is_fk_format), which take the type of the referenced entity''s key field. Falls back to the format when the referenced entity is unknown.';
+'JSON Schema type for a field''s property. Same as format_to_json_type except for reference and parent (dd_is_fk_format), which take the type of the referenced entity''s key field (dd_reference_lookup). Falls back to the format when the referenced entity is unknown. A multi-reference is an array, as its format says; get_schema types its items after the target''s key.';
 
 -- =====================================================
 -- IS_NULLABLE FUNCTION
 -- =====================================================
 -- Determines whether a column should allow NULL values based on its format.
--- Nullable formats: reference and multi-reference (optional FK), date (unknown date), time (no time
--- given), date-time (not-yet timestamps), uuid (no UUID given). None of the
+-- Nullable formats: reference (optional FK), date (unknown date), time (no time
+-- given), date-time (not-yet timestamps), uuid (no UUID given), and
+-- multi-reference, which has no column of its own and whose write column is
+-- NULL in storage, so get_schema never marks it required. None of the
 -- three temporal formats has a zero value: a default of midnight or of today
 -- would be indistinguishable from a value somebody entered. A UUID has none
 -- either: every value of the type names something.
@@ -907,16 +987,20 @@ COMMENT ON FUNCTION is_nullable IS
 -- =====================================================
 -- A field of format filter has no column: its value is computed by the
 -- function <field>(<entity>) that rebuild_entity_filter_functions
--- (0180_managed_enable.sql) generates from its filter definition. Every path
--- that would add, alter or rename a field's column asks this one predicate, so
--- none of them creates a column that no other path would keep in step.
+-- (0180_managed_enable.sql) generates from its filter definition. Neither has
+-- a field of format multi-reference: its values are the rows of a junction,
+-- read through the function <field>(<entity>) and written through the column
+-- <field>_set, which rebuild_entity_multi_references generates and which has
+-- no fields row. Every path that would add, alter or rename a field's column
+-- asks this one predicate, so none of them creates a column that no other
+-- path would keep in step.
 CREATE OR REPLACE FUNCTION dd_format_has_column(p_format TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
-AS $$ SELECT p_format IS DISTINCT FROM 'filter' $$;
+AS $$ SELECT p_format IS DISTINCT FROM 'filter' AND p_format IS DISTINCT FROM 'multi-reference' $$;
 
 COMMENT ON FUNCTION dd_format_has_column(TEXT) IS
-'FALSE for the formats whose field has no column (filter); the field DDL skips them.';
+'FALSE for the formats whose field has no column (filter, multi-reference); the field DDL skips them.';
 
 -- A filter function (rebuild_entity_filter_functions, 0180_managed_enable.sql):
 -- a boolean function in public of one argument named rec, named after a field
@@ -940,6 +1024,28 @@ $$;
 
 COMMENT ON FUNCTION dd_is_filter_function(OID) IS
 'TRUE for a generated filter function: a boolean function in public of one argument named rec, named after a field of format filter.';
+
+-- The read function of a multi-reference (rebuild_entity_multi_references,
+-- 0180_managed_enable.sql): a function in public of one argument named rec
+-- that returns an array, named after a field of format multi-reference. Told
+-- apart from somebody else's function the same way as a filter function.
+CREATE OR REPLACE FUNCTION dd_is_multi_reference_function(p_oid OID)
+RETURNS BOOLEAN
+LANGUAGE sql STABLE SET search_path = public, pg_temp
+AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_proc p
+          JOIN pg_catalog.pg_type t ON t.oid = p.prorettype
+         WHERE p.oid = p_oid
+           AND p.pronamespace = 'public'::regnamespace
+           AND p.pronargs = 1
+           AND p.proargnames[1] = 'rec'
+           AND t.typcategory = 'A'
+           AND EXISTS (SELECT 1 FROM fields f WHERE f.format = 'multi-reference' AND f.field_name = p.proname))
+$$;
+
+COMMENT ON FUNCTION dd_is_multi_reference_function(OID) IS
+'TRUE for a generated multi-reference read function: a function in public of one argument named rec that returns an array, named after a field of format multi-reference.';
 
 -- =====================================================
 -- UNIQUE VALUE PREDICATE
@@ -1176,7 +1282,7 @@ RETURNS BOOLEAN AS $$
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_is_current_user_default(TEXT, TEXT, TEXT) IS
-'Whether a field''s default means the signed-in user''s id: CURRENT_USER or $user_id, in any case, on a reference, parent or multi-reference field to users, filtered or not.';
+'Whether a field''s default means the signed-in user''s id: CURRENT_USER or $user_id, in any case, on a reference or parent field to users, filtered or not.';
 
 -- What a date or time default means, decided in one place for the column default
 -- and the guard on fields. Two problems meet here:
@@ -1546,7 +1652,7 @@ BEGIN
     IF dd_required_test(p_field) IS NULL THEN
         RETURN NULL;
     END IF;
-    IF p_field.format IN ('reference', 'multi-reference') AND p_field.reference_delete_mode = 'clear' THEN
+    IF p_field.format = 'reference' AND p_field.reference_delete_mode = 'clear' THEN
         RETURN 'its delete mode is clear';
     END IF;
     IF dd_field_has_missing(p_field, p_rel) THEN
@@ -1636,7 +1742,7 @@ BEGIN
                   HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                             'hint', 'Use restrict or cascade, or make it a reference with clear.')::text;
     END IF;
-    IF NEW.format IN ('reference', 'multi-reference')
+    IF NEW.format = 'reference'
        AND dd_required_test(NEW) IS NOT NULL
        AND (TG_OP = 'INSERT'
             OR OLD.input_type IS DISTINCT FROM NEW.input_type
@@ -1741,7 +1847,7 @@ RETURNS BOOLEAN AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_default_token_misplaced(fields) IS
-'Whether a field has CURRENT_USER or $user_id as its default where it cannot work: $user_id anywhere but a reference, parent or multi-reference field to users, CURRENT_USER on such a field to another entity or on a column that is not TEXT.';
+'Whether a field has CURRENT_USER or $user_id as its default where it cannot work: $user_id anywhere but a reference or parent field to users, CURRENT_USER on such a field to another entity or on a column that is not TEXT.';
 
 -- Refuses a field from coming to carry the current-user token where it cannot
 -- work. A field that already carried it before this guard existed is not refused
@@ -2902,7 +3008,7 @@ BEGIN
         );
     END IF;
     
-    -- If this is a reference, parent or multi-reference field, add foreign key constraint
+    -- If this is a reference or parent field, add foreign key constraint
     IF dd_is_fk_format(NEW.format) AND NEW.reference_table IS NOT NULL AND NEW.reference_table != '' THEN
         -- Get the id_column of the referenced table
         SELECT id_column INTO v_ref_id_column
@@ -3137,13 +3243,35 @@ BEGIN
     -- held: the filter narrows what a lookup offers and keeps every stored key
     -- valid, so it may be added, changed or removed. A core field's filter may
     -- change for the same reason (90286 above compares table parts too).
-    IF dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table)
-       AND current_setting('dd.reference_table_rename', TRUE)
-           IS DISTINCT FROM dd_reference_target(OLD.reference_table) || ':' || dd_reference_target(NEW.reference_table) THEN
-        RAISE EXCEPTION 'reference_table of field ${field_name} on ${table} is set when the field is created and cannot be changed'
-            USING ERRCODE = '90289',
-                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
-                                            'hint', 'Create a new field that references the other entity instead.')::text;
+    --
+    -- A multi-reference holds the whole value: its field part names the
+    -- junction's field that holds the values, and another field is another
+    -- target with another key type, so the junction rows would read as keys
+    -- of the wrong entity. Two cascades are let through, each in a branch of
+    -- its own, and each changes one part and keeps the other: an entity
+    -- rename, which replaces the table part, and a rename of a multi-reference's
+    -- named field, which rename_dd_reference_filters (0170_dd_rename.sql)
+    -- names in dd.reference_field_rename as <junction>:<old>:<new> for the one
+    -- statement that writes it. Each marker names only the part its cascade
+    -- changes, so each branch also asks that the other part stay as it was.
+    IF (CASE WHEN OLD.format = 'multi-reference' OR NEW.format = 'multi-reference'
+             THEN OLD.reference_table IS DISTINCT FROM NEW.reference_table
+             ELSE dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table)
+        END) THEN
+        IF current_setting('dd.reference_table_rename', TRUE)
+               IS NOT DISTINCT FROM dd_reference_target(OLD.reference_table) || ':' || dd_reference_target(NEW.reference_table)
+           AND dd_reference_filter(OLD.reference_table) = dd_reference_filter(NEW.reference_table) THEN
+            NULL;
+        ELSIF current_setting('dd.reference_field_rename', TRUE)
+                  IS NOT DISTINCT FROM OLD.reference_table || ':' || dd_reference_filter(NEW.reference_table)
+              AND dd_reference_target(OLD.reference_table) = dd_reference_target(NEW.reference_table) THEN
+            NULL;
+        ELSE
+            RAISE EXCEPTION 'reference_table of field ${field_name} on ${table} is set when the field is created and cannot be changed'
+                USING ERRCODE = '90289',
+                      HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                                'hint', 'Create a new field that references the other entity instead.')::text;
+        END IF;
     END IF;
 
     -- Skip DDL operations if table is not managed (but allow metadata updates like description)
@@ -3457,7 +3585,9 @@ COMMENT ON FUNCTION update_dd_field IS
 table_name changes are allowed only as part of a cascade from rename_dd_table().
 The entity in reference_table is set when the field is created; only the cascade of an
 entity rename from rename_dd_reference_tables() changes it (90289). Its :<field> filter
-may change, and keeps the foreign key as it is.
+may change, and keeps the foreign key as it is. The whole value of a multi-reference is
+set when the field is created; the cascades of an entity rename and of a rename of the
+junction''s named field (rename_dd_reference_filters()) change it.
 field_name renames are handled by the validate_field_rename_and_format BEFORE trigger.
 format changes that alter the underlying data type are rejected by the BEFORE trigger.
 When the physical column is missing from a managed table (e.g. defined while managed=false),
@@ -3516,7 +3646,7 @@ BEGIN
         RETURN OLD;
     END IF;
     
-    -- Drop foreign key constraint if this is a reference, parent or multi-reference field
+    -- Drop foreign key constraint if this is a reference or parent field
     IF dd_is_fk_format(OLD.format) THEN
         v_fk_name := format('%s_%s_fkey', v_rel, OLD.field_name);
         EXECUTE format(
@@ -3656,7 +3786,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_sync_audit_fks(TEXT) IS
-'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference, parent or multi-reference field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
+'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference or parent field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
 
 CREATE OR REPLACE FUNCTION dd_sync_audit_fks_trigger()
 RETURNS TRIGGER AS $$
@@ -3799,6 +3929,10 @@ BEGIN
         -- A family root reaches here only in a module-delete cascade, where its
         -- dispatch trigger went with the table and the function stays behind.
         EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', 'is_a_dispatch_' || OLD.table_name);
+        -- The write triggers of a multi-reference went with the table too, and
+        -- their function, which is not typed by the table, stays behind
+        -- (rebuild_entity_multi_references, 0180_managed_enable.sql).
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I()', dd_multi_reference_write_name(OLD.table_name));
     END IF;
 
     RAISE NOTICE 'Dropped table "%"', OLD.table_name;
@@ -4216,6 +4350,7 @@ BEGIN
     FROM new_fields;
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
+    PERFORM dd_rebuild_multi_references(v_touched);
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -4250,6 +4385,19 @@ BEGIN
     SELECT array_agg(DISTINCT table_name) INTO v_touched FROM new_fields;
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
+
+    -- The multi-references of the entities this statement changed, and of the
+    -- entities that read through one of them as a junction. Not of an entity
+    -- whose fields only moved to its new name: that is the cascade of an
+    -- entity rename (rename_dd_table, 0170_dd_rename.sql, the only writer
+    -- update_dd_field lets change table_name), during which the fields that
+    -- point at the entity still name it by its old name, so a junction would
+    -- not resolve yet. rename_dd_reference_tables rewrites those right after,
+    -- and its own statement rebuilds them.
+    SELECT array_agg(DISTINCT n.table_name) INTO v_touched
+      FROM new_fields n
+     WHERE EXISTS (SELECT 1 FROM old_fields o WHERE o.table_name = n.table_name);
+    PERFORM dd_rebuild_multi_references(v_touched);
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -4266,16 +4414,17 @@ BEGIN
     FROM old_fields;
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
+    PERFORM dd_rebuild_multi_references(v_touched);
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION handle_field_searchable_insert IS
-'Statement-level trigger function: rebuilds search_vector once per table for the fields inserted by one statement.';
+'Statement-level trigger function: rebuilds search_vector once per table for the fields inserted by one statement, and the multi-reference objects of those tables and of the entities that read through them.';
 COMMENT ON FUNCTION handle_field_searchable_update IS
-'Statement-level trigger function: rebuilds search_vector once per table whose set of searchable fields changed in one statement.';
+'Statement-level trigger function: rebuilds search_vector once per table whose set of searchable fields changed in one statement, and the multi-reference objects of the tables the statement changed and of the entities that read through them, except of a table whose fields only moved to its new name.';
 COMMENT ON FUNCTION handle_field_searchable_delete IS
-'Statement-level trigger function: rebuilds search_vector once per table for the fields deleted by one statement.';
+'Statement-level trigger function: rebuilds search_vector once per table for the fields deleted by one statement, and the multi-reference objects of those tables and of the entities that read through them.';
 
 -- One trigger per event: transition tables cannot be shared across events.
 CREATE OR REPLACE TRIGGER handle_field_searchable_insert_trigger
@@ -6055,12 +6204,16 @@ BEGIN
                 v_root.table_name, v_root.id_column, v_guard);
         END IF;
 
-        -- 5. The label, url and filter functions of the views.
+        -- 5. The label, url and filter functions of the views, and the
+        --    multi-reference objects, of which these entities have none: an
+        --    owner is a plain entity, which the rebuild refuses otherwise
+        --    (91104).
         FOR r IN
             SELECT d.table_name FROM dd_descendants(v_root.table_name) d ORDER BY d.depth, d.table_name
         LOOP
             PERFORM rebuild_entity_function_columns(r.table_name);
             PERFORM rebuild_entity_filter_functions(r.table_name);
+            PERFORM rebuild_entity_multi_references(r.table_name);
         END LOOP;
     END LOOP;
 
@@ -6069,7 +6222,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_refresh_family(TEXT[]) IS
-'Rebuilds the families containing any of the given entities: views, write routines, view triggers, the root''s assign trigger and dispatch trigger, the has_a delete guard and the function columns (label, url and filter functions), keeping that DDL out of the DDL audit (audit.generated_ddl). Returns at once, without writing, when none of them belongs to a family.';
+'Rebuilds the families containing any of the given entities: views, write routines, view triggers, the root''s assign trigger and dispatch trigger, the has_a delete guard and the function columns (label, url and filter functions, and the multi-reference objects), keeping that DDL out of the DDL audit (audit.generated_ddl). Returns at once, without writing, when none of them belongs to a family.';
 
 -- A family member renamed or deleted: the rest of its family is rebuilt under
 -- the new name, or without it. After the rename triggers of 0170_dd_rename.sql
@@ -6676,8 +6829,10 @@ REVOKE EXECUTE ON FUNCTION dd_dollar_quote(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_generated_body(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_format_has_column(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_is_filter_function(OID) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_is_multi_reference_function(OID) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_generated_ddl_begin() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_generated_ddl_end(BOOLEAN) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_reference_lookup(TEXT, TEXT, TEXT, TEXT, BOOLEAN) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION field_data_type(TEXT, SMALLINT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION enum_value_list(JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION effective_enum_values(TEXT, JSONB) FROM PUBLIC;
@@ -6762,6 +6917,7 @@ BEGIN
             dd_attach_targets(TEXT),
             dd_attach_case_sql(TEXT, TEXT, TEXT),
             dd_attach_change_sql(TEXT, TEXT),
+            dd_reference_lookup(TEXT, TEXT, TEXT, TEXT, BOOLEAN),
             dd_key_type(TEXT),
             dd_key_cast(TEXT, REGTYPE),
             dd_family(TEXT),

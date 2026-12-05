@@ -150,6 +150,7 @@ export interface Entities {
   catalog_entity_code: string;
   catalog_owner_module: string;
   catalog_entity_aliases: Generated<Json>;
+  attachables_set: string[] | null;
   created_at: Generated<Timestamp | null>;
   updated_at: Generated<Timestamp | null>;
 }
@@ -363,6 +364,7 @@ export interface Roles {
   description: string;
   origin: Generated<"system" | "model" | "model_master" | "user" | "">;
   module_id: number | null;
+  permission_names_set: string[] | null;
   created_at: Generated<Timestamp | null>;
   updated_at: Generated<Timestamp | null>;
 }

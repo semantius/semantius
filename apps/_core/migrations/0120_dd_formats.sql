@@ -339,25 +339,30 @@ REVOKE EXECUTE ON FUNCTION dd_formats() FROM PUBLIC;
 -- 0160 call dd_is_fk_format, so both have to exist before those files run.
 
 -- The one list of the formats whose field points at a record of another
--- entity through reference_table and a foreign key. multi-reference is one of
--- them while its values are stored as a reference's. Each such field gets a
--- <fk>_label companion; the generator and get_schema() both call this, so the
--- advertised set never drifts from the built set.
+-- entity through reference_table and a foreign key column of its own. Each
+-- such field gets a <fk>_label companion; the generator and get_schema() both
+-- call this, so the advertised set never drifts from the built set. A
+-- multi-reference is not one of them: it has no column, and its values are the
+-- rows of a junction entity (dd_multi_reference_resolve, 0140_dd_schema.sql),
+-- so none of the column, the foreign key, the delete mode or the label
+-- companion applies to it.
 CREATE OR REPLACE FUNCTION dd_is_fk_format(p_format TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE
 SET search_path = public, pg_temp
-AS $$ SELECT p_format IN ('reference', 'parent', 'multi-reference') $$;
+AS $$ SELECT p_format IN ('reference', 'parent') $$;
 
 COMMENT ON FUNCTION dd_is_fk_format(TEXT) IS
-'TRUE when a field format denotes a foreign-key relationship (reference, parent or multi-reference): the field names its entity in reference_table and gets a foreign key and a <fk>_label companion.';
+'TRUE when a field format denotes a foreign-key relationship (reference or parent): the field names its entity in reference_table and gets a foreign key and a <fk>_label companion.';
 
--- reference_table holds <table> or <table>:<field>. The field narrows the
--- records a lookup offers to those where that boolean or filter field of the
--- entity is true; everything that reaches the entity's data reads the table
--- part. The index on fields is built on dd_reference_target(reference_table):
--- the pinned search_path keeps the call from being inlined, so a lookup finds
--- the index only through this same call, never through split_part.
+-- reference_table holds <table> or <table>:<field>. On a reference or parent
+-- field the field narrows the records a lookup offers to those where that
+-- boolean or filter field of the entity is true; everything that reaches the
+-- entity's data reads the table part. On a multi-reference field the table is
+-- the junction and the field its parent field whose entity holds the values.
+-- The index on fields is built on dd_reference_target(reference_table): the
+-- pinned search_path keeps the call from being inlined, so a lookup finds the
+-- index only through this same call, never through split_part.
 CREATE OR REPLACE FUNCTION dd_reference_target(p_reference_table TEXT)
 RETURNS TEXT
 LANGUAGE sql IMMUTABLE
@@ -365,7 +370,7 @@ SET search_path = public, pg_temp
 AS $$ SELECT split_part(p_reference_table, ':', 1) $$;
 
 COMMENT ON FUNCTION dd_reference_target(TEXT) IS
-'The entity a reference_table value names: the part before the colon of <table>:<field>, or the whole value.';
+'The entity a reference_table value names: the part before the colon of <table>:<field>, or the whole value. For a multi-reference, the junction.';
 
 CREATE OR REPLACE FUNCTION dd_reference_filter(p_reference_table TEXT)
 RETURNS TEXT
@@ -374,7 +379,7 @@ SET search_path = public, pg_temp
 AS $$ SELECT split_part(p_reference_table, ':', 2) $$;
 
 COMMENT ON FUNCTION dd_reference_filter(TEXT) IS
-'The field a reference_table value filters its entity by: the part after the colon of <table>:<field>, or '''' when there is none.';
+'The field part of a reference_table value: the part after the colon of <table>:<field>, or '''' when there is none. For a reference or parent, the field its entity is filtered by; for a multi-reference, the parent field of the junction whose entity holds the values.';
 
 -- Pure predicates: off PUBLIC but available to the request role.
 REVOKE EXECUTE ON FUNCTION dd_is_fk_format(TEXT) FROM PUBLIC;

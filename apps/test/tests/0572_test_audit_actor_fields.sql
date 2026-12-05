@@ -108,6 +108,9 @@ SELECT is(
     'user_bookmarks, whose records go with their user, keeps created_by and updated_by without foreign keys');
 
 -- The core tables end in the four audit columns, as their field order says.
+-- The columns without a fields row come after them: search_vector, and the
+-- write column <field>_set of a multi-reference (entities.attachables,
+-- roles.permission_names), which the data dictionary adds to the table.
 SELECT is(
     (SELECT string_agg(t.rel, ', ' ORDER BY t.rel)
        FROM unnest(ARRAY['modules', 'permissions', 'roles', 'users', 'entities', 'fields']) AS t(rel)
@@ -115,6 +118,7 @@ SELECT is(
                FROM (SELECT a.attname, a.attnum FROM pg_attribute a
                       WHERE a.attrelid = ('public.' || t.rel)::regclass
                         AND a.attnum > 0 AND NOT a.attisdropped AND a.attname <> 'search_vector'
+                        AND a.attname::text <> ALL (dd_multi_reference_write_columns(t.rel))
                       ORDER BY a.attnum DESC LIMIT 4) x)
             IS DISTINCT FROM 'updated_at,updated_by,created_at,created_by'),
     NULL,

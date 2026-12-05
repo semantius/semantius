@@ -146,7 +146,11 @@ once, `9900_*` runs last.
   `<t>_blobs` with `<t>_blobs_pkey`, `<t>_blobs_key`, the foreign key
   `<t>_blobs_record_id_fkey`, the policy `<t>_blobs_select_policy` and the
   constraint trigger `zz_blob_check`, the trigger `e_file_blobs` on its
-  relation, and per file field the function `<f>_url`, and for a target
+  relation, and per file field the function `<f>_url`, for a multi-reference
+  field the function `<f>(<t>)`, the column `<f>_set` with
+  `common.multi_reference_write_<t>` and its triggers on the relation, and on
+  the junction the unique index on the pair of fields the field reads through,
+  unless one exists, and for a target
   table its delete step `common.attached_<t>(text[])` with the `attached_del`
   and `attached_trc` triggers): express it through metadata, and extend the
   data dictionary when metadata cannot say it.
@@ -249,6 +253,10 @@ exceptions.**
 - The same applies in reverse to a DROP, and to a rename of either half.
 - Give the new `fields` row a `field_order` that keeps the metadata order matching
   the physical column order (leave gaps: 10, 20, 30 ... so a later insert fits).
+- The write column `<f>_set` of a multi-reference field is the exception to two rules: it has
+  no `fields` row, like `search_vector`, and it is nullable outside `is_nullable()`. It is NULL
+  in storage and NULL means "not sent", so a client that saves a whole row back leaves the
+  junction alone; `{}` would clear it.
 
 **CRITICAL: Schema vs Sample Data Placement**
 - **`apps/_core/migrations/`**: schema and infrastructure only, no sample or seed data records

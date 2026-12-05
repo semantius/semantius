@@ -987,9 +987,18 @@ COMMENT ON TRIGGER validate_field_rename_and_format_trigger ON fields IS
 -- below it (dd_descendants), since those records carry the field; no entity of
 -- a family repeats a field name of another (90243), so the name is this field.
 -- AFTER, so validate_reference_table finds the field under its new name.
+--
+-- The field part of a multi-reference names the junction's field that holds
+-- its values, and is rewritten the same way: the rows keep their values, so
+-- the multi-reference reads what it read before. update_dd_field holds the
+-- whole value of a multi-reference (90289), so this rewrite is named in
+-- dd.reference_field_rename as <entity>:<old>:<new> for the one statement that
+-- writes it, as rename_dd_reference_tables names its own.
 CREATE OR REPLACE FUNCTION rename_dd_reference_filters()
 RETURNS TRIGGER AS $$
 BEGIN
+    PERFORM set_config('dd.reference_field_rename',
+                       NEW.table_name || ':' || OLD.field_name || ':' || NEW.field_name, TRUE);
     UPDATE fields
        SET reference_table = regexp_replace(reference_table, ':.*$', ':' || NEW.field_name)
      WHERE dd_reference_filter(reference_table) = OLD.field_name
@@ -997,12 +1006,13 @@ BEGIN
                SELECT NEW.table_name
                UNION ALL
                SELECT d.table_name FROM dd_descendants(NEW.table_name) d);
+    PERFORM set_config('dd.reference_field_rename', '', TRUE);
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION rename_dd_reference_filters() IS
-'AFTER UPDATE trigger on fields: when a field is renamed, rewrites the :<field> filter of every reference_table that filters the field''s entity, or an entity based on it, by the old name.';
+'AFTER UPDATE trigger on fields: when a field is renamed, rewrites the :<field> part of every reference_table that names it, a filter of the field''s entity or of an entity based on it, or the named field of a multi-reference reading through the field''s entity. The transaction-local setting dd.reference_field_rename names the rename for that one statement, the only change of a multi-reference''s field part update_dd_field accepts (90289).';
 
 CREATE OR REPLACE TRIGGER rename_reference_filters_trigger
     AFTER UPDATE OF field_name ON fields

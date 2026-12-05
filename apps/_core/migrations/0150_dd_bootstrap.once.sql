@@ -344,6 +344,20 @@ VALUES
     ('entity_attachables', 'target',     'Target',     'The target entity, whose records the records of the attachable entity can be attached to. An is_a base admits the records of its subtypes. Removing it is refused while records are attached there.', 'parent', FALSE, 10, 'required', 'default', 'core', FALSE, 'entities', 'cascade', 'accepts attachments of', 'Attachable', 'Attachables'),
     ('entity_attachables', 'attachable', 'Attachable', 'The attachable entity switched on for the target entity', 'parent', FALSE, 20, 'required', 'default', 'core', FALSE, 'entities:is_attachable', 'cascade', 'can be attached to', 'Target', 'Targets');
 
+-- A multi-reference of entities: the attachable entities switched on for an
+-- entity, as a TEXT[] of table names. It has no column; its values are the
+-- entity_attachables rows whose target is the entity, read as the computed
+-- column attachables and written through the column attachables_set, which
+-- the database turns into rows of entity_attachables in the same statement.
+-- Both fields of entity_attachables point at entities, so the field that holds
+-- the values is named (attachable), and target is the one that points back.
+-- validate_reference_table resolves the value here already;
+-- 0240_dd_bootstrap_complete.once.sql generates the function, the write column
+-- and the triggers once the generator exists.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+VALUES
+    ('entities', 'attachables', 'Attachables', 'The attachable entities whose records can be attached to this entity''s records', 'multi-reference', FALSE, 370, 'default', 'default', 'core', FALSE, 'entity_attachables:attachable', '', 'can be attached to');
+
 -- Insert fields metadata for users table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, default_value, unique_value)
 VALUES
@@ -463,6 +477,19 @@ VALUES
     ('role_permissions', 'permission_name', 'Permission', '',        'parent',    FALSE, 20, 'default',  'default', 'core', FALSE, 'permissions',  'cascade', 'granted to', 'Role', 'Roles'),
     ('role_permissions', 'granted_at',    'Granted At',    '',        'date-time', FALSE, 30, 'disabled', 'default', 'core', FALSE, '',             '',        '', '', ''),
     ('role_permissions', 'granted_by',    'Granted By',    'The user who made the grant. The database records the caller; a client cannot set or change it.', 'reference', FALSE, 40, 'disabled', 'default', 'core', FALSE, 'users',        'clear',   'has granted', '', '');
+
+-- A multi-reference of roles: the permissions granted to a role, as a TEXT[]
+-- of permission names, read as the computed column permission_names and
+-- written through permission_names_set, as entities.attachables above. Given
+-- as the junction alone: of the two parent fields of role_permissions, the one
+-- that does not point at roles holds the values, and the row is stored as
+-- role_permissions:permission_name. Not permissions, which is the name
+-- PostgREST gives the embedding of permissions through role_permissions
+-- (roles?select=*,permissions(*)). role_permissions is admin-only, so a
+-- reader without admin reads an empty array for every role.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+VALUES
+    ('roles', 'permission_names', 'Permissions', 'The permissions granted to this role', 'multi-reference', FALSE, 40, 'default', 'default', 'core', FALSE, 'role_permissions', '', 'granted to');
 
 -- Insert fields metadata for user_permissions table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, singular_label_parent, plural_label_parent)

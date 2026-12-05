@@ -288,7 +288,9 @@ CREATE TABLE IF NOT EXISTS fields (
     CONSTRAINT valid_precision CHECK ("precision" >= 0 AND "precision" <= 18),
 
     -- Ensure reference_table is set when format is 'reference', 'parent' or
-    -- 'multi-reference'. The list is the one dd_is_fk_format (0120) holds.
+    -- 'multi-reference': the formats dd_is_fk_format (0120) lists, and the
+    -- multi-reference, which names its junction there
+    -- (dd_multi_reference_resolve, 0140_dd_schema.sql).
     CONSTRAINT reference_requires_table CHECK (
         (format IN ('reference', 'parent', 'multi-reference') AND reference_table != '')
         OR (format NOT IN ('reference', 'parent', 'multi-reference'))

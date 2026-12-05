@@ -10,14 +10,15 @@
 -- renames of the entity and of the filter field; the delete of the filter
 -- field (91102) and the format changes already refused elsewhere; the readers
 -- of the table part (90260, get_schema_children, assignees, a current-user
--- default, get_schema); multi-reference, which is a reference for now; and
+-- default, get_schema); that a multi-reference is none, its reference_table
+-- naming a junction (0568_test_multi_reference.sql tests it); and
 -- ensure_entities with a filter field later in the document.
 --
 -- Fixtures: user3 = Administrator.
 
 BEGIN;
 
-SELECT plan(43);
+SELECT plan(41);
 
 -- EXPLAIN as text, for the index check.
 CREATE FUNCTION pg_temp.rf_plan(p_sql TEXT) RETURNS TEXT AS $$
@@ -172,41 +173,25 @@ SELECT lives_ok(
     'the filter of a core field may change');
 
 -- =====================================================
--- PART 5: multi-reference is a reference
+-- PART 5: a multi-reference is no reference
 -- =====================================================
 SELECT is(
     catch_error($$INSERT INTO fields (table_name, field_name, title, format, field_order)
                    VALUES ('rf_tasks', 'loose_ids', 'Loose', 'multi-reference', 80)$$) ->> 'code',
     '23514',
-    'a multi-reference field needs an entity (reference_requires_table)');
-
-SELECT lives_ok(
-    $$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
-      VALUES ('rf_tasks', 'watcher_ids', 'Watchers', 'multi-reference', 80, 'users:is_active_user', 'clear'),
-             ('rf_tasks', 'team_ids',    'Teams',    'multi-reference', 81, 'rf_teams:is_open',     'clear'),
-             ('rf_tasks', 'group_ids',   'Groups',   'multi-reference', 82, 'rf_groups',            'restrict')$$,
-    'a multi-reference field takes an entity, with a filter or without, and delete mode clear');
+    'a multi-reference field needs a reference_table (reference_requires_table)');
 
 SELECT is(
-    (SELECT data_type || ' ' || is_nullable FROM information_schema.columns
-      WHERE table_schema = 'public' AND table_name = 'rf_tasks' AND column_name = 'watcher_ids'),
-    (SELECT data_type || ' ' || is_nullable FROM information_schema.columns
-      WHERE table_schema = 'public' AND table_name = 'rf_tasks' AND column_name = 'owner_id'),
-    'and gets the column a reference to its entity gets: the type of the key, nullable');
+    (SELECT string_agg(v || ' ' || coalesce(catch_error(format(
+                $$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
+                  VALUES ('rf_tasks', 'watcher_ids', 'Watchers', 'multi-reference', 80, %L)$$, v)) ->> 'code', 'none'), ', ' ORDER BY o)
+       FROM unnest(ARRAY['users:is_active_user', 'rf_groups']) WITH ORDINALITY AS t(v, o)),
+    'users:is_active_user 91103, rf_groups 91103',
+    'but it names a junction, not the entity of its values, with or without a field (91103)');
 
-SELECT is(
-    (SELECT confrelid::regclass::text || ' ' || confdeltype::text FROM pg_constraint WHERE conname = 'rf_tasks_watcher_ids_fkey'),
-    'users n',
-    'and a foreign key to the entity before the colon, ON DELETE SET NULL for clear');
-
-SELECT is(
-    (SELECT jsonb_build_object('reference_table', p -> 'watcher_ids' ->> 'reference_table',
-                               'type', p -> 'watcher_ids' ->> 'type')
-       FROM (SELECT get_schema('rf_tasks')::jsonb -> 'properties' AS p) s),
-    (SELECT jsonb_build_object('reference_table', p -> 'owner_id' ->> 'reference_table',
-                               'type', p -> 'owner_id' ->> 'type')
-       FROM (SELECT get_schema('rf_tasks')::jsonb -> 'properties' AS p) s),
-    'and get_schema describes it as it describes a reference');
+SELECT ok(
+    NOT dd_is_fk_format('multi-reference') AND dd_is_fk_format('reference') AND dd_is_fk_format('parent'),
+    'and it is no foreign-key format: no column, no foreign key, no <fk>_label');
 
 -- =====================================================
 -- PART 6: renames
@@ -216,16 +201,16 @@ SELECT lives_ok($$UPDATE entities SET table_name = 'rf_squads' WHERE table_name 
 SELECT is(
     (SELECT string_agg(table_name || '.' || field_name || '=' || reference_table, ', ' ORDER BY table_name, field_name)
        FROM fields WHERE dd_reference_target(reference_table) = 'rf_squads'),
-    'rf_squads.parent_team_id=rf_squads:is_open, rf_tasks.team_id=rf_squads:is_big, rf_tasks.team_ids=rf_squads:is_open',
-    'and the rename rewrites the entity and keeps the filter, on a self-reference and a multi-reference too');
+    'rf_squads.parent_team_id=rf_squads:is_open, rf_tasks.team_id=rf_squads:is_big',
+    'and the rename rewrites the entity and keeps the filter, on a self-reference too');
 
 SELECT lives_ok($$UPDATE fields SET field_name = 'is_active' WHERE table_name = 'rf_squads' AND field_name = 'is_open'$$,
     'a field that references filter by may be renamed');
 SELECT is(
     (SELECT string_agg(table_name || '.' || field_name || '=' || reference_table, ', ' ORDER BY table_name, field_name)
        FROM fields
-      WHERE (table_name, field_name) IN (('rf_squads', 'parent_team_id'), ('rf_tasks', 'team_ids'), ('rf_tasks', 'group_id'))),
-    'rf_squads.parent_team_id=rf_squads:is_active, rf_tasks.group_id=rf_groups:is_open, rf_tasks.team_ids=rf_squads:is_active',
+      WHERE (table_name, field_name) IN (('rf_squads', 'parent_team_id'), ('rf_tasks', 'group_id'))),
+    'rf_squads.parent_team_id=rf_squads:is_active, rf_tasks.group_id=rf_groups:is_open',
     'and the rename rewrites the filters that name it, on its own entity only');
 
 SELECT lives_ok($$UPDATE fields SET field_name = 'is_key' WHERE table_name = 'rf_party' AND field_name = 'is_vip'$$,
@@ -287,8 +272,8 @@ SELECT is(
 SELECT is(
     (SELECT jsonb_build_object('code', e ->> 'code', 'fields', (e ->> 'hint')::jsonb ->> 'fields')
        FROM catch_error($$DELETE FROM entities WHERE table_name = 'rf_groups'$$) AS e),
-    jsonb_build_object('code', '90260', 'fields', 'rf_tasks.group_id, rf_tasks.group_ids'),
-    'an entity that a filtered reference and a multi-reference name cannot be deleted (90260)');
+    jsonb_build_object('code', '90260', 'fields', 'rf_tasks.group_id'),
+    'an entity that a filtered reference names cannot be deleted (90260)');
 
 SELECT is(
     (SELECT string_agg(c ->> 'id', ', ') FROM json_array_elements(get_schema_children('rf_tasks')::json) AS c),

@@ -197,8 +197,8 @@ SELECT is(
     (SELECT string_agg(field_name || ' ' || evaluate_json_logic(input_type_rule, '{"format": "multi-reference"}'::jsonb)::text,
                        ', ' ORDER BY field_name)
        FROM fields WHERE table_name = 'fields' AND field_name IN ('reference_delete_mode', 'relationship_label')),
-    'reference_delete_mode "required", relationship_label "required"',
-    'input_type_rule: the delete mode and the relationship label are asked for on a multi-reference field too');
+    'reference_delete_mode "hidden", relationship_label "required"',
+    'input_type_rule: the relationship label is asked for on a multi-reference field, and the delete mode, which its junction decides, is not');
 
 SELECT is(
     evaluate_json_logic(

@@ -1225,6 +1225,582 @@ COMMENT ON FUNCTION dd_drop_filter_function(TEXT, TEXT) IS
 REVOKE EXECUTE ON FUNCTION dd_drop_filter_function(TEXT, TEXT) FROM PUBLIC;
 
 -- =====================================================
+-- MULTI-REFERENCE FIELDS
+-- =====================================================
+-- A field <f> of format multi-reference on entity <t> holds several keys of
+-- its target entity. The junction it names is the only place they are stored
+-- (dd_multi_reference_resolve, 0140_dd_schema.sql): a record delete on either
+-- side is handled by the foreign keys of the junction's parent fields, and
+-- nothing else is written, so nothing can drift. The data dictionary
+-- generates, for <t>:
+--   * the read function public.<f>(rec public.<t>) RETURNS <key>[], the
+--     junction's values of the record, sorted, read as the caller, so the
+--     junction's row-level security applies; PostgREST serves it as a
+--     computed column;
+--   * the write column <f>_set <key>[], nullable and without a fields row, as
+--     search_vector has none. PostgREST cannot write a computed column, and a
+--     column of the field's own name would shadow the function, so a write
+--     goes to this column instead. It is NULL in storage, and NULL means "not
+--     sent": a client that saves a whole row back sends NULL and changes
+--     nothing, where {} would empty the junction;
+--   * the function common.multi_reference_write_<t> and its three triggers,
+--     which turn a value written to <f>_set into a diff of the junction in the
+--     same statement, as the caller;
+--   * on the junction, a unique index on the pair of fields, which the write
+--     needs for its ON CONFLICT, unless one exists.
+
+-- The name of the write function of an entity's multi-references. It always
+-- fits an identifier: the prefix has 22 bytes, and reserve_table_namespace
+-- keeps the table name of a managed entity, which every owner is, to 41
+-- (90273), on insert, on a rename and on the flip to managed.
+CREATE OR REPLACE FUNCTION dd_multi_reference_write_name(p_table_name TEXT)
+RETURNS TEXT
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $fn$ SELECT 'multi_reference_write_' || p_table_name $fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_write_name(TEXT) IS
+'Name of the write function common.multi_reference_write_<entity> of an entity''s multi-reference fields.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_write_name(TEXT) FROM PUBLIC;
+
+-- The three write triggers of an entity's multi-references: the name, the
+-- tgtype pg_trigger records (row or statement, BEFORE or AFTER, on INSERT and
+-- UPDATE), and the clause the trigger is created with, the write columns and
+-- the table still to fill in. The rebuild creates them from this list, and
+-- every place that finds or drops them reads it.
+CREATE OR REPLACE FUNCTION dd_multi_reference_triggers()
+RETURNS TABLE (name TEXT, tgtype SMALLINT, timing TEXT)
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $fn$
+    VALUES ('zzzz_multi_reference_set'::text,   23::smallint, 'BEFORE INSERT OR UPDATE OF %s ON public.%I FOR EACH ROW'::text),
+           ('zzzz_multi_reference_apply'::text, 21::smallint, 'AFTER INSERT OR UPDATE OF %s ON public.%I FOR EACH ROW'::text),
+           ('zzzz_multi_reference_check'::text, 20::smallint, 'AFTER INSERT OR UPDATE OF %s ON public.%I FOR EACH STATEMENT'::text)
+$fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_triggers() IS
+'The write triggers of an entity''s multi-reference fields: name, pg_trigger.tgtype, and the clause they are created with.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_triggers() FROM PUBLIC;
+
+-- The write columns <field>_set of an entity's multi-references. They have no
+-- fields row, so a reader of all of a table's columns that must leave them out
+-- (build_schema_for_table, ensure_entities) finds them here.
+CREATE OR REPLACE FUNCTION dd_multi_reference_write_columns(p_table_name TEXT)
+RETURNS TEXT[]
+LANGUAGE sql STABLE SET search_path = public, pg_temp
+AS $fn$
+    SELECT coalesce(array_agg(f.field_name || '_set' ORDER BY f.field_name), ARRAY[]::TEXT[])
+      FROM fields f
+     WHERE f.table_name = p_table_name AND f.format = 'multi-reference'
+$fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_write_columns(TEXT) IS
+'The write columns <field>_set of the multi-reference fields of an entity, which have no fields row.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_write_columns(TEXT) FROM PUBLIC;
+
+-- Why an entity cannot own a multi-reference, NULL when it can. The owner is a
+-- plain entity: managed, not an is_a or has_a entity, and with none below it.
+-- The write column and the triggers belong to one table and the read function
+-- to one row type, which the view of a subtype would inherit without them, and
+-- the resolution takes "an entity other than the owner" to mean the owner's own
+-- table. The field's validator asks when the field is written, the rebuild
+-- whenever the entity changes or one is created below it.
+CREATE OR REPLACE FUNCTION dd_multi_reference_owner_problem(p_table_name TEXT)
+RETURNS TEXT
+LANGUAGE sql STABLE SET search_path = public, pg_temp
+AS $fn$
+    SELECT CASE WHEN EXISTS (SELECT 1 FROM entities e
+                              WHERE e.table_name = p_table_name
+                                AND e.managed
+                                AND e.id_type NOT IN ('is_a', 'has_a'))
+                     AND NOT EXISTS (SELECT 1 FROM entities d WHERE d.id_refentity = p_table_name)
+                THEN NULL
+                ELSE 'its entity is not a plain entity: a managed entity that is not an is_a or has_a entity and has none below it'
+           END
+$fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_owner_problem(TEXT) IS
+'Why an entity cannot own a multi-reference field (it is not managed, is an is_a or has_a entity, or has one below it), NULL when it can.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_owner_problem(TEXT) FROM PUBLIC;
+
+-- Drops what is named after a multi-reference field <p_field> of entity
+-- <p_table_name> when the field is renamed (p_new_name) or deleted (NULL):
+-- the write triggers of the entity, the read function and, for a delete, the
+-- write column; a rename renames the column. Called row by row from
+-- dd_function_columns_sync_field with the old row, because a rebuild at the end
+-- of the statement cannot pair a renamed field with its old name. The
+-- triggers go first, since a column cannot be dropped while an UPDATE OF
+-- trigger names it, and they read the column by its old name; the rebuild at
+-- the end of the statement generates them again for the fields that remain.
+CREATE OR REPLACE FUNCTION dd_drop_multi_reference(p_table_name TEXT, p_field TEXT, p_new_name TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+    v_rel    REGCLASS := pg_catalog.to_regclass(format('public.%I', p_table_name));
+    v_marked BOOLEAN;
+    v_name   TEXT;
+BEGIN
+    IF v_rel IS NULL THEN
+        RETURN;
+    END IF;
+    v_marked := dd_generated_ddl_begin();
+    FOR v_name IN
+        SELECT t.tgname::text FROM pg_catalog.pg_trigger t
+         WHERE t.tgrelid = v_rel
+           AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x)
+         ORDER BY t.tgname
+    LOOP
+        EXECUTE format('DROP TRIGGER %I ON public.%I', v_name, p_table_name);
+    END LOOP;
+    IF p_new_name IS NULL THEN
+        EXECUTE format('ALTER TABLE public.%I DROP COLUMN IF EXISTS %I', p_table_name, p_field || '_set');
+    ELSIF EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a
+                   WHERE a.attrelid = v_rel AND a.attname = p_field || '_set'
+                     AND a.attnum > 0 AND NOT a.attisdropped) THEN
+        EXECUTE format('ALTER TABLE public.%I RENAME COLUMN %I TO %I', p_table_name, p_field || '_set', p_new_name || '_set');
+    END IF;
+    EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I)', p_field, p_table_name);
+    PERFORM dd_generated_ddl_end(v_marked);
+END;
+$fn$;
+
+COMMENT ON FUNCTION dd_drop_multi_reference(TEXT, TEXT, TEXT) IS
+'Drops the write triggers of an entity and the read function of its multi-reference field p_field, and drops (p_new_name NULL) or renames the field''s write column <field>_set, kept out of the DDL audit. rebuild_entity_multi_references generates what remains again.';
+
+REVOKE EXECUTE ON FUNCTION dd_drop_multi_reference(TEXT, TEXT, TEXT) FROM PUBLIC;
+
+-- The generated objects of the multi-reference fields of one entity, as the
+-- header of this section lists them. Called where
+-- rebuild_entity_filter_functions is: at the end of every statement on fields
+-- (dd_rebuild_multi_references, for the entities the statement changed and
+-- those that read through one of them), by the family refresh, and after a
+-- change of an entities row (dd_function_columns_sync_entity).
+--
+-- Each field is resolved again (dd_reference_lookup, 91103), and the entity
+-- checked to be a plain entity (dd_multi_reference_owner_problem, 91104): any
+-- change of the junction, of its fields or of the owner that breaks a
+-- multi-reference ends here and is refused, rather than leaving the field
+-- reading through a junction that no longer fits.
+--
+-- It reads the catalog first and creates or replaces only what differs from
+-- what it would generate: a statement on fields that changes nothing here
+-- takes no lock on the owner's table, which CREATE TRIGGER and ALTER TABLE
+-- would, and writes no mark of generated DDL. The column is added when it is
+-- missing, which also covers the fields seeded before the field triggers
+-- exist (0150_dd_bootstrap.once.sql).
+--
+-- The read function's body is a string, not SQL-standard, for the reason given
+-- at rebuild_entity_filter_functions: from PostgreSQL 18.7 on (CVE-2026-6460) an
+-- SQL-standard body over a table's row type blocks ADD COLUMN with a default
+-- and every ALTER COLUMN TYPE of that table. It reads a table, so it is never
+-- inlined and its SET search_path costs nothing.
+--
+-- The write function runs with the caller's rights: the junction's edit
+-- permission, its row-level security and its rules decide each junction row
+-- the write adds or removes, as they do for a write of the junction itself.
+-- Its value goes from the BEFORE to the AFTER trigger in a transaction-local
+-- setting per relation, field and trigger depth, holding JSON {key: array}:
+--   * zzzz_multi_reference_set, BEFORE INSERT OR UPDATE OF the write columns,
+--     sorts after every other BEFORE ROW trigger, zz_row_move included, so the
+--     key is the one the row is stored under (a Typed Id or Typed Number is
+--     assigned by a trigger, and a rule may write the key). It moves a value
+--     that is not NULL into the setting and leaves NULL in the column; a NULL
+--     leaves the setting alone, so the UPDATE half of an upsert on the key
+--     still finds what its INSERT half stored. A key that is still NULL here
+--     is refused right after, by its own NOT NULL (23502), so the row keeps
+--     its values for that refusal rather than filing them under no key;
+--   * zzzz_multi_reference_apply, AFTER INSERT OR UPDATE OF the same columns,
+--     sorts after every other AFTER ROW trigger, so the record exists as
+--     everything else leaves it (on entities, create_table_trigger has created
+--     the table the junction check of 0450_attachables.sql needs). It deletes
+--     the junction rows of the record the caller sees that are not in the
+--     array, inserts the missing pairs, raises 91106 when a row it sees outside
+--     the array remains (row-level security skips a delete without an error),
+--     and removes the record's entry;
+--   * zzzz_multi_reference_check, AFTER INSERT OR UPDATE OF the same columns FOR
+--     EACH STATEMENT, raises 91107 for an entry left over, a value no row
+--     applied: an upsert whose conflict target is not the key, or ON CONFLICT DO
+--     NOTHING on an existing record. A value is never lost without an error.
+-- The setting is named by the trigger depth as well because an AFTER ROW
+-- trigger of the entity may write the entity again in a nested statement
+-- (the attachable switch of entities creates a link entity), whose own
+-- statement trigger must not take the outer statement's pending entries for
+-- leftovers; the triggers of one statement all run at one depth. A key is
+-- never part of a setting's name: TKT-12 is no identifier.
+--
+-- The pair index is created when the first multi-reference names the pair,
+-- unless a unique index on that column set exists, in either order, valid,
+-- immediate, without a predicate or expressions: ON CONFLICT can use only such
+-- an index, and it is always found by its columns, never by its name, so a
+-- rename needs nothing. Duplicate pairs refuse it (91108). It stays when the
+-- last multi-reference using it goes: dropping a uniqueness guarantee is not
+-- something a field delete does on the side.
+CREATE OR REPLACE FUNCTION rebuild_entity_multi_references(p_table_name TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+    v_rowtype   TEXT := format('public.%I', p_table_name);
+    v_rel       REGCLASS := pg_catalog.to_regclass(format('public.%I', p_table_name));
+    v_fn        TEXT := dd_multi_reference_write_name(p_table_name);
+    v_fn_oid    OID;
+    v_entity    entities%ROWTYPE;
+    -- NULL until the first DDL statement, which marks the transaction so the
+    -- DDL audit skips it (dd_generated_ddl_begin); a rebuild that changes
+    -- nothing writes no mark.
+    v_marked    BOOLEAN;
+    v_problem   TEXT;
+    v_mr        RECORD;
+    v_type      TEXT;
+    v_column    TEXT;
+    v_coltype   TEXT;
+    v_attnum    INT2;
+    v_read      RECORD;
+    v_cols      TEXT[] := ARRAY[]::TEXT[];
+    v_attnums   INT2[] := ARRAY[]::INT2[];
+    v_decl      TEXT := '';
+    v_stmt      TEXT := '';
+    v_before    TEXT := '';
+    v_after     TEXT := '';
+    v_body      TEXT;
+    v_src       TEXT;
+    v_comment   TEXT;
+    v_index     TEXT;
+    v_dups      INT;
+    v_first     TEXT;
+    v_old_fns   OID[];
+    v_old_fn    OID;
+    v_n         INT := 0;
+    v_name      TEXT;
+    v_trigger   RECORD;
+    r           RECORD;
+BEGIN
+    IF v_rel IS NULL
+       OR (NOT EXISTS (SELECT 1 FROM fields f WHERE f.table_name = p_table_name AND f.format = 'multi-reference')
+           AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
+                            WHERE t.tgrelid = v_rel
+                              AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x))
+           AND pg_catalog.to_regprocedure(format('common.%I()', v_fn)) IS NULL) THEN
+        RETURN;
+    END IF;
+    SELECT * INTO v_entity FROM entities e WHERE e.table_name = p_table_name;
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+    v_problem := dd_multi_reference_owner_problem(p_table_name);
+
+    FOR r IN
+        SELECT f.field_name, f.title, f.description, f.reference_table
+          FROM fields f
+         WHERE f.table_name = p_table_name AND f.format = 'multi-reference'
+         ORDER BY f.field_order, f.field_name
+    LOOP
+        IF v_problem IS NOT NULL THEN
+            RAISE EXCEPTION 'Multi-reference ${field_name} on ${table} has an invalid definition: ${problem}'
+                USING ERRCODE = '91104',
+                      HINT = jsonb_build_object('field_name', r.field_name, 'table', p_table_name,
+                                                'problem', v_problem)::text;
+        END IF;
+        v_mr := dd_reference_lookup('multi-reference', r.reference_table, p_table_name, r.field_name, TRUE);
+        v_type := v_mr.key_type || '[]';
+        v_column := r.field_name || '_set';
+        v_n := v_n + 1;
+
+        -- The write column, as the column of a format change would be: an
+        -- existing one keeps its place and takes the type, holding NULL anyway.
+        SELECT upper(pg_catalog.format_type(a.atttypid, a.atttypmod)) INTO v_coltype
+          FROM pg_catalog.pg_attribute a
+         WHERE a.attrelid = v_rel AND a.attname = v_column
+           AND a.attnum > 0 AND NOT a.attisdropped;
+        IF v_coltype IS NULL THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('ALTER TABLE public.%I ADD COLUMN %I %s', p_table_name, v_column, v_type);
+        ELSIF v_coltype <> v_type THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('ALTER TABLE public.%I ALTER COLUMN %I TYPE %s USING NULL', p_table_name, v_column, v_type);
+        END IF;
+        SELECT a.attnum INTO v_attnum
+          FROM pg_catalog.pg_attribute a
+         WHERE a.attrelid = v_rel AND a.attname = v_column
+           AND a.attnum > 0 AND NOT a.attisdropped;
+        v_comment := format('Write column of the multi-reference %s: an array written here replaces the values of %s, the rows of %s, in the same statement. NULL in storage; NULL means not sent.',
+                            r.field_name, r.field_name, v_mr.junction);
+        IF col_description(v_rel, v_attnum) IS DISTINCT FROM v_comment THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('COMMENT ON COLUMN public.%I.%I IS %L', p_table_name, v_column, v_comment);
+        END IF;
+        v_cols := v_cols || v_column;
+        v_attnums := v_attnums || v_attnum;
+
+        -- The read function. CREATE OR REPLACE cannot change a function's
+        -- return type, so one returning another array is dropped first.
+        v_body := format(
+            ' SELECT coalesce(array_agg(j.%1$I ORDER BY j.%1$I), %4$L) FROM public.%2$I j WHERE j.%3$I = rec.%5$I ',
+            v_mr.named_field, v_mr.junction, v_mr.back_field, '{}', v_entity.id_column);
+        v_src := E'\n-- Generated by rebuild_entity_multi_references\n' || v_body;
+        SELECT p.prosrc, p.prorettype = pg_catalog.to_regtype(v_type) AS same_type INTO v_read
+          FROM pg_catalog.pg_proc p
+         WHERE p.oid = pg_catalog.to_regprocedure(format('public.%I(%s)', r.field_name, v_rowtype));
+        IF v_read.prosrc IS DISTINCT FROM v_src OR v_read.same_type IS NOT TRUE THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            IF v_read.same_type IS FALSE THEN
+                EXECUTE format('DROP FUNCTION public.%I(%s)', r.field_name, v_rowtype);
+            END IF;
+            EXECUTE format(
+                'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS %s LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
+                r.field_name, v_rowtype, v_type, dd_generated_body('rebuild_entity_multi_references', v_body));
+            EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name, v_rowtype);
+            EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(%s) TO semantius_user', r.field_name, v_rowtype);
+        END IF;
+        -- The field's description is what PostgREST and its clients read about
+        -- the values; its title stands in when it is empty.
+        v_comment := coalesce(nullif(r.description, ''), r.title);
+        IF obj_description(pg_catalog.to_regprocedure(format('public.%I(%s)', r.field_name, v_rowtype)), 'pg_proc')
+           IS DISTINCT FROM v_comment THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('COMMENT ON FUNCTION public.%I(%s) IS %L', r.field_name, v_rowtype, v_comment);
+        END IF;
+
+        -- The pair index on the junction.
+        IF NOT EXISTS (
+               SELECT 1
+                 FROM pg_catalog.pg_index i
+                WHERE i.indrelid = pg_catalog.to_regclass(format('public.%I', v_mr.junction))
+                  AND i.indisunique AND i.indisvalid AND i.indimmediate
+                  AND i.indpred IS NULL AND i.indexprs IS NULL
+                  AND i.indnkeyatts = 2
+                  AND ARRAY(SELECT a.attname::text
+                              FROM pg_catalog.pg_attribute a
+                             WHERE a.attrelid = i.indrelid AND a.attnum IN (i.indkey[0], i.indkey[1])
+                             ORDER BY a.attname)
+                      = ARRAY(SELECT x FROM unnest(ARRAY[v_mr.back_field, v_mr.named_field]) x ORDER BY x)) THEN
+            EXECUTE format(
+                'SELECT count(*)::int, min(d.p) FROM (SELECT j.%1$I::text || '', '' || j.%2$I::text AS p FROM public.%3$I j GROUP BY j.%1$I, j.%2$I HAVING count(*) > 1) d',
+                v_mr.back_field, v_mr.named_field, v_mr.junction)
+               INTO v_dups, v_first;
+            IF v_dups > 0 THEN
+                RAISE EXCEPTION '${junction} has ${count} duplicate pairs of ${fields}, starting with ${pair}'
+                    USING ERRCODE = '91108',
+                          HINT = jsonb_build_object('junction', v_mr.junction, 'count', v_dups,
+                                                    'fields', v_mr.back_field || ', ' || v_mr.named_field,
+                                                    'pair', v_first,
+                                                    'hint', 'Delete the duplicate rows of the junction, then write the field again.')::text;
+            END IF;
+            v_index := v_mr.junction || '_' || v_mr.back_field || '_' || v_mr.named_field || '_key';
+            IF octet_length(v_index) > 63 OR pg_catalog.to_regclass(format('public.%I', v_index)) IS NOT NULL THEN
+                v_index := left(v_mr.junction || '_' || v_mr.back_field || '_' || v_mr.named_field, 50)
+                           || '_' || left(md5(v_mr.junction || '.' || v_mr.back_field || '.' || v_mr.named_field), 8) || '_key';
+            END IF;
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('CREATE UNIQUE INDEX %I ON public.%I (%I, %I)',
+                           v_index, v_mr.junction, v_mr.back_field, v_mr.named_field);
+        END IF;
+
+        -- This field's part of the write function. The keys and the values are
+        -- names and types from the catalog; the setting names the relation by
+        -- TG_RELID, so a rename of the entity keeps them apart. The setting
+        -- carries no token as app.row_move does: the triggers run with the
+        -- caller's rights, which cannot read the secret. A value planted in it
+        -- is written to the junction with the rights of the statement that
+        -- writes the record, so in the planter's own statement it opens
+        -- nothing, and a client behind PostgREST cannot set it at all.
+        v_decl := v_decl || format(E'    v_values_%s %s;\n', v_n, v_type);
+        v_stmt := v_stmt || format($S$
+        v_setting := 'app.multi_reference_' || TG_RELID || '_' || %1$L || '_' || v_depth;
+        v_entries := nullif(current_setting(v_setting, true), '')::jsonb;
+        IF v_entries IS NOT NULL THEN
+            PERFORM set_config(v_setting, '', true);
+            IF v_entries <> '{}'::jsonb THEN
+                RAISE EXCEPTION '${field_name} on ${table} was written but not applied'
+                    USING ERRCODE = '91107',
+                          HINT = jsonb_build_object('field_name', %1$L, 'table', %2$L,
+                                                    'keys', (SELECT jsonb_agg(k ORDER BY k) FROM jsonb_object_keys(v_entries) k),
+                                                    'hint', 'Upsert on the key, or write the record before its values.')::text;
+            END IF;
+        END IF;
+$S$, r.field_name, p_table_name);
+        v_before := v_before || format($S$
+        IF NEW.%1$I IS NOT NULL THEN
+            v_setting := 'app.multi_reference_' || TG_RELID || '_' || %2$L || '_' || v_depth;
+            PERFORM set_config(v_setting,
+                (coalesce(nullif(current_setting(v_setting, true), '')::jsonb, '{}'::jsonb)
+                 || jsonb_build_object(v_key, to_jsonb(NEW.%1$I)))::text,
+                true);
+            NEW.%1$I := NULL;
+        END IF;
+$S$, v_column, r.field_name);
+        v_after := v_after || format($S$
+    v_setting := 'app.multi_reference_' || TG_RELID || '_' || %1$L || '_' || v_depth;
+    v_entries := nullif(current_setting(v_setting, true), '')::jsonb;
+    IF v_entries ? v_key THEN
+        v_values_%2$s := ARRAY(SELECT x::%3$s FROM jsonb_array_elements_text(v_entries -> v_key) x);
+        DELETE FROM public.%4$I j WHERE j.%5$I = NEW.%7$I AND NOT (j.%6$I = ANY (v_values_%2$s));
+        INSERT INTO public.%4$I (%5$I, %6$I)
+        SELECT DISTINCT NEW.%7$I, u.x FROM unnest(v_values_%2$s) AS u(x) WHERE TRUE
+            ON CONFLICT (%5$I, %6$I) DO NOTHING;
+        SELECT string_agg(j.%6$I::text, ', ' ORDER BY j.%6$I) INTO v_left
+          FROM public.%4$I j WHERE j.%5$I = NEW.%7$I AND NOT (j.%6$I = ANY (v_values_%2$s));
+        IF v_left IS NOT NULL THEN
+            RAISE EXCEPTION '${field_name} on ${table} could not remove ${values}: the junction ${junction} refuses the delete'
+                USING ERRCODE = '91106',
+                      HINT = jsonb_build_object('field_name', %1$L, 'table', %8$L, 'values', v_left, 'junction', %4$L)::text;
+        END IF;
+        PERFORM set_config(v_setting, (v_entries - v_key)::text, true);
+    END IF;
+$S$, r.field_name, v_n, v_mr.key_type, v_mr.junction, v_mr.back_field, v_mr.named_field, v_entity.id_column, p_table_name);
+    END LOOP;
+
+    -- The write function and its triggers, or none of them for an entity
+    -- without multi-reference fields. A function of another name the triggers
+    -- run (the entity was renamed) goes once nothing runs it.
+    SELECT array_agg(DISTINCT t.tgfoid) INTO v_old_fns
+      FROM pg_catalog.pg_trigger t
+     WHERE t.tgrelid = v_rel
+       AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x);
+
+    IF v_n = 0 THEN
+        FOR v_name IN
+            SELECT t.tgname::text FROM pg_catalog.pg_trigger t
+             WHERE t.tgrelid = v_rel
+               AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x)
+             ORDER BY t.tgname
+        LOOP
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('DROP TRIGGER %I ON public.%I', v_name, p_table_name);
+        END LOOP;
+        IF pg_catalog.to_regprocedure(format('common.%I()', v_fn)) IS NOT NULL THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('DROP FUNCTION common.%I()', v_fn);
+        END IF;
+    ELSE
+        v_body := format($B$
+DECLARE
+    v_depth   TEXT := pg_trigger_depth()::text;
+    v_setting TEXT;
+    v_entries JSONB;
+    v_key     TEXT;
+    v_left    TEXT;
+%1$sBEGIN
+    IF TG_LEVEL = 'STATEMENT' THEN%2$s
+        RETURN NULL;
+    END IF;
+    v_key := NEW.%5$I::text;
+    IF TG_WHEN = 'BEFORE' THEN
+        IF v_key IS NULL THEN
+            RETURN NEW;
+        END IF;%3$s
+        RETURN NEW;
+    END IF;%4$s
+    RETURN NULL;
+END;
+$B$, v_decl, v_stmt, v_before, v_after, v_entity.id_column);
+        v_src := E'\n-- Generated by rebuild_entity_multi_references\n' || v_body;
+        v_fn_oid := pg_catalog.to_regprocedure(format('common.%I()', v_fn));
+        IF v_fn_oid IS NULL OR (SELECT p.prosrc FROM pg_catalog.pg_proc p WHERE p.oid = v_fn_oid) IS DISTINCT FROM v_src THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format(
+                'CREATE OR REPLACE FUNCTION common.%I() RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_temp AS %s',
+                v_fn, dd_generated_body('rebuild_entity_multi_references', v_body));
+            EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', v_fn);
+            EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
+                format('Trigger function of the multi-reference fields of entity "%s" (%s): turns an array written to a write column <field>_set into the rows of the junction, in the same statement and with the caller''s rights.',
+                       p_table_name, array_to_string(v_cols, ', ')));
+            v_fn_oid := pg_catalog.to_regprocedure(format('common.%I()', v_fn));
+        END IF;
+
+        FOR v_trigger IN
+            SELECT x.name, x.tgtype, x.timing FROM dd_multi_reference_triggers() x
+        LOOP
+            IF NOT EXISTS (
+                   SELECT 1 FROM pg_catalog.pg_trigger t
+                    WHERE t.tgrelid = v_rel AND t.tgname = v_trigger.name
+                      AND t.tgfoid = v_fn_oid AND t.tgtype = v_trigger.tgtype
+                      AND ARRAY(SELECT x FROM unnest(t.tgattr::int2[]) x ORDER BY x)
+                          = ARRAY(SELECT x FROM unnest(v_attnums) x ORDER BY x)) THEN
+                v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+                EXECUTE format('CREATE OR REPLACE TRIGGER %I ' || v_trigger.timing || ' EXECUTE FUNCTION common.%I()',
+                               v_trigger.name,
+                               (SELECT string_agg(format('%I', c), ', ' ORDER BY c) FROM unnest(v_cols) c),
+                               p_table_name, v_fn);
+            END IF;
+        END LOOP;
+    END IF;
+
+    FOREACH v_old_fn IN ARRAY coalesce(v_old_fns, ARRAY[]::OID[]) LOOP
+        IF v_old_fn IS DISTINCT FROM v_fn_oid
+           AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t WHERE t.tgfoid = v_old_fn) THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE 'DROP FUNCTION IF EXISTS ' || v_old_fn::regprocedure::text;
+        END IF;
+    END LOOP;
+
+    PERFORM dd_generated_ddl_end(v_marked);
+END;
+$fn$;
+
+COMMENT ON FUNCTION rebuild_entity_multi_references(TEXT) IS
+'Generates the objects of the multi-reference fields of one entity: per field the read function <field>(<entity>) and the write column <field>_set, the write function common.multi_reference_write_<entity> with its triggers zzzz_multi_reference_set, _apply and _check, and the unique index on the pair of fields of each junction unless one exists; drops the function and the triggers of an entity without such fields. Resolves every field again (91103), refuses an entity that is not a plain entity (91104) and a junction with duplicate pairs (91108). Creates only what differs from the catalog, and marks its DDL as generated, out of the DDL audit, only when it runs some.';
+
+REVOKE EXECUTE ON FUNCTION rebuild_entity_multi_references(TEXT) FROM PUBLIC;
+
+-- The multi-reference objects of the given entities and of every entity that
+-- reads through one of them as a junction: a statement on a junction's fields
+-- changes what its owners read.
+CREATE OR REPLACE FUNCTION dd_rebuild_multi_references(p_tables TEXT[])
+RETURNS VOID
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+    v_table TEXT;
+BEGIN
+    -- Read into an array first: a rebuild alters the tables of the entities it
+    -- generates for, which PostgreSQL refuses while a loop of this session is
+    -- still reading one of them.
+    FOREACH v_table IN ARRAY ARRAY(
+        SELECT t.name FROM unnest(coalesce(p_tables, ARRAY[]::TEXT[])) AS t(name)
+        UNION
+        SELECT f.table_name FROM fields f
+         WHERE f.format = 'multi-reference'
+           AND dd_reference_target(f.reference_table) = ANY (coalesce(p_tables, ARRAY[]::TEXT[]))
+        ORDER BY 1)
+    LOOP
+        PERFORM rebuild_entity_multi_references(v_table);
+    END LOOP;
+END;
+$fn$;
+
+COMMENT ON FUNCTION dd_rebuild_multi_references(TEXT[]) IS
+'Calls rebuild_entity_multi_references for each given entity and for every entity with a multi-reference field that reads through one of them.';
+
+REVOKE EXECUTE ON FUNCTION dd_rebuild_multi_references(TEXT[]) FROM PUBLIC;
+
+-- On an upgrade the data dictionary's definer code already runs as
+-- semantius_owner, while a function new in this file stays owned by the
+-- installer until 9900_owner_hardening.sql runs last, and a .jsonc file in
+-- between fires the triggers that call these.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION
+            dd_multi_reference_write_name(TEXT),
+            dd_multi_reference_triggers(),
+            dd_multi_reference_write_columns(TEXT),
+            dd_multi_reference_owner_problem(TEXT),
+            dd_drop_multi_reference(TEXT, TEXT, TEXT),
+            rebuild_entity_multi_references(TEXT),
+            dd_rebuild_multi_references(TEXT[])
+        TO semantius_owner;
+    END IF;
+END $$;
+
+-- =====================================================
 -- RESERVED FIELD-NAME NAMESPACE
 -- =====================================================
 -- Only the "_" prefix is reserved (protects the generated _label column and the system "_*"
@@ -1571,7 +2147,27 @@ COMMENT ON TRIGGER a_keep_label_parent_format_trigger ON fields IS
 -- of the same statement. rebuild_entity_filter_functions compiles it at the
 -- end of the statement, and refuses what cannot be compiled with 90925 too.
 --
--- The function is named after the field, so a few names are refused:
+-- It checks a field of format multi-reference too, which has no column either
+-- (MULTI-REFERENCE FIELDS above), with 91104 where a filter field gets 90925.
+-- Both formats are refused the same properties, the ones that describe a
+-- column's value: the key, required, searchable, unique, a rollup, and a
+-- computed_fields rule writing the field, since a field has one derivation;
+-- for a multi-reference also a rule writing its write column <field>_set,
+-- which holds NULL in storage. A multi-reference is further refused a default
+-- and a delete mode, which the parent fields of its junction decide, an
+-- entity that is not a plain entity (dd_multi_reference_owner_problem), and a
+-- write column that exists already. relationship_label stays: it names the
+-- relationship, not a column. The format of either is set when the field is
+-- created: out of filter the field would have no column, out of
+-- multi-reference its junction rows no field, and into either a column's
+-- values would be left with no place. The assignee marker is refused on a
+-- multi-reference by its own guard first (91029). label_parent naming one is
+-- refused from the entity's side (90227) and here: deleting a field leaves
+-- the label_parent that names it behind, and a multi-reference created under
+-- that name would be named by it.
+--
+-- Both formats generate the function <field>(<entity>), so a few names are
+-- refused for both:
 --   * <x>_label and <x>_url, which the generator gives the label and url
 --     functions of reference and file fields added later;
 --   * select_rule_<x>, which build_select_rule_policy drops with CASCADE;
@@ -1579,12 +2175,19 @@ COMMENT ON TRIGGER a_keep_label_parent_format_trigger ON fields IS
 --     the entity's row type would take over wherever the search_path reaches
 --     public: a filter named to_jsonb would answer the to_jsonb(NEW) of every
 --     generated trigger of the entity;
---   * the name of any other function in public, unless it is a filter function
---     too (dd_is_filter_function), so filters of the same name on several
---     entities are overloads of one another.
+--   * the name of any other function in public, unless it is a function of the
+--     same kind (dd_is_filter_function, dd_is_multi_reference_function), so
+--     fields of the same name and format on several entities are overloads of
+--     one another;
+--   * the name of a field of the other format, whose function a filter and a
+--     multi-reference would otherwise share, each kind telling its own apart by
+--     the fields of its format.
 CREATE OR REPLACE FUNCTION zz_validate_filter_field()
 RETURNS TRIGGER AS $fn$
 DECLARE
+    v_format  TEXT;
+    v_kind    TEXT;
+    v_rule    TEXT;
     v_problem TEXT;
 BEGIN
     -- A table rename cascades to fields.table_name and changes nothing else.
@@ -1593,43 +2196,97 @@ BEGIN
         RETURN NEW;
     END IF;
 
-    IF TG_OP = 'UPDATE' AND (OLD.format = 'filter') <> (NEW.format = 'filter') THEN
-        v_problem := 'the format filter is set when the field is created and never changed';
-    ELSIF NEW.format <> 'filter' THEN
-        IF NEW.filter <> '{}'::jsonb THEN
-            v_problem := 'a filter definition needs the format filter';
-        END IF;
-    ELSIF NOT (NEW.filter ? 'filter') OR NEW.filter - 'filter' <> '{}'::jsonb
-          OR jsonb_typeof(NEW.filter -> 'filter') NOT IN ('object', 'boolean') THEN
+    -- The format without a column the row is about: a filter definition goes
+    -- with the format filter alone, so a definition on any other field is a
+    -- filter's problem too.
+    IF NEW.format = 'filter' OR NEW.filter <> '{}'::jsonb
+       OR (TG_OP = 'UPDATE' AND OLD.format = 'filter') THEN
+        v_format := 'filter';
+        v_kind := 'a filter field';
+    ELSIF NEW.format = 'multi-reference' OR (TG_OP = 'UPDATE' AND OLD.format = 'multi-reference') THEN
+        v_format := 'multi-reference';
+        v_kind := 'a multi-reference';
+    ELSE
+        RETURN NEW;
+    END IF;
+
+    IF NEW.format = v_format THEN
+        SELECT c ->> 'name' INTO v_rule
+          FROM entities e, jsonb_array_elements(e.computed_fields) c
+         WHERE e.table_name = NEW.table_name
+           AND c ->> 'name' IN (NEW.field_name,
+                                CASE WHEN v_format = 'multi-reference' THEN NEW.field_name || '_set' END)
+         ORDER BY c ->> 'name'
+         LIMIT 1;
+    END IF;
+
+    IF TG_OP = 'UPDATE' AND (OLD.format = v_format) <> (NEW.format = v_format) THEN
+        v_problem := format('the format %s is set when the field is created and never changed', v_format);
+    ELSIF NEW.format <> v_format THEN
+        -- Only a filter definition on a field of another format gets here.
+        v_problem := 'a filter definition needs the format filter';
+    ELSIF v_format = 'filter'
+          AND (NOT (NEW.filter ? 'filter') OR NEW.filter - 'filter' <> '{}'::jsonb
+               OR jsonb_typeof(NEW.filter -> 'filter') NOT IN ('object', 'boolean')) THEN
         v_problem := 'the definition holds exactly the key filter, a JsonLogic rule';
     ELSIF NEW.is_pk THEN
-        v_problem := 'a filter field cannot be the key';
+        v_problem := v_kind || ' cannot be the key';
     ELSIF NEW.input_type = 'required' THEN
-        v_problem := 'a filter field cannot be required: its value is computed';
+        v_problem := v_kind || ' cannot be required: its value is computed';
     ELSIF NEW.searchable THEN
-        v_problem := 'a filter field cannot be searchable: it has no column';
+        v_problem := v_kind || ' cannot be searchable: it has no column';
     ELSIF NEW.unique_value THEN
-        v_problem := 'a filter field cannot be unique';
+        v_problem := v_kind || ' cannot be unique';
     ELSIF NEW.rollup <> '{}'::jsonb THEN
-        v_problem := 'a filter field cannot be a rollup';
-    ELSIF EXISTS (SELECT 1
-                    FROM entities e, jsonb_array_elements(e.computed_fields) c
-                   WHERE e.table_name = NEW.table_name
-                     AND c ->> 'name' = NEW.field_name) THEN
+        v_problem := v_kind || ' cannot be a rollup';
+    ELSIF v_rule = NEW.field_name THEN
         v_problem := 'a computed_fields rule of the entity writes it, and a field has one derivation';
+    ELSIF v_rule IS NOT NULL THEN
+        v_problem := format('a computed_fields rule of the entity writes %s, its write column, which holds NULL in storage', v_rule);
     ELSIF NEW.field_name LIKE '%\_label' OR NEW.field_name LIKE '%\_url'
           OR NEW.field_name LIKE 'select\_rule\_%'
           OR EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
                       WHERE p.proname = NEW.field_name
                         AND (p.pronamespace = 'pg_catalog'::regnamespace
                              OR (p.pronamespace = 'public'::regnamespace
-                                 AND NOT dd_is_filter_function(p.oid)))) THEN
+                                 AND NOT CASE v_format
+                                             WHEN 'filter' THEN dd_is_filter_function(p.oid)
+                                             ELSE dd_is_multi_reference_function(p.oid)
+                                         END)))
+          OR EXISTS (SELECT 1 FROM fields f
+                      WHERE f.field_name = NEW.field_name
+                        AND f.format IN ('filter', 'multi-reference')
+                        AND f.format <> v_format) THEN
         v_problem := format('the name %s is taken by a function, or reserved for one the data dictionary generates', NEW.field_name);
+    ELSIF v_format = 'multi-reference' THEN
+        IF trim(coalesce(NEW.default_value, '')) <> '' THEN
+            v_problem := 'a multi-reference has no default';
+        ELSIF NEW.reference_delete_mode <> '' THEN
+            v_problem := 'a multi-reference takes no delete mode: the parent fields of its junction decide what a delete does';
+        ELSIF EXISTS (SELECT 1 FROM entities e
+                       WHERE e.table_name = NEW.table_name AND e.label_parent = NEW.field_name) THEN
+            v_problem := 'the label_parent of the entity names it, and it is no reference';
+        ELSIF (TG_OP = 'INSERT' OR OLD.field_name <> NEW.field_name)
+              AND EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a
+                            JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+                           WHERE c.relnamespace = 'public'::regnamespace
+                             AND c.relname = NEW.table_name
+                             AND a.attname = NEW.field_name || '_set'
+                             AND a.attnum > 0 AND NOT a.attisdropped) THEN
+            v_problem := format('the column %s_set, which would be its write column, exists already', NEW.field_name);
+        ELSE
+            v_problem := dd_multi_reference_owner_problem(NEW.table_name);
+        END IF;
     END IF;
 
-    IF v_problem IS NOT NULL THEN
+    IF v_problem IS NOT NULL AND v_format = 'filter' THEN
         RAISE EXCEPTION 'Filter ${field_name} on ${table} has an invalid definition: ${problem}'
             USING ERRCODE = '90925',
+                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                            'problem', v_problem)::text;
+    ELSIF v_problem IS NOT NULL THEN
+        RAISE EXCEPTION 'Multi-reference ${field_name} on ${table} has an invalid definition: ${problem}'
+            USING ERRCODE = '91104',
                   HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                             'problem', v_problem)::text;
     END IF;
@@ -1644,12 +2301,47 @@ END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION zz_validate_filter_field() IS
-'BEFORE INSERT OR UPDATE trigger function on fields: validates the filter definition of a field of format filter (90925), refuses a definition on any other field and a format change into or out of filter, and derives ctype filter. The rule is compiled by rebuild_entity_filter_functions at the end of the statement.';
+'BEFORE INSERT OR UPDATE trigger function on fields, for the formats without a column: validates the filter definition of a field of format filter (90925), refuses a definition on any other field and a format change into or out of filter, and derives ctype filter; refuses the same properties on a field of format multi-reference, and a default, a delete mode, the entity''s label_parent naming it, a format change into or out of it, an entity that is not a plain entity and a write column that exists already (91104). Both refuse a name a function has and a computed rule writing the field. The rule is compiled by rebuild_entity_filter_functions, the multi-reference objects are generated by rebuild_entity_multi_references, both at the end of the statement.';
 
 CREATE OR REPLACE TRIGGER zz_validate_filter_field
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
     EXECUTE FUNCTION zz_validate_filter_field();
+
+-- Names ending in _set are the write columns of the multi-references
+-- (<field>_set), which have no fields row: a field of such a name would take
+-- the column of a multi-reference added later, or have its own column taken
+-- for one. Refused when a field is created and when it is renamed, for every
+-- role, unlike the "_" prefix of reserve_field_namespace, so ensure_entities
+-- cannot create one either. A field that has the name already keeps it.
+CREATE OR REPLACE FUNCTION reserve_field_set_suffix()
+RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+    IF NEW.field_name LIKE '%\_set'
+       AND (TG_OP = 'INSERT' OR NEW.field_name <> OLD.field_name) THEN
+        RAISE EXCEPTION 'Field name ${field_name} is reserved: a name ending in "_set" is the write column of a multi-reference'
+            USING ERRCODE = '91105',
+                  HINT = jsonb_build_object('field_name', NEW.field_name, 'table', NEW.table_name)::text;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION reserve_field_set_suffix() IS
+'Trigger function that refuses a field name ending in "_set", the write column of a multi-reference (91105): on INSERT and on a rename. Nobody is exempt.';
+
+REVOKE EXECUTE ON FUNCTION reserve_field_set_suffix() FROM PUBLIC;
+
+CREATE OR REPLACE TRIGGER a_field_name_set_suffix_trigger
+    BEFORE INSERT OR UPDATE OF field_name ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION reserve_field_set_suffix();
+
+COMMENT ON TRIGGER a_field_name_set_suffix_trigger ON fields IS
+'Refuses creating a field, or renaming one, under a name ending in "_set", which is reserved for the write columns of multi-references.';
 
 -- BEFORE DELETE. A field that a reference_table of <table>:<field> filters by
 -- cannot go: stripping the filter would widen what
@@ -1663,6 +2355,10 @@ CREATE OR REPLACE TRIGGER zz_validate_filter_field
 -- BOOLEAN column, so 90223 refuses a change away from it on a managed entity,
 -- and 90925 keeps filter write-once. On an unmanaged entity the format may
 -- change, so the guard reads every field, not only booleans and filters.
+-- A multi-reference is left out: its field part names the junction field that
+-- holds its values, not a filter, and the rebuild at the end of the statement
+-- refuses the delete of that field with 91103, as it does every change of the
+-- junction that breaks the multi-reference.
 CREATE OR REPLACE FUNCTION a_reference_filter_guard()
 RETURNS TRIGGER AS $fn$
 DECLARE
@@ -1674,6 +2370,7 @@ BEGIN
       JOIN entities d ON d.table_name = f.table_name
       JOIN modules m ON m.id = d.module_id
      WHERE dd_reference_filter(f.reference_table) = OLD.field_name
+       AND f.format <> 'multi-reference'
        AND dd_reference_target(f.reference_table) IN (
                SELECT OLD.table_name
                UNION ALL
@@ -1690,7 +2387,7 @@ END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION a_reference_filter_guard() IS
-'BEFORE DELETE trigger function on fields: refuses (91102) deleting a field that the reference_table of a field filters by (<table>:<field>), unless that field''s entity or module is already being deleted.';
+'BEFORE DELETE trigger function on fields: refuses (91102) deleting a field that the reference_table of a reference or parent field filters by (<table>:<field>), unless that field''s entity or module is already being deleted.';
 
 CREATE OR REPLACE TRIGGER a_reference_filter_guard
     BEFORE DELETE ON fields
@@ -1730,6 +2427,16 @@ BEGIN
     END IF;
     -- An entity made managed gets the columns its filters read only now.
     PERFORM rebuild_entity_filter_functions(NEW.table_name);
+    -- The multi-references of the entity, and of the entities that read
+    -- through it as a junction: a rename regenerates what names it, and a
+    -- change of entity_type or managed that breaks a multi-reference is
+    -- refused there (91103, 91104). An is_a or has_a entity new below an entity
+    -- with multi-references makes that entity no plain entity, which its
+    -- rebuild refuses (91104).
+    PERFORM dd_rebuild_multi_references(ARRAY[NEW.table_name]);
+    IF TG_OP = 'INSERT' AND NEW.id_refentity IS NOT NULL THEN
+        PERFORM rebuild_entity_multi_references(NEW.id_refentity);
+    END IF;
     RETURN NULL;
 END;
 $$;
@@ -1804,6 +2511,15 @@ BEGIN
         PERFORM dd_drop_filter_function(OLD.table_name, OLD.field_name);
     END IF;
 
+    -- The same for a multi-reference: its read function goes by its old name,
+    -- its write column is dropped or renamed with it, and the write triggers,
+    -- which name the column, go first; the rebuild at the end of the statement
+    -- generates the function and the triggers of what remains.
+    IF OLD.format = 'multi-reference' AND (TG_OP = 'DELETE' OR OLD.field_name <> NEW.field_name) THEN
+        PERFORM dd_drop_multi_reference(OLD.table_name, OLD.field_name,
+                                        CASE WHEN TG_OP = 'UPDATE' THEN NEW.field_name END);
+    END IF;
+
     PERFORM rebuild_entity_function_columns(COALESCE(NEW.table_name, OLD.table_name));
 
     PERFORM dd_generated_ddl_end(v_marked);
@@ -1812,9 +2528,9 @@ END;
 $$;
 
 COMMENT ON FUNCTION dd_function_columns_sync_entity() IS
-'Trigger function that regenerates the entity''s function columns (_label, <fk>_label, attached_to_label, <f>_url, filters) after an entities row changes, by calling rebuild_entity_function_columns and rebuild_entity_filter_functions.';
+'Trigger function that regenerates the entity''s function columns (_label, <fk>_label, attached_to_label, <f>_url, filters) after an entities row changes, by calling rebuild_entity_function_columns and rebuild_entity_filter_functions, and the multi-reference objects of the entity, of the entities that read through it and, for a new is_a or has_a entity, of its base (rebuild_entity_multi_references).';
 COMMENT ON FUNCTION dd_function_columns_sync_field() IS
-'Trigger function that regenerates the owning entity''s label and url function columns after a fields row changes, by calling rebuild_entity_function_columns, after rewriting the filters that read a renamed field and dropping the function of a renamed or deleted filter field. An INSERT that cannot change a generated body skips the rebuild. The filter functions are generated at the end of the statement (apply_field_searchable_change).';
+'Trigger function that regenerates the owning entity''s label and url function columns after a fields row changes, by calling rebuild_entity_function_columns, after rewriting the filters that read a renamed field, dropping the function of a renamed or deleted filter field, and dropping the objects named after a renamed or deleted multi-reference (dd_drop_multi_reference). An INSERT that cannot change a generated body skips the rebuild. The filter functions are generated at the end of the statement (apply_field_searchable_change), the multi-reference objects there too (dd_rebuild_multi_references).';
 
 CREATE OR REPLACE TRIGGER zzz_function_columns_entity_insert_trigger
     AFTER INSERT ON entities
