@@ -13,7 +13,10 @@
  *   2. Forge the whole cache at session level: context_initialized = true,
  *      user_permissions = 'admin,user:manage', current_user_id = 1003.
  *   3. Assert has_permission('admin') is still false, user_id() is still the
- *      real id, the admin-only `roles` table stays empty, require_permission
+ *      real id, the readers a filter function inlines (caller_id(),
+ *      caller_role_ids()) answer the real id and the real roles despite a
+ *      forged app.current_role_ids as well, the admin-only `roles` table stays
+ *      empty, require_permission
  *      raises 42501, whoami reports the cache as disabled, and the WARNING is
  *      emitted exactly once per TRANSACTION - not once per session. The flag
  *      that suppresses the repeat is a transaction-local setting on purpose:
@@ -162,6 +165,18 @@ async function main(): Promise<number> {
   check("forged app.user_permissions does not grant admin", after[0] === "f", `has_permission(admin)=${after[0]}`);
   check("forged app.current_user_id does not change user_id", after[1] === realId, `user_id=${after[1]} (real ${realId})`);
   check("the rebuild overwrote the forged permission list", after[2] !== "admin,user:manage", `app.user_permissions=${after[2]}`);
+
+  // The readers of $user_id and $role_ids in a filter function trust the cache
+  // only where rbac.user_id() does, so here they take the cold path too. Role 2
+  // is the Administrator role, which the subject does not hold.
+  await q("SELECT set_config('app.current_role_ids', '{2}', false)");
+  const readers = (await q("SELECT rbac.caller_id(), rbac.caller_role_ids()::text, rbac.user_role_ids()::text"))[0];
+  check("forged app.current_user_id does not change caller_id", readers[0] === realId, `caller_id=${readers[0]} (real ${realId})`);
+  check(
+    "forged app.current_role_ids does not change caller_role_ids",
+    readers[1] === readers[2] && readers[1] !== "{2}",
+    `caller_role_ids=${readers[1]} user_role_ids=${readers[2]}`,
+  );
 
   const roles = (await q("SELECT count(*) FROM roles"))[0][0];
   check("admin-only table stays empty", roles === "0", `roles visible=${roles}`);

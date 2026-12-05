@@ -6,7 +6,8 @@
 -- 0180_managed_enable.sql) are exempt, and must be: PostgreSQL never inlines a
 -- function that has a SET clause, and a filter is only cheap as a predicate
 -- when it is inlined into the query that filters by it. A filter function is
--- SECURITY INVOKER and reads nothing but its row, so the caller's search_path,
+-- SECURITY INVOKER and reads nothing but its row and the caller's own context
+-- (rbac.caller_id, rbac.caller_role_ids), so the caller's search_path,
 -- with which its body is resolved, changes only the caller's own query, with
 -- the caller's own rights. The compiled body names every function, and every
 -- type that is not an SQL keyword, with its schema; an operator is looked up
@@ -24,6 +25,13 @@
 -- Three assertions keep the exemption from passing vacuously or loosely: it
 -- recognizes the core filter functions, and it refuses a look-alike and a
 -- generated function made SECURITY DEFINER.
+--
+-- The three readers a filter function inlines along with itself,
+-- rbac.context_is_warm(), rbac.caller_id() and rbac.caller_role_ids()
+-- (0080_rbac_functions.sql), are exempt for the same reason: an inlined
+-- function cannot have SET. They are exempt by signature, and only while they
+-- are LANGUAGE sql and SECURITY INVOKER without SET, the shape that makes the
+-- argument; their bodies name every function with its schema.
 --
 -- Also test that every user-defined function carries a COMMENT (documentation
 -- invariant). Third-party extension functions (pgmq, pgcrypto, …) are excluded:
@@ -121,6 +129,11 @@ SELECT is_empty(
         )
         AND dep.objid IS NULL
         AND NOT pg_temp.is_generated_filter_function(p.oid)
+        AND NOT (p.oid IN ('rbac.context_is_warm()'::regprocedure, 'rbac.caller_id()'::regprocedure,
+                           'rbac.caller_role_ids()'::regprocedure)
+                 AND p.prolang = (SELECT l.oid FROM pg_catalog.pg_language l WHERE l.lanname = 'sql')
+                 AND NOT p.prosecdef
+                 AND p.proconfig IS NULL)
         AND NOT EXISTS (
             SELECT 1
             FROM unnest(coalesce(p.proconfig, '{}')) AS config

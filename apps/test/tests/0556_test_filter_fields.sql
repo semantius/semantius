@@ -16,9 +16,12 @@
 --   8. ensure_entities, and a rollup filter cannot read a filter field
 --   9. Native date operators and the interpreter
 --  10. The core filter fields, and the names in every filter body
+--  11. $user_id and $role_ids: the "mine" shapes, refusals, where IS TRUE
+--      goes, and the planner (an index condition, under row-level security
+--      too; nothing raises without claims)
 BEGIN;
 
-SELECT plan(73);
+SELECT plan(91);
 
 -- The plan of a statement, one line per row, for the inlining checks.
 CREATE FUNCTION pg_temp.ft_plan(p_sql TEXT) RETURNS TEXT LANGUAGE plpgsql AS $fn$
@@ -294,9 +297,9 @@ SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, fo
     '90925: column nope does not exist on ft_other',
     'a rule naming a column the entity does not have');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": {"==": [{"var": "$user_id"}, 1]}}')$$),
-    '90925: $user_id is a request variable; a filter field can use only $now and $today',
-    'a request variable other than $now and $today');
+    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": {"==": [{"var": "$mode"}, "insert"]}}')$$),
+    '90925: $mode is a request variable; a filter field can use only $now, $today, $user_id and $role_ids',
+    'a request variable other than $now, $today, $user_id and $role_ids');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
     VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": {"if": [true, true, false]}}')$$),
     '90925: operator if is not supported in a filter',
@@ -634,6 +637,309 @@ SELECT ok(
             AND bool_or(p.prosrc ~ 'public\.jsonlogic_to_sql_date_value\(') AND bool_or(p.prosrc ~ 'pg_catalog\.to_jsonb\(')
        FROM pg_proc p WHERE public.dd_is_filter_function(p.oid)),
     'and the bodies it reads include native date operators and the per-record call');
+
+-- =====================================================
+-- PART 11: $user_id and $role_ids
+-- =====================================================
+-- A filter field reads the caller in three shapes: an integer column == or !=
+-- $user_id, either order, and an integer column in $role_ids. They compile to
+-- comparisons with rbac.caller_id() and rbac.caller_role_ids()
+-- (0080_rbac_functions.sql), inlined with the filter, so "mine" is an index
+-- condition. Each is two-valued: false for a NULL column and without a user.
+SELECT authenticate_as('user3');
+
+INSERT INTO entities (table_name, singular, singular_label, plural_label, description,
+    module_id, view_permission, edit_permission, id_column, label_column, audit_log)
+VALUES ('ft_tickets', 'ft_ticket', 'FT Ticket', 'FT Tickets', 'filter test tickets',
+        1, 'public:read', 'admin', 'id', 'label', FALSE);
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, filter) VALUES
+    ('ft_tickets', 'owner_user', 'Owner user', 'reference', 10, 'users', '{}'),
+    ('ft_tickets', 'owner_role', 'Owner role', 'reference', 20, 'roles', '{}'),
+    ('ft_tickets', 'due_at',     'Due at',     'date-time', 30, '',      '{}'),
+    ('ft_tickets', 'status',     'Status',     'text',      40, '',      '{}'),
+    ('ft_tickets', 'is_mine',     'Is mine',     'filter', 100, '',
+     '{"filter": {"==": [{"var": "owner_user"}, {"var": "$user_id"}]}}'),
+    ('ft_tickets', 'is_mine_rev', 'Is mine rev', 'filter', 110, '',
+     '{"filter": {"==": [{"var": "$user_id"}, {"var": "owner_user"}]}}'),
+    ('ft_tickets', 'not_mine',    'Not mine',    'filter', 120, '',
+     '{"filter": {"!=": [{"var": "owner_user"}, {"var": "$user_id"}]}}'),
+    ('ft_tickets', 'not_mine_bang', 'Not mine bang', 'filter', 130, '',
+     '{"filter": {"!": {"==": [{"var": "owner_user"}, {"var": "$user_id"}]}}}'),
+    ('ft_tickets', 'my_role',     'My role',     'filter', 140, '',
+     '{"filter": {"in": [{"var": "owner_role"}, {"var": "$role_ids"}]}}'),
+    ('ft_tickets', 'mine_any',    'Mine any',    'filter', 150, '',
+     '{"filter": {"or": [{"==": [{"var": "owner_user"}, {"var": "$user_id"}]}, {"==": [{"var": "created_by"}, {"var": "$user_id"}]}, {"in": [{"var": "owner_role"}, {"var": "$role_ids"}]}]}}'),
+    ('ft_tickets', 'mine_due',    'Mine due',    'filter', 160, '',
+     '{"filter": {"and": [{"==": [{"var": "owner_user"}, {"var": "$user_id"}]}, {"<": [{"var": "due_at"}, {"var": "$now"}]}]}}'),
+    ('ft_tickets', 'mine_open',   'Mine open',   'filter', 170, '',
+     '{"filter": {"and": [{"==": [{"var": "owner_user"}, {"var": "$user_id"}]}, {"in": [{"var": "status"}, ["open"]]}]}}'),
+    ('ft_tickets', 'not_due',     'Not due',     'filter', 180, '',
+     '{"filter": {"!": {"<": [{"var": "due_at"}, {"var": "$now"}]}}}');
+
+-- A user without roles, for an empty $role_ids. Every user holds the User
+-- role, and a guard trigger refuses to take it away, so the delete runs with
+-- the triggers of user_roles off (session_replication_role, the owner's).
+RESET ROLE;
+INSERT INTO users (external_id, email, display_name) VALUES ('ft-noroles', 'ft-noroles@example.com', 'FT No Roles');
+SET LOCAL session_replication_role = replica;
+DELETE FROM user_roles WHERE user_id = (SELECT id FROM users WHERE external_id = 'ft-noroles');
+SET LOCAL session_replication_role = origin;
+
+-- Sixty tickets that hold every case: rows of user1, user2, user3 and of the
+-- user without roles, of the Northwind Sales role (user2's) and of the User
+-- role (user1's and user2's), created by user2, and NULL owners, roles and
+-- dates. 19,940 more for the planner follow below.
+CREATE FUNCTION pg_temp.ft_add_tickets(p_from INT, p_to INT) RETURNS VOID LANGUAGE sql AS $fn$
+    INSERT INTO public.ft_tickets (label, owner_user, owner_role, created_by, due_at, status)
+    SELECT 'k' || g,
+           CASE WHEN g <= 10 THEN (SELECT id FROM public.users WHERE external_id = 'user2')
+                WHEN g BETWEEN 31 AND 40 THEN (SELECT id FROM public.users WHERE external_id = 'user1')
+                WHEN g BETWEEN 41 AND 45 THEN (SELECT id FROM public.users WHERE external_id = 'ft-noroles')
+                WHEN g % 3 = 0 THEN NULL
+                ELSE (SELECT id FROM public.users WHERE external_id = 'user3') END,
+           CASE WHEN g BETWEEN 11 AND 20 THEN (SELECT id FROM public.roles WHERE slug = 'northwind_sales')
+                WHEN g BETWEEN 46 AND 50 THEN (SELECT ur.role_id FROM public.user_roles ur JOIN public.users u ON u.id = ur.user_id
+                                                WHERE u.external_id = 'user1' ORDER BY ur.role_id LIMIT 1)
+                ELSE NULL END,
+           CASE WHEN g BETWEEN 21 AND 30 THEN (SELECT id FROM public.users WHERE external_id = 'user2')
+                ELSE (SELECT id FROM public.users WHERE external_id = 'user3') END,
+           CASE WHEN g % 2 = 0 THEN now() - interval '1 day' ELSE NULL END,
+           CASE WHEN g % 4 = 0 THEN 'open' ELSE 'done' END
+      FROM generate_series(p_from, p_to) g;
+$fn$;
+SELECT pg_temp.ft_add_tickets(1, 60);
+
+-- Every new shape over the sixty rows, for four callers: the compiled
+-- filter answers what the interpreter answers for the same rule. As the owner,
+-- so row-level security hides nothing from either side.
+CREATE FUNCTION pg_temp.ft_mine_differs(p_user TEXT) RETURNS TEXT LANGUAGE plpgsql AS $fn$
+DECLARE
+    v_field TEXT;
+    v_rule  JSONB;
+    v_diff  TEXT;
+    v_out   TEXT;
+BEGIN
+    PERFORM authenticate_as(p_user);
+    RESET ROLE;
+    FOR v_field, v_rule IN
+        SELECT f.field_name, f.filter -> 'filter' FROM fields f
+         WHERE f.table_name = 'ft_tickets'
+           AND f.field_name IN ('is_mine', 'is_mine_rev', 'not_mine', 'not_mine_bang', 'my_role', 'mine_any')
+         ORDER BY f.field_order
+    LOOP
+        EXECUTE format(
+            'SELECT string_agg(t.label, '','' ORDER BY t.id) FROM public.ft_tickets t
+              WHERE public.%I(t) IS DISTINCT FROM
+                    public.jl_truthy(public.evaluate_json_logic(%L::jsonb,
+                        to_jsonb(t) || public.jl_request_context() || jsonb_build_object(''$role_ids'', public.jl_role_ids())))',
+            v_field, v_rule) INTO v_diff;
+        IF v_diff IS NOT NULL THEN
+            v_out := concat_ws('; ', v_out, p_user || ' ' || v_field || ': ' || v_diff);
+        END IF;
+    END LOOP;
+    RETURN v_out;
+END;
+$fn$;
+
+SELECT is(
+    concat_ws('; ', pg_temp.ft_mine_differs('user1'), pg_temp.ft_mine_differs('user2'),
+                    pg_temp.ft_mine_differs('user3'), pg_temp.ft_mine_differs('ft-noroles')),
+    '',
+    'every "mine" shape answers what the interpreter answers, for two users, a role member, a user without roles and NULL columns');
+
+SELECT authenticate_as('user2');
+SELECT is(
+    (SELECT jsonb_build_object(
+                'is_mine',     count(*) FILTER (WHERE t.is_mine),
+                'is_mine_rev', count(*) FILTER (WHERE t.is_mine_rev),
+                'my_role',     count(*) FILTER (WHERE t.my_role),
+                'mine_any',    count(*) FILTER (WHERE t.mine_any),
+                'not_mine',    count(*) FILTER (WHERE t.not_mine),
+                'unowned_not_mine', count(*) FILTER (WHERE t.owner_user IS NULL AND t.not_mine AND t.not_mine_bang),
+                'unowned',     count(*) FILTER (WHERE t.owner_user IS NULL))
+       FROM ft_tickets t),
+    (SELECT jsonb_build_object('is_mine', 10, 'is_mine_rev', 10, 'my_role', 15, 'mine_any', 35,
+                               'not_mine', 50, 'unowned_not_mine', u, 'unowned', u)
+       FROM (SELECT count(*) AS u FROM ft_tickets WHERE owner_user IS NULL) s),
+    'user2 owns 10, its roles 15 (Northwind Sales and User), all three ways 35; ! and != include every unowned record');
+
+-- As the owner: without a role the user holds no permission, public:read
+-- among them, and its policies would show it nothing.
+SELECT authenticate_as('ft-noroles');
+RESET ROLE;
+SELECT is(
+    (SELECT count(*) FILTER (WHERE t.is_mine) || '/' || count(*) FILTER (WHERE t.my_role) FROM ft_tickets t),
+    '5/0',
+    'a user without roles owns its own records and holds no role');
+
+-- Without a user, every "mine" form is false, and none raises.
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT set_config('request.jwt.claim.role', '', true);
+SELECT set_config('app.context_initialized', '', true);
+SELECT set_config('app.current_external_id', '', true);
+RESET ROLE;
+SELECT is(
+    (SELECT count(*) FILTER (WHERE t.is_mine OR t.is_mine_rev OR t.my_role OR t.mine_any OR t.mine_due OR t.mine_open)
+            || '/' || count(*) FILTER (WHERE t.not_mine AND t.not_mine_bang) || '/' || count(*)
+       FROM ft_tickets t),
+    '0/60/60',
+    'without a user, "mine" is false for every record and "not mine" true');
+
+-- Refusals: every other use of the two variables, naming it.
+SELECT authenticate_as('user3');
+SELECT is(
+    (SELECT string_agg(pg_temp.ft_err(format(
+                $q$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
+                   VALUES ('ft_tickets', 'bad', 'Bad', 'filter', 900, %L)$q$,
+                jsonb_build_object('filter', r::jsonb))), E'\n' ORDER BY n)
+       FROM unnest(ARRAY[
+                '{"<": [{"var": "owner_user"}, {"var": "$user_id"}]}',
+                '{"==": [{"var": "$user_id"}, 1003]}',
+                '{"===": [{"var": "owner_user"}, {"var": "$user_id"}]}',
+                '{"==": [{"var": "status"}, {"var": "$user_id"}]}',
+                '{"==": [{"var": "owner_role"}, {"var": "$role_ids"}]}',
+                '{"in": [{"var": "$role_ids"}, [1, 2]]}',
+                '{"in": [{"var": "status"}, {"var": "$role_ids"}]}',
+                '{"in": [{"var": "owner_user"}, [{"var": "$user_id"}]]}',
+                '{"var": "$user_id"}',
+                '{"==": [{"var": "$user_id"}, {"var": "$user_id"}]}']) WITH ORDINALITY AS t(r, n)),
+    '90925: $user_id can only be compared with == or != with an integer column' || E'\n' ||
+    '90925: $user_id can only be compared with == or != with an integer column' || E'\n' ||
+    '90925: $user_id can only be compared with == or != with an integer column' || E'\n' ||
+    '90925: $user_id compares only with an integer column; column status has type text' || E'\n' ||
+    '90925: $role_ids can only be the list of in, after an integer column' || E'\n' ||
+    '90925: $role_ids can only be the list of in, after an integer column' || E'\n' ||
+    '90925: $role_ids compares only with an integer column; column status has type text' || E'\n' ||
+    '90925: $user_id cannot be an entry of the list of in; compare it with ==' || E'\n' ||
+    '90925: $user_id can only be compared with == or != with an integer column' || E'\n' ||
+    '90925: $user_id can only be compared with == or != with an integer column',
+    'an ordering comparison, a literal, ===, a text column, $role_ids outside the list of in, $user_id in a list or alone are refused');
+
+-- A rollup's value is stored, so its filter still reads no request variable.
+INSERT INTO entities (table_name, singular, singular_label, plural_label, description,
+    module_id, view_permission, edit_permission, id_column, label_column)
+VALUES ('ft_ticket_notes', 'ft_ticket_note', 'FT Ticket Note', 'FT Ticket Notes', 'filter test notes',
+        1, 'public:read', 'admin', 'id', 'label');
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('ft_ticket_notes', 'ticket_id', 'Ticket', 'parent', 10, 'ft_tickets', 'cascade');
+SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
+    VALUES ('ft_tickets', 'my_notes', 'My notes', 'int64', 200,
+            '{"link_field": "ft_ticket_notes.ticket_id", "function": "count", "filter": {"==": [{"var": "created_by"}, {"var": "$user_id"}]}}')$$),
+    '90265: $user_id is a request variable; a rollup filter can only use columns of the child record',
+    'a rollup filter still refuses $user_id');
+
+-- Where IS TRUE goes: nowhere in a two-valued rule, at the nullable leaf
+-- beside "mine", and around a ! over a nullable comparison. No COALESCE.
+RESET ROLE;
+SELECT is(
+    (SELECT string_agg(f.field_name || ': ' || public.dd_filter_function_sql('ft_tickets', 'ft_tickets', f.field_name, f.filter -> 'filter'),
+                       E'\n' ORDER BY f.field_order)
+       FROM fields f
+      WHERE f.table_name = 'ft_tickets' AND f.field_name IN ('is_mine', 'not_mine', 'my_role', 'mine_due', 'mine_open', 'not_due')),
+    'is_mine: SELECT (rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL)' || E'\n' ||
+    'not_mine: SELECT NOT ((rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL))' || E'\n' ||
+    'my_role: SELECT (rec.owner_role = ANY (rbac.caller_role_ids()) AND rec.owner_role IS NOT NULL)' || E'\n' ||
+    'mine_due: SELECT ((rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND ((rec.due_at < CURRENT_TIMESTAMP)) IS TRUE)' || E'\n' ||
+    'mine_open: SELECT ((rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND (rec.status IN (''open''::pg_catalog.text)))' || E'\n' ||
+    'not_due: SELECT (NOT ((rec.due_at < CURRENT_TIMESTAMP))) IS TRUE',
+    'IS TRUE only at a condition that can be NULL: the date comparison beside "mine", and the ! over it');
+
+SELECT is_empty(
+    $$SELECT p.oid::regprocedure::text FROM pg_proc p
+       WHERE public.dd_is_filter_function(p.oid) AND p.prosrc ~* 'coalesce'$$,
+    'no filter function holds a COALESCE');
+
+-- Every filter field of every entity answers what COALESCE((<rule>), FALSE)
+-- answered over the same records.
+CREATE FUNCTION pg_temp.ft_changed_answers() RETURNS TEXT LANGUAGE plpgsql AS $fn$
+DECLARE
+    r      RECORD;
+    v_n    BIGINT;
+    v_out  TEXT;
+BEGIN
+    FOR r IN
+        SELECT e.table_name AS entity, f.table_name, f.field_name, f.filter -> 'filter' AS rule
+          FROM public.entities e
+         CROSS JOIN LATERAL public.dd_family_fields(e.table_name) f
+         WHERE f.format = 'filter'
+           AND to_regprocedure(format('public.%I(public.%I)', f.field_name, e.table_name)) IS NOT NULL
+         ORDER BY e.table_name, f.field_name
+    LOOP
+        EXECUTE format('SELECT count(*) FROM public.%I rec WHERE COALESCE((%s), FALSE) IS DISTINCT FROM public.%I(rec)',
+                       r.entity,
+                       public.jsonlogic_to_sql_condition_cond(r.rule, r.entity, 'rec',
+                           jsonb_build_object('kind', 'filter', 'table', r.table_name, 'field_name', r.field_name)),
+                       r.field_name) INTO v_n;
+        IF v_n > 0 THEN
+            v_out := concat_ws(', ', v_out, r.entity || '.' || r.field_name || ' ' || v_n);
+        END IF;
+    END LOOP;
+    RETURN v_out;
+END;
+$fn$;
+SELECT authenticate_as('user2');
+RESET ROLE;
+SELECT is(pg_temp.ft_changed_answers(), NULL, 'every filter answers what the rule wrapped in COALESCE answers');
+
+-- The planner, over 20,000 tickets, most of them user3's, so "mine" for user2
+-- is selective. PostgREST sends ?is_mine=eq.true as "is_mine" = $1.
+RESET ROLE;
+SELECT pg_temp.ft_add_tickets(61, 20000);
+ANALYZE ft_tickets;
+SELECT authenticate_as('user2');
+RESET ROLE;
+SELECT ok(
+    pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine = true') ~ 'Index Cond: [^
+]*owner_user = '
+    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine = true') !~ '(is_mine|caller_id|context_is_warm)\(',
+    'eq.true with a literal: the filter and its readers are inlined, and "mine" is an index condition');
+
+PREPARE ft_mine_eq AS SELECT id FROM ft_tickets WHERE "public"."ft_tickets"."is_mine" = $1;
+SELECT ok(pg_temp.ft_plan('EXECUTE ft_mine_eq(''true'')') ~ 'Index Cond: [^
+]*owner_user = ',
+    'eq.true as PostgREST sends it, a parameter planned with its value: an index condition');
+SET LOCAL plan_cache_mode = force_generic_plan;
+SELECT ok(pg_temp.ft_plan('EXECUTE ft_mine_eq(''true'')') !~ 'Index Cond: [^
+]*owner_user = ',
+    'under force_generic_plan the plan cannot read the value, and scans (docs/filter-fields.md)');
+RESET plan_cache_mode;
+
+SELECT ok(pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine IS TRUE') !~ 'Index Cond',
+    'is.true is no index condition');
+
+SELECT ok(pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_any = true') ~ 'BitmapOr',
+    'three "mine" arms are a BitmapOr');
+SELECT ok(
+    pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_due = true') ~ 'Index Cond: [^
+]*owner_user = '
+    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_open = true') ~ 'Index Cond: [^
+]*owner_user = ',
+    '"mine" next to a condition in IS TRUE, and next to status in [...], keeps the index');
+
+-- Under row-level security, as the request role.
+SELECT authenticate_as('user2');
+SELECT ok(
+    pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine = true') ~ 'Index Cond: [^
+]*owner_user = '
+    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_due = true') ~ 'Index Cond: [^
+]*owner_user = '
+    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_any = true') ~ 'BitmapOr',
+    'under row-level security "mine" is still an index condition, also next to a condition in IS TRUE, and three arms a BitmapOr');
+PREPARE ft_mine_eq_rls AS SELECT id FROM ft_tickets WHERE "public"."ft_tickets"."is_mine" = $1;
+SELECT ok(pg_temp.ft_plan('EXECUTE ft_mine_eq_rls(''true'')') ~ 'Index Cond: [^
+]*owner_user = ',
+    'and so is eq.true as PostgREST sends it');
+
+-- Without claims, EXPLAIN plans the filter without raising.
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT set_config('request.jwt.claim.role', '', true);
+SELECT set_config('app.context_initialized', '', true);
+SELECT set_config('app.current_external_id', '', true);
+SELECT lives_ok($$ EXPLAIN (COSTS OFF) SELECT id FROM ft_tickets t WHERE t.mine_any = true $$,
+    'EXPLAIN of a "mine" filter in a session without claims does not raise');
+RESET ROLE;
+DEALLOCATE ft_mine_eq;
+DEALLOCATE ft_mine_eq_rls;
 
 SELECT * FROM finish();
 ROLLBACK;

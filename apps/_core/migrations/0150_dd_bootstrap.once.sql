@@ -215,7 +215,7 @@ BEGIN
       ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic-input-type', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'catalog_field_code',   'Catalog Field Code',   'Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 260, 'default', 'default', 'core', FALSE, NULL,           '',          '',        '', '{}'::jsonb),
       ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'jsonlogic-rollup', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"hidden","default"]}'::jsonb),
-      ('fields', 'filter',               'Filter',               'Filter definition of a field of format filter, empty for every other field. Key: filter (JsonLogic over the entity''s record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format and the request variables $now and $today). The field has no column: the database generates the function <field>(<entity>), which tells whether a record matches and which PostgREST serves as a computed column (GET /<entity>?<field>=is.true), and sets ctype to filter.', '', 'jsonlogic-filter', FALSE, 280, 'hidden', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"required","hidden"]}'::jsonb),
+      ('fields', 'filter',               'Filter',               'Filter definition of a field of format filter, empty for every other field. Key: filter (JsonLogic over the entity''s record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format, the request variables $now and $today, and $user_id and $role_ids to test an integer column for the caller: == or != $user_id, in $role_ids). The field has no column: the database generates the function <field>(<entity>), which tells whether a record matches and which PostgREST serves as a computed column (GET /<entity>?<field>=eq.true; a filter is only checked for true, and its opposite is a second filter with the inverted rule), and sets ctype to filter.', '', 'jsonlogic-filter', FALSE, 280, 'hidden', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"required","hidden"]}'::jsonb),
       ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
 
@@ -294,7 +294,7 @@ VALUES
 
 -- Predefined filter of entities (format filter, docs/filter-fields.md): a
 -- computed column without a column of its own, read as GET
--- /entities?is_attachable=is.true. 0240_dd_bootstrap_complete.once.sql
+-- /entities?is_attachable=eq.true. 0240_dd_bootstrap_complete.once.sql
 -- generates its function once the generator exists. ctype is given here
 -- because zz_validate_filter_field, which sets it on every later filter field,
 -- does not exist yet. disabled, not readonly: an edit form sends a readonly
@@ -342,7 +342,7 @@ INSERT INTO fields (table_name, field_name, title, description, format, is_pk, f
 VALUES
     ('entity_attachables', 'id',         'Id',         'Generated identifier (target.attachable)', 'text', TRUE, 1, 'readonly', 'default', 'id', FALSE, '', '', '', '', ''),
     ('entity_attachables', 'target',     'Target',     'The target entity, whose records the records of the attachable entity can be attached to. An is_a base admits the records of its subtypes. Removing it is refused while records are attached there.', 'parent', FALSE, 10, 'required', 'default', 'core', FALSE, 'entities', 'cascade', 'accepts attachments of', 'Attachable', 'Attachables'),
-    ('entity_attachables', 'attachable', 'Attachable', 'The attachable entity switched on for the target entity', 'parent', FALSE, 20, 'required', 'default', 'core', FALSE, 'entities', 'cascade', 'can be attached to', 'Target', 'Targets');
+    ('entity_attachables', 'attachable', 'Attachable', 'The attachable entity switched on for the target entity', 'parent', FALSE, 20, 'required', 'default', 'core', FALSE, 'entities:is_attachable', 'cascade', 'can be attached to', 'Target', 'Targets');
 
 -- Insert fields metadata for users table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, default_value, unique_value)
@@ -364,7 +364,7 @@ VALUES
 
 -- Predefined filters of users (format filter, docs/filter-fields.md):
 -- computed columns without a column of their own, read as GET
--- /users?is_active_agent=is.true. 0240_dd_bootstrap_complete.once.sql generates
+-- /users?is_active_agent=eq.true. 0240_dd_bootstrap_complete.once.sql generates
 -- their functions once the generator exists. ctype is given here because
 -- zz_validate_filter_field, which sets it on every later filter field, does not
 -- exist yet. disabled, not readonly, for the reason given at last_seen: an

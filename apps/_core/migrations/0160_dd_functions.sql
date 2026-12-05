@@ -198,31 +198,6 @@ $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION dd_relation(TEXT) IS
 'Name of the physical table that holds an entity''s own columns, looked up by the entity''s key type. The entity name itself for an unknown entity.';
 
--- The entity and the chain of bases above it, root first: depth 0 is the root,
--- the entity itself has the highest depth. A plain entity is its own chain of
--- one. id_refentity is write-once and names an entity that already existed, so
--- the chain cannot loop; the hop limit only keeps a corrupted catalog from
--- hanging the data dictionary.
-CREATE OR REPLACE FUNCTION dd_ancestors(p_table_name TEXT)
-RETURNS TABLE (table_name TEXT, depth INTEGER) AS $$
-    WITH RECURSIVE up(table_name, id_refentity, hops) AS (
-        SELECT e.table_name, e.id_refentity, 0
-          FROM entities e
-         WHERE e.table_name = p_table_name
-        UNION ALL
-        SELECT b.table_name, b.id_refentity, up.hops + 1
-          FROM up
-          JOIN entities b ON b.table_name = up.id_refentity
-         WHERE up.hops < 64
-    )
-    SELECT up.table_name, (max(up.hops) OVER () - up.hops)::integer
-      FROM up
-     ORDER BY 2;
-$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION dd_ancestors(TEXT) IS
-'The chain of an entity: its root at depth 0, then each is_a/has_a level, the entity itself last. A plain entity returns itself alone. Empty for an unknown entity.';
-
 -- Every entity based on this one, directly or further down, with its distance
 -- (1 = based on it directly).
 CREATE OR REPLACE FUNCTION dd_descendants(p_table_name TEXT)
@@ -6629,7 +6604,6 @@ REVOKE EXECUTE ON FUNCTION dd_id_type_data_type(TEXT) FROM PUBLIC;
 -- entities row, reaches dd_entity_searchable and through it the others.
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_file_is_empty(JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_file_blobs_check_now(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_sync_file_blobs(TEXT) FROM PUBLIC;
@@ -6642,7 +6616,6 @@ REVOKE EXECUTE ON FUNCTION dd_entity_viewable(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_entity_searchable(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dd_relation(TEXT, TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_relation(TEXT) TO semantius_user;
-GRANT EXECUTE ON FUNCTION dd_ancestors(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_descendants(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_family_fields(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_entity_viewable(TEXT) TO semantius_user;

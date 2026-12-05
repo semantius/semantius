@@ -156,8 +156,8 @@ once, `9900_*` runs last.
 
 ### The volatility contract
 
-The permission readers - `rbac.uid`, `user_id`, `user_role_ids`,
-`has_permission`, `has_any_permission`, `get_current_user_permissions`, `whoami`,
+The permission readers - `rbac.uid`, `user_id`, `user_role_ids`, `caller_id`,
+`caller_role_ids`, `has_permission`, `has_any_permission`, `get_current_user_permissions`, `whoami`,
 `public.jl_request_context`, `public.jl_role_ids`, `is_raci_actor`,
 `has_consultation`, the generated `select_rule_*` - are declared `STABLE` **and they write**, through
 `rbac.ensure_context_initialized`. The full reasoning is in the header of
@@ -175,7 +175,11 @@ The permission readers - `rbac.uid`, `user_id`, `user_role_ids`,
   (e.g. `USING (user_id = rbac.user_id())`): the planner runs `STABLE` calls while
   estimating selectivity, so an `EXPLAIN` would raise on a session with no
   claims. Use a sub-select (`USING ((SELECT rbac.has_permission('x')))`); a
-  `WITH CHECK` expression is exempt.
+  `WITH CHECK` expression is exempt. An inlined filter function cannot hold a
+  sub-select, so it reads the caller through `rbac.caller_id()` and
+  `rbac.caller_role_ids()`. They never raise: without claims they answer NULL
+  and an empty list, and when the planner runs them while estimating they
+  write only transaction-local settings.
 
 ## ⚠️ MANDATORY TESTING REQUIREMENTS ⚠️
 

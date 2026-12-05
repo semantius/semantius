@@ -3,6 +3,42 @@
 -- =====================================================
 -- Repeatable. The tables are in 0130_dd_schema.once.sql.
 
+-- The entity and the chain of bases above it, root first: depth 0 is the root,
+-- the entity itself has the highest depth. A plain entity is its own chain of
+-- one. id_refentity is write-once and names an entity that already existed, so
+-- the chain cannot loop; the hop limit only keeps a corrupted catalog from
+-- hanging the data dictionary.
+-- It lives here, not with the other family helpers in 0160_dd_functions.sql,
+-- because validate_reference_table below calls it for every reference filter,
+-- and 0150_dd_bootstrap.once.sql inserts one (entity_attachables.attachable,
+-- entities:is_attachable) before 0160 runs: defined later, the bootstrap
+-- would fail with an unknown function.
+CREATE OR REPLACE FUNCTION dd_ancestors(p_table_name TEXT)
+RETURNS TABLE (table_name TEXT, depth INTEGER) AS $$
+    WITH RECURSIVE up(table_name, id_refentity, hops) AS (
+        SELECT e.table_name, e.id_refentity, 0
+          FROM entities e
+         WHERE e.table_name = p_table_name
+        UNION ALL
+        SELECT b.table_name, b.id_refentity, up.hops + 1
+          FROM up
+          JOIN entities b ON b.table_name = up.id_refentity
+         WHERE up.hops < 64
+    )
+    SELECT up.table_name, (max(up.hops) OVER () - up.hops)::integer
+      FROM up
+     ORDER BY 2;
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_ancestors(TEXT) IS
+'The chain of an entity: its root at depth 0, then each is_a/has_a level, the entity itself last. A plain entity returns itself alone. Empty for an unknown entity.';
+
+-- It reads nothing the request role cannot read itself, and
+-- enforce_table_searchable_consistency, which runs as the writer of the
+-- entities row, reaches it through dd_entity_searchable.
+REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION dd_ancestors(TEXT) TO semantius_user;
+
 -- Create trigger function to validate reference_table when not empty
 -- We use a trigger instead of CHECK constraint to allow subqueries
 -- SECURITY DEFINER because a locking read is subject to the UPDATE policy of

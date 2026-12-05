@@ -1076,13 +1076,13 @@ RETURNS TEXT
 LANGUAGE sql STABLE
 SET search_path = public, pg_temp
 AS $fn$
-    SELECT format('SELECT COALESCE((%s), FALSE)',
+    SELECT format('SELECT %s',
                   jsonlogic_to_sql_condition(p_rule, p_table_name, 'rec',
                       jsonb_build_object('kind', 'filter', 'table', p_field_table, 'field_name', p_field_name)))
 $fn$;
 
 COMMENT ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) IS
-'The SQL body of a filter function: SELECT COALESCE((<rule compiled over the entity''s relation, alias rec>), FALSE). Raises 90927 for a rule the compiler refuses.';
+'The SQL body of a filter function: SELECT <rule compiled over the entity''s relation, alias rec>, two-valued (jsonlogic_to_sql_condition in a filter field). Raises 90927 for a rule the compiler refuses.';
 
 REVOKE EXECUTE ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM PUBLIC;
 
@@ -1104,8 +1104,10 @@ REVOKE EXECUTE ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM 
 -- The body is one SELECT, without SET. A function with a SET clause or
 -- SECURITY DEFINER is never inlined; this one is, so WHERE <f>(t) becomes the
 -- predicate itself instead of a call per row. It is SECURITY INVOKER and reads
--- nothing but its argument, so the caller's search_path, with which its names
--- are resolved, changes only the caller's own query; the compiler writes every
+-- nothing but its argument and, for $user_id and $role_ids, the caller's own
+-- context through rbac.caller_id() and rbac.caller_role_ids(), which are
+-- inlined as well. So the caller's search_path, with which its names are
+-- resolved, changes only the caller's own query; the compiler writes every
 -- function and type it names with its schema all the same.
 --
 -- The body is a string, not SQL-standard (RETURN): from PostgreSQL 18.7 on
@@ -1116,8 +1118,12 @@ REVOKE EXECUTE ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM 
 -- on the entity's fields, so a deleted column it reads fails that compile
 -- (90925) and a renamed one is rewritten in the rule.
 --
--- COALESCE because the value is a boolean, never NULL, as the interpreter's
--- jl_truthy reads a null. check_function_bodies is on for the CREATE, so a
+-- The value is a boolean, never NULL, as the interpreter's jl_truthy reads a
+-- null; the compiler makes the condition two-valued with IS TRUE where it can
+-- be NULL, and not with a COALESCE around it, which PostgreSQL counts as
+-- possibly leaky: under row-level security it would hide every condition of
+-- the rule from an index (jsonlogic_to_sql_condition_filter,
+-- 0055_jsonlogic_to_sql.sql). check_function_bodies is on for the CREATE, so a
 -- rule the relation cannot answer fails here, as 90925, and not when it is
 -- first read.
 --
@@ -1553,7 +1559,12 @@ COMMENT ON TRIGGER a_keep_label_parent_format_trigger ON fields IS
 -- A field of format filter has no column. Its value is computed by the
 -- function <field>(<entity>) that rebuild_entity_filter_functions generates
 -- from fields.filter, {"filter": <JsonLogic>}, and PostgREST serves it as a
--- computed column: GET /<entity>?<field>=is.true&select=...,<field>.
+-- computed column: GET /<entity>?<field>=eq.true&select=...,<field>. eq.true
+-- and not is.true: PostgREST sends eq.true as "= $1", which PostgreSQL reduces
+-- to the rule itself when it plans with the value, so an index can answer it;
+-- IS TRUE is never reduced. eq.false would share that statement and its
+-- cached plan, so a filter is only checked for true, and its opposite is a
+-- second filter with the inverted rule.
 --
 -- This trigger checks the definition and derives ctype filter. It does not
 -- compile the rule: the columns the rule reads may be created by other rows

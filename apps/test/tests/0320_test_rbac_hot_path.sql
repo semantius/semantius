@@ -36,7 +36,7 @@
 -- whatever DATABASE_URL names.
 BEGIN;
 
-SELECT plan(21);
+SELECT plan(22);
 
 -- =====================================================
 -- GROUP 1: structure - the inlined test, and its ordering
@@ -87,6 +87,16 @@ SELECT ok(strpos(p.prosrc, 'oauth:%') > 0
     'user_id: the bearer test precedes the cache read')
 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
 WHERE n.nspname = 'rbac' AND p.proname = 'user_id';
+
+-- rbac.context_is_warm() is the fifth copy, in SQL, for the readers a filter
+-- function inlines (rbac.caller_id, rbac.caller_role_ids). The `<` half also
+-- fails for a copy that stopped reading the cache itself: strpos then returns
+-- 0 for app.context_initialized.
+SELECT ok(strpos(p.prosrc, 'oauth:%') > 0
+      AND strpos(p.prosrc, 'oauth:%') < strpos(p.prosrc, 'app.context_initialized'),
+    'context_is_warm: the bearer test precedes the cache read')
+FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+WHERE n.nspname = 'rbac' AND p.proname = 'context_is_warm';
 
 -- ensure_context_initialized calls rbac.uid() exactly once: the cold-path call
 -- serves the bearer branch too, so its once-per-transaction notice needs no

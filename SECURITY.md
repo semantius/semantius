@@ -111,7 +111,15 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   their lazy write instead. Everything they write is transaction-local, so no
   request leaves anything behind, committed or rolled back; the full contract
   is in the header of `apps/test/tests/0950_test_volatility_contract.sql`,
-  which pins it.
+  which pins it. Filter fields read the caller through `rbac.caller_id()` and
+  `rbac.caller_role_ids()`, SQL functions PostgreSQL inlines into the caller's
+  query. They trust the cache under the same test as `rbac.user_id()`, so a
+  bearer session rebuilds the context instead. They never raise - without
+  claims they answer NULL and an empty list, so a "mine" filter is false - and
+  the role ids they cache in `app.current_role_ids` are transaction-local,
+  cleared whenever the context is written. The planner may therefore run them
+  while estimating, which a `col = stable_fn()` in a policy must never allow
+  for a reader that raises.
 - **A row being written passes its entity's `select_rule` for that one
   statement.** The write policies of an entity with a `select_rule` hold the
   row as it was to the rule and the row as it will be to the edit permission

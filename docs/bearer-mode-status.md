@@ -96,7 +96,9 @@ are closed here. Tracking links are at the end.
 
 `rbac.ensure_context_initialized()` resolves the caller once per transaction
 and caches the result in transaction-local settings: `app.current_user_id`,
-`app.current_external_id`, `app.user_permissions`, `app.context_initialized`.
+`app.current_external_id`, `app.user_permissions`, `app.context_initialized`;
+`rbac.caller_role_ids()` adds `app.current_role_ids` when a filter reads
+`$role_ids`.
 Every later check reads those settings back. Custom settings have no owner:
 whoever holds the session can overwrite them, and `has_permission` cannot tell
 a value written by rbac from one written by the client. Behind PostgREST or an

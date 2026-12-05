@@ -126,6 +126,9 @@ BEGIN
         ''
     ), true);
     PERFORM set_config('app.context_initialized', 'true', true);
+    -- As in rbac.ensure_context_initialized: the role ids rbac.caller_role_ids()
+    -- kept belong to the context this replaces.
+    PERFORM set_config('app.current_role_ids', '', true);
 
     -- Build modules array (filtered by permissions via helper function)
     v_modules := public.get_user_modules();

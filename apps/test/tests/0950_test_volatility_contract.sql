@@ -1,8 +1,8 @@
 -- The volatility contract: which functions may write, and what STABLE costs.
 --
 -- The permission readers (rbac.uid, user_id, user_role_ids, has_permission,
--- has_any_permission, get_current_user_permissions, whoami,
--- public.jl_request_context, public.jl_role_ids, is_raci_actor, has_consultation, the generated
+-- has_any_permission, get_current_user_permissions, whoami, caller_id,
+-- caller_role_ids, public.jl_request_context, public.jl_role_ids, is_raci_actor, has_consultation, the generated
 -- select_rule_*, and the checks of a target in the policies of an attachable
 -- entity, 0450_attachables.sql) are declared
 -- STABLE and they write, through rbac.ensure_context_initialized. That is
@@ -31,6 +31,11 @@
 -- subject. A WITH CHECK expression is exempt: it is a per-row test applied
 -- after the fact, never a scan qual, so no estimator sees it - which is why
 -- a WITH CHECK could carry `user_id = rbac.user_id()` safely.
+-- A filter function that reads $user_id or $role_ids does have that shape
+-- once inlined, `col = rbac.caller_id()`, in the caller's WHERE. That is safe
+-- because rbac.caller_id() and rbac.caller_role_ids() never raise: without
+-- claims they answer NULL and an empty list. The last assertion of the group
+-- is that EXPLAIN.
 --
 -- GROUP 3: the labels themselves. The read-only RPCs are STABLE so PostgREST
 -- serves them over GET in a read-only transaction; public.get_userinfo upserts
@@ -42,7 +47,7 @@
 -- transaction, so it must come last among the authenticated groups.
 BEGIN;
 
-SELECT plan(8);
+SELECT plan(10);
 
 SELECT authenticate_as('user3');
 
@@ -106,11 +111,25 @@ SELECT is(
      WHERE p.provolatile = 'i'
        AND ((n.nspname = 'rbac' AND p.proname IN
                 ('uid', 'user_id', 'user_id_or_null', 'user_role_ids', 'has_permission', 'has_any_permission',
-                 'user_has_permission', 'get_current_user_permissions', 'whoami'))
+                 'user_has_permission', 'get_current_user_permissions', 'whoami',
+                 'context_is_warm', 'caller_id', 'caller_role_ids', 'caller_role_ids_load'))
          OR (n.nspname = 'public' AND p.proname IN
                 ('jl_request_context', 'jl_role_ids', 'is_raci_actor', 'has_consultation', 'has_permission')))),
     NULL::text,
     'no permission reader is IMMUTABLE'
+);
+
+-- The readers a filter function inlines are STABLE, so an index scan evaluates
+-- them once as its key, and the planner may run them while it estimates;
+-- VOLATILE would also stop the filter function being inlined at all.
+SELECT is(
+    (SELECT string_agg(p.proname || ':' || p.provolatile::text, ',' ORDER BY p.proname)
+     FROM pg_proc p
+     JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'rbac'
+       AND p.proname IN ('context_is_warm', 'caller_id', 'caller_role_ids', 'caller_role_ids_load')),
+    'caller_id:s,caller_role_ids:s,caller_role_ids_load:s,context_is_warm:s',
+    'the inlined readers of the caller are STABLE'
 );
 
 -- =====================================================
@@ -122,15 +141,21 @@ INSERT INTO entities (table_name, singular, singular_label, plural_label, descri
     module_id, view_permission, edit_permission, id_column, label_column, audit_log)
 VALUES ('plan_fold', 'plan_fold_item', 'Plan Fold', 'Plan Folds', 'plan-time folding probe',
     1, 'public:read', 'admin', 'id', 'label', FALSE);
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, filter) VALUES
+    ('plan_fold', 'owner_role', 'Owner role', 'reference', 10, 'roles', '{}'),
+    ('plan_fold', 'is_mine', 'Is mine', 'filter', 20, '',
+     '{"filter": {"or": [{"==": [{"var": "created_by"}, {"var": "$user_id"}]}, {"in": [{"var": "owner_role"}, {"var": "$role_ids"}]}]}}');
 INSERT INTO plan_fold (label) VALUES ('a'), ('b'), ('c');
 
 -- No policy in the catalog compares a column against a bare permission reader
--- in a USING clause, which is where an estimator would reach it.
+-- in a USING clause, which is where an estimator would reach it. The readers of
+-- a filter function are in the sweep too: they never raise, but a policy has
+-- the sub-select form for them.
 SELECT is(
     (SELECT string_agg(schemaname || '.' || tablename || '.' || policyname, ', '
                        ORDER BY schemaname, tablename, policyname)
      FROM pg_policies
-     WHERE qual ~ 'rbac\.(uid|user_id|user_id_or_null)\('),
+     WHERE qual ~ 'rbac\.(uid|user_id|user_id_or_null|caller_id|caller_role_ids)\('),
     NULL::text,
     'no policy USING clause calls a subject reader next to a column'
 );
@@ -151,6 +176,11 @@ SELECT throws_ok(
     '42501',
     NULL,
     'the foldable shape IS evaluated at plan time, so the assertion above is not vacuous'
+);
+
+SELECT lives_ok(
+    $$ EXPLAIN (COSTS OFF) SELECT * FROM plan_fold WHERE plan_fold.is_mine = true $$,
+    'a filter that reads $user_id and $role_ids plans without claims: its inlined readers do not raise'
 );
 
 SELECT * FROM finish();

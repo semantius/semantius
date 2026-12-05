@@ -1,6 +1,6 @@
 # Finding JsonLogic optimization candidates
 
-Last updated 2026-11-16.
+Last updated 2026-12-05.
 
 Semantius stores row-visibility, computed-column and validation rules as
 JsonLogic in the data dictionary, and evaluates them with the interpreter in
@@ -8,10 +8,13 @@ JsonLogic in the data dictionary, and evaluates them with the interpreter in
 query planner: no index on a column named in a rule can ever be used to satisfy
 that rule.
 
-The escape hatch is a **named operator** — a domain operator such as
-`has_permission` or `is_raci_actor`, implemented once in the interpreter and
-emitted as native SQL by the policy builder. Named operators are cheap to
-evaluate and, where the emitted SQL is a plain column comparison, indexable.
+The escape hatch is a **named operator** — a domain operator implemented once
+in the interpreter and emitted as native SQL by the policy builder. Named
+operators are cheap to evaluate and, where the emitted SQL is a plain column
+comparison, indexable. One operator is emitted that way today, in one position
+only: `has_permission` with a literal name, as a leading term of a
+`select_rule`'s top-level `or` (§6 below). `is_raci_actor`,
+`has_consultation` and every other operator are interpreted.
 
 This document is about deciding *which* operator to add next on evidence rather
 than on hunch. It is a periodic review, not something to automate or to run
@@ -23,26 +26,30 @@ on its own.
 
 ---
 
-## Status: postponed, and what would change that
+## Status: open, not scheduled
 
-This is **postponed by decision** (2026-09-06). It is owned by no plan, and this
-document is its only record.
+This work is owned by no plan, and this document is its only record. Whether
+and when to pick it up is open.
 
-Postponed because **nothing is slow today and no caller can reach it.** Two
-entities ship a `select_rule`, both on tables that stay small: `user_bookmarks`
-(`0410_user_bookmarks.jsonc`), a per-user bookmarks table that will not grow,
-and `modules` (`0150_dd_bootstrap.once.sql`), one row per module, whose rule is
-`{"or":[{"has_permission":"admin"},{"has_permission":{"var":"view_permission"}}]}`.
-No measurement covers the `modules` rule. The other rule shapes measured on
-2026-09-05, beside the `user_bookmarks` rule below, were four uses of
-`{"or":[{"has_permission":...},...]}` in test fixtures that are created and
-rolled back inside tests. For them a full scan cost 5,404 ms interpreted for a
-non-holder and 2,229 ms for a permission holder, against 8.2 ms and 6.0 ms
-native, and the native form stayed a sequential scan with an index present
-because an `OR` needs every arm index-matchable.
+These entities ship a `select_rule`:
 
-It is graded Medium: a problem nobody can reach does not outrank security work
-that callers can reach.
+- `entities` and `modules` (`0150_dd_bootstrap.once.sql`), one row per entity
+  and per module. The `entities` rule reads its base through `set_record` for
+  every row.
+- `user_bookmarks` (`0410_user_bookmarks.jsonc`), a per-user bookmarks table:
+  `{"==":[{"var":"user_id"},{"var":"$user_id"}]}`.
+- `tasks`, `files` and `comments` (`0460_tasks_files_comments.jsonc`), and every
+  other attachable entity, which gets `dd_attach_default_rule`
+  (`0450_attachables.sql`) when it has none:
+  `{"or":[{"has_permission":"<t>:view_all"},{"!=":[{"var":"attached_to"},""]},{"==":[{"var":"created_by"},{"var":"$user_id"}]}, ...]}`,
+  with one more term per assignee field.
+
+`tasks`, `files` and `comments` grow with use. The leading `has_permission` is
+checked once per statement (§6), so a holder of `<t>:view_all` pays nothing per
+row; for a reader without it every later term runs through the interpreter for
+every row. Measured on 2026-12-05 on the local pgdocker container, over 100,000
+tasks, a user without `tasks:view_all` who sees 22 of them waited 9,608 ms for
+a page of 25 and 9,985 ms for all of them.
 
 **What makes this urgent is the first `select_rule` on an entity that grows.**
 From that point the degradation is silent, unbounded and has no workaround: it
@@ -304,10 +311,23 @@ not obvious and were each established the hard way; the rest is bookkeeping.
 ### The mechanical parts
 
 - a branch in `evaluate_json_logic` (`0050_jsonlogic.sql`)
+- the operator in `jl_operators()` and its argument count in
+  `jl_operator_arity()` (`0050_jsonlogic.sql`); `0110_test_jsonlogic_ext.sql`
+  fails when the dispatch and the two lists disagree
+- its checks in `jl_rule_problem`, with cases in
+  `apps/test/tests/0115_test_jsonlogic_check.json`, which the checker of the
+  Semantius app (sem-schema's `jsonlogic/validate.ts`) runs as well
+- the operator in sem-schema's operator table (`operators.ts`), whose sync test
+  searches `evaluate_json_logic` for its comparison, and in the browser
+  evaluator, which runs the same rules
 - native emission in `build_select_rule_policy` (`0210_computed_validation.sql`)
 - corpus cases in `apps/test/tests/0100_test_jsonlogic.json`, regenerated with
   `deno task testgen_jsonlogic`
 - a test that the interpreted and native forms agree, including on NULL
+
+`jsonlogic_to_sql_condition` (`0055_jsonlogic_to_sql.sql`) refuses an operator
+it does not know, so a new one stays out of rollup filters and filter fields
+until it is added there with the proof §4 demands.
 
 ### 1. The operator must consume the request context itself
 
@@ -416,7 +436,7 @@ neither side has to reverse-engineer the other: an operator is defined once and
 both implementations derive from that definition, instead of two independently
 written predicates having to be proven equal on cases nobody chose.
 
-### 5. The one exception: the compiled condition subset
+### 5. The first exception: the compiled condition subset
 
 Two consumers run a JsonLogic condition as SQL, and both **compile** it with
 `jsonlogic_to_sql_condition` (`0055_jsonlogic_to_sql.sql`) instead of
@@ -444,10 +464,14 @@ standard, which is what makes them acceptable next to §4:
   for a filter field). Nothing is
   approximated. A rollup refuses every request variable: its value is stored,
   and a stored total cannot depend on the day a child was written. A filter
-  field admits `$now` and `$today` and no other: they are constant for a
-  statement, and compile to `CURRENT_TIMESTAMP` and the UTC date, the values
-  `jl_request_context` gives a rule. `$user_id` and `$role_ids` would make the
-  value of a row depend on who reads it.
+  field admits `$now` and `$today`, which compile to `CURRENT_TIMESTAMP` and
+  the UTC date, the values `jl_request_context` gives a rule. It also admits
+  `$user_id` and `$role_ids` in three forms over an integer column (`==` and
+  `!=` `$user_id`, `in` `$role_ids`), which compile to `rbac.caller_id()` and
+  `rbac.caller_role_ids()`: SQL functions PostgreSQL inlines, which read the
+  request context the permission readers cache and never raise. A filter
+  field's value is computed for each read and stored nowhere, so it may depend
+  on who reads it, as it depends on when through `$now`.
 - **Its semantics are SQL's, stated as such.** `==` and `!=` compile to
   `IS [NOT] DISTINCT FROM`, so `null` compares as JsonLogic expects; an ordering
   comparison against a NULL column excludes the row where
@@ -461,7 +485,11 @@ standard, which is what makes them acceptable next to §4:
   rollup's trigger nor an inlined filter function can set the zone it runs in.
   The same rule text can therefore mean something slightly different in a
   validation rule and in a compiled condition, and the documentation of rollups
-  and filter fields says so instead of promising parity.
+  and filter fields says so instead of promising parity. A filter field's rule
+  is made two-valued with `IS TRUE` where a condition can be NULL, never with a
+  `COALESCE`: PostgreSQL counts a `COALESCE` as possibly leaky, and under
+  row-level security never makes a condition that contains one an index
+  condition.
 - **The §2 and §3 rules hold.** A `var` is resolved against `pg_attribute` of
   the relation, never against `format`; the column type must be in an
   explicit allow-list; and the fields lifecycle rebuilds or drops the generated
@@ -501,3 +529,23 @@ a value no sample stands for: a date of `infinity`, a year beyond 9999, an
 amount beyond the integer range. The write of such a child is refused with
 90272, which names the rollup, and the read of such a record through a filter
 with 90926, which names the filter.
+
+### 6. The second exception: leading `has_permission` terms
+
+`build_select_rule_policy` (`0210_computed_validation.sql`) does recognize one
+shape. The leading terms of a `select_rule`'s top-level `or` that are
+`{"has_permission": "<name>"}` with a literal name each go into the policy as
+their own sub-select, an InitPlan run once per statement, ORed in front of the
+per-row predicate, behind the gate `(SELECT public.jl_request_context()) IS NOT
+NULL`, which keeps 42501 for a session without valid claims. A holder of one of
+those permissions pays no per-row evaluation of the rule.
+
+It needs none of the proof §4 demands, because nothing is implemented twice:
+the native term calls `rbac.has_permission`, which the interpreter's
+`has_permission` calls too, and `or` stops at its first truthy term, so
+whenever one of these holds the rule holds, and when none holds the per-row
+predicate still evaluates the whole rule. Only a leading run of terms
+qualifies: a term after any other is not reached when that one raises, which
+hides the row, and lifting it would let the row through. Only a literal name
+qualifies, because a name read from the row differs per row. On an attachable
+entity the view permission is ANDed in front as well.

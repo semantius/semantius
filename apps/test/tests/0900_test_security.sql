@@ -27,7 +27,7 @@
 --       exclusion list, which is the thing 2.3 exists to avoid.
 BEGIN;
 
-SELECT plan(15);
+SELECT plan(16);
 
 -- =====================================================
 -- TEST 2.1: Check for tables not using RLS
@@ -154,7 +154,8 @@ SELECT is(
 -- TEST 2.4: Privileges of the request role
 -- =====================================================
 -- Six privileges the request role must not hold, and the two run-time helpers
--- of compiled conditions it must: catalog facts, asserted here rather than only through behavior because
+-- of compiled conditions and the inlined readers of the caller it must: catalog
+-- facts, asserted here rather than only through behavior because
 -- a grant comes back by accident - a new GRANT ... ON ALL, a schema-wide default
 -- privilege, a vendor bump - long after the behavior test that covered it was
 -- written, and this file is where a reviewer looks.
@@ -172,6 +173,20 @@ SELECT ok(
     AND pg_catalog.has_function_privilege('semantius_user', 'public.jsonlogic_to_sql_interval_iso(interval)', 'EXECUTE')
     AND NOT pg_catalog.has_function_privilege('semantius_user', 'public.jsonlogic_to_sql_condition(jsonb, text, text, jsonb)', 'EXECUTE'),
     'the request role may run the compiled conditions'' run-time helpers, not the compiler'
+);
+
+-- The same holds for the readers of $user_id and $role_ids a filter function
+-- names (0080_rbac_functions.sql): PostgreSQL inlines a function only for a
+-- caller allowed to execute it, so they are the request role's, and the
+-- owner's that generates the filter functions; never PUBLIC's.
+SELECT ok(
+    (SELECT bool_and(pg_catalog.has_function_privilege('semantius_user', f, 'EXECUTE')
+                     AND NOT pg_catalog.has_function_privilege('public', f, 'EXECUTE')
+                     AND (NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner')
+                          OR pg_catalog.has_function_privilege('semantius_owner', f, 'EXECUTE')))
+       FROM unnest(ARRAY['rbac.context_is_warm()', 'rbac.caller_id()', 'rbac.caller_role_ids()',
+                         'rbac.caller_role_ids_load()']) AS f),
+    'the request role and the owner may run the inlined readers of the caller, PUBLIC may not'
 );
 
 SELECT ok(
@@ -297,6 +312,7 @@ SELECT n, TRUE FROM unnest(ARRAY[
             'public.rollup_definition', 'public.jsonlogic_to_sql_condition_column', 'public.jsonlogic_to_sql_condition_cond',
             'public.jsonlogic_to_sql_condition_date_arg', 'public.jsonlogic_to_sql_condition_date_op', 'public.jsonlogic_to_sql_condition_literal',
             'public.jsonlogic_to_sql_condition_operand', 'public.jsonlogic_to_sql_condition_operands', 'public.rollup_rename_field_refs',
+            'public.jsonlogic_to_sql_condition_caller', 'public.jsonlogic_to_sql_condition_filter', 'public.jsonlogic_to_sql_condition_nullable',
             'public.dd_generated_body', 'public.dd_drop_filter_function', 'public.rebuild_entity_filter_functions',
             'public.dd_filter_function_sql',
             'public.rollup_sync_field', 'public.rollup_value_sql', 'public.update_dd_field',

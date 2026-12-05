@@ -4,8 +4,10 @@ A filter field is a predefined, reusable condition over the records of an
 entity, which a client reads and filters by like a boolean column:
 
 ```
-GET /accounts?is_key=is.true&select=id,name,is_key
+GET /accounts?is_key=eq.true&select=id,name,is_key
 ```
+
+A filter is only ever checked for true; "Checking a filter" below says why.
 
 The field has format `filter` and no column. Its definition is the
 `jsonlogic-filter` value in `fields.filter`:
@@ -33,12 +35,26 @@ The core entities carry four (`0150_dd_bootstrap.once.sql`):
 ## The rule
 
 The rule is compiled by `jsonlogic_to_sql_condition`, the subset rollup
-filters use (`docs/rollup-fields.md`, "The filter"), with one addition: a
+filters use (`docs/rollup-fields.md`, "The filter"), with two additions. A
 filter field may read the request variables `$now` and `$today`, the moment
-and the UTC date of the statement. A rollup may not, because its value is
-stored. No other request variable is admitted: `$user_id` or `$role_ids` would
-make the value of a record depend on who reads it, and a function of the row
-must not. Everything outside the subset is refused with 90925.
+and the UTC date of the statement. And it may test an integer column for the
+caller:
+
+| Rule | Compiled SQL |
+|---|---|
+| `{"==": [{"var": "owner_id"}, {"var": "$user_id"}]}`, either order | `(rec.owner_id = rbac.caller_id() AND rec.owner_id IS NOT NULL AND rbac.caller_id() IS NOT NULL)` |
+| `{"!=": ...}`, the same operands | `NOT (` the form above `)` |
+| `{"in": [{"var": "team_role"}, {"var": "$role_ids"}]}` | `(rec.team_role = ANY (rbac.caller_role_ids()) AND rec.team_role IS NOT NULL)` |
+
+Each form is false, never NULL, for a NULL column and for a session without a
+user, so `!=` ("not mine") includes the records that have no owner, as the
+interpreter answers. Every other use of `$user_id` or `$role_ids` is refused
+with 90925 and named: an ordering comparison, a literal, a column that is not
+an integer, `$role_ids` anywhere but the list of `in`. The value of a record
+then depends on who reads it, as it depends on when through `$now`; nothing
+stores or shares it, and row-level security still decides which records a
+reader sees. A rollup may read no request variable, because its value is
+stored. Everything outside the subset is refused with 90925.
 
 The value is never NULL. Where the compiled SQL answers NULL, an ordering
 comparison with a NULL column for one, the filter answers false, as the
@@ -46,7 +62,8 @@ interpreter reads a null as false. The compiled rule keeps SQL's semantics
 otherwise, as a rollup filter does (`docs/rollup-fields.md`, "Where the
 compiled filter answers otherwise than the interpreter"): `==` and `!=` compare
 NULL as a value, and `!` around a comparison that is NULL stays false, where
-the interpreter would answer true.
+the interpreter would answer true. The caller forms above are never NULL, so
+this does not apply to them.
 
 A date compared with a date-time is read as midnight UTC, and `$today` is the
 UTC date, whatever the session's TimeZone. A rule that compares with a date
@@ -59,7 +76,18 @@ write (90272). `date_add($now, ...)` never does.
 ## Why the function looks the way it does
 
 The function is `LANGUAGE sql STABLE`, its body the one statement `SELECT
-COALESCE(<rule>, FALSE)`, with no `SET` clause.
+<rule>`, with no `SET` clause.
+
+- The rule is two-valued without a `COALESCE`. A condition that can be NULL is
+  written `(...) IS TRUE` where it stands, and a `!` over one as
+  `(NOT (...)) IS TRUE`; a comparison, an `in` with literals or a bare boolean
+  column whose columns are all `NOT NULL` and which holds no date operator,
+  and the caller forms, need neither. `(A AND B) IS TRUE` answers what
+  `COALESCE(A AND B, FALSE)` answers, and so does `A IS TRUE AND B IS TRUE`, so
+  the answer is the same. A `COALESCE` is not used because PostgreSQL counts it
+  as possibly leaky: under row-level security a condition that contains one
+  never becomes an index condition and runs after the policy, so it would hide
+  every other condition of the rule from an index.
 
 - PostgreSQL inlines an SQL function into the query that calls it only when the
   function has no `SET` clause and is not `SECURITY DEFINER`. Inlined, `WHERE
@@ -74,7 +102,8 @@ COALESCE(<rule>, FALSE)`, with no `SET` clause.
   a filter field could not get another field.
 - Without `SET search_path`, the names of a string body are resolved with the
   search_path of the query that calls it. The function is `SECURITY INVOKER`
-  and reads nothing but its row, so a search_path that resolves a name to
+  and reads nothing but its row and, for `$user_id` and `$role_ids`, the
+  caller's own context, so a search_path that resolves a name to
   something else changes only the caller's own query, with the caller's own
   rights. The compiled rule still names every function, and every type that is
   not an SQL keyword, with its schema (`pg_catalog.date_trunc`,
@@ -87,9 +116,30 @@ COALESCE(<rule>, FALSE)`, with no `SET` clause.
   deleting a field a filter reads is refused with 90925, and renaming one
   rewrites the rule and the function.
 
-Inlining saves the call. It rarely makes an index usable: `==` compiles to `IS
-NOT DISTINCT FROM`, which no index serves, and the result is wrapped in
-`COALESCE`.
+Inlining saves the call. The caller forms are index conditions: an index on
+the column answers "mine", and three of them ORed give a `BitmapOr`, also
+under row-level security, also next to other conditions. Comparisons with a
+literal are not: `==` compiles to `IS NOT DISTINCT FROM`, which no index
+serves.
+
+`rbac.caller_id()` and `rbac.caller_role_ids()` are SQL functions PostgreSQL
+inlines too: a function call per row would make every row pay a PL/pgSQL frame,
+and an inlined function may not hold the sub-select through which a policy
+reads the caller once per statement. They read the request context the
+permission readers cache in transaction-local settings, under the same test as
+`rbac.user_id()`, and never raise: without a user they answer NULL and an empty
+list. The first evaluation of a transaction fills the cache, and every row
+after it reads a few settings. In a PostgreSQL 18 OAuth bearer session the
+cache is never trusted, and a session without a user has none, so there every
+evaluation rebuilds the context. With an index that happens once per query; a
+sequential scan pays it per row. On the local pgdocker container, on
+2026-12-05, over 100,000 rows:
+
+| Session | "Mine" | "Not mine", unpaged | "Not mine", `limit 25` |
+|---|---|---|---|
+| JWT, under row-level security | 0.017 ms (index) | 52 ms | 0.037 ms |
+| No user | 0.016 ms | 1,416 ms | 0.42 ms |
+| OAuth bearer | 0.22 ms | 4,228 ms | 1.8 ms |
 
 A date operator over a column, such as `date_add(renew_on, 1, "day")`, compiles
 to a call of the interpreter's own `jl_date_*` function per row, through a
@@ -101,12 +151,33 @@ cases. On the local pgdocker container, on 2026-12-04, over 20,000 rows,
 `signed_at >= date_add($now, -90, "day")` took about 4 ms native and about
 250 ms through the per-row call.
 
-The function is `SECURITY INVOKER` and reads nothing but the row it is given,
-so row-level security decides which rows a reader sees, as for any column.
+The function is `SECURITY INVOKER` and reads nothing but the row it is given
+and the caller's own context, so row-level security decides which rows a
+reader sees, as for any column.
 
 The comment of the function is the field's description, or its title when the
 description is empty: that is the text PostgREST and the clients reading its
 OpenAPI see, synonyms included.
+
+## Checking a filter
+
+A filter is only ever checked for true, with `?<field>=eq.true`, and always
+read a page at a time (`limit`). For the opposite, define a second filter with
+the inverted rule, `is_not_mine` next to `is_mine`, and check that one for true.
+
+- PostgREST sends `eq.true` as `<field>(t) = $1`, a bind parameter. When
+  PostgreSQL plans the statement with the value, it reduces `= true` to the
+  rule itself, and an index can answer it. `is.true` and `is.false` become
+  `IS TRUE` and `IS FALSE`, which PostgreSQL never reduces, so they use no
+  index.
+- PostgreSQL caches the plan of a statement by its text, and `eq.false` has the
+  text of `eq.true`. In the default `plan_cache_mode` it may settle on one
+  generic plan for that text, which cannot reduce `= $1` and scans. Measured on
+  2026-12-05, an unpaged statement with embeddings whose first runs were mostly
+  `false` did so for good: "mine" then took 10.4 ms instead of 0.1 ms over
+  20,000 rows. A statement only ever run with `true`, and every paged one,
+  kept the index. A second filter has its own text and its own cached plan.
+- Under `plan_cache_mode = force_generic_plan` no request form keeps the index.
 
 ## Names
 
@@ -145,7 +216,7 @@ true. `fields.reference_table` then holds `<table>:<field>`:
 
 The field belongs to the entity's record, its own or one of an entity it is
 based on. A client splits the value at the colon and asks for
-`/users?is_active_user=is.true`. `get_schema` emits the stored value; the
+`/users?is_active_user=eq.true`. `get_schema` emits the stored value; the
 `<fk>_label` property names the entity alone, because that is where the label
 comes from.
 

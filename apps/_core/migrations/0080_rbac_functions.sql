@@ -623,7 +623,8 @@ BEGIN
         END IF;
     ELSE
         -- Warm path. See rbac.has_permission for why the subject is compared;
-        -- the same four conditions are inlined there and in has_any_permission.
+        -- the same conditions are inlined there, in has_any_permission, in
+        -- rbac.user_id and in rbac.context_is_warm.
         v_cached_external_id := current_setting('app.current_external_id', true);
         IF current_setting('app.context_initialized', true) = 'true'
            AND v_cached_external_id IS NOT NULL
@@ -681,6 +682,9 @@ BEGIN
     PERFORM set_config('app.current_external_id', v_external_id, true);
     PERFORM set_config('app.user_permissions', COALESCE(v_permissions, ''), true);
     PERFORM set_config('app.context_initialized', 'true', true);
+    -- The role ids rbac.caller_role_ids() keeps belong to the context they were
+    -- read under: a new context, possibly of another subject, starts without.
+    PERFORM set_config('app.current_role_ids', '', true);
     
     -- Note: OAuth scopes handled separately if needed
 END;
@@ -915,15 +919,16 @@ BEGIN
 
     -- WARM PATH. The cache test is inlined here rather than delegated to
     -- rbac.ensure_context_initialized(), which is why the same few lines appear
-    -- in three places. Delegating costs a second PL/pgSQL frame, and a frame - a
+    -- in five places. Delegating costs a second PL/pgSQL frame, and a frame - a
     -- SECURITY DEFINER entry with a search_path save and restore - costs several
     -- times the three current_setting reads it would be entering to perform. On
     -- a warm check that frame dominates, and a warm check is what almost every
     -- call is.
     --
     -- The copies must stay in step. has_any_permission, ensure_context_initialized
-    -- and rbac.user_id() carry the same test, and 0320_test_rbac_hot_path.sql
-    -- asserts the ordering below in all four.
+    -- and rbac.user_id() carry the same test, rbac.context_is_warm() a fifth copy
+    -- in SQL, and 0320_test_rbac_hot_path.sql asserts the ordering below in all
+    -- five.
     --
     -- The bearer test stays ahead of the cache read, and must. The app.*
     -- settings are ordinary GUCs with no owner: whoever holds the session can
@@ -1457,6 +1462,133 @@ GRANT EXECUTE ON FUNCTION rbac.user_role_ids() TO semantius_user;
 
 COMMENT ON FUNCTION rbac.user_role_ids IS
 'The ids of the roles the current user holds, ascending; empty for a user without roles and for a session without a user.';
+
+-- =====================================================
+-- THE CALLER, READ INSIDE AN INLINED FILTER
+-- =====================================================
+-- A generated filter function (rebuild_entity_filter_functions,
+-- 0180_managed_enable.sql) reads $user_id through rbac.caller_id() and
+-- $role_ids through rbac.caller_role_ids(). The filter function is inlined into
+-- the query that filters by it, and these two are inlined into it in turn, so
+-- WHERE <filter>(t) becomes "t.owner = <the caller>", which an index answers.
+-- PostgreSQL inlines a function only when it is LANGUAGE sql, one SELECT
+-- without a sub-select, not SECURITY DEFINER, without a SET clause, and
+-- executable by the caller. rbac.user_id() and public.jl_request_context() are
+-- definer PL/pgSQL with SET clauses: a filter calling them would pay a PL/pgSQL
+-- frame per row of a sequential scan, and the sub-select the policies wrap
+-- them in cannot be inlined at all. Without SET search_path every name the
+-- three below use carries its schema; 0910_test_no_unsafe_functions.sql
+-- exempts exactly these three from the pinned search_path rule for that reason.
+--
+-- None of them uses COALESCE. PostgreSQL counts a COALESCE as possibly leaky,
+-- so under row-level security a condition that contains one never becomes an
+-- index condition and runs after the policy, row by row.
+--
+-- They trust the cached context exactly as rbac.user_id() and
+-- rbac.has_permission() do (rbac.context_is_warm), and they never raise for a
+-- session without claims: such a session never passes the warm test, and the
+-- cold path goes through rbac.user_id_or_null() and rbac.user_role_ids(), which
+-- answer NULL and an empty list for it. An inlined reader must not raise there:
+-- the planner runs STABLE calls while it estimates selectivity, so a reader
+-- that raised would make EXPLAIN fail in a session without claims (the
+-- volatility contract, 0950_test_volatility_contract.sql). What they write
+-- while the planner runs them is the transaction-local context, and nothing
+-- else.
+
+-- The warm test of the permission readers. It is the fifth copy of the test
+-- rbac.has_permission, has_any_permission, ensure_context_initialized and
+-- user_id carry inline; rbac.has_permission explains its ordering and what the
+-- subject comparison does and does not guarantee, and
+-- 0320_test_rbac_hot_path.sql pins the ordering in all five. The bearer test
+-- comes first: an OAuth bearer client runs SQL itself and can write app.*, so
+-- the cache is never trusted there. system_user is NULL in a session that did
+-- not authenticate, which IS NOT TRUE reads as no bearer session.
+CREATE OR REPLACE FUNCTION rbac.context_is_warm()
+RETURNS BOOLEAN AS $$
+    SELECT (system_user LIKE 'oauth:%') IS NOT TRUE
+       AND pg_catalog.current_setting('app.context_initialized', true) IS NOT DISTINCT FROM 'true'
+       AND pg_catalog.current_setting('app.current_external_id', true) IS NOT NULL
+       AND pg_catalog.current_setting('app.current_external_id', true) <> ''
+       AND pg_catalog.current_setting('app.current_external_id', true)
+           IS NOT DISTINCT FROM pg_catalog.current_setting('request.jwt.claim.sub', true)
+$$ LANGUAGE sql STABLE;
+GRANT EXECUTE ON FUNCTION rbac.context_is_warm() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.context_is_warm IS
+'Whether the cached request context may be read as it is: not an OAuth bearer session, and an initialized context whose subject is the live JWT sub. An inlinable SQL function (no SET clause), for the readers of a filter function.';
+
+-- The caller's user id. Warm, a few setting reads; cold, one call of
+-- rbac.user_id_or_null(), which builds the context, after which the rest of the
+-- statement reads it warm. NULL without a user.
+CREATE OR REPLACE FUNCTION rbac.caller_id()
+RETURNS BIGINT AS $$
+    SELECT CASE WHEN rbac.context_is_warm()
+                THEN NULLIF(pg_catalog.current_setting('app.current_user_id', true), '')::bigint
+                ELSE rbac.user_id_or_null()
+           END
+$$ LANGUAGE sql STABLE;
+GRANT EXECUTE ON FUNCTION rbac.caller_id() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.caller_id IS
+'The internal id of the current user, as rbac.user_id_or_null() answers it, read from the cached context when that is warm. NULL without a user; never raises for a session without claims. An inlinable SQL function (no SET clause): $user_id of a filter function.';
+
+-- The cold half of rbac.caller_role_ids(): the caller's roles, kept in the
+-- transaction-local app.current_role_ids for the rest of the transaction, so
+-- only a transaction that reads $role_ids in a filter queries user_roles, and
+-- once while its context stays warm. The two writers of the context clear the
+-- setting whenever they write it (rbac.ensure_context_initialized,
+-- public.get_userinfo), so a switch of subject never reads the roles of the
+-- one before. Nothing clears it when a role assignment changes inside the
+-- transaction, the same as for the cached permissions. PL/pgSQL, because
+-- set_config is VOLATILE, and a STABLE SQL reader that called it would not be
+-- inlined. In a JWT session it runs once per transaction; in an OAuth bearer
+-- session, and in a session without a user, the cache is never warm, so it
+-- runs on every evaluation.
+CREATE OR REPLACE FUNCTION rbac.caller_role_ids_load()
+RETURNS BIGINT[] AS $$
+DECLARE
+    v_ids BIGINT[] := rbac.user_role_ids();
+BEGIN
+    PERFORM set_config('app.current_role_ids', v_ids::TEXT, true);
+    RETURN v_ids;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = rbac, public, pg_temp;
+GRANT EXECUTE ON FUNCTION rbac.caller_role_ids_load() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.caller_role_ids_load IS
+'The ids of the current user''s roles (rbac.user_role_ids), stored in the transaction-local app.current_role_ids for rbac.caller_role_ids. Empty without a user.';
+
+-- The ids of the caller's roles. Warm and already read in this transaction,
+-- one setting read; otherwise rbac.caller_role_ids_load(). Empty without a
+-- user, never NULL.
+CREATE OR REPLACE FUNCTION rbac.caller_role_ids()
+RETURNS BIGINT[] AS $$
+    SELECT CASE WHEN rbac.context_is_warm()
+                     AND pg_catalog.current_setting('app.current_role_ids', true) <> ''
+                THEN pg_catalog.current_setting('app.current_role_ids', true)::bigint[]
+                ELSE rbac.caller_role_ids_load()
+           END
+$$ LANGUAGE sql STABLE;
+GRANT EXECUTE ON FUNCTION rbac.caller_role_ids() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.caller_role_ids IS
+'The ids of the roles the current user holds, as rbac.user_role_ids() answers them, kept for the transaction in app.current_role_ids. Empty without a user, never NULL; never raises for a session without claims. An inlinable SQL function (no SET clause): $role_ids of a filter function.';
+
+-- On an upgrade the data dictionary's definer code, which generates the filter
+-- functions that name these readers, already runs as semantius_owner, while a
+-- function new in this file stays owned by the installer until
+-- 9900_owner_hardening.sql runs last.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION
+            rbac.context_is_warm(),
+            rbac.caller_id(),
+            rbac.caller_role_ids_load(),
+            rbac.caller_role_ids()
+        TO semantius_owner;
+    END IF;
+END $$;
 
 -- =====================================================
 -- DEBUGGING AND INTROSPECTION
