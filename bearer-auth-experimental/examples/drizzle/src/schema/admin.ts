@@ -67,7 +67,7 @@ export const entities = pgTable("entities", {
   editMode: text("edit_mode", { enum: ["auto", "sidebar", "modal", "page", ""] }).notNull().default("auto"),
   cubeMode: text("cube_mode", { enum: ["disabled", "auto", ""] }).notNull().default("auto"),
   auditLog: boolean("audit_log").notNull().default(false),
-  entityType: text("entity_type", { enum: ["operational_workflow", "operational_record", "catalog", "junction", "computed", "unclassified"] }).notNull().default("unclassified"),
+  entityType: text("entity_type", { enum: ["operational_workflow", "operational_record", "catalog", "junction", "polymorph_junction", "computed", "unclassified"] }).notNull().default("unclassified"),
   computedFields: jsonb("computed_fields").notNull(),
   validationRules: jsonb("validation_rules").notNull(),
   selectRule: jsonb("select_rule").notNull(),

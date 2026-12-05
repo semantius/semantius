@@ -338,13 +338,13 @@ CREATE OR REPLACE TRIGGER check_entity_attach_trigger
 --                   its policies would stop following the attachable entity,
 --                   and a rename of that entity would rename the link entity's
 --                   row but not its table.
---   entity_type     junction, as the data dictionary creates it: only a junction
---                   labels a link row by its attachable record
+--   entity_type     polymorph_junction, as the data dictionary creates it: its
+--                   second leg is attached_to, not a parent field.
+--                   dd_is_junction() treats it as a junction, so its rows are
+--                   labeled by their attachable record
 --                   (rebuild_entity_function_columns, 0180_managed_enable.sql),
 --                   and the link row's own label is left empty, so with any
---                   other type every link row would show no label. The
---                   fallback junction test, two parent fields, does not hold
---                   for a link entity, which has one.
+--                   non-junction type every link row would show no label.
 --   attachable      its attached_to already carries the attached_to marker, so
 --                   attachable would take the link's target column as a
 --                   parent, and leaving attachable afterwards would delete that
@@ -1341,7 +1341,7 @@ BEGIN
                                   view_permission, edit_permission, id_type, entity_type, link_of, icon_name, name_sort)
             VALUES (v_link, NEW.table_name || '_link', NEW.singular_label || ' Link', NEW.singular_label || ' Links',
                     format('The records %s are attached to, their parents among them', NEW.plural_label), NEW.module_id,
-                    NEW.view_permission, NEW.edit_permission, 'auto_increment', 'junction', NEW.table_name,
+                    NEW.view_permission, NEW.edit_permission, 'auto_increment', 'polymorph_junction', NEW.table_name,
                     'link', '900');
             -- A link row needs no label of its own, its record and its target
             -- say what it is: the label stays empty, so it is neither

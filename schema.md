@@ -216,7 +216,7 @@ The records Comments are attached to, their parents among them
 | edit_mode | Edit Mode | auto |
 | cube_mode | Cube Mode | auto |
 | audit_log | Audit Log | false |
-| entity_type | Entity Type | junction |
+| entity_type | Entity Type | polymorph_junction |
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
@@ -371,7 +371,7 @@ Catalog of tables in Semantius
 | `edit_mode` (core) | enum | Edit Mode | - | string | false | auto | 210 | default | s | core | false | ["auto","sidebar","modal","page"] | 2 | - | - | - | - | - | false | auto | - | - | - | - |
 | `cube_mode` (core) | enum | Cube Mode | - | string | false | auto | 220 | default | s | core | false | ["disabled","auto"] | 2 | - | - | - | - | - | false | auto | - | - | - | - |
 | `audit_log` (core) | boolean | Audit Log | When enabled, DML operations on this table are logged to audit_record_logs | boolean | false | false | 230 | default | default | core | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
-| `entity_type` (core) | enum | Entity Type | What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities with no payload fields of its own; the platform labels its rows by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default). | string | false | unclassified | 240 | required | s | core | false | [{"label":"Operational workflow","value":"operational_workflow"},{"label":"Operational record","value":"operational_record"},{"label":"Catalog","value":"catalog"},{"label":"Junction","value":"junction"},{"label":"Computed","value":"computed"},{"label":"Unclassified","value":"unclassified"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","required"]} | - | - |
+| `entity_type` (core) | enum | Entity Type | What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities through two or more parent fields, with no payload fields of its own. polymorph_junction: the link entity <entity>_links of an attachable entity, with one parent field and attached_to, a record reference to any entity; the data dictionary creates and maintains it. The platform labels the rows of both by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default). | string | false | unclassified | 240 | required | s | core | false | [{"label":"Operational workflow","value":"operational_workflow"},{"label":"Operational record","value":"operational_record"},{"label":"Catalog","value":"catalog"},{"label":"Junction","value":"junction"},{"label":"Polymorph junction","value":"polymorph_junction"},{"label":"Computed","value":"computed"},{"label":"Unclassified","value":"unclassified"}] | 2 | - | - | - | - | - | false | auto | - | {"if":[{"var":"link_of"},"readonly","required"]} | - | - |
 | `name_sort` (core) | text | Name Sort | Sort key that orders entities in navigation | string | false | - | 250 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - | - |
 | `catalog_entity_code` (core) | text | Catalog Entity Code | Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec. | string | false | - | 290 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - | - |
 | `catalog_owner_module` (core) | text | Catalog Owner Module | For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local. | string | false | - | 300 | default | default | core | false | - | 2 | - | - | - | - | - | false | auto | - | - | - | - |
@@ -605,7 +605,7 @@ The records Files are attached to, their parents among them
 | edit_mode | Edit Mode | auto |
 | cube_mode | Cube Mode | auto |
 | audit_log | Audit Log | false |
-| entity_type | Entity Type | junction |
+| entity_type | Entity Type | polymorph_junction |
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
@@ -1362,7 +1362,7 @@ The records Tasks are attached to, their parents among them
 | edit_mode | Edit Mode | auto |
 | cube_mode | Cube Mode | auto |
 | audit_log | Audit Log | false |
-| entity_type | Entity Type | junction |
+| entity_type | Entity Type | polymorph_junction |
 | name_sort | Name Sort | 900 |
 | catalog_entity_code | Catalog Entity Code | - |
 | catalog_owner_module | Catalog Owner Module | - |
@@ -1611,9 +1611,10 @@ Users and agents
 | `last_name` (core) | text | Last Name | - | string | false | - | 23 | default | default | core | true | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
 | `display_name` (label) | text | Display Name | - | string | false | - | 25 | default | default | label | true | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
 | `is_disabled` (core) | boolean | Is Disabled | A disabled user holds no permissions, and get_userinfo and every other request refuse them with 42501 (hint code 90013) | boolean | false | false | 30 | default | default | core | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
+| `is_agent` | boolean | Is Agent | A service principal (agent) rather than a person | boolean | false | false | 32 | default | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
 | `settings` (core) | json | Settings | - | json | false | - | 35 | default | w | core | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
 | `last_seen` (core) | date-time | Last Seen | - | string | false | - | 60 | disabled | default | core | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
-| `is_agent` | boolean | Is Agent | A service principal (agent) rather than a person | boolean | false | false | 100 | default | default | - | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | - |
+| `is_active` (filter) | filter | Active | Users who can sign in, people and agents alike: not disabled | boolean | false | - | 105 | disabled | default | filter | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | {"filter":{"==":[{"var":"is_disabled"},false]}} |
 | `is_active_user` (filter) | filter | Active users | People who can sign in: not disabled, and not an agent | boolean | false | - | 110 | disabled | default | filter | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | {"filter":{"and":[{"==":[{"var":"is_disabled"},false]},{"==":[{"var":"is_agent"},false]}]}} |
 | `is_active_agent` (filter) | filter | Active agents | Agents (service principals) that can sign in: not disabled | boolean | false | - | 120 | disabled | default | filter | false | - | 2 | - | - | has | - | - | false | auto | - | - | - | {"filter":{"and":[{"==":[{"var":"is_disabled"},false]},{"==":[{"var":"is_agent"},true]}]}} |
 

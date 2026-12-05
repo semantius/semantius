@@ -741,13 +741,14 @@ are not listed - they are not ours to keep - except `entities_id_refentity_fkey`
 | `type_prefix_matches_id_type` | `entities` | CHECK | a typeid, typenumber or is_a entity has a `type_prefix`, and no other entity has one |
 | `id_refentity_matches_id_type` | `entities` | CHECK | an is_a or has_a entity names its base in `id_refentity`, and no other entity names one |
 | `links_name_is_link` | `entities` | CHECK | a table name ending in `_links` is kept for the link entities the data dictionary creates |
+| `polymorph_junction_is_link` | `entities` | CHECK | `entity_type` is `polymorph_junction` exactly on the link entities the data dictionary creates |
 | `plural_matches_table_name` | `entities` | CHECK | `plural` must equal `table_name` |
 | `select_rule_is_object` | `entities` | CHECK | `select_rule` must be a JSON object |
 | `valid_attach_on_target_delete` | `entities` | CHECK | `attach_on_target_delete` is empty, `cascade` or `restrict` |
 | `valid_attach_permission` | `entities` | CHECK | `attach_permission` is empty, `view` or `edit` |
 | `valid_cube_mode` | `entities` | CHECK | `cube_mode` is `disabled` or `auto` |
 | `valid_edit_mode` | `entities` | CHECK | `edit_mode` is `auto`, `sidebar`, `modal` or `page` |
-| `valid_entity_type` | `entities` | CHECK | `entity_type` is one of the six classifications |
+| `valid_entity_type` | `entities` | CHECK | `entity_type` is one of the classifications |
 | `valid_type_prefix` | `entities` | CHECK | `type_prefix` is empty, a Typed Id prefix (up to 63 lowercase letters and underscores, starting and ending with a letter) on a typeid or is_a entity, or a Typed Number prefix (a letter and up to 9 more letters or digits, in either case) on a typenumber or is_a entity |
 | `valid_type_digits` | `entities` | CHECK | `type_digits` is between 0 and 18, and 0 on every entity that is not typenumber |
 | `valid_id_type` | `entities` | CHECK | `id_type` is `auto_increment`, `bigint`, `text`, `uuid`, `typeid`, `typenumber`, `is_a`, `has_a` or `computed` |

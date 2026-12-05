@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS entities (
     -- an entity created outside the catalog has.
     catalog_entity_code TEXT NOT NULL DEFAULT '',        -- canonical domain-map code; rename/dialect/silo join key
     catalog_owner_module TEXT NOT NULL DEFAULT '',       -- soft slug pointer to the catalog owner module (not an FK)
-    entity_type TEXT NOT NULL DEFAULT 'unclassified',    -- kind of data held; editable; the platform acts only on 'junction' (dd_is_junction in 0180_managed_enable.sql)
+    entity_type TEXT NOT NULL DEFAULT 'unclassified',    -- kind of data held; editable; the platform acts only on 'junction' and 'polymorph_junction' (dd_is_junction in 0180_managed_enable.sql)
     catalog_entity_aliases JSONB NOT NULL DEFAULT '[]'::jsonb, -- append-only [{alias_code, source_domain, ...}] merge ledger
     order_column TEXT NOT NULL DEFAULT '',
     -- Attachable entities (0450_attachables.sql): the records of an
@@ -131,13 +131,13 @@ CREATE TABLE IF NOT EXISTS entities (
     CONSTRAINT validation_rules_is_array CHECK (jsonb_typeof(validation_rules) = 'array'),
     -- select_rule must be a JSON object
     CONSTRAINT select_rule_is_object CHECK (jsonb_typeof(select_rule) = 'object'),
-    -- entity_type is a closed set of 6 values; 'unclassified' is its empty value, so '' is rejected.
+    -- entity_type is a closed set; 'unclassified' is its empty value, so '' is rejected.
     -- This inline CHECK is the only one on the column: the field-metadata seed in
     -- 0150_dd_bootstrap.once.sql runs before the
     -- add_dd_field trigger exists, so the data dictionary builds no enum CHECK of its own for it.
     -- catalog_entity_aliases must be a JSON array.
     CONSTRAINT valid_entity_type CHECK (entity_type IN
-        ('operational_workflow', 'operational_record', 'catalog', 'junction', 'computed', 'unclassified')),
+        ('operational_workflow', 'operational_record', 'catalog', 'junction', 'polymorph_junction', 'computed', 'unclassified')),
     CONSTRAINT catalog_entity_aliases_is_array CHECK (jsonb_typeof(catalog_entity_aliases) = 'array'),
     -- At most 63 bytes: a longer name is not the name the column would carry.
     CONSTRAINT valid_order_column CHECK (order_column = '' OR (order_column ~ '^[a-z_][a-z0-9_]*$'
@@ -176,7 +176,15 @@ CREATE TABLE IF NOT EXISTS entities (
     CONSTRAINT derived_entity_managed CHECK (id_type NOT IN ('is_a', 'has_a') OR managed),
     CONSTRAINT attach_permission_set CHECK (NOT attachable OR attach_permission <> ''),
     CONSTRAINT attach_on_target_delete_set CHECK (NOT attachable OR attach_on_target_delete <> ''),
-    CONSTRAINT links_name_is_link CHECK (table_name !~ '_links$' OR link_of IS NOT NULL)
+    CONSTRAINT links_name_is_link CHECK (table_name !~ '_links$' OR link_of IS NOT NULL),
+    -- entity_type states the structure of an entity, and the structure of a
+    -- polymorph junction, one parent field and attached_to, is one only the
+    -- data dictionary creates: the link entity of an attachable entity.
+    -- protect_link_entity() (0450_attachables.sql) keeps an ordinary role from
+    -- changing a link entity's entity_type, but the owner and the data
+    -- dictionary's own writes pass it, so for them this CHECK is the only
+    -- guard. It also keeps the value off every entity that is not a link entity.
+    CONSTRAINT polymorph_junction_is_link CHECK ((entity_type = 'polymorph_junction') = (link_of IS NOT NULL))
 );
 
 CREATE INDEX idx_entities_module ON entities(module_id);

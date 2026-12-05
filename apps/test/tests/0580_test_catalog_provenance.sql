@@ -45,7 +45,14 @@ SELECT is((SELECT format FROM fields WHERE table_name='entities' AND field_name=
 SELECT is((public.get_schema('entities')::jsonb->'properties'->'catalog_entity_code'->>'is_core'), 'true', 'get_schema derives is_core=true for catalog_entity_code');
 SELECT is((public.get_schema('fields')::jsonb->'properties'->'catalog_field_code'->>'is_core'),    'true', 'get_schema derives is_core=true for catalog_field_code');
 
-SELECT is((SELECT jsonb_array_length(enum_values) FROM fields WHERE table_name='entities' AND field_name='entity_type'), 6, 'entity_type registered with 6 enum_values');
+SELECT is(
+    (SELECT array_agg(ev->>'value' ORDER BY ev->>'value')
+       FROM fields f, jsonb_array_elements(f.enum_values) ev
+      WHERE f.table_name='entities' AND f.field_name='entity_type'),
+    (SELECT array_agg(m[1] ORDER BY m[1])
+       FROM pg_constraint c, regexp_matches(pg_get_constraintdef(c.oid), '''([a-z_]+)''', 'g') m
+      WHERE c.conrelid = 'public.entities'::regclass AND c.conname = 'valid_entity_type'),
+    'entity_type enum_values are exactly the values valid_entity_type accepts');
 
 -- entity_type is chosen by whoever creates or reclassifies the entity, so the UI must render it as
 -- an editable dropdown. It is 'required' rather than 'default' because get_schema appends '' to the
@@ -54,7 +61,7 @@ SELECT is((SELECT jsonb_array_length(enum_values) FROM fields WHERE table_name='
 SELECT is((public.get_schema('entities')::jsonb->'properties'->'entity_type'->>'inputMode'), 'required', 'entity_type is editable (inputMode required, not readonly)');
 SELECT is((public.get_schema('entities')::jsonb->'properties'->'entity_type'->'enum'),
           (SELECT enum_values FROM fields WHERE table_name='entities' AND field_name='entity_type'),
-          'get_schema advertises exactly the 6 values valid_entity_type accepts (no empty string)');
+          'get_schema advertises exactly the values valid_entity_type accepts (no empty string)');
 
 -- =====================================================
 -- GROUP 3: defaults + additive-safety
@@ -74,12 +81,12 @@ SELECT is((SELECT entity_type            FROM entities WHERE table_name='prov_e'
 SELECT is((SELECT catalog_entity_aliases FROM entities WHERE table_name='prov_e'), '[]'::jsonb,    'fresh entity: catalog_entity_aliases []');
 
 -- =====================================================
--- GROUP 4: entity_type closed-enum CHECK (exactly 6, no '')
+-- GROUP 4: entity_type closed-enum CHECK (no '')
 -- =====================================================
 SELECT throws_ok($$UPDATE entities SET entity_type='platform' WHERE table_name='prov_e'$$, '23514', NULL, 'entity_type rejects an out-of-set value (platform)');
 -- entity_type has an input_type_rule (readonly on a link entity), so it gets no required check
 -- (dd_required_test): '' is refused by valid_entity_type, not by 90258.
-SELECT throws_ok($$UPDATE entities SET entity_type='' WHERE table_name='prov_e'$$, '23514', NULL, 'entity_type rejects empty string (closed 6-value set)');
+SELECT throws_ok($$UPDATE entities SET entity_type='' WHERE table_name='prov_e'$$, '23514', NULL, 'entity_type rejects empty string (closed value set)');
 SELECT lives_ok($$UPDATE entities SET entity_type='catalog' WHERE table_name='prov_e'$$, 'entity_type accepts catalog');
 SELECT lives_ok($$UPDATE entities SET entity_type='operational_workflow' WHERE table_name='prov_e'$$, 'entity_type accepts operational_workflow');
 SELECT lives_ok($$UPDATE entities SET entity_type='junction' WHERE table_name='prov_e'$$, 'entity_type accepts junction');

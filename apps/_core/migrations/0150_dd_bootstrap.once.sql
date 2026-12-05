@@ -20,6 +20,7 @@
 -- don't count. permission_hierarchy qualifies: its two legs both point at permissions and its only
 -- non-leg fields are origin (provenance) and created_at (audit). Stamping it is authoritative — the
 -- dd_is_junction heuristic alone would miss it because origin is not an audit-named/ctype column.
+-- The link entities <entity>_links are stamped polymorph_junction by 0450_attachables.sql, not here.
 -- This seed runs before the entity_type-watching triggers (0180_managed_enable.sql); the
 -- label-function backfill in 0240_dd_bootstrap_complete.once.sql then builds the junction-shaped
 -- labels for all entities. The other core tables are catalog (definitions admins maintain and other
@@ -228,7 +229,7 @@ END $$;
 
 -- Insert fields metadata for entities table
 -- entity_type is a closed enum; its enum_values mirror the valid_entity_type CHECK inline in
--- CREATE TABLE entities (exactly 6 values).
+-- CREATE TABLE entities.
 INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, enum_values)
 VALUES
     ('entities', 'table_name',     'Table Name',     'Physical table name in database',                       '',             'text',      TRUE,  10,   'required', 'default', 'id',   TRUE,  '', '',        '', NULL),
@@ -254,7 +255,7 @@ VALUES
     ('entities', 'computed_fields','Computed Fields', 'JsonLogic derivations evaluated on every write',        '[]',           'jsonlogic-computed', FALSE, 260, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
     ('entities', 'validation_rules','Validation Rules','JsonLogic invariants that must hold for the write to succeed','[]',   'jsonlogic-validation', FALSE, 270, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
     ('entities', 'select_rule',    'Select Rule',    'JsonLogic rule for the per-row SELECT, UPDATE and DELETE RLS policies',         '',             'jsonlogic-select', FALSE, 280, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
-    ('entities', 'entity_type',    'Entity Type',    'What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities with no payload fields of its own; the platform labels its rows by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default).', 'unclassified', 'enum', FALSE, 240, 'required', 's', 'core', FALSE, '', '', '', '[{"value": "operational_workflow", "label": "Operational workflow"}, {"value": "operational_record", "label": "Operational record"}, {"value": "catalog", "label": "Catalog"}, {"value": "junction", "label": "Junction"}, {"value": "computed", "label": "Computed"}, {"value": "unclassified", "label": "Unclassified"}]'::jsonb),
+    ('entities', 'entity_type',    'Entity Type',    'What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities through two or more parent fields, with no payload fields of its own. polymorph_junction: the link entity <entity>_links of an attachable entity, with one parent field and attached_to, a record reference to any entity; the data dictionary creates and maintains it. The platform labels the rows of both by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default).', 'unclassified', 'enum', FALSE, 240, 'required', 's', 'core', FALSE, '', '', '', '[{"value": "operational_workflow", "label": "Operational workflow"}, {"value": "operational_record", "label": "Operational record"}, {"value": "catalog", "label": "Catalog"}, {"value": "junction", "label": "Junction"}, {"value": "polymorph_junction", "label": "Polymorph junction"}, {"value": "computed", "label": "Computed"}, {"value": "unclassified", "label": "Unclassified"}]'::jsonb),
     ('entities', 'catalog_entity_code',    'Catalog Entity Code',    'Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 290, 'default', 'default', 'core', FALSE, '', '', '', NULL),
     ('entities', 'catalog_owner_module', 'Catalog Owner Module', 'For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local.', '', 'text', FALSE, 300, 'default', 'default', 'core', FALSE, '', '', '', NULL),
     ('entities', 'catalog_entity_aliases', 'Catalog Entity Aliases', 'Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target.', '[]', 'json', FALSE, 310, 'default', 'w', 'core', FALSE, '', '', '', NULL),
@@ -353,8 +354,8 @@ VALUES
     ('users', 'last_name', 'Last Name', '', 'text', FALSE, 23, 'default', 'default', 'core', TRUE, '', '', '', FALSE),
     ('users', 'display_name', 'Display Name', '', 'text', FALSE, 25, 'default', 'default', 'label', TRUE, '', '', '', FALSE),
     ('users', 'is_disabled', 'Is Disabled', 'A disabled user holds no permissions, and get_userinfo and every other request refuse them with 42501 (hint code 90013)', 'boolean', FALSE, 30, 'default', 'default', 'core', FALSE, '', '', 'false', FALSE),
+    ('users', 'is_agent', 'Is Agent', 'A service principal (agent) rather than a person', 'boolean', FALSE, 32, 'default', 'default', '', FALSE, '', '', 'false', FALSE),
     ('users', 'settings', 'Settings', '', 'json', FALSE, 35, 'default', 'w', 'core', FALSE, '', '', '', FALSE),
-    ('users', 'is_agent', 'Is Agent', 'A service principal (agent) rather than a person', 'boolean', FALSE, 100, 'default', 'default', '', FALSE, '', '', 'false', FALSE),
     ('users', 'created_at', 'Created At', '', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
     ('users', 'updated_at', 'Updated At', '', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
     -- disabled, not readonly: an edit form sends a readonly field back on save,

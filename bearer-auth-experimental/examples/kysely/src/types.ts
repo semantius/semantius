@@ -143,7 +143,7 @@ export interface Entities {
   edit_mode: Generated<"auto" | "sidebar" | "modal" | "page" | "">;
   cube_mode: Generated<"disabled" | "auto" | "">;
   audit_log: Generated<boolean>;
-  entity_type: Generated<"operational_workflow" | "operational_record" | "catalog" | "junction" | "computed" | "unclassified">;
+  entity_type: Generated<"operational_workflow" | "operational_record" | "catalog" | "junction" | "polymorph_junction" | "computed" | "unclassified">;
   computed_fields: Generated<Json>;
   validation_rules: Generated<Json>;
   select_rule: Json;

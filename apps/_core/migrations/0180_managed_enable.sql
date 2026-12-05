@@ -717,7 +717,8 @@ REVOKE EXECUTE ON FUNCTION dd_check_audit_fields(TEXT) FROM PUBLIC;
 --
 -- Two derived columns per entity:
 --   _label          composed label of the row (root: local; relational: parent._label › local;
---                   junction: legA._label › legB._label …)
+--                   junction: legA._label › legB._label … over its parent legs, of which a
+--                   polymorph junction has one)
 --   <fk>_label      for every reference/parent field: the referenced record's composed label
 --
 -- The fold uses concat_ws(sep, …) (skips NULL arms, so no dangling separator) over scalar
@@ -728,10 +729,12 @@ REVOKE EXECUTE ON FUNCTION dd_check_audit_fields(TEXT) FROM PUBLIC;
 -- and the label_parent graph is kept acyclic (validate_label_parent), so the generated functions
 -- can recurse plainly and always terminate.
 
--- Junction recognition: entity_type='junction' is authoritative; until it is stamped, the
--- fallback heuristic recognizes a pure pairing table — ≥2 parent legs and every non-leg field is an
--- id/label/audit column (recognized audit names + ctype='audit'). A status/rating/note payload
--- field disqualifies it (so an interview scorecard is NOT a junction).
+-- Junction recognition: entity_type 'junction' or 'polymorph_junction' is authoritative; until an
+-- entity is stamped, the fallback heuristic recognizes a pure pairing table — ≥2 parent legs and
+-- every non-leg field is an id/label/audit column (recognized audit names + ctype='audit'). A
+-- status/rating/note payload field disqualifies it (so an interview scorecard is NOT a junction).
+-- The heuristic recognizes only the parent/parent kind, 'junction': a polymorph junction's second
+-- leg is attached_to, not a parent field, and the data dictionary stamps it when it creates one.
 CREATE OR REPLACE FUNCTION dd_is_junction(p_table_name TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql STABLE
@@ -739,7 +742,7 @@ SET search_path = public, pg_temp
 AS $$
   SELECT CASE
     WHEN NOT EXISTS (SELECT 1 FROM entities WHERE table_name = p_table_name) THEN FALSE
-    WHEN (SELECT entity_type FROM entities WHERE table_name = p_table_name) = 'junction' THEN TRUE
+    WHEN (SELECT entity_type FROM entities WHERE table_name = p_table_name) IN ('junction', 'polymorph_junction') THEN TRUE
     ELSE COALESCE((
       SELECT count(*) FILTER (WHERE f.format = 'parent') >= 2
          AND count(*) FILTER (WHERE NOT (
@@ -758,7 +761,7 @@ AS $$
 $$;
 
 COMMENT ON FUNCTION dd_is_junction(TEXT) IS
-'TRUE when an entity is a pure M:N junction/pairing table: entity_type=''junction'' is authoritative, otherwise a heuristic requiring ≥2 parent legs and no payload fields (only id/label/audit columns besides the legs).';
+'TRUE when an entity is a pure M:N junction/pairing table: entity_type ''junction'' or ''polymorph_junction'' is authoritative, otherwise a heuristic requiring ≥2 parent legs and no payload fields (only id/label/audit columns besides the legs), which recognizes only the parent/parent kind, ''junction''.';
 
 -- The committed identity-spine parent of an entity (reference_table of its label_parent field),
 -- or '' when it has no spine. Used by validate_label_parent() to walk the chain for cycles.
@@ -1732,10 +1735,10 @@ BEGIN
     -- emits DDL per reference and file field, on every field insert. A file
     -- field gets its <f>_url, and a real column named <f>_url replaces it. Miss a case and
     -- nothing raises - a stale <fk>_label keeps answering with the old body.
-    -- With two or more parent fields the table may be a junction, which shapes
-    -- its labels (dd_is_junction()), and any new field can change that. The
-    -- count reads the parent fields only, where dd_is_junction() reads every
-    -- field.
+    -- With two or more parent fields the table may be a junction by the
+    -- fallback test of dd_is_junction(), which shapes its labels, and any new
+    -- field can change that. The count reads the parent fields only, where
+    -- dd_is_junction() reads every field.
     -- Pinned by 0670_test_composed_labels.sql.
     IF TG_OP = 'INSERT' AND NOT (
             dd_is_fk_format(NEW.format)

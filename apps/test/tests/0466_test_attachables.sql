@@ -12,7 +12,7 @@
 -- Fixture entities use the 'atx' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(128);
+SELECT plan(134);
 
 SELECT authenticate_as('user3');
 
@@ -91,6 +91,8 @@ SELECT is(
        FROM atx_todo t WHERE t.label IN ('tp', 'tn', 'te')),
     'te false true -, tn false true -, tp true false true/true',
     'a record inserted with a parent gets its parent link, is_parent true; one without, and one sent with an empty attached_to, get none');
+SELECT is((SELECT _label(l) FROM atx_todo_links l JOIN atx_todo t ON t.id = l.atx_todo_id WHERE t.label = 'tp'), 'tp',
+    'a link row is labeled by its attachable record');
 DELETE FROM atx_todo WHERE label IN ('tp', 'tn', 'te');
 SELECT ok(NOT EXISTS (SELECT 1 FROM atx_todo_links), 'the parent link goes with its record');
 
@@ -221,6 +223,17 @@ SELECT throws_ok(
     'a name ending in _links is kept for link entities');
 
 SELECT throws_ok(
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, entity_type)
+      VALUES ('atx_poly', 'Poly', 'Polys', 1, 'polymorph_junction')$$,
+    '23514', 'new row for relation "entities" violates check constraint "polymorph_junction_is_link"',
+    'so is the entity type polymorph_junction, on a new entity');
+
+SELECT throws_ok(
+    $$UPDATE entities SET entity_type = 'polymorph_junction' WHERE table_name = 'atx_order'$$,
+    '23514', 'new row for relation "entities" violates check constraint "polymorph_junction_is_link"',
+    'and on an existing one');
+
+SELECT throws_ok(
     $$INSERT INTO entity_attachables (target, attachable) VALUES ('permissions', 'atx_note')$$,
     '91014', NULL, 'an entity whose key can be renamed cannot be a target');
 
@@ -261,6 +274,9 @@ INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_
                       attachable, attach_permission, attach_on_target_delete)
 VALUES ('atx_pin', 'Pin', 'Pins', 1, 'public:read', 'admin', TRUE, 'view', 'cascade');
 
+SELECT is((SELECT entity_type FROM entities WHERE table_name = 'atx_pin_links'), 'polymorph_junction',
+    'a link entity is a polymorph junction');
+
 -- What a form sends on save: the whole row, with nothing changed.
 SELECT lives_ok(
     $$UPDATE entities
@@ -270,7 +286,7 @@ SELECT lives_ok(
              module_id = 1, view_permission = 'public:read', edit_permission = 'admin',
              id_column = 'id', id_type = 'auto_increment', type_prefix = '', type_digits = 0,
              label_column = 'label', label_parent = '', order_column = '', managed = TRUE,
-             edit_mode = 'auto', cube_mode = 'auto', audit_log = FALSE, entity_type = 'junction',
+             edit_mode = 'auto', cube_mode = 'auto', audit_log = FALSE, entity_type = 'polymorph_junction',
              computed_fields = '[]', validation_rules = '[]', select_rule = '{}',
              catalog_entity_code = '', catalog_owner_module = '', catalog_entity_aliases = '[]',
              attachable = FALSE, attach_permission = '', attach_on_target_delete = '', link_of = 'atx_pin'
@@ -306,7 +322,22 @@ SELECT throws_ok(
 
 SELECT throws_ok(
     $$UPDATE entities SET entity_type = 'catalog' WHERE table_name = 'atx_pin_links'$$,
-    '91007', NULL, 'stays a junction');
+    '91007', NULL, 'stays a polymorph junction');
+
+-- protect_link_entity lets the owner through; polymorph_junction_is_link
+-- still keeps the type.
+RESET ROLE;
+SELECT throws_ok(
+    $$UPDATE entities SET entity_type = 'junction' WHERE table_name = 'atx_pin_links'$$,
+    '23514', 'new row for relation "entities" violates check constraint "polymorph_junction_is_link"',
+    'even for the owner');
+SELECT authenticate_as('user3');
+
+-- label_parent is not locked, but dd_is_junction() is TRUE for a polymorph
+-- junction, so its label stays the one of its attachable record.
+SELECT throws_ok(
+    $$UPDATE entities SET label_parent = 'atx_pin_id' WHERE table_name = 'atx_pin_links'$$,
+    '90225', NULL, 'it takes no label_parent, as a junction');
 
 SELECT throws_ok(
     $$UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade'
