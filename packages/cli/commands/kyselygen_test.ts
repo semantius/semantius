@@ -88,3 +88,21 @@ Deno.test("kyselygen: the jsonlogic kinds are Json", () => {
     assert(type === "Json", `${format} should be Json, got ${type}`);
   }
 });
+
+// reference_table may name a boolean or filter field after a colon
+// (entities:is_active), which only narrows a lookup: the column is typed after
+// the key of the entity before the colon.
+Deno.test("kyselygen: a filtered reference is typed after its entity's key", () => {
+  const keys = new Map([["entities", "string"]]);
+  const type = columnType(field("reference", { reference_table: "entities:is_active" }), new Set(), keys);
+  assert(type === "string | null", `entities:is_active should be string | null, got ${type}`);
+});
+
+// multi-reference stores its value as a reference does, for now.
+Deno.test("kyselygen: multi-reference is typed as a reference", () => {
+  const keys = new Map([["entities", "string"]]);
+  const typed = columnType(field("multi-reference", { reference_table: "entities:is_active" }), new Set(), keys);
+  assert(typed === "string | null", `a multi-reference to entities should be string | null, got ${typed}`);
+  const unknown = columnType(field("multi-reference", { reference_table: "nowhere" }), new Set(), keys);
+  assert(unknown === "number | null", `a multi-reference to an unknown entity should be number | null, got ${unknown}`);
+});

@@ -330,3 +330,56 @@ COMMENT ON FUNCTION dd_formats() IS
 'The field formats (SemSchema formats.json): format name -> {type, description}, in the order the fields.format enum offers them.';
 
 REVOKE EXECUTE ON FUNCTION dd_formats() FROM PUBLIC;
+
+-- =====================================================
+-- REFERENCE FORMATS AND THE PARTS OF reference_table
+-- =====================================================
+-- Here rather than beside the functions that use them: 0130 builds
+-- idx_fields_reference_table on dd_reference_target, and the SQL functions of
+-- 0160 call dd_is_fk_format, so both have to exist before those files run.
+
+-- The one list of the formats whose field points at a record of another
+-- entity through reference_table and a foreign key. multi-reference is one of
+-- them while its values are stored as a reference's. Each such field gets a
+-- <fk>_label companion; the generator and get_schema() both call this, so the
+-- advertised set never drifts from the built set.
+CREATE OR REPLACE FUNCTION dd_is_fk_format(p_format TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql IMMUTABLE
+SET search_path = public, pg_temp
+AS $$ SELECT p_format IN ('reference', 'parent', 'multi-reference') $$;
+
+COMMENT ON FUNCTION dd_is_fk_format(TEXT) IS
+'TRUE when a field format denotes a foreign-key relationship (reference, parent or multi-reference): the field names its entity in reference_table and gets a foreign key and a <fk>_label companion.';
+
+-- reference_table holds <table> or <table>:<field>. The field narrows the
+-- records a lookup offers to those where that boolean or filter field of the
+-- entity is true; everything that reaches the entity's data reads the table
+-- part. The index on fields is built on dd_reference_target(reference_table):
+-- the pinned search_path keeps the call from being inlined, so a lookup finds
+-- the index only through this same call, never through split_part.
+CREATE OR REPLACE FUNCTION dd_reference_target(p_reference_table TEXT)
+RETURNS TEXT
+LANGUAGE sql IMMUTABLE
+SET search_path = public, pg_temp
+AS $$ SELECT split_part(p_reference_table, ':', 1) $$;
+
+COMMENT ON FUNCTION dd_reference_target(TEXT) IS
+'The entity a reference_table value names: the part before the colon of <table>:<field>, or the whole value.';
+
+CREATE OR REPLACE FUNCTION dd_reference_filter(p_reference_table TEXT)
+RETURNS TEXT
+LANGUAGE sql IMMUTABLE
+SET search_path = public, pg_temp
+AS $$ SELECT split_part(p_reference_table, ':', 2) $$;
+
+COMMENT ON FUNCTION dd_reference_filter(TEXT) IS
+'The field a reference_table value filters its entity by: the part after the colon of <table>:<field>, or '''' when there is none.';
+
+-- Pure predicates: off PUBLIC but available to the request role.
+REVOKE EXECUTE ON FUNCTION dd_is_fk_format(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_reference_target(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_reference_filter(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION dd_is_fk_format(TEXT) TO semantius_user;
+GRANT EXECUTE ON FUNCTION dd_reference_target(TEXT) TO semantius_user;
+GRANT EXECUTE ON FUNCTION dd_reference_filter(TEXT) TO semantius_user;

@@ -224,7 +224,8 @@ BEGIN
         SELECT * INTO v_lf FROM fields
          WHERE table_name = split_part(v_link, '.', 1) AND field_name = split_part(v_link, '.', 2);
     END IF;
-    IF v_lf.field_name IS NULL OR NOT dd_is_fk_format(v_lf.format) OR v_lf.reference_table <> p_field.table_name THEN
+    IF v_lf.field_name IS NULL OR NOT dd_is_fk_format(v_lf.format)
+       OR dd_reference_target(v_lf.reference_table) <> p_field.table_name THEN
         PERFORM rollup_refuse('90262',
             'Rollup ${field_name} on ${table}: link_field ${link_field} must name a reference or parent field of another entity that points at ${table}',
             v_ctx || jsonb_build_object('link_field', v_link));

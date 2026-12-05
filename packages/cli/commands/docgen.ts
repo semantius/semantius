@@ -5,6 +5,7 @@
 
 import { Client } from "@postgres";
 import denoJson from "../deno.json" with { type: "json" };
+import { isFkFormat, referenceTarget } from "./reference_table.ts";
 
 /** The audit fields every entity has; the schema document leaves them out. */
 const AUDIT_FIELDS = ["updated_at", "updated_by", "created_at", "created_by"];
@@ -80,8 +81,8 @@ function fieldJsonType(
   keyFormatByTable: Map<string, string>,
   typeByFormat: Map<string, unknown>,
 ): string {
-  if ((field.format === 'reference' || field.format === 'parent') && field.reference_table) {
-    const keyFormat = keyFormatByTable.get(field.reference_table);
+  if (isFkFormat(field.format) && field.reference_table) {
+    const keyFormat = keyFormatByTable.get(referenceTarget(field.reference_table));
     if (keyFormat) {
       return formatToJsonType(keyFormat, typeByFormat);
     }

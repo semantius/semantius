@@ -71,7 +71,7 @@ SELECT set_eq(
     $$SELECT field_name FROM fields WHERE table_name = 'employees'$$,
     ARRAY['id', 'last_name', 'created_at', 'updated_at', 'created_by', 'updated_by', 'first_name', 'title', 'title_of_courtesy',
           'birth_date', 'hire_date', 'address', 'city', 'region', 'postal_code', 'country',
-          'home_phone', 'extension', 'notes', 'reports_to'],
+          'home_phone', 'extension', 'notes', 'reports_to', 'user_id'],
     'employees should have the expected field set'
 );
 
@@ -316,7 +316,7 @@ SELECT set_eq(
         AND indexname !~ '_(created|updated)_by$'
         AND tablename IN (SELECT table_name FROM entities
                           WHERE module_id = (SELECT id FROM modules WHERE module_slug = 'nwind'))$$,
-    ARRAY['idx_employees_reports_to', 'idx_products_supplier_id', 'idx_products_category_id',
+    ARRAY['idx_employees_reports_to', 'idx_employees_user_id', 'idx_products_supplier_id', 'idx_products_category_id',
           'idx_orders_customer_id', 'idx_orders_employee_id', 'idx_orders_ship_via',
           'idx_territories_region_id', 'idx_employee_territories_employee_id',
           'idx_employee_territories_territory_id', 'idx_order_details_order_id',
@@ -400,7 +400,7 @@ SELECT set_eq(
         AND proname NOT IN ('created_by_label', 'updated_by_label')
         AND proargtypes[0]::regtype::text IN (SELECT table_name FROM entities
               WHERE module_id = (SELECT id FROM modules WHERE module_slug = 'nwind'))$$,
-    ARRAY['reports_to_label(employees)', 'supplier_id_label(products)', 'category_id_label(products)',
+    ARRAY['reports_to_label(employees)', 'user_id_label(employees)', 'supplier_id_label(products)', 'category_id_label(products)',
           'customer_id_label(orders)', 'employee_id_label(orders)', 'ship_via_label(orders)',
           'region_id_label(territories)', 'employee_id_label(employee_territories)',
           'territory_id_label(employee_territories)', 'order_id_label(order_details)',

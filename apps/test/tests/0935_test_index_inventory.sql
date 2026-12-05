@@ -87,7 +87,7 @@ SELECT set_eq(
         'CREATE UNIQUE INDEX fields_table_field_unique ON public.fields USING btree (table_name, field_name)',
         'CREATE INDEX idx_fields_is_pk ON public.fields USING btree (is_pk) WHERE (is_pk = true)',
         'CREATE INDEX idx_fields_name ON public.fields USING btree (field_name)',
-        'CREATE INDEX idx_fields_reference_table ON public.fields USING btree (reference_table) WHERE (reference_table <> ''''::text)',
+        'CREATE INDEX idx_fields_reference_table ON public.fields USING btree (dd_reference_target(reference_table))',
         'CREATE UNIQUE INDEX one_pk_per_table_idx ON public.fields USING btree (table_name) WHERE is_pk',
         'CREATE INDEX idx_fields_created_by ON public.fields USING btree (created_by)',
         'CREATE INDEX idx_fields_updated_by ON public.fields USING btree (updated_by)',

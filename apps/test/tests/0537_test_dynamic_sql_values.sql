@@ -303,7 +303,7 @@ INSERT INTO s1_cases VALUES
                                                            '23514 valid_type_prefix', '42501'),
     (3,  'vcode',  'the code of a validation rule',        '90905', '42501', '90905', '42501'),
     (4,  'cname',  'the name of a computed field',         'accepted', '42501', 'accepted', '42501'),
-    (5,  'reft',   'fields.reference_table',               '90212', '90212', '90212', '90212'),
+    (5,  'reft',   'fields.reference_table',               '91100', '91100', '91100', '91100'),
     (6,  'queue',  'queues.queue_name',                    '90505', '42501', '90505', '42501'),
     (7,  'rlink',  'the link_field of a rollup',           '90262', '90262', '90262', '90262'),
     (8,  'rfunc',  'the function of a rollup',             '90263', '90263', '90263', '90263'),

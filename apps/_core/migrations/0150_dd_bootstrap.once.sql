@@ -213,7 +213,7 @@ BEGIN
       ('fields', 'cube_type',            'Cube Type',            'Role of the field in the generated OLAP cube (dimension or measure); auto lets the platform choose, disabled leaves the field out',                                                                       'auto',     'enum',      FALSE, 240,    'required', 'default', 'core',  FALSE, to_jsonb(cube_type_values),      '',          '',        '', '{}'::jsonb),
       ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic-input-type', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'catalog_field_code',   'Catalog Field Code',   'Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 260, 'default', 'default', 'core', FALSE, NULL,           '',          '',        '', '{}'::jsonb),
-      ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'jsonlogic-rollup', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{}'::jsonb),
+      ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'jsonlogic-rollup', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"hidden","default"]}'::jsonb),
       ('fields', 'filter',               'Filter',               'Filter definition of a field of format filter, empty for every other field. Key: filter (JsonLogic over the entity''s record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format and the request variables $now and $today). The field has no column: the database generates the function <field>(<entity>), which tells whether a record matches and which PostgREST serves as a computed column (GET /<entity>?<field>=is.true), and sets ctype to filter.', '', 'jsonlogic-filter', FALSE, 280, 'hidden', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"required","hidden"]}'::jsonb),
       ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
@@ -291,6 +291,18 @@ VALUES
     ('entities', 'attach_on_target_delete', 'Attach On Target Delete', 'What deleting a record''s parent, held in attached_to, does to the record: cascade deletes it too, as a foreign key cascade does, past its own row-level security; restrict refuses the delete while records have it as their parent. A further record in the link entity loses only the link; a record without a parent stays. Required on an attachable entity.', '', 'enum', FALSE, 340, 'hidden', 'default', 'core', FALSE, '', '', '', '[{"value": "cascade", "label": "Cascade (delete the attached records)"}, {"value": "restrict", "label": "Restrict (block the delete)"}]'::jsonb, '{"if":[{"var":"attachable"},"required","hidden"]}'::jsonb),
     ('entities', 'link_of', 'Link Of', 'The attachable entity whose link entity <entity>_links this is, empty for every other entity. The data dictionary creates, renames and drops a link entity with its attachable entity, and nobody else may change it.', '', 'reference', FALSE, 350, 'readonly', 'default', 'core', FALSE, 'entities', 'cascade', 'has the link entity', NULL, '{}'::jsonb);
 
+-- Predefined filter of entities (format filter, docs/filter-fields.md): a
+-- computed column without a column of its own, read as GET
+-- /entities?is_attachable=is.true. 0240_dd_bootstrap_complete.once.sql
+-- generates its function once the generator exists. ctype is given here
+-- because zz_validate_filter_field, which sets it on every later filter field,
+-- does not exist yet. disabled, not readonly: an edit form sends a readonly
+-- field back on save, and there is no column to write it to.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, filter)
+VALUES
+    ('entities', 'is_attachable', 'Attachable entities', 'Entities whose records are attached to records of other entities, as comments, files and tasks are', 'filter', FALSE, 360, 'disabled', 'default', 'filter', FALSE,
+     '{"filter": {"==": [{"var": "attachable"}, true]}}');
+
 -- The form shows readonly exactly what protect_link_entity
 -- (0450_attachables.sql) refuses to change on a link entity, which says why
 -- each is locked; everywhere else these fields keep their own input_type.
@@ -349,7 +361,7 @@ VALUES
     -- which would write the last_seen it loaded over a newer login's.
     ('users', 'last_seen', 'Last Seen', '', 'date-time', FALSE, 60, 'disabled', 'default', 'core', FALSE, '', '', '', FALSE);
 
--- Predefined filters of users and entities (format filter, docs/filter-fields.md):
+-- Predefined filters of users (format filter, docs/filter-fields.md):
 -- computed columns without a column of their own, read as GET
 -- /users?is_active_agent=is.true. 0240_dd_bootstrap_complete.once.sql generates
 -- their functions once the generator exists. ctype is given here because
@@ -358,12 +370,12 @@ VALUES
 -- edit form would send the value back, and there is no column to write it to.
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, filter)
 VALUES
+    ('users', 'is_active', 'Active', 'Users who can sign in, people and agents alike: not disabled', 'filter', FALSE, 105, 'disabled', 'default', 'filter', FALSE,
+     '{"filter": {"==": [{"var": "is_disabled"}, false]}}'),
     ('users', 'is_active_user', 'Active users', 'People who can sign in: not disabled, and not an agent', 'filter', FALSE, 110, 'disabled', 'default', 'filter', FALSE,
      '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, false]}]}}'),
     ('users', 'is_active_agent', 'Active agents', 'Agents (service principals) that can sign in: not disabled', 'filter', FALSE, 120, 'disabled', 'default', 'filter', FALSE,
-     '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, true]}]}}'),
-    ('entities', 'is_attachable', 'Attachable entities', 'Entities whose records are attached to records of other entities, as comments, files and tasks are', 'filter', FALSE, 360, 'disabled', 'default', 'filter', FALSE,
-     '{"filter": {"==": [{"var": "attachable"}, true]}}');
+     '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, true]}]}}');
 
 -- Insert fields metadata for modules table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, enum_values, default_value)

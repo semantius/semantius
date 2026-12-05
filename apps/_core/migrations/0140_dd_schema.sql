@@ -10,6 +10,10 @@
 -- therefore no lock.
 CREATE OR REPLACE FUNCTION validate_reference_table()
 RETURNS TRIGGER AS $$
+DECLARE
+    v_target TEXT := dd_reference_target(NEW.reference_table);
+    v_filter TEXT := dd_reference_filter(NEW.reference_table);
+    v_old    TEXT := CASE WHEN TG_OP = 'UPDATE' THEN OLD.reference_table END;
 BEGIN
     -- Only a reference being set is validated. One that is not changing was
     -- checked when it was set and delete_dd_table keeps its entity from going
@@ -19,9 +23,15 @@ BEGIN
     -- rename_dd_reference_tables rewrites only afterwards. Locking for it would
     -- let an edit of the field deadlock with a rename of the entity, which
     -- updates the same row.
-    IF NEW.reference_table = ''
-       OR (TG_OP = 'UPDATE' AND OLD.reference_table = NEW.reference_table) THEN
+    IF NEW.reference_table = '' OR NEW.reference_table IS NOT DISTINCT FROM v_old THEN
         RETURN NEW;
+    END IF;
+
+    IF NEW.reference_table !~ '^[a-z_][a-z0-9_]*(:[a-z_][a-z0-9_]*)?$' THEN
+        RAISE EXCEPTION 'reference_table ${reference_table} of field ${field_name} on ${table} is not an entity name, optionally followed by a colon and a field name'
+            USING ERRCODE = '91100',
+                  HINT = jsonb_build_object('reference_table', NEW.reference_table,
+                                            'field_name', NEW.field_name, 'table', NEW.table_name)::text;
     END IF;
 
     -- A field newly pointing at an entity holds the entity's row until it
@@ -29,19 +39,46 @@ BEGIN
     -- (90260), but cannot see a field that has not committed, so without the lock
     -- the delete would pass and leave the field pointing at nothing. The delete
     -- waits here instead and then sees the field; a delete that got here first
-    -- makes this wait, and then finds no row.
-    PERFORM 1 FROM entities WHERE table_name = NEW.reference_table FOR KEY SHARE;
-    IF NOT FOUND THEN
-        RAISE EXCEPTION 'Referenced table ${table} not found in entities'
-            USING ERRCODE = '90212',
-                  HINT = jsonb_build_object('table', NEW.reference_table)::text;
+    -- makes this wait, and then finds no row. A change of the filter alone keeps
+    -- the entity and takes no lock on it.
+    IF v_old IS NULL OR dd_reference_target(v_old) <> v_target THEN
+        PERFORM 1 FROM entities WHERE table_name = v_target FOR KEY SHARE;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Referenced table ${table} not found in entities'
+                USING ERRCODE = '90212',
+                      HINT = jsonb_build_object('table', v_target)::text;
+        END IF;
+    END IF;
+
+    -- The filter names a boolean or filter field of the record the entity
+    -- stores: its own or one of an entity it is based on (dd_ancestors, the
+    -- entity included). The same reasoning as for the entity holds that
+    -- field's row: a_reference_filter_guard refuses to delete a field a
+    -- reference filters by (91102) and rename_dd_reference_filters rewrites
+    -- the filter on a rename, and neither sees a field that has not committed.
+    -- (table_name, field_name) is a key of fields, so FOR KEY SHARE holds off
+    -- exactly a delete and a rename. A filter that keeps its name is not
+    -- checked again: an entity rename keeps it, and any other change of the
+    -- entity is refused by 90289 in update_dd_field.
+    IF v_filter <> '' AND (v_old IS NULL OR dd_reference_filter(v_old) <> v_filter) THEN
+        PERFORM 1 FROM fields f
+         WHERE f.table_name IN (SELECT a.table_name FROM dd_ancestors(v_target) a)
+           AND f.field_name = v_filter
+           AND f.format IN ('boolean', 'filter')
+           FOR KEY SHARE;
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Field ${field_name} on ${table} filters ${reference_entity} by ${filter}, which is not a boolean or filter field of ${reference_entity}'
+                USING ERRCODE = '91101',
+                      HINT = jsonb_build_object('field_name', NEW.field_name, 'table', NEW.table_name,
+                                                'reference_entity', v_target, 'filter', v_filter)::text;
+        END IF;
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION validate_reference_table IS
-'Trigger function that rejects a field being pointed at a reference_table that does not match any entities.table_name, and holds that entity''s row until the field commits, so a concurrent delete of the entity cannot miss the field. A reference that is not changing is not checked again. Enforced via trigger (not a CHECK) so it can run a subquery.';
+'Trigger function that validates a reference_table being set: <table> or <table>:<field> (91100), an entity that exists (90212), and a filter that is a boolean or filter field of that entity''s record (91101). It holds the entity''s row and the filter field''s row until the field commits, so a concurrent delete of either cannot miss the field. A reference that is not changing is not checked again. Enforced via trigger (not a CHECK) so it can run a subquery.';
 
 CREATE OR REPLACE TRIGGER validate_reference_table_trigger
     BEFORE INSERT OR UPDATE ON fields

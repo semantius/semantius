@@ -4,7 +4,7 @@
  * Generates a Drizzle ORM schema from the Semantius catalog (modules -> entities
  * -> fields). Emits ONE TypeScript file per module (named by module_slug) plus an
  * index.ts barrel, covering every entity defined in the catalog. Foreign-key
- * fields (format 'reference' / 'parent') become Drizzle .references() and
+ * fields (format 'reference' / 'parent' / 'multi-reference') become Drizzle .references() and
  * relations() so the relational query API and Drizzle Studio's relationship view
  * both work.
  *
@@ -22,6 +22,7 @@
 
 import { Client } from "@postgres";
 import { join } from "@std/path";
+import { type FkFormat, isFkFormat, referenceTarget } from "./reference_table.ts";
 
 interface ModuleRecord {
   id: number;
@@ -68,7 +69,7 @@ interface Fk {
   src: string;
   fkField: string;
   target: string;
-  format: "reference" | "parent";
+  format: FkFormat;
   deleteMode: string;
 }
 
@@ -101,7 +102,8 @@ function sanitizeSlug(s: string): string {
 
 /** Mirror of public.is_nullable(format). */
 function isNullable(format: string): boolean {
-  return format === "reference" || format === "date" || format === "date-time";
+  return format === "reference" || format === "multi-reference" ||
+    format === "date" || format === "date-time";
 }
 
 /**
@@ -151,16 +153,12 @@ export function baseBuilder(
 ): { fn: string; args: string; modifier?: string } {
   const name = JSON.stringify(field.field_name);
   let f = field.format;
+  const target = referenceTarget(field.reference_table ?? "");
 
-  if (
-    (f === "reference" || f === "parent") && field.reference_table &&
-    keyFormatByTable.has(field.reference_table)
-  ) {
-    const keyFormat = keyFormatByTable.get(field.reference_table)!;
+  if (isFkFormat(f) && target && keyFormatByTable.has(target)) {
+    const keyFormat = keyFormatByTable.get(target)!;
     // A key is never itself a reference, so this cannot recurse.
-    f = keyFormat === "reference" || keyFormat === "parent"
-      ? "int64"
-      : keyFormat as FieldRecord["format"];
+    f = isFkFormat(keyFormat) ? "int64" : keyFormat as FieldRecord["format"];
   }
   f = jsonlogicKind(f);
 
@@ -204,6 +202,7 @@ export function baseBuilder(
       return { fn: "integer", args: name };
     case "reference":
     case "parent":
+    case "multi-reference":
       return { fn: "bigint", args: `${name}, { mode: "number" }` };
     case "int64":
       return { fn: "bigint", args: `${name}, { mode: "number" }` };
@@ -261,7 +260,7 @@ export function baseBuilder(
 /** Best-effort default modifier, kept conservative to stay type-safe. */
 export function defaultModifier(field: FieldRecord): string {
   if (field.is_pk) return "";
-  if (field.format === "reference" || field.format === "parent") return "";
+  if (isFkFormat(field.format)) return "";
 
   if (field.field_name === "created_at" || field.field_name === "updated_at") {
     return ".defaultNow()";
@@ -365,15 +364,15 @@ export async function drizzlegenCommand(
     // --- resolve foreign keys (skip dangling targets) ------------------------
     const fks: Fk[] = [];
     for (const f of fields) {
+      const target = referenceTarget(f.reference_table ?? "");
       if (
-        (f.format === "reference" || f.format === "parent") &&
-        f.reference_table && tableToVar.has(f.reference_table) &&
+        isFkFormat(f.format) && target && tableToVar.has(target) &&
         tableToVar.has(f.table_name)
       ) {
         fks.push({
           src: f.table_name,
           fkField: f.field_name,
-          target: f.reference_table,
+          target,
           format: f.format,
           deleteMode: f.reference_delete_mode,
         });
@@ -538,15 +537,11 @@ function renderModuleFile(
       // annotation is required so circular references (e.g. modules <-> permissions
       // <-> roles) don't trip TS inference ("implicitly has type any"); it is
       // Drizzle's documented workaround and harmless for acyclic references.
-      if (
-        (field.format === "reference" || field.format === "parent") &&
-        field.reference_table && ctx.tableToVar.has(field.reference_table)
-      ) {
-        const targetVar = ctx.tableToVar.get(field.reference_table)!;
-        const targetIdProp = camelCase(
-          ctx.tableToIdCol.get(field.reference_table)!,
-        );
-        addExternal(field.reference_table);
+      const target = referenceTarget(field.reference_table ?? "");
+      if (isFkFormat(field.format) && target && ctx.tableToVar.has(target)) {
+        const targetVar = ctx.tableToVar.get(target)!;
+        const targetIdProp = camelCase(ctx.tableToIdCol.get(target)!);
+        addExternal(target);
         needAnyPgColumn = true;
         const onDelete = field.format === "parent"
           ? "cascade"

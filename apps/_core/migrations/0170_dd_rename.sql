@@ -415,10 +415,11 @@ BEGIN
     -- new entity of the old name be re-pointed to the renamed one, and a
     -- rename of several entities in one statement overwrites it row by row
     -- before these AFTER triggers run.
+    -- The table part of <table>:<field> is replaced and the filter kept.
     PERFORM set_config('dd.reference_table_rename', OLD.table_name || ':' || NEW.table_name, TRUE);
     UPDATE fields
-    SET reference_table = NEW.table_name
-    WHERE reference_table = OLD.table_name;
+    SET reference_table = regexp_replace(reference_table, '^[^:]*', NEW.table_name)
+    WHERE dd_reference_target(reference_table) = OLD.table_name;
     PERFORM set_config('dd.reference_table_rename', '', TRUE);
 
     RETURN NEW;
@@ -427,7 +428,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION rename_dd_reference_tables IS
 'AFTER UPDATE trigger on entities: when table_name changes, updates fields.reference_table
-in all fields across all tables that referenced the old name.  Cascades through
+in all fields across all tables that referenced the old name, keeping a :<field> filter.  Cascades through
 update_dd_field() to rebuild the physical FK constraint on the referencing table.
 The transaction-local setting dd.reference_table_rename names the rename for that one
 statement, the only change of reference_table update_dd_field() accepts (90289).';
@@ -975,7 +976,42 @@ CREATE OR REPLACE TRIGGER validate_field_rename_and_format_trigger
 COMMENT ON TRIGGER validate_field_rename_and_format_trigger ON fields IS
 'Renames column and validates format compatibility on field updates';
 
+-- =====================================================
+-- CASCADE A FIELD RENAME TO THE REFERENCES FILTERED BY IT
+-- =====================================================
+-- A reference_table of <table>:<field> filters a lookup by a field of the
+-- entity or of an entity it is based on, a boolean or filter field when it was
+-- set. A rename of that field rewrites the filter, as rollup_rename_field_refs does for a rollup that
+-- names a field: the filter keeps every stored key valid, so there is nothing
+-- to refuse. The references are those whose entity is the field's own or one
+-- below it (dd_descendants), since those records carry the field; no entity of
+-- a family repeats a field name of another (90243), so the name is this field.
+-- AFTER, so validate_reference_table finds the field under its new name.
+CREATE OR REPLACE FUNCTION rename_dd_reference_filters()
+RETURNS TRIGGER AS $$
+BEGIN
+    UPDATE fields
+       SET reference_table = regexp_replace(reference_table, ':.*$', ':' || NEW.field_name)
+     WHERE dd_reference_filter(reference_table) = OLD.field_name
+       AND dd_reference_target(reference_table) IN (
+               SELECT NEW.table_name
+               UNION ALL
+               SELECT d.table_name FROM dd_descendants(NEW.table_name) d);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION rename_dd_reference_filters() IS
+'AFTER UPDATE trigger on fields: when a field is renamed, rewrites the :<field> filter of every reference_table that filters the field''s entity, or an entity based on it, by the old name.';
+
+CREATE OR REPLACE TRIGGER rename_reference_filters_trigger
+    AFTER UPDATE OF field_name ON fields
+    FOR EACH ROW
+    WHEN (OLD.field_name IS DISTINCT FROM NEW.field_name)
+    EXECUTE FUNCTION rename_dd_reference_filters();
+
 -- Revoke default PUBLIC execute on the new functions
 REVOKE EXECUTE ON FUNCTION rename_dd_table() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rename_dd_reference_tables() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rename_dd_reference_filters() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION validate_field_rename_and_format() FROM PUBLIC;

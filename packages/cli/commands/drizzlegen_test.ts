@@ -100,3 +100,23 @@ Deno.test("drizzlegen: the jsonlogic kinds are jsonb columns without a default",
     assert(mod === "", `${format} should take no default, got ${mod}`);
   }
 });
+
+// reference_table may name a boolean or filter field after a colon
+// (entities:is_active), which only narrows a lookup: the column is typed after
+// the key of the entity before the colon.
+Deno.test("drizzlegen: a filtered reference is typed after its entity's key", () => {
+  const keys = new Map([["entities", "string"]]);
+  const { fn } = baseBuilder(field("reference", { reference_table: "entities:is_active" }), keys);
+  assert(fn === "text", `entities:is_active should build text, got ${fn}`);
+});
+
+// multi-reference stores its value as a reference does, for now.
+Deno.test("drizzlegen: multi-reference is typed and defaulted as a reference", () => {
+  const keys = new Map([["entities", "string"]]);
+  const typed = baseBuilder(field("multi-reference", { reference_table: "entities:is_active" }), keys);
+  assert(typed.fn === "text", `a multi-reference to entities should build text, got ${typed.fn}`);
+  const unknown = baseBuilder(field("multi-reference", { reference_table: "nowhere" }), keys);
+  assert(unknown.fn === "bigint", `a multi-reference to an unknown entity should build bigint, got ${unknown.fn}`);
+  const modifier = defaultModifier(field("multi-reference", { reference_table: "users", default_value: "1" }));
+  assert(modifier === "", `a multi-reference default should be skipped, got ${modifier}`);
+});

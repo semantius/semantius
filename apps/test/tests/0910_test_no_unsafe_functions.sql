@@ -70,7 +70,8 @@ COMMENT ON FUNCTION pg_temp.is_generated_filter_function(OID) IS
 'TRUE for a function that is exactly the filter function rebuild_entity_filter_functions writes for a filter field of the entity whose row it takes.';
 
 SELECT ok(
-    pg_temp.is_generated_filter_function('public.is_active_user(public.users)'::regprocedure)
+    pg_temp.is_generated_filter_function('public.is_active(public.users)'::regprocedure)
+    AND pg_temp.is_generated_filter_function('public.is_active_user(public.users)'::regprocedure)
     AND pg_temp.is_generated_filter_function('public.is_active_agent(public.users)'::regprocedure)
     AND pg_temp.is_generated_filter_function('public.is_attachable(public.entities)'::regprocedure),
     'the exemption recognizes the core filter functions as generated');

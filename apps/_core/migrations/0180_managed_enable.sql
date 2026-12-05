@@ -88,13 +88,13 @@ BEGIN
         END IF;
     END;
 
-    -- Foreign key (reference / parent format)
-    IF p_field.format IN ('reference', 'parent')
+    -- Foreign key (reference / parent / multi-reference format)
+    IF dd_is_fk_format(p_field.format)
        AND p_field.reference_table IS NOT NULL
        AND p_field.reference_table != ''
     THEN
         SELECT id_column INTO v_ref_id_column
-        FROM entities WHERE table_name = p_field.reference_table;
+        FROM entities WHERE table_name = dd_reference_target(p_field.reference_table);
 
         IF v_ref_id_column IS NOT NULL THEN
             IF p_field.reference_delete_mode = 'clear' THEN
@@ -114,7 +114,7 @@ BEGIN
                 EXECUTE format(
                     'ALTER TABLE %I ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES %I(%I) ON DELETE %s ON UPDATE CASCADE',
                     p_field.table_name, v_fk_name, p_field.field_name,
-                    dd_relation(p_field.reference_table), v_ref_id_column, v_on_delete
+                    dd_relation(dd_reference_target(p_field.reference_table)), v_ref_id_column, v_on_delete
                 );
             EXCEPTION WHEN duplicate_object THEN
                 RAISE NOTICE 'FK "%" already exists on "%.%", skipping',
@@ -226,7 +226,7 @@ BEGIN
       FROM fields f
      WHERE f.table_name = p_table_name
        AND f.field_name IN ('created_by', 'updated_by')
-       AND NOT (f.format = 'reference' AND f.reference_table = 'users' AND f.ctype = 'audit')
+       AND NOT (f.format = 'reference' AND dd_reference_target(f.reference_table) = 'users' AND f.ctype = 'audit')
      ORDER BY f.field_name
      LIMIT 1;
     IF v_field IS NULL THEN
@@ -728,17 +728,6 @@ REVOKE EXECUTE ON FUNCTION dd_check_audit_fields(TEXT) FROM PUBLIC;
 -- and the label_parent graph is kept acyclic (validate_label_parent), so the generated functions
 -- can recurse plainly and always terminate.
 
--- Shared predicate: a field that carries a foreign key (and thus gets a <fk>_label companion).
--- Used by BOTH the generator and get_schema() so the advertised set never drifts from the built set.
-CREATE OR REPLACE FUNCTION dd_is_fk_format(p_format TEXT)
-RETURNS BOOLEAN
-LANGUAGE sql IMMUTABLE
-SET search_path = public, pg_temp
-AS $$ SELECT p_format IN ('reference', 'parent') $$;
-
-COMMENT ON FUNCTION dd_is_fk_format(TEXT) IS
-'TRUE when a field format denotes a foreign-key relationship (''reference'' or ''parent'').';
-
 -- Junction recognition: entity_type='junction' is authoritative; until it is stamped, the
 -- fallback heuristic recognizes a pure pairing table — ≥2 parent legs and every non-leg field is an
 -- id/label/audit column (recognized audit names + ctype='audit'). A status/rating/note payload
@@ -779,7 +768,7 @@ LANGUAGE sql STABLE
 SET search_path = public, pg_temp
 AS $$
   SELECT COALESCE((
-    SELECT f.reference_table
+    SELECT dd_reference_target(f.reference_table)
     FROM entities e
     JOIN fields f ON f.table_name = e.table_name AND f.field_name = NULLIF(e.label_parent, '')
     WHERE e.table_name = p_table_name
@@ -787,7 +776,7 @@ AS $$
 $$;
 
 COMMENT ON FUNCTION dd_spine_parent(TEXT) IS
-'Returns the identity-spine parent of an entity (the reference_table of its label_parent field), or '''' when it has no spine. Used by validate_label_parent to walk the chain for cycles.';
+'Returns the identity-spine parent of an entity (the entity in the reference_table of its label_parent field), or '''' when it has no spine. Used by validate_label_parent to walk the chain for cycles.';
 
 -- (Re)generate the label and url function columns of one entity - _label, every <fk>_label,
 -- attached_to_label and every <f>_url - from current metadata + physical columns. The filter
@@ -896,12 +885,12 @@ BEGIN
         -- Junction: combine the parent legs (field order); no local term.
         v_legs := ARRAY[]::TEXT[];
         FOR r IN
-            SELECT f.field_name, f.reference_table
+            SELECT f.field_name, dd_reference_target(f.reference_table) AS reference_table
             FROM fields f
             WHERE f.table_name = p_table_name
               AND f.format = 'parent'
               AND f.reference_table <> ''
-              AND f.reference_table <> p_table_name
+              AND dd_reference_target(f.reference_table) <> p_table_name
             ORDER BY f.field_order
         LOOP
             SELECT id_column INTO v_parent_id FROM entities WHERE table_name = r.reference_table;
@@ -923,7 +912,7 @@ BEGIN
 
     ELSIF v_spine IS NOT NULL THEN
         -- Relational: parent._label › local, degrading to local when the spine does not resolve.
-        SELECT format, reference_table INTO v_spine_fmt, v_spine_ref
+        SELECT format, dd_reference_target(reference_table) INTO v_spine_fmt, v_spine_ref
           FROM fields WHERE table_name = p_table_name AND field_name = v_spine;
         IF dd_is_fk_format(v_spine_fmt)
            AND COALESCE(v_spine_ref, '') <> ''
@@ -960,11 +949,11 @@ BEGIN
         v_rowtype,
         format('Composed record label for entity "%s" (PostgREST computed column).', p_table_name));
 
-    -- <fk>_label companion for every reference/parent field (referenced record's composed label).
+    -- <fk>_label companion for every reference/parent/multi-reference field (referenced record's composed label).
     -- For an is_a or has_a entity these are the reference fields of the whole
     -- record, inherited ones included, since its view shows them all.
     FOR r IN
-        SELECT f.field_name, f.reference_table
+        SELECT f.field_name, dd_reference_target(f.reference_table) AS reference_table
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
         WHERE dd_is_fk_format(f.format) AND f.reference_table <> ''
         ORDER BY f.ordinality
@@ -1466,7 +1455,7 @@ BEGIN
                   HINT = jsonb_build_object('table', NEW.table_name)::text;
     END IF;
 
-    SELECT format, reference_table INTO v_fmt, v_ref
+    SELECT format, dd_reference_target(reference_table) INTO v_fmt, v_ref
       FROM fields WHERE table_name = NEW.table_name AND field_name = NEW.label_parent;
 
     IF NOT FOUND THEN
@@ -1648,6 +1637,52 @@ CREATE OR REPLACE TRIGGER zz_validate_filter_field
     FOR EACH ROW
     EXECUTE FUNCTION zz_validate_filter_field();
 
+-- BEFORE DELETE. A field that a reference_table of <table>:<field> filters by
+-- cannot go: stripping the filter would widen what
+-- the lookup offers (inactive users offered again) without anyone deciding it,
+-- and keeping it would name nothing. The references are those whose entity is
+-- the field's own or one below it, which carry the field. Mirrors 90260 in
+-- delete_dd_table and a_rollup_field_delete_guard (0440_rollup.sql): the joins
+-- on entities and modules leave out a dependent whose entity or module row is
+-- already gone, which is an entity or module delete taking both sides along.
+-- A format change needs no guard here: boolean is the only format with a
+-- BOOLEAN column, so 90223 refuses a change away from it on a managed entity,
+-- and 90925 keeps filter write-once. On an unmanaged entity the format may
+-- change, so the guard reads every field, not only booleans and filters.
+CREATE OR REPLACE FUNCTION a_reference_filter_guard()
+RETURNS TRIGGER AS $fn$
+DECLARE
+    v_deps TEXT;
+BEGIN
+    SELECT string_agg(f.table_name || '.' || f.field_name, ', ' ORDER BY f.table_name, f.field_name)
+      INTO v_deps
+      FROM fields f
+      JOIN entities d ON d.table_name = f.table_name
+      JOIN modules m ON m.id = d.module_id
+     WHERE dd_reference_filter(f.reference_table) = OLD.field_name
+       AND dd_reference_target(f.reference_table) IN (
+               SELECT OLD.table_name
+               UNION ALL
+               SELECT x.table_name FROM dd_descendants(OLD.table_name) x);
+    IF v_deps IS NOT NULL THEN
+        RAISE EXCEPTION 'Field ${field_name} on ${table} cannot be deleted while ${fields} filter by it'
+            USING ERRCODE = '91102',
+                  HINT = jsonb_build_object('table', OLD.table_name, 'field_name', OLD.field_name,
+                                            'fields', v_deps,
+                                            'hint', 'Remove the filter from those fields first.')::text;
+    END IF;
+    RETURN OLD;
+END;
+$fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION a_reference_filter_guard() IS
+'BEFORE DELETE trigger function on fields: refuses (91102) deleting a field that the reference_table of a field filters by (<table>:<field>), unless that field''s entity or module is already being deleted.';
+
+CREATE OR REPLACE TRIGGER a_reference_filter_guard
+    BEFORE DELETE ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION a_reference_filter_guard();
+
 -- =====================================================
 -- LIFECYCLE WIRING  (zzz_ names → fire AFTER the structural DD triggers)
 -- =====================================================
@@ -1675,7 +1710,7 @@ BEGIN
         -- hard-code the old name (reference_table already cascaded to the new name by then).
         PERFORM rebuild_entity_function_columns(NEW.table_name);
         PERFORM rebuild_entity_function_columns(s.t)
-          FROM (SELECT DISTINCT table_name AS t FROM fields WHERE reference_table = NEW.table_name) s;
+          FROM (SELECT DISTINCT table_name AS t FROM fields WHERE dd_reference_target(reference_table) = NEW.table_name) s;
     ELSE
         PERFORM rebuild_entity_function_columns(NEW.table_name);
     END IF;
@@ -1797,19 +1832,18 @@ CREATE OR REPLACE TRIGGER zzz_function_columns_field_update_trigger
     FOR EACH ROW
     WHEN (OLD.field_name      IS DISTINCT FROM NEW.field_name
        OR OLD.format          IS DISTINCT FROM NEW.format
-       OR OLD.reference_table IS DISTINCT FROM NEW.reference_table)
+       OR dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table))
     EXECUTE FUNCTION dd_function_columns_sync_field();
 
 REVOKE EXECUTE ON FUNCTION rebuild_entity_function_columns(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION reserve_field_namespace() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION validate_label_parent() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION zz_validate_filter_field() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION a_reference_filter_guard() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_function_columns_sync_entity() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_function_columns_sync_field() FROM PUBLIC;
 -- Pure predicates: off PUBLIC (TEST 2.2) but available to the request role.
-REVOKE EXECUTE ON FUNCTION dd_is_fk_format(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_is_junction(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_spine_parent(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION dd_is_fk_format(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_is_junction(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_spine_parent(TEXT) TO semantius_user;

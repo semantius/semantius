@@ -279,14 +279,16 @@ CREATE TABLE IF NOT EXISTS fields (
     -- Ensure precision is within a reasonable range for NUMERIC scale
     CONSTRAINT valid_precision CHECK ("precision" >= 0 AND "precision" <= 18),
 
-    -- Ensure reference_table is set when format is 'reference' or 'parent'
+    -- Ensure reference_table is set when format is 'reference', 'parent' or
+    -- 'multi-reference'. The list is the one dd_is_fk_format (0120) holds.
     CONSTRAINT reference_requires_table CHECK (
-        (format IN ('reference', 'parent') AND reference_table != '') OR (format NOT IN ('reference', 'parent'))
+        (format IN ('reference', 'parent', 'multi-reference') AND reference_table != '')
+        OR (format NOT IN ('reference', 'parent', 'multi-reference'))
     ),
 
-    -- Ensure format is 'reference' or 'parent' when reference_table is set
+    -- Ensure format is 'reference', 'parent' or 'multi-reference' when reference_table is set
     CONSTRAINT reference_table_requires_reference_format CHECK (
-        (reference_table != '' AND format IN ('reference', 'parent')) OR (reference_table = '')
+        (reference_table != '' AND format IN ('reference', 'parent', 'multi-reference')) OR (reference_table = '')
     ),
 
     -- Shape only, like select_rule_is_object; the keys of a rollup definition
@@ -307,7 +309,11 @@ WHERE is_pk;-- Ensure only one primary key per table
 -- starts with that column, so it has no index of its own.
 CREATE INDEX idx_fields_name ON fields(field_name);
 CREATE INDEX idx_fields_is_pk ON fields(is_pk) WHERE is_pk = TRUE;
-CREATE INDEX idx_fields_reference_table ON fields(reference_table) WHERE reference_table != '';
+-- On the table part of <table>:<field> (dd_reference_target, 0120), the way
+-- every lookup by entity reads it. Not partial: a lookup by the table part
+-- does not imply reference_table != '', so a partial index would never be
+-- chosen for it.
+CREATE INDEX idx_fields_reference_table ON fields(dd_reference_target(reference_table));
 CREATE INDEX idx_fields_updated_by ON fields(updated_by);
 CREATE INDEX idx_fields_created_by ON fields(created_by);
 

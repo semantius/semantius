@@ -1,4 +1,5 @@
--- fields.reference_table is set when a field is created and never changes.
+-- The entity in fields.reference_table is set when a field is created and never
+-- changes. Its :<field> filter may, which 0567_test_reference_filter.sql tests.
 --
 -- The values of a reference or parent column are keys of the entity the field
 -- names. Pointed at another entity, the column would keep every value and each
@@ -10,14 +11,14 @@
 -- reference, which sets or clears reference_table: out and back in would be
 -- the same re-pointing in two writes. The rename of the referenced entity is
 -- the one change that carries to the field, and the marker that lets it
--- through does not outlive the cascade. The form asks for reference_table only
--- while the field is being created (input_type_rule).
+-- through does not outlive the cascade. The form asks for reference_table on
+-- every reference, parent and multi-reference field (input_type_rule).
 --
 -- Fixtures: user3 = Administrator.
 
 BEGIN;
 
-SELECT plan(19);
+SELECT plan(21);
 
 SELECT authenticate_as('user3');
 
@@ -159,9 +160,11 @@ SELECT is(
     'and keeps the entity it was created with');
 
 -- =====================================================
--- The form asks for reference_table only while the field is created
+-- The form keeps reference_table editable on every reference field
 -- =====================================================
--- created_at is set by the database, so a field being created has none.
+-- The :<field> filter of <table>:<field> may change after creation, so the
+-- form asks for the value on a new field and an existing one alike; a changed
+-- entity is refused on save (90289 above).
 SELECT is(
     evaluate_json_logic(
         (SELECT input_type_rule FROM fields WHERE table_name = 'fields' AND field_name = 'reference_table'),
@@ -173,15 +176,29 @@ SELECT is(
     evaluate_json_logic(
         (SELECT input_type_rule FROM fields WHERE table_name = 'fields' AND field_name = 'reference_table'),
         (SELECT to_jsonb(f) FROM fields f WHERE table_name = 'rtw_orders' AND field_name = 'customer_id')),
-    '"readonly"'::jsonb,
-    'input_type_rule: readonly on an existing reference field');
+    '"required"'::jsonb,
+    'input_type_rule: required on an existing reference field');
 
 SELECT is(
     evaluate_json_logic(
         (SELECT input_type_rule FROM fields WHERE table_name = 'fields' AND field_name = 'reference_table'),
         (SELECT to_jsonb(f) FROM fields f WHERE table_name = 'rtw_lines' AND field_name = 'order_id')),
-    '"readonly"'::jsonb,
-    'input_type_rule: readonly on an existing parent field');
+    '"required"'::jsonb,
+    'input_type_rule: required on an existing parent field');
+
+SELECT is(
+    evaluate_json_logic(
+        (SELECT input_type_rule FROM fields WHERE table_name = 'fields' AND field_name = 'reference_table'),
+        '{"format": "multi-reference"}'::jsonb),
+    '"required"'::jsonb,
+    'input_type_rule: required on a multi-reference field');
+
+SELECT is(
+    (SELECT string_agg(field_name || ' ' || evaluate_json_logic(input_type_rule, '{"format": "multi-reference"}'::jsonb)::text,
+                       ', ' ORDER BY field_name)
+       FROM fields WHERE table_name = 'fields' AND field_name IN ('reference_delete_mode', 'relationship_label')),
+    'reference_delete_mode "required", relationship_label "required"',
+    'input_type_rule: the delete mode and the relationship label are asked for on a multi-reference field too');
 
 SELECT is(
     evaluate_json_logic(

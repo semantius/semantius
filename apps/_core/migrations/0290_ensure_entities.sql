@@ -310,6 +310,8 @@ DECLARE
     v_order     JSONB;
     v_deferred  JSONB;
     v_filters   JSONB;
+    v_filtered  JSONB;
+    v_name      TEXT;
     v_exists    BOOLEAN;
     v_last      BOOLEAN;
     v_b         JSONB;
@@ -735,10 +737,17 @@ BEGIN
     --    compiled at the end of the statement that writes its row, against
     --    the columns its entity has by then, and its rule may read any of
     --    them, a rollup column included.
+    --
+    --    A reference_table of <table>:<field> names a boolean or filter field
+    --    that may come later in the document, or last of all as a filter
+    --    field, and validate_reference_table refuses a field it cannot find
+    --    (91101). So the field is written with its entity alone, and its
+    --    filter by the pass after this loop, once every field exists.
     -- ---------------------------------------------------------------
     v_order := '[]'::jsonb;
     v_deferred := '[]'::jsonb;
     v_filters := '[]'::jsonb;
+    v_filtered := '[]'::jsonb;
     FOR v_entry IN SELECT e FROM jsonb_array_elements(v_entries) e LOOP
         v_entity := v_entry -> 'entity';
         CONTINUE WHEN NOT (v_entity ? 'fields');
@@ -767,6 +776,17 @@ BEGIN
             v_field := v_item -> 'field';
             v_row := v_field - c_field_ignored;
             v_exists := EXISTS (SELECT 1 FROM fields WHERE table_name = v_table AND field_name = v_field ->> 'field_name');
+            -- A new field is created with its entity; an existing one keeps
+            -- its reference_table here, so a rerun compares it only once.
+            IF dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) <> '' THEN
+                v_filtered := v_filtered || jsonb_build_array(jsonb_build_object(
+                    'table_name', v_table, 'field_name', v_field ->> 'field_name',
+                    'reference_table', v_row ->> 'reference_table'));
+                v_row := CASE WHEN v_exists THEN v_row - 'reference_table'
+                              ELSE v_row || jsonb_build_object('reference_table',
+                                                               dd_reference_target(v_row ->> 'reference_table'))
+                         END;
+            END IF;
         END IF;
 
         -- One statement per run of new fields of one entity: flushed before a
@@ -818,6 +838,21 @@ BEGIN
         ELSE
             v_batch := v_batch || jsonb_build_array(v_row || jsonb_build_object('table_name', v_table));
             v_batch_table := v_table;
+        END IF;
+    END LOOP;
+
+    -- The filters held back above. A field created by this run is reported
+    -- as created only, and one already updated above only once.
+    FOR v_item IN SELECT f FROM jsonb_array_elements(v_filtered) f LOOP
+        v_name := (v_item ->> 'table_name') || '.' || (v_item ->> 'field_name');
+        v_status := ensure_entities_row('fields',
+            jsonb_build_object('table_name', v_item -> 'table_name', 'field_name', v_item -> 'field_name'),
+            jsonb_build_object('reference_table', v_item -> 'reference_table'),
+            c_field_create_only, format('field %s', v_name));
+        IF v_status = 'updated'
+           AND NOT (v_summary #> ARRAY['fields', 'created']) ? v_name
+           AND NOT (v_summary #> ARRAY['fields', 'updated']) ? v_name THEN
+            v_summary := jsonb_insert(v_summary, ARRAY['fields', 'updated', '-1'], to_jsonb(v_name), true);
         END IF;
     END LOOP;
 
@@ -924,9 +959,9 @@ BEGIN
              WHERE NOT EXISTS (
                      SELECT 1 FROM fields f
                       WHERE f.table_name = p
-                        AND f.format IN ('reference', 'parent')
-                        AND f.reference_table <> p
-                        AND f.reference_table = ANY (v_pending))
+                        AND dd_is_fk_format(f.format)
+                        AND dd_reference_target(f.reference_table) <> p
+                        AND dd_reference_target(f.reference_table) = ANY (v_pending))
                AND NOT EXISTS (
                      SELECT 1 FROM dd_descendants(p) d
                        JOIN entities s ON s.table_name = d.table_name

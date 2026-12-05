@@ -135,7 +135,11 @@
           {"field_name": "hire_date", "title": "Hire Date", "format": "date", "field_order": 55, "input_type": "default", "width": "default", "description": "", "default_value": "CURRENT_DATE", "searchable": false, "ctype": ""},
           // self-reference, nullable; 'clear': when a manager is deleted, the
           // reports_to of their reports is set to NULL (ON DELETE SET NULL)
-          {"field_name": "reports_to", "title": "Manager", "format": "reference", "field_order": 150, "input_type": "default", "width": "default", "description": "", "reference_table": "employees", "reference_delete_mode": "clear", "searchable": false, "relationship_label": "manages"}
+          {"field_name": "reports_to", "title": "Manager", "format": "reference", "field_order": 150, "input_type": "default", "width": "default", "description": "", "reference_table": "employees", "reference_delete_mode": "clear", "searchable": false, "relationship_label": "manages"},
+          // The lookup offers only people who can sign in (the filter after the
+          // colon); a stored user who is later disabled stays valid. 'clear':
+          // deleting the user keeps the employee record.
+          {"field_name": "user_id", "title": "User", "format": "reference", "field_order": 160, "input_type": "default", "width": "default", "description": "The user account this employee signs in with", "reference_table": "users:is_active_user", "reference_delete_mode": "clear", "searchable": false, "relationship_label": "is"}
         ]
       }
     },

@@ -18,7 +18,7 @@
 --  10. The core filter fields, and the names in every filter body
 BEGIN;
 
-SELECT plan(72);
+SELECT plan(73);
 
 -- The plan of a statement, one line per row, for the inlining checks.
 CREATE FUNCTION pg_temp.ft_plan(p_sql TEXT) RETURNS TEXT LANGUAGE plpgsql AS $fn$
@@ -582,11 +582,12 @@ RESET ROLE;
 SELECT is(
     (SELECT string_agg(table_name || '.' || field_name || ':' || ctype || ':' || input_type, ',' ORDER BY table_name, field_name)
        FROM fields WHERE format = 'filter' AND table_name IN ('users', 'entities')),
-    'entities.is_attachable:filter:disabled,users.is_active_agent:filter:disabled,users.is_active_user:filter:disabled',
+    'entities.is_attachable:filter:disabled,users.is_active:filter:disabled,users.is_active_agent:filter:disabled,users.is_active_user:filter:disabled',
     'users and entities carry the core filter fields, computed and not editable');
 
 SELECT ok(
-    to_regprocedure('public.is_active_user(public.users)') IS NOT NULL
+    to_regprocedure('public.is_active(public.users)') IS NOT NULL
+    AND to_regprocedure('public.is_active_user(public.users)') IS NOT NULL
     AND to_regprocedure('public.is_active_agent(public.users)') IS NOT NULL
     AND to_regprocedure('public.is_attachable(public.entities)') IS NOT NULL
     AND has_function_privilege('semantius_user', 'public.is_active_agent(public.users)', 'EXECUTE'),
@@ -598,10 +599,20 @@ INSERT INTO users (external_id, email, display_name, is_disabled, is_agent) VALU
     ('ft-agent',      'ft-agent@example.com',      'FT Agent',      FALSE, TRUE),
     ('ft-agent-off',  'ft-agent-off@example.com',  'FT Agent Off',  TRUE,  TRUE);
 SELECT is(
-    (SELECT string_agg(external_id || ':' || is_active_user(u) || ':' || is_active_agent(u), ',' ORDER BY external_id)
+    (SELECT string_agg(external_id || ':' || is_active(u) || ':' || is_active_user(u) || ':' || is_active_agent(u), ',' ORDER BY external_id)
        FROM users u WHERE external_id LIKE 'ft-%'),
-    'ft-agent:false:true,ft-agent-off:false:false,ft-person:true:false,ft-person-off:false:false',
-    'is_active_user is a person and is_active_agent an agent, either only when not disabled');
+    'ft-agent:true:false:true,ft-agent-off:false:false:false,ft-person:true:true:false,ft-person-off:false:false:false',
+    'is_active is anyone not disabled, is_active_user only a person and is_active_agent only an agent');
+
+-- A filter field has no column to aggregate into, and its rollup must stay
+-- empty (90925), so the field form hides the rollup definition for it.
+SELECT is(
+    (SELECT jsonb_build_array(
+                evaluate_json_logic(f.input_type_rule, '{"format": "filter"}'::jsonb),
+                evaluate_json_logic(f.input_type_rule, '{"format": "number"}'::jsonb))
+       FROM fields f WHERE f.table_name = 'fields' AND f.field_name = 'rollup'),
+    '["hidden", "default"]'::jsonb,
+    'the field form hides rollup for a filter field and shows it for any other');
 
 SELECT ok(
     (SELECT count(*) FROM entities WHERE attachable) > 0

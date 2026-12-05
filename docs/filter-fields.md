@@ -25,9 +25,10 @@ field's ctype to `filter`. PostgREST leaves computed columns out of `select=*`,
 so a client names the field. `get_schema` reports it as a boolean property with
 `writable: false` and its definition.
 
-The core entities carry three (`0150_dd_bootstrap.once.sql`):
-`users.is_active_user` and `users.is_active_agent`, the people and the agents
-that are not disabled, and `entities.is_attachable`.
+The core entities carry four (`0150_dd_bootstrap.once.sql`):
+`users.is_active`, every user that is not disabled, `users.is_active_user` and
+`users.is_active_agent`, the people and the agents among them, and
+`entities.is_attachable`.
 
 ## The rule
 
@@ -131,3 +132,44 @@ same name on several entities are overloads of one another and are allowed.
 - A filter on an is_a or has_a entity reads its view, which shows the whole
   record. A filter of a base is generated for every entity below it too, so
   the record answers it whichever entity it is read through.
+
+## Filters on references
+
+A reference, parent or multi-reference field may narrow the records its lookup
+offers to those where a boolean or filter field of the referenced entity is
+true. `fields.reference_table` then holds `<table>:<field>`:
+
+```jsonc
+{ "field_name": "assigned_to", "format": "reference", "reference_table": "users:is_active_user" }
+```
+
+The field belongs to the entity's record, its own or one of an entity it is
+based on. A client splits the value at the colon and asks for
+`/users?is_active_user=is.true`. `get_schema` emits the stored value; the
+`<fk>_label` property names the entity alone, because that is where the label
+comes from.
+
+- **Pick list only.** Record writes are not checked against the filter; the
+  foreign key stays the only check. A record kept for history may keep a user
+  who has since been disabled, and a check on write would refuse every later
+  edit of that record.
+- **The filter may change, the entity may not.** The stored values are keys of
+  the entity, so the entity stays write-once (90289); the filter keeps every
+  key valid, so it may be added, changed or removed, also on a core field.
+- **Lifecycle of the named field.** A rename rewrites every filter that names
+  it, including those on references to an entity based on its own. A delete is
+  refused while a reference filters by it (91102): dropping the filter would
+  widen a pick list, inactive users offered again, without anyone deciding it.
+  A format change needs no rule of its own: a boolean is the only format with
+  a BOOLEAN column, so 90223 refuses changing it on a managed entity, and the
+  format `filter` is write-once. An unmanaged entity has no column, so there a
+  format change stays allowed and the filter then names a field that is no
+  longer boolean.
+- **The lock.** Setting a filter holds the named field's row `FOR KEY SHARE`
+  until the field commits, as setting the entity holds the entity's row. A
+  delete or rename of the named field in another transaction waits instead of
+  missing the reference that has not committed yet; edits of its other columns
+  go through.
+- **ensure_entities** writes a reference with its entity first and its filter
+  after every field of the document exists, so the field it names may come
+  later in the file, a filter field last of all.

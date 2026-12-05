@@ -134,7 +134,7 @@ GRANT EXECUTE ON FUNCTION dd_attach_name_max() TO semantius_user;
 -- The assignee fields of an entity, {"<field>": "users" | "roles"}.
 CREATE OR REPLACE FUNCTION dd_attach_assignees(p_table_name TEXT)
 RETURNS JSONB AS $$
-    SELECT coalesce(jsonb_object_agg(f.field_name, f.reference_table), '{}'::jsonb)
+    SELECT coalesce(jsonb_object_agg(f.field_name, dd_reference_target(f.reference_table)), '{}'::jsonb)
       FROM fields f
      WHERE f.table_name = p_table_name AND f.ctype = 'assignee';
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
@@ -1500,7 +1500,8 @@ CREATE OR REPLACE TRIGGER zz_attach_entity_delete_trigger
 CREATE OR REPLACE FUNCTION check_field_assignee()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF NOT (NEW.format = 'reference' AND NEW.reference_table IN ('users', 'roles')
+    IF NOT (NEW.format IN ('reference', 'multi-reference')
+            AND dd_reference_target(NEW.reference_table) IN ('users', 'roles')
             AND EXISTS (SELECT 1 FROM entities e
                          WHERE e.table_name = NEW.table_name AND e.id_type NOT IN ('is_a', 'has_a'))) THEN
         RAISE EXCEPTION 'Field ${field_name} of ${table} cannot be an assignee field: an assignee field is a reference to users or roles, on an entity that is not an is_a or has_a subtype'

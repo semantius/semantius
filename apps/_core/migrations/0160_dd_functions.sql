@@ -26,6 +26,7 @@ BEGIN
         -- what an entity gets unless it declares otherwise.
         WHEN 'reference' THEN 'BIGINT'
         WHEN 'parent' THEN 'BIGINT'
+        WHEN 'multi-reference' THEN 'BIGINT'
         
         -- Number formats
         WHEN 'float' THEN 'REAL'
@@ -829,7 +830,7 @@ CREATE OR REPLACE FUNCTION field_data_type(
 RETURNS TEXT AS $$
     SELECT COALESCE(
         CASE
-            WHEN p_format IN ('reference', 'parent') AND COALESCE(p_reference_table, '') <> '' THEN COALESCE(
+            WHEN dd_is_fk_format(p_format) AND COALESCE(p_reference_table, '') <> '' THEN COALESCE(
                 (
                     SELECT upper(pg_catalog.format_type(a.atttypid, a.atttypmod))
                     FROM entities e
@@ -838,12 +839,12 @@ RETURNS TEXT AS $$
                      AND a.attname = e.id_column
                      AND a.attnum > 0
                      AND NOT a.attisdropped
-                    WHERE e.table_name = p_reference_table
+                    WHERE e.table_name = dd_reference_target(p_reference_table)
                 ),
                 (
                     SELECT dd_id_type_data_type(e.id_type)
                     FROM entities e
-                    WHERE e.table_name = p_reference_table
+                    WHERE e.table_name = dd_reference_target(p_reference_table)
                 )
             )
         END,
@@ -852,7 +853,7 @@ RETURNS TEXT AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION field_data_type IS
-'PostgreSQL type for a field''s column. Same as format_to_data_type except for reference/parent, which take the type of the referenced entity''s key column so the foreign key can be created: the catalog type when the table exists, else the type the entity''s id_type gives its key. Falls back to the format (BIGINT) when the referenced entity is unknown.';
+'PostgreSQL type for a field''s column. Same as format_to_data_type except for reference, parent and multi-reference (dd_is_fk_format), which take the type of the referenced entity''s key column so the foreign key can be created: the catalog type when the table exists, else the type the entity''s id_type gives its key. Falls back to the format (BIGINT) when the referenced entity is unknown.';
 
 -- =====================================================
 -- HELPER FUNCTION: FORMAT TO JSON SCHEMA TYPE
@@ -891,11 +892,11 @@ CREATE OR REPLACE FUNCTION field_json_type(p_format TEXT, p_reference_table TEXT
 RETURNS JSONB AS $$
     SELECT COALESCE(
         CASE
-            WHEN p_format IN ('reference', 'parent') AND COALESCE(p_reference_table, '') <> '' THEN (
+            WHEN dd_is_fk_format(p_format) AND COALESCE(p_reference_table, '') <> '' THEN (
                 SELECT format_to_json_type(rf.format)
                 FROM entities e
                 JOIN fields rf ON rf.table_name = e.table_name AND rf.field_name = e.id_column
-                WHERE e.table_name = p_reference_table
+                WHERE e.table_name = dd_reference_target(p_reference_table)
             )
         END,
         format_to_json_type(p_format)
@@ -903,13 +904,13 @@ RETURNS JSONB AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION field_json_type IS
-'JSON Schema type for a field''s property. Same as format_to_json_type except for reference/parent, which take the type of the referenced entity''s key field. Falls back to the format when the referenced entity is unknown.';
+'JSON Schema type for a field''s property. Same as format_to_json_type except for reference, parent and multi-reference (dd_is_fk_format), which take the type of the referenced entity''s key field. Falls back to the format when the referenced entity is unknown.';
 
 -- =====================================================
 -- IS_NULLABLE FUNCTION
 -- =====================================================
 -- Determines whether a column should allow NULL values based on its format.
--- Nullable formats: reference (optional FK), date (unknown date), time (no time
+-- Nullable formats: reference and multi-reference (optional FK), date (unknown date), time (no time
 -- given), date-time (not-yet timestamps), uuid (no UUID given). None of the
 -- three temporal formats has a zero value: a default of midnight or of today
 -- would be indistinguishable from a value somebody entered. A UUID has none
@@ -919,12 +920,12 @@ COMMENT ON FUNCTION field_json_type IS
 CREATE OR REPLACE FUNCTION is_nullable(p_format TEXT)
 RETURNS BOOLEAN AS $$
 BEGIN
-    RETURN p_format IN ('reference', 'date', 'time', 'date-time', 'uuid');
+    RETURN p_format IN ('reference', 'multi-reference', 'date', 'time', 'date-time', 'uuid');
 END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION is_nullable IS
-'Determines whether a column should allow NULL values based on its format. Returns TRUE for the reference, date, time, date-time and uuid formats.';
+'Determines whether a column should allow NULL values based on its format. Returns TRUE for the reference, multi-reference, date, time, date-time and uuid formats.';
 
 -- =====================================================
 -- FORMATS WITHOUT A COLUMN
@@ -1194,13 +1195,13 @@ COMMENT ON FUNCTION quote_default_value IS
 -- the guard on fields.
 CREATE OR REPLACE FUNCTION dd_is_current_user_default(p_format TEXT, p_reference_table TEXT, p_default_value TEXT)
 RETURNS BOOLEAN AS $$
-    SELECT coalesce(p_format IN ('reference', 'parent')
-                    AND p_reference_table = 'users'
+    SELECT coalesce(dd_is_fk_format(p_format)
+                    AND dd_reference_target(p_reference_table) = 'users'
                     AND upper(trim(p_default_value)) IN ('CURRENT_USER', '$USER_ID'), FALSE);
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_is_current_user_default(TEXT, TEXT, TEXT) IS
-'Whether a field''s default means the signed-in user''s id: CURRENT_USER or $user_id, in any case, on a reference or parent field to users.';
+'Whether a field''s default means the signed-in user''s id: CURRENT_USER or $user_id, in any case, on a reference, parent or multi-reference field to users, filtered or not.';
 
 -- What a date or time default means, decided in one place for the column default
 -- and the guard on fields. Two problems meet here:
@@ -1570,7 +1571,7 @@ BEGIN
     IF dd_required_test(p_field) IS NULL THEN
         RETURN NULL;
     END IF;
-    IF p_field.format = 'reference' AND p_field.reference_delete_mode = 'clear' THEN
+    IF p_field.format IN ('reference', 'multi-reference') AND p_field.reference_delete_mode = 'clear' THEN
         RETURN 'its delete mode is clear';
     END IF;
     IF dd_field_has_missing(p_field, p_rel) THEN
@@ -1660,7 +1661,7 @@ BEGIN
                   HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                             'hint', 'Use restrict or cascade, or make it a reference with clear.')::text;
     END IF;
-    IF NEW.format = 'reference'
+    IF NEW.format IN ('reference', 'multi-reference')
        AND dd_required_test(NEW) IS NOT NULL
        AND (TG_OP = 'INSERT'
             OR OLD.input_type IS DISTINCT FROM NEW.input_type
@@ -1681,7 +1682,7 @@ COMMENT ON FUNCTION validate_required_delete_mode() IS
 CREATE OR REPLACE TRIGGER validate_required_delete_mode_trigger
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
-    WHEN (NEW.format IN ('reference', 'parent') AND NEW.reference_delete_mode = 'clear')
+    WHEN (dd_is_fk_format(NEW.format) AND NEW.reference_delete_mode = 'clear')
     EXECUTE FUNCTION validate_required_delete_mode();
 
 -- Whether a required field would refuse rows the platform inserts itself. A writer
@@ -1760,12 +1761,12 @@ RETURNS BOOLEAN AS $$
     SELECT upper(trim(coalesce(p_field.default_value, ''))) IN ('CURRENT_USER', '$USER_ID')
        AND NOT dd_is_current_user_default(p_field.format, p_field.reference_table, p_field.default_value)
        AND NOT (upper(trim(p_field.default_value)) = 'CURRENT_USER'
-                AND p_field.format NOT IN ('reference', 'parent')
+                AND NOT dd_is_fk_format(p_field.format)
                 AND field_data_type(p_field.format, p_field."precision", p_field.reference_table) = 'TEXT');
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_default_token_misplaced(fields) IS
-'Whether a field has CURRENT_USER or $user_id as its default where it cannot work: $user_id anywhere but a reference or parent field to users, CURRENT_USER on a reference or parent field to another entity or on a column that is not TEXT.';
+'Whether a field has CURRENT_USER or $user_id as its default where it cannot work: $user_id anywhere but a reference, parent or multi-reference field to users, CURRENT_USER on such a field to another entity or on a column that is not TEXT.';
 
 -- Refuses a field from coming to carry the current-user token where it cannot
 -- work. A field that already carried it before this guard existed is not refused
@@ -2926,17 +2927,17 @@ BEGIN
         );
     END IF;
     
-    -- If this is a reference or parent field, add foreign key constraint
-    IF NEW.format IN ('reference', 'parent') AND NEW.reference_table IS NOT NULL AND NEW.reference_table != '' THEN
+    -- If this is a reference, parent or multi-reference field, add foreign key constraint
+    IF dd_is_fk_format(NEW.format) AND NEW.reference_table IS NOT NULL AND NEW.reference_table != '' THEN
         -- Get the id_column of the referenced table
         SELECT id_column INTO v_ref_id_column
         FROM entities
-        WHERE table_name = NEW.reference_table;
+        WHERE table_name = dd_reference_target(NEW.reference_table);
         
         IF v_ref_id_column IS NULL THEN
             RAISE EXCEPTION 'Referenced table ${table} not found in entities'
                 USING ERRCODE = '90212',
-                      HINT = jsonb_build_object('table', NEW.reference_table)::text;
+                      HINT = jsonb_build_object('table', dd_reference_target(NEW.reference_table))::text;
         END IF;
         
         -- Determine ON DELETE behavior based on reference_delete_mode
@@ -2964,7 +2965,7 @@ BEGIN
             v_rel,
             v_fk_name,
             NEW.field_name,
-            dd_relation(NEW.reference_table),
+            dd_relation(dd_reference_target(NEW.reference_table)),
             v_ref_id_column,
             v_on_delete
         );
@@ -3138,7 +3139,7 @@ BEGIN
                       HINT = jsonb_build_object('field_name', OLD.field_name)::text;
         END IF;
 
-        IF OLD.reference_table IS DISTINCT FROM NEW.reference_table THEN
+        IF dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table) THEN
             RAISE EXCEPTION 'Cannot change reference_table of core system field ${field_name}'
                 USING ERRCODE = '90286',
                       HINT = jsonb_build_object('field_name', OLD.field_name)::text;
@@ -3157,10 +3158,13 @@ BEGIN
     -- resolve the stored keys through reference_table. The one change let through is the
     -- cascade of an entity rename, which keeps every key on the same rows:
     -- rename_dd_reference_tables names it in dd.reference_table_rename for the
-    -- one statement that writes it.
-    IF OLD.reference_table IS DISTINCT FROM NEW.reference_table
+    -- one statement that writes it. Only the table part of <table>:<field> is
+    -- held: the filter narrows what a lookup offers and keeps every stored key
+    -- valid, so it may be added, changed or removed. A core field's filter may
+    -- change for the same reason (90286 above compares table parts too).
+    IF dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table)
        AND current_setting('dd.reference_table_rename', TRUE)
-           IS DISTINCT FROM OLD.reference_table || ':' || NEW.reference_table THEN
+           IS DISTINCT FROM dd_reference_target(OLD.reference_table) || ':' || dd_reference_target(NEW.reference_table) THEN
         RAISE EXCEPTION 'reference_table of field ${field_name} on ${table} is set when the field is created and cannot be changed'
             USING ERRCODE = '90289',
                   HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
@@ -3358,17 +3362,18 @@ BEGIN
             NEW.field_name, NEW.table_name;
     END IF;
 
-    -- Handle foreign key reference changes
-    IF OLD.format IN ('reference', 'parent') OR NEW.format IN ('reference', 'parent') THEN
+    -- Handle foreign key reference changes. A change of the filter of
+    -- <table>:<field> alone keeps the foreign key as it is.
+    IF dd_is_fk_format(OLD.format) OR dd_is_fk_format(NEW.format) THEN
         v_fk_name  := format('%s_%s_fkey', v_rel, NEW.field_name);
         v_idx_name := format('idx_%s_%s',  v_rel, NEW.field_name);
 
-        IF (OLD.reference_table IS DISTINCT FROM NEW.reference_table) OR
+        IF (dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table)) OR
            (OLD.reference_delete_mode IS DISTINCT FROM NEW.reference_delete_mode) OR
            (OLD.format <> NEW.format)
         THEN
             -- Drop existing FK constraint if it exists
-            IF OLD.format IN ('reference', 'parent') THEN
+            IF dd_is_fk_format(OLD.format) THEN
                 EXECUTE format(
                     'ALTER TABLE %I DROP CONSTRAINT IF EXISTS %I',
                     v_rel, v_fk_name
@@ -3377,17 +3382,17 @@ BEGIN
             END IF;
 
             -- Add new FK constraint
-            IF NEW.format IN ('reference', 'parent')
+            IF dd_is_fk_format(NEW.format)
                AND NEW.reference_table IS NOT NULL
                AND NEW.reference_table != ''
             THEN
                 SELECT id_column INTO v_ref_id_column
-                FROM entities WHERE table_name = NEW.reference_table;
+                FROM entities WHERE table_name = dd_reference_target(NEW.reference_table);
 
                 IF v_ref_id_column IS NULL THEN
                     RAISE EXCEPTION 'Referenced table ${table} not found in entities'
                         USING ERRCODE = '90212',
-                              HINT = jsonb_build_object('table', NEW.reference_table)::text;
+                              HINT = jsonb_build_object('table', dd_reference_target(NEW.reference_table))::text;
                 END IF;
 
                 IF NEW.reference_delete_mode = 'clear' THEN
@@ -3401,7 +3406,7 @@ BEGIN
                 v_alter_sql := format(
                     'ALTER TABLE %I ADD CONSTRAINT %I FOREIGN KEY (%I) REFERENCES %I(%I) ON DELETE %s ON UPDATE CASCADE',
                     v_rel, v_fk_name, NEW.field_name,
-                    dd_relation(NEW.reference_table), v_ref_id_column, v_on_delete
+                    dd_relation(dd_reference_target(NEW.reference_table)), v_ref_id_column, v_on_delete
                 );
                 EXECUTE v_alter_sql;
 
@@ -3414,8 +3419,8 @@ BEGIN
 
                 RAISE NOTICE 'Updated foreign key "%" from %.% to %.% with ON DELETE %',
                     v_fk_name, NEW.table_name, NEW.field_name,
-                    NEW.reference_table, v_ref_id_column, v_on_delete;
-            ELSIF NEW.format NOT IN ('reference', 'parent') AND OLD.format IN ('reference', 'parent') THEN
+                    dd_reference_target(NEW.reference_table), v_ref_id_column, v_on_delete;
+            ELSIF NOT dd_is_fk_format(NEW.format) AND dd_is_fk_format(OLD.format) THEN
                 PERFORM dd_drop_own_index(v_rel, v_idx_name);
                 RAISE NOTICE 'Dropped index "%" for field "%.%"', v_idx_name, NEW.table_name, NEW.field_name;
             END IF;
@@ -3475,8 +3480,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 COMMENT ON FUNCTION update_dd_field IS
 'Trigger function that updates column properties when a field is updated.
 table_name changes are allowed only as part of a cascade from rename_dd_table().
-reference_table is set when the field is created; only the cascade of an entity rename
-from rename_dd_reference_tables() changes it (90289).
+The entity in reference_table is set when the field is created; only the cascade of an
+entity rename from rename_dd_reference_tables() changes it (90289). Its :<field> filter
+may change, and keeps the foreign key as it is.
 field_name renames are handled by the validate_field_rename_and_format BEFORE trigger.
 format changes that alter the underlying data type are rejected by the BEFORE trigger.
 When the physical column is missing from a managed table (e.g. defined while managed=false),
@@ -3535,8 +3541,8 @@ BEGIN
         RETURN OLD;
     END IF;
     
-    -- Drop foreign key constraint if this is a reference or parent field
-    IF OLD.format IN ('reference', 'parent') THEN
+    -- Drop foreign key constraint if this is a reference, parent or multi-reference field
+    IF dd_is_fk_format(OLD.format) THEN
         v_fk_name := format('%s_%s_fkey', v_rel, OLD.field_name);
         EXECUTE format(
             'ALTER TABLE %I DROP CONSTRAINT IF EXISTS %I',
@@ -3643,8 +3649,8 @@ BEGIN
     v_owned := EXISTS (
         SELECT 1 FROM fields x
          WHERE x.table_name = p_table_name
-           AND x.format IN ('reference', 'parent')
-           AND x.reference_table = 'users'
+           AND dd_is_fk_format(x.format)
+           AND dd_reference_target(x.reference_table) = 'users'
            AND x.reference_delete_mode = 'cascade');
 
     FOR f IN
@@ -3652,7 +3658,7 @@ BEGIN
          WHERE x.table_name = p_table_name
            AND x.ctype = 'audit'
            AND x.format = 'reference'
-           AND x.reference_table = 'users'
+           AND dd_reference_target(x.reference_table) = 'users'
            AND EXISTS (SELECT 1 FROM pg_catalog.pg_attribute att
                         WHERE att.attrelid = pg_catalog.to_regclass(format('public.%I', v_rel))
                           AND att.attname = x.field_name
@@ -3675,18 +3681,18 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_sync_audit_fks(TEXT) IS
-'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference or parent field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
+'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference, parent or multi-reference field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
 
 CREATE OR REPLACE FUNCTION dd_sync_audit_fks_trigger()
 RETURNS TRIGGER AS $$
 BEGIN
     IF TG_OP = 'DELETE' THEN
-        IF OLD.reference_table = 'users' THEN
+        IF dd_reference_target(OLD.reference_table) = 'users' THEN
             PERFORM dd_sync_audit_fks(OLD.table_name);
         END IF;
         RETURN OLD;
     END IF;
-    IF NEW.reference_table = 'users' THEN
+    IF dd_reference_target(NEW.reference_table) = 'users' THEN
         PERFORM dd_sync_audit_fks(NEW.table_name);
     END IF;
     RETURN NEW;
@@ -3750,7 +3756,7 @@ BEGIN
       FROM fields f
       JOIN entities d ON d.table_name = f.table_name
       JOIN modules m ON m.id = d.module_id
-     WHERE f.reference_table = OLD.table_name
+     WHERE dd_reference_target(f.reference_table) = OLD.table_name
        AND f.table_name <> OLD.table_name
        AND d.link_of IS DISTINCT FROM OLD.table_name;
     IF v_references IS NOT NULL THEN
@@ -4846,7 +4852,7 @@ BEGIN
     END IF;
 
     IF v_entity.id_type = 'is_a'
-       AND NEW.format IN ('reference', 'parent')
+       AND dd_is_fk_format(NEW.format)
        AND NEW.reference_delete_mode = 'cascade' THEN
         RAISE EXCEPTION '${feature} is not available for ${id_type} entity ${table}'
             USING ERRCODE = '90249',
@@ -6592,7 +6598,7 @@ RETURNS TEXT AS $$
     SELECT '(' || string_agg(t.term, ' OR ' ORDER BY t.n, t.term) || ')'
       FROM (SELECT 1 AS n, format('%s.created_by = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row) AS term
             UNION ALL
-            SELECT 2, CASE f.reference_table
+            SELECT 2, CASE dd_reference_target(f.reference_table)
                           WHEN 'roles' THEN format('%s.%I IN (SELECT unnest(rbac.user_role_ids()))', p_row, f.field_name)
                           ELSE format('%s.%I = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row, f.field_name)
                       END

@@ -36,6 +36,7 @@
 
 import { Client } from "@postgres";
 import { dirname } from "@std/path";
+import { isFkFormat, referenceTarget } from "./reference_table.ts";
 
 interface ModuleRecord {
   id: number;
@@ -96,7 +97,8 @@ function key(name: string): string {
 
 /** Mirror of public.is_nullable(format). */
 function isNullable(format: string): boolean {
-  return format === "reference" || format === "date" || format === "date-time";
+  return format === "reference" || format === "multi-reference" ||
+    format === "date" || format === "date-time";
 }
 
 /**
@@ -192,14 +194,10 @@ export function columnType(
   // one to `entities` or `permissions` a string. Mirrors field_data_type() in
   // the database. A key is never itself a reference, so this cannot recurse.
   let format = field.format;
-  if (
-    (format === "reference" || format === "parent") && field.reference_table &&
-    keyFormatByTable.has(field.reference_table)
-  ) {
-    const keyFormat = keyFormatByTable.get(field.reference_table)!;
-    format = keyFormat === "reference" || keyFormat === "parent"
-      ? "int64"
-      : keyFormat;
+  const target = referenceTarget(field.reference_table ?? "");
+  if (isFkFormat(format) && target && keyFormatByTable.has(target)) {
+    const keyFormat = keyFormatByTable.get(target)!;
+    format = isFkFormat(keyFormat) ? "int64" : keyFormat;
   }
   // The kinds of jsonlogic (jsonlogic-select, jsonlogic-filter, ...) say what a
   // rule is for; every one is a JSONB column like jsonlogic itself
@@ -218,6 +216,7 @@ export function columnType(
     case "int64":
     case "reference":
     case "parent":
+    case "multi-reference":
       base = "number";
       break;
     case "number":

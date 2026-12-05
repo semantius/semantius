@@ -215,7 +215,7 @@ BEGIN
     INTO v_result
     FROM fields f
     JOIN entities e ON f.table_name = e.table_name
-    WHERE f.reference_table = p_table_name
+    WHERE dd_reference_target(f.reference_table) = p_table_name
       AND f.format = 'parent'
       AND dd_entity_viewable(e.table_name);
 
@@ -300,8 +300,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             CASE
                 WHEN f.table_name = p_table_name AND f.field_name = ent.id_column
                 THEN coalesce(dd_key_type(p_table_name), dd_id_type_data_type(ent.id_type)::regtype)
-                WHEN f.format IN ('reference', 'parent')
-                THEN coalesce(dd_key_type(f.reference_table), dd_id_type_data_type(t.id_type)::regtype)
+                WHEN dd_is_fk_format(f.format)
+                THEN coalesce(dd_key_type(dd_reference_target(f.reference_table)), dd_id_type_data_type(t.id_type)::regtype)
             END AS key_type,
             -- The property's JSON type. A reference takes the type of the key it
             -- points at, so entities/permissions come out "string" and users
@@ -314,7 +314,9 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             ent.id_type AS entity_id_type
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
         CROSS JOIN ent
-        LEFT JOIN entities t ON f.reference_table = t.table_name
+        -- The entity of <table>:<field>; the property keeps the stored value,
+        -- filter included, for the client to split.
+        LEFT JOIN entities t ON dd_reference_target(f.reference_table) = t.table_name
         WHERE NOT p_own_only
            OR (f.table_name = p_table_name AND f.field_name <> ent.id_column)
     )
@@ -400,9 +402,9 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             THEN jsonb_build_object('enum', effective_enum_values(input_type, enum_values))
             ELSE '{}'::jsonb
         END ||
-        -- Add reference_table field if format is 'reference' or 'parent'
+        -- Add reference_table field if format is 'reference', 'parent' or 'multi-reference'
         CASE
-            WHEN format IN ('reference', 'parent') AND reference_table != ''
+            WHEN dd_is_fk_format(format) AND reference_table != ''
             THEN jsonb_build_object(
                 'reference_table', reference_table,
                 'reference_delete_mode', reference_delete_mode,
@@ -412,7 +414,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- and what it takes from the referenced entity's row, for a caller who sees it
         CASE
-            WHEN format IN ('reference', 'parent') AND reference_table != '' AND reference_visible
+            WHEN dd_is_fk_format(format) AND reference_table != '' AND reference_visible
             THEN jsonb_build_object(
                 'reference_table_id_column', reference_table_id_column,
                 'reference_table_label_column', reference_table_label_column,
@@ -459,7 +461,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- does for a reference to an integer-keyed entity.
             -- Nor for the key: '' is not a key a text entity may be saved
             -- under, and a uuid or Typed Id key is generated when it is left out.
-            WHEN json_type::text = '"string"' AND format NOT IN ('reference', 'parent')
+            WHEN json_type::text = '"string"' AND NOT dd_is_fk_format(format)
                  AND coalesce(ctype, '') <> 'id' THEN jsonb_build_object('default', '')
             -- For JSON types without explicit default, add empty object default
             WHEN format IN ('json', 'jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
@@ -574,18 +576,20 @@ BEGIN
                 'type', 'string', 'format', 'text',
                 'title', f.title,
                 -- The referenced entity's label only for a caller who sees
-                -- that entity; anybody else gets the name the field holds.
+                -- that entity; anybody else gets the name of the entity the
+                -- field holds. The entity alone, without a :<field> filter:
+                -- these name where the label comes from.
                 'description', 'Composed label of the referenced '
-                               || COALESCE(e2.singular_label, f.reference_table),
+                               || COALESCE(e2.singular_label, dd_reference_target(f.reference_table)),
                 'inputMode', 'readonly', 'width', 'default',
                 'field_order', f.field_order,
                 'ctype', 'fk_label', 'is_core', false, 'searchable', false,
                 'writable', false, 'selectable', true,
-                'reference_table', f.reference_table,
-                'source', jsonb_build_object('field', f.field_name, 'reference_table', f.reference_table)
+                'reference_table', dd_reference_target(f.reference_table),
+                'source', jsonb_build_object('field', f.field_name, 'reference_table', dd_reference_target(f.reference_table))
             )
         FROM family f
-        LEFT JOIN entities e2 ON e2.table_name = f.reference_table
+        LEFT JOIN entities e2 ON e2.table_name = dd_reference_target(f.reference_table)
                              AND dd_entity_viewable(e2.table_name)
         WHERE public.dd_is_fk_format(f.format)
           AND f.reference_table <> ''
@@ -895,7 +899,7 @@ BEGIN
             UNION
 
             -- All entities referenced via reference_table from fields of module entities
-            SELECT f.reference_table
+            SELECT dd_reference_target(f.reference_table)
             FROM fields f
             JOIN entities fe ON fe.table_name = f.table_name
             JOIN modules m ON m.id = fe.module_id
