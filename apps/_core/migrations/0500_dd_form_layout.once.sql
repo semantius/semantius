@@ -1,5 +1,5 @@
 -- =====================================================
--- entities and fields: the layout of their forms
+-- entities, fields and roles: the layout of their forms
 -- =====================================================
 -- The generated form lays out the fields of an entity in field_order, two to a
 -- row unless a width says otherwise. A json or jsonlogic field is a tall code
@@ -22,7 +22,13 @@
 -- On fields, input_type_rule follows catalog_field_code, next to rollup, the
 -- other code editor at the end of the form.
 --
--- The fields rows of entities and fields are seeded in
+-- On roles, origin and then catalog_role_code close the form: both are
+-- lineage set when the role is created (origin read-only, catalog_role_code
+-- write-once), not part of what an admin edits. They sit in the pinned range
+-- for the same reason as the code editors of entities, so a field added to
+-- roles later lands above them.
+--
+-- The fields rows of entities, fields and roles are seeded in
 -- 0150_dd_bootstrap.once.sql, which never runs again on a database that
 -- already has it, so the layout reaches both fresh installs and upgrades from
 -- here.
@@ -41,3 +47,9 @@ UPDATE fields
 
 UPDATE fields SET field_order = 265
  WHERE table_name = 'fields' AND field_name = 'input_type_rule';
+
+UPDATE fields
+   SET field_order = v.field_order
+  FROM (VALUES ('origin', 999950), ('catalog_role_code', 999960))
+       AS v(field_name, field_order)
+ WHERE fields.table_name = 'roles' AND fields.field_name = v.field_name;
