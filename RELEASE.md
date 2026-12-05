@@ -115,8 +115,9 @@ through the CLI (`pgdocker/pg-compare-installs.sh --upgrade v<tag>` on the CLI
 container) and through the extension (`--upgrade-ext v<tag>` on the extension
 container: `ALTER EXTENSION pg_semantius UPDATE` and `migrate()` for a new
 version, `DROP` and `CREATE EXTENSION` and `migrate()` for a re-release). When
-that tag is a pre-release, a refusal with "replace the database with a fresh
-install" passes too, if it left the ledger and the schema exactly as they were.
+that tag is a pre-release, or the run passes `--allow-edited-migrations`, a
+refusal with "replace the database with a fresh install" passes too, if it left
+the ledger and the schema exactly as they were.
 
 The duplication is the design. The harnesses run locally to prove the current
 working tree is green; CI re-runs them to prove the result is **reproducible**

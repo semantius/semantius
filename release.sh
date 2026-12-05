@@ -477,6 +477,9 @@ UPDATE_TEST_NOTE=""
 if semver_is_prerelease "$RELEASED"; then
   UPDATE_TEST_NOTE="; v$RELEASED is a pre-release, so a
                           refusal with \"replace\" that changes nothing passes"
+elif [ "$ALLOW_EDITED" = "1" ]; then
+  UPDATE_TEST_NOTE="; --allow-edited-migrations, so a
+                          refusal with \"replace\" that changes nothing passes"
 fi
 
 echo
@@ -725,9 +728,13 @@ else
   # database a fresh install gives. A pre-release's run-once files may still
   # change in place, so a database it built may be refused with "replace the
   # database with a fresh install" instead, which passes only when it left the
-  # database unchanged.
+  # database unchanged. --allow-edited-migrations makes that refusal the
+  # expected outcome for a final too: the waiver is the decision to strand
+  # every database v$RELEASED built, and without the same allowance the update
+  # test could never pass on a run that took it.
   REF_PRERELEASE=0
   semver_is_prerelease "$RELEASED" && REF_PRERELEASE=1
+  [ "$ALLOW_EDITED" = "1" ] && REF_PRERELEASE=1
   REF_PRERELEASE="$REF_PRERELEASE" ./pgdocker/pg-compare-installs.sh --upgrade "v$RELEASED"
   REF_PRERELEASE="$REF_PRERELEASE" ./pgdocker/pg-compare-installs.sh --upgrade-ext "v$RELEASED"
 fi
