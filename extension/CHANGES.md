@@ -677,7 +677,8 @@ installs the core schema as ordinary objects.
 - **A function in `public` is API.** PostgREST serves every function in
   `public` that a request role may execute as `/rpc/<name>`, and its OpenAPI
   spec lists every function there. `public` now holds only the RPCs clients
-  call and the computed columns the data dictionary generates; every other
+  call and the computed columns the data dictionary generates, which take
+  their row as an unnamed parameter and so are no RPCs; every other
   function, the helpers of the data dictionary and of the JsonLogic
   interpreter included, is in `common`, which PostgREST does not expose.
   `ping()`, `get_user_modules()`, `build_schema_for_table()` and

@@ -64,8 +64,8 @@ FROM pg_catalog.pg_proc p
 JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
 JOIN pg_catalog.pg_class c     ON c.reltype = p.proargtypes[0]
 WHERE p.pronargs = 1
-  AND (   (n.nspname = 'public' AND p.proname LIKE '%\_label'        AND p.proargnames = ARRAY['rec'])
-       OR (n.nspname = 'public' AND p.proname LIKE '%\_url'          AND p.proargnames = ARRAY['rec'])
+  AND (   (n.nspname = 'public' AND p.proname LIKE '%\_label'        AND p.proargnames IS NULL)
+       OR (n.nspname = 'public' AND p.proname LIKE '%\_url'          AND p.proargnames IS NULL)
        OR (n.nspname = 'common' AND p.proname LIKE 'select\_rule\_%' AND p.proargnames = ARRAY['p_row']));
 
 CREATE TEMP TABLE _sweep_errors (fn text, detail text) ON COMMIT DROP;

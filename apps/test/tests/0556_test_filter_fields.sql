@@ -92,8 +92,8 @@ SELECT is(
 ',
                                'arg', proargnames)
        FROM pg_proc WHERE oid = 'public.is_key(public.ft_accounts)'::regprocedure),
-    '{"returns": "boolean", "volatility": "s", "definer": false, "config": null, "sql_body": false, "marker": true, "arg": ["rec"]}'::jsonb,
-    'the function is a STABLE SECURITY INVOKER boolean SQL function with a string body that names its generator, and no SET');
+    '{"returns": "boolean", "volatility": "s", "definer": false, "config": null, "sql_body": false, "marker": true, "arg": null}'::jsonb,
+    'the function is a STABLE SECURITY INVOKER boolean SQL function with a string body that names its generator, no SET, and an unnamed parameter, so PostgREST serves it as no RPC');
 
 SELECT ok(
     (SELECT prosrc ~ '''KEY''::pg_catalog\.text'
@@ -820,12 +820,12 @@ SELECT is(
                        E'\n' ORDER BY f.field_order)
        FROM fields f
       WHERE f.table_name = 'ft_tickets' AND f.field_name IN ('is_mine', 'not_mine', 'my_role', 'mine_due', 'mine_open', 'not_due')),
-    'is_mine: SELECT (rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL)' || E'\n' ||
-    'not_mine: SELECT NOT ((rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL))' || E'\n' ||
-    'my_role: SELECT (rec.owner_role = ANY (rbac.caller_role_ids()) AND rec.owner_role IS NOT NULL)' || E'\n' ||
-    'mine_due: SELECT ((rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND ((rec.due_at < CURRENT_TIMESTAMP)) IS TRUE)' || E'\n' ||
-    'mine_open: SELECT ((rec.owner_user = rbac.caller_id() AND rec.owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND (rec.status IN (''open''::pg_catalog.text)))' || E'\n' ||
-    'not_due: SELECT (NOT ((rec.due_at < CURRENT_TIMESTAMP))) IS TRUE',
+    'is_mine: SELECT (($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL)' || E'\n' ||
+    'not_mine: SELECT NOT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL))' || E'\n' ||
+    'my_role: SELECT (($1).owner_role = ANY (rbac.caller_role_ids()) AND ($1).owner_role IS NOT NULL)' || E'\n' ||
+    'mine_due: SELECT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND ((($1).due_at < CURRENT_TIMESTAMP)) IS TRUE)' || E'\n' ||
+    'mine_open: SELECT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND (($1).status IN (''open''::pg_catalog.text)))' || E'\n' ||
+    'not_due: SELECT (NOT ((($1).due_at < CURRENT_TIMESTAMP))) IS TRUE',
     'IS TRUE only at a condition that can be NULL: the date comparison beside "mine", and the ! over it');
 
 SELECT is_empty(

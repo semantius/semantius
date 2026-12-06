@@ -256,7 +256,9 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   without BYPASSRLS is not exempt.
 - **A function in `public` is API, and pgcrypto is not in `public`.** `public`
   holds only the RPCs clients call and the computed columns the data
-  dictionary generates, pinned by `0965_test_rpc_surface.sql`. Every other
+  dictionary generates, pinned by `0965_test_rpc_surface.sql`. A computed
+  column takes its row as an unnamed parameter, so PostgREST serves it as a
+  column and not under `/rpc`. Every other
   function lives in `common`, which PostgREST does not expose; a helper that a
   policy, a trigger or a SECURITY INVOKER function needs keeps its grant to
   `semantius_user` there. pgcrypto lives in the schema `extensions`, which no

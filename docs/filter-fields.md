@@ -21,9 +21,11 @@ The field has format `filter` and no column. Its definition is the
 }
 ```
 
-From it the data dictionary generates `public.is_key(rec public.accounts)
+From it the data dictionary generates `public.is_key(public.accounts)
 RETURNS boolean`, which PostgREST serves as a computed column, and sets the
-field's ctype to `filter`. PostgREST leaves computed columns out of `select=*`,
+field's ctype to `filter`. Its parameter has no name, which is what keeps
+PostgREST from serving it as an RPC under `/rpc` as well; the body reads the
+row as `($1)`. PostgREST leaves computed columns out of `select=*`,
 so a client names the field. `get_schema` reports it as a boolean property with
 `writable: false` and its definition.
 
@@ -42,9 +44,9 @@ caller:
 
 | Rule | Compiled SQL |
 |---|---|
-| `{"==": [{"var": "owner_id"}, {"var": "$user_id"}]}`, either order | `(rec.owner_id = rbac.caller_id() AND rec.owner_id IS NOT NULL AND rbac.caller_id() IS NOT NULL)` |
+| `{"==": [{"var": "owner_id"}, {"var": "$user_id"}]}`, either order | `(($1).owner_id = rbac.caller_id() AND ($1).owner_id IS NOT NULL AND rbac.caller_id() IS NOT NULL)` |
 | `{"!=": ...}`, the same operands | `NOT (` the form above `)` |
-| `{"in": [{"var": "team_role"}, {"var": "$role_ids"}]}` | `(rec.team_role = ANY (rbac.caller_role_ids()) AND rec.team_role IS NOT NULL)` |
+| `{"in": [{"var": "team_role"}, {"var": "$role_ids"}]}` | `(($1).team_role = ANY (rbac.caller_role_ids()) AND ($1).team_role IS NOT NULL)` |
 
 Each form is false, never NULL, for a NULL column and for a session without a
 user, so `!=` ("not mine") includes the records that have no owner, as the

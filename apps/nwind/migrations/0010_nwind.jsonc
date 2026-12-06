@@ -126,7 +126,7 @@
           // ends a batch of new fields, and ensure_entities rebuilds search_vector
           // after each batch, so this entry places search_vector between the
           // fields above and those below in the physical column order.
-          {"field_name": "last_name", "title": "Last Name"},
+          {"field_name": "last_name", "title": "Last Name", "field_order": 15},
           // optional enum, so '' is also accepted
           {"field_name": "title_of_courtesy", "title": "Title of Courtesy", "format": "enum", "field_order": 40, "input_type": "default", "width": "default", "description": "", "default_value": "", "enum_values": ["Mr.", "Mrs.", "Ms.", "Dr."], "searchable": false, "ctype": ""},
           // nullable: no sensible default
@@ -159,7 +159,7 @@
         "entity_type": "catalog",
         // company_name is created as the label column
         "fields": [
-          {"field_name": "contact_name", "title": "Contact Name", "format": "text", "field_order": 20, "input_type": "default", "width": "default", "description": "", "default_value": "", "searchable": true, "ctype": ""},
+          {"field_name": "contact_name", "title": "Contact Name", "format": "text", "field_order": 25, "input_type": "default", "width": "default", "description": "", "default_value": "", "searchable": true, "ctype": ""},
           {"field_name": "contact_title", "title": "Contact Title", "format": "text", "field_order": 30, "input_type": "default", "width": "default", "description": "Job title of the primary contact", "default_value": "", "searchable": true, "ctype": ""},
           {"field_name": "address", "title": "Street Address", "format": "text", "field_order": 40, "input_type": "default", "width": "w", "description": "", "default_value": "", "searchable": true, "ctype": ""},
           {"field_name": "city", "title": "City", "format": "text", "field_order": 50, "input_type": "default", "width": "default", "description": "", "default_value": "", "searchable": true, "ctype": ""},

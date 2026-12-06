@@ -865,7 +865,7 @@ BEGIN
         SELECT 1 FROM information_schema.columns
         WHERE table_schema = 'public' AND table_name = p_table_name AND column_name = v_label_col
     ) THEN
-        v_local := format('NULLIF((rec.%I)::text, %L)', v_label_col, '');
+        v_local := format('NULLIF((($1).%I)::text, %L)', v_label_col, '');
     ELSE
         v_local := 'NULL::text';
     END IF;
@@ -878,7 +878,7 @@ BEGIN
         -- turn is its root's.
         IF to_regclass(format('public.%I', v_base)) IS NOT NULL THEN
             v_body := format(
-                'SELECT (SELECT public._label(p) FROM public.%I p WHERE p.%I = rec.%I)',
+                'SELECT (SELECT public._label(p) FROM public.%I p WHERE p.%I = ($1).%I)',
                 v_base, v_id_col, v_id_col);
         ELSE
             v_body := format('SELECT %s', v_local);
@@ -902,7 +902,7 @@ BEGIN
             CONTINUE WHEN NOT EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema='public' AND table_name=p_table_name AND column_name=r.field_name);
             v_legs := array_append(v_legs, format(
-                '(SELECT public._label(p) FROM public.%I p WHERE p.%I = rec.%I)',
+                '(SELECT public._label(p) FROM public.%I p WHERE p.%I = ($1).%I)',
                 r.reference_table, v_parent_id, r.field_name));
         END LOOP;
 
@@ -926,7 +926,7 @@ BEGIN
         THEN
             SELECT id_column INTO v_parent_id FROM entities WHERE table_name = v_spine_ref;
             v_body := format(
-                'SELECT NULLIF(concat_ws(%L, (SELECT public._label(p) FROM public.%I p WHERE p.%I = rec.%I), %s), %L)',
+                'SELECT NULLIF(concat_ws(%L, (SELECT public._label(p) FROM public.%I p WHERE p.%I = ($1).%I), %s), %L)',
                 ' › ', v_spine_ref, v_parent_id, v_spine, v_local, '');
         ELSE
             v_body := format('SELECT %s', v_local);
@@ -940,7 +940,7 @@ BEGIN
     -- The dollar tag is derived from the body (dd_dollar_quote), as for every
     -- generated function, so nothing spliced into the body can end it.
     EXECUTE format(
-        'CREATE OR REPLACE FUNCTION public._label(rec %s) RETURNS text '
+        'CREATE OR REPLACE FUNCTION public._label(%s) RETURNS text '
         'LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
         v_rowtype, common.dd_generated_body('rebuild_entity_function_columns', ' ' || v_body || ' '));
     -- Computed-label functions are SECURITY INVOKER (default): keep them off PUBLIC but executable
@@ -973,10 +973,10 @@ BEGIN
         CONTINUE WHEN EXISTS (SELECT 1 FROM information_schema.columns
             WHERE table_schema='public' AND table_name=p_table_name AND column_name = r.field_name || '_label');
         EXECUTE format(
-            'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS text '
+            'CREATE OR REPLACE FUNCTION public.%I(%s) RETURNS text '
             'LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
             r.field_name || '_label', v_rowtype,
-            common.dd_generated_body('rebuild_entity_function_columns', format(' SELECT public._label(p) FROM public.%I p WHERE p.%I = rec.%I ',
+            common.dd_generated_body('rebuild_entity_function_columns', format(' SELECT public._label(p) FROM public.%I p WHERE p.%I = ($1).%I ',
                                    r.reference_table, v_parent_id, r.field_name)));
         EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name || '_label', v_rowtype);
         EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(%s) TO semantius_user', r.field_name || '_label', v_rowtype);
@@ -1000,9 +1000,9 @@ BEGIN
        AND NOT EXISTS (SELECT 1 FROM information_schema.columns
                         WHERE table_schema = 'public' AND table_name = p_table_name AND column_name = 'attached_to_label') THEN
         EXECUTE format(
-            'CREATE OR REPLACE FUNCTION public.attached_to_label(rec %s) RETURNS text '
+            'CREATE OR REPLACE FUNCTION public.attached_to_label(%s) RETURNS text '
             'LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
-            v_rowtype, common.dd_generated_body('rebuild_entity_function_columns', ' SELECT ' || common.dd_attach_case_sql(v_attachable, 'rec.attached_to', 'label') || ' '));
+            v_rowtype, common.dd_generated_body('rebuild_entity_function_columns', ' SELECT ' || common.dd_attach_case_sql(v_attachable, '($1).attached_to', 'label') || ' '));
         EXECUTE format('REVOKE EXECUTE ON FUNCTION public.attached_to_label(%s) FROM PUBLIC', v_rowtype);
         EXECUTE format('GRANT EXECUTE ON FUNCTION public.attached_to_label(%s) TO semantius_user', v_rowtype);
         EXECUTE format(
@@ -1033,12 +1033,12 @@ BEGIN
         CONTINUE WHEN EXISTS (SELECT 1 FROM information_schema.columns
             WHERE table_schema='public' AND table_name=p_table_name AND column_name = r.field_name || '_url');
         EXECUTE format(
-            'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS text '
+            'CREATE OR REPLACE FUNCTION public.%I(%s) RETURNS text '
             'LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS %s',
             r.field_name || '_url', v_rowtype,
             common.dd_generated_body('rebuild_entity_function_columns', format(
                 ' BEGIN PERFORM rbac.uid(); '
-                'RETURN common.file_sign(%L, (rec.%I)::text, %L, '
+                'RETURN common.file_sign(%L, (($1).%I)::text, %L, '
                 '(ceil(extract(epoch FROM now()) / 600) * 600 + 300)::bigint); END ',
                 p_table_name, v_id_col, r.field_name)));
         EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name || '_url', v_rowtype);
@@ -1068,7 +1068,7 @@ The family refresh calls it for those.';
 -- The body of the filter function of field p_field_name, declared on entity
 -- p_field_table, on the row of entity p_table_name (the same entity, or one
 -- below it that inherits the field): its rule compiled over p_table_name's
--- relation, alias rec, and never NULL. rebuild_entity_filter_functions writes
+-- relation, the function's unnamed row parameter ($1), and never NULL. rebuild_entity_filter_functions writes
 -- it under its marker, and 0910_test_no_unsafe_functions.sql compiles it again
 -- to tell a generated filter function from any other function of that shape.
 CREATE OR REPLACE FUNCTION common.dd_filter_function_sql(p_table_name TEXT, p_field_table TEXT, p_field_name TEXT, p_rule JSONB)
@@ -1077,12 +1077,12 @@ LANGUAGE sql STABLE
 SET search_path = public, pg_temp
 AS $fn$
     SELECT format('SELECT %s',
-                  common.jsonlogic_to_sql_condition(p_rule, p_table_name, 'rec',
+                  common.jsonlogic_to_sql_condition(p_rule, p_table_name, '($1)',
                       jsonb_build_object('kind', 'filter', 'table', p_field_table, 'field_name', p_field_name)))
 $fn$;
 
 COMMENT ON FUNCTION common.dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) IS
-'The SQL body of a filter function: SELECT <rule compiled over the entity''s relation, alias rec>, two-valued (jsonlogic_to_sql_condition in a filter field). Raises 90927 for a rule the compiler refuses.';
+'The SQL body of a filter function: SELECT <rule compiled over the entity''s relation, the unnamed row parameter ($1)>, two-valued (jsonlogic_to_sql_condition in a filter field). Raises 90927 for a rule the compiler refuses.';
 
 REVOKE EXECUTE ON FUNCTION common.dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM PUBLIC;
 
@@ -1161,7 +1161,7 @@ BEGIN
         BEGIN
             v_sql := common.dd_filter_function_sql(p_table_name, r.table_name, r.field_name, r.filter -> 'filter');
             EXECUTE format(
-                'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS boolean LANGUAGE sql STABLE AS %s',
+                'CREATE OR REPLACE FUNCTION public.%I(%s) RETURNS boolean LANGUAGE sql STABLE AS %s',
                 r.field_name, v_rowtype, common.dd_generated_body('rebuild_entity_filter_functions', v_sql));
         -- What a definition can make fail: the compiler's 90927, and the
         -- errors of parsing the body (class 42: a column, a type or an operator
@@ -1233,7 +1233,7 @@ REVOKE EXECUTE ON FUNCTION common.dd_drop_filter_function(TEXT, TEXT) FROM PUBLI
 -- side is handled by the foreign keys of the junction's parent fields, and
 -- nothing else is written, so nothing can drift. The data dictionary
 -- generates, for <t>:
---   * the read function public.<f>(rec public.<t>) RETURNS <key>[], the
+--   * the read function public.<f>(public.<t>) RETURNS <key>[], the
 --     junction's values of the record, sorted, read as the caller, so the
 --     junction's row-level security applies; PostgREST serves it as a
 --     computed column;
@@ -1566,7 +1566,7 @@ BEGIN
         -- The read function. CREATE OR REPLACE cannot change a function's
         -- return type, so one returning another array is dropped first.
         v_body := format(
-            ' SELECT coalesce(array_agg(j.%1$I ORDER BY j.%1$I), %4$L) FROM public.%2$I j WHERE j.%3$I = rec.%5$I ',
+            ' SELECT coalesce(array_agg(j.%1$I ORDER BY j.%1$I), %4$L) FROM public.%2$I j WHERE j.%3$I = ($1).%5$I ',
             v_mr.named_field, v_mr.junction, v_mr.back_field, '{}', v_entity.id_column);
         v_src := E'\n-- Generated by rebuild_entity_multi_references\n' || v_body;
         SELECT p.prosrc, p.prorettype = pg_catalog.to_regtype(v_type) AS same_type INTO v_read
@@ -1578,7 +1578,7 @@ BEGIN
                 EXECUTE format('DROP FUNCTION public.%I(%s)', r.field_name, v_rowtype);
             END IF;
             EXECUTE format(
-                'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS %s LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
+                'CREATE OR REPLACE FUNCTION public.%I(%s) RETURNS %s LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
                 r.field_name, v_rowtype, v_type, common.dd_generated_body('rebuild_entity_multi_references', v_body));
             EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name, v_rowtype);
             EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(%s) TO semantius_user', r.field_name, v_rowtype);

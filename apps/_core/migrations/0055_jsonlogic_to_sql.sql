@@ -7,7 +7,7 @@
 --   * a rollup filter (0440_rollup.sql), spliced into the WHERE of a generated
 --     aggregate over the child table, alias c;
 --   * a filter field (0180_managed_enable.sql), the body of a generated SQL
---     function over the entity's row, alias rec, which PostgreSQL inlines
+--     function over the entity's row, its unnamed parameter ($1), which PostgreSQL inlines
 --     into the query that calls it.
 --
 -- It compiles a condition only, from a fixed subset:
@@ -159,7 +159,11 @@ COMMENT ON FUNCTION common.jsonlogic_to_sql_condition_column_check(TEXT, TEXT) I
 'Checks a var of a condition against pg_attribute of the relation without raising: its name, catalog type and kind, or the problem that keeps it from being read as SQL (a request variable, not a plain name, no such column, a type outside the allow-list).';
 
 -- A column reference of a compiled condition, or 90927 naming what is wrong
--- with it (jsonlogic_to_sql_condition_column_check).
+-- with it (jsonlogic_to_sql_condition_column_check). p_alias is the row as
+-- SQL and is spliced as written: an alias such as c in a rollup filter, or
+-- ($1) in a filter function, whose row parameter has no name so that
+-- PostgREST serves it as a computed column and not as an RPC. Only the
+-- migrations pass it, never metadata.
 CREATE OR REPLACE FUNCTION common.jsonlogic_to_sql_condition_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
 RETURNS JSONB AS $fn$
 DECLARE
@@ -169,7 +173,7 @@ BEGIN
         PERFORM common.jsonlogic_to_sql_condition_problem(v_col ->> 'problem');
     END IF;
     RETURN jsonb_build_object(
-        'sql',    format('%I.%I', p_alias, p_name),
+        'sql',    format('%s.%I', p_alias, p_name),
         'type',   v_col ->> 'type',
         'kind',   v_col ->> 'kind',
         'is_var', TRUE);
@@ -761,11 +765,11 @@ COMMENT ON FUNCTION common.jsonlogic_to_sql_condition_caller_check(TEXT, JSONB, 
 -- "mine" is built from (jsonlogic_to_sql_condition_caller_check), as the
 -- filter writes them:
 --   == $user_id
---       (rec.c = rbac.caller_id() AND rec.c IS NOT NULL AND rbac.caller_id() IS NOT NULL)
+--       (($1).c = rbac.caller_id() AND ($1).c IS NOT NULL AND rbac.caller_id() IS NOT NULL)
 --   != $user_id
 --       NOT (the form above)
 --   in $role_ids
---       (rec.c = ANY (rbac.caller_role_ids()) AND rec.c IS NOT NULL)
+--       (($1).c = ANY (rbac.caller_role_ids()) AND ($1).c IS NOT NULL)
 -- Each form is two-valued by construction: false, never NULL, for a NULL
 -- column and without a user (rbac.caller_id() is NULL then, and
 -- rbac.caller_role_ids() empty), so != and ! mean "not mine" and include the
@@ -795,7 +799,7 @@ BEGIN
     IF v_term ? 'problem' THEN
         PERFORM common.jsonlogic_to_sql_condition_problem(v_term ->> 'problem');
     END IF;
-    v_col := format('%I.%I', p_alias, v_term ->> 'column');
+    v_col := format('%s.%I', p_alias, v_term ->> 'column');
 
     IF p_op = 'in' THEN
         RETURN format('(%1$s = ANY (rbac.caller_role_ids()) AND %1$s IS NOT NULL)', v_col);
