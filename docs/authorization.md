@@ -54,12 +54,17 @@ of `has_permission(view_permission)` (the catalog, below).
   every kind (ownership, assignment, RACI, a blanket role) are OR-ed inside the one rule:
   one check expression, in which roles are terms. The rule of `modules` is an example:
   `{"or": [{"has_permission": "admin"}, {"has_permission": {"var": "view_permission"}}]}`.
-  The leading terms of a rule's top-level `or` that are `has_permission` of a name written
-  into the rule, like the `admin` term there, are checked once per statement in the
-  generated policies, in front of the per-row rule, so a holder of one of them pays no
-  per-row evaluation. The answer is the rule's own: `or` stops at the first term that
-  holds. A term after any other term, or one that reads the name from the row, stays in
-  the per-row rule.
+  The leading terms of a rule's top-level `or`, or the one term of a rule that is a single
+  term, are checked as SQL in the generated policies, in front of the per-row rule, when
+  they have one of four exact shapes: `has_permission` of a name written into the rule,
+  like the `admin` term there, checked once per statement; an integer column `==`
+  `$user_id`; an integer column `in` `$role_ids`; and a text column `==` or `!=` a string. A reader whom one of
+  them admits pays no per-row evaluation, and a rule made of such terms alone, like the
+  default rule of an attachable entity, runs no interpreter for a read. The answer is the
+  rule's own: `or` stops at the first term that holds, and each shape answers what the
+  interpreter answers (`docs/jsonlogic-optimization-candidates.md`, §6). The first term of
+  any other shape ends the run: it and every term after it stay in the per-row rule, as
+  does a `has_permission` that reads the name from the row.
 - **`is_raci_actor` is a grant to the caller:** it answers whether the caller holds a role
   with the given RACI letter on the process that governs the entity and state.
   **`has_consultation` is not one:** it answers whether the record has an acted

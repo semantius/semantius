@@ -55,7 +55,8 @@ INSERT INTO lt_interviews (stage, application_id)
 VALUES ('phone screen', (SELECT id FROM lt_applications WHERE job_title = 'Sr Backend Engineer'));
 INSERT INTO lt_scorecards (score_date, interview_id)
 VALUES ('2026-06-13', (SELECT id FROM lt_interviews WHERE stage = 'phone screen'));
--- app2: null spine (A5); app3: empty local + spine set (A7); app4 on Temp Cand (D3 delete)
+-- Solo App has no spine; the untitled application has a spine but no local label;
+-- Temp App's candidate is deleted further down to check the degrade on delete.
 INSERT INTO lt_applications (job_title, candidate_id) VALUES ('Solo App', NULL);
 INSERT INTO lt_applications (job_title, candidate_id)
 VALUES ('', (SELECT id FROM lt_candidates WHERE full_name = 'Chen Wei'));
@@ -68,116 +69,116 @@ VALUES ('pair',
         (SELECT id FROM lt_candidates WHERE full_name = 'Jane Roe'));
 
 -- =====================================================
--- A. Composition (as admin / full visibility)
+-- Composition (as admin / full visibility)
 -- =====================================================
 SELECT is(
     (SELECT public._label(c) FROM lt_candidates c WHERE c.full_name = 'Chen Wei'),
     'Chen Wei',
-    'A1: root entity _label is the local label');
+    'root entity _label is the local label');
 
 SELECT is(
     (SELECT public._label(a) FROM lt_applications a WHERE a.job_title = 'Sr Backend Engineer'),
     'Chen Wei › Sr Backend Engineer',
-    'A2: relational _label folds parent._label › local');
+    'relational _label folds parent._label › local');
 
 SELECT is(
     (SELECT public._label(s) FROM lt_scorecards s WHERE s.score_date = '2026-06-13'),
     'Chen Wei › Sr Backend Engineer › phone screen › 2026-06-13',
-    'A4: depth-3 chain folds the candidate into the scorecard label');
+    'depth-3 chain folds the candidate into the scorecard label');
 
 SELECT is(
     (SELECT public.interview_id_label(s) FROM lt_scorecards s WHERE s.score_date = '2026-06-13'),
     'Chen Wei › Sr Backend Engineer › phone screen',
-    'B1: <fk>_label companion equals the parent composed label');
+    '<fk>_label companion equals the parent composed label');
 
 SELECT is(
     (SELECT public._label(a) FROM lt_applications a WHERE a.job_title = 'Solo App'),
     'Solo App',
-    'A5: null spine degrades to local label (no leading separator)');
+    'null spine degrades to local label (no leading separator)');
 
 SELECT is(
     (SELECT public._label(a) FROM lt_applications a WHERE a.candidate_id IS NOT NULL AND a.job_title = ''),
     'Chen Wei',
-    'A7: empty local + spine set yields parent chain only (no trailing separator)');
+    'empty local + spine set yields parent chain only (no trailing separator)');
 
 SELECT ok(
     (SELECT public.candidate_id_label(a) FROM lt_applications a WHERE a.job_title = 'Solo App') IS NULL,
-    'B3: companion of a null FK is null');
+    'companion of a null FK is null');
 
 -- =====================================================
--- J. Junction (as admin)
+-- Junction (as admin)
 -- =====================================================
 SELECT is(
     (SELECT public._label(l) FROM lt_link l WHERE l.label = 'pair'),
     'Chen Wei › Jane Roe',
-    'J1/J2: junction _label combines its parent legs (no local term)');
+    'junction _label combines its parent legs (no local term)');
 
 -- =====================================================
--- D. Currency (no write to descendants)
+-- Currency (no write to descendants)
 -- =====================================================
 UPDATE lt_candidates SET full_name = 'Chen Wei Updated' WHERE full_name = 'Chen Wei';
 SELECT is(
     (SELECT public._label(a) FROM lt_applications a WHERE a.job_title = 'Sr Backend Engineer'),
     'Chen Wei Updated › Sr Backend Engineer',
-    'D1: renaming an ancestor is reflected on next read, no descendant write');
+    'renaming an ancestor is reflected on next read, no descendant write');
 
 UPDATE lt_applications SET candidate_id = (SELECT id FROM lt_candidates WHERE full_name = 'Jane Roe')
 WHERE job_title = 'Solo App';
 SELECT is(
     (SELECT public._label(a) FROM lt_applications a WHERE a.job_title = 'Solo App'),
     'Jane Roe › Solo App',
-    'D2: re-pointing the spine FK changes _label immediately');
+    're-pointing the spine FK changes _label immediately');
 
 DELETE FROM lt_candidates WHERE full_name = 'Temp Cand';
 SELECT is(
     (SELECT public._label(a) FROM lt_applications a WHERE a.job_title = 'Temp App'),
     'Temp App',
-    'D3: deleting the parent (ON DELETE clear) degrades to local');
+    'deleting the parent (ON DELETE clear) degrades to local');
 
 -- =====================================================
--- H. Discovery via get_schema — derived label columns are ORDINARY properties,
+-- Discovery via get_schema — derived label columns are ORDINARY properties,
 -- discriminated only by ctype (_label / fk_label); there is no separate list.
 -- =====================================================
 SELECT is(
     (public.get_schema('lt_applications')::jsonb)->'properties'->'_label'->>'ctype',
     '_label',
-    'H1: _label is a property, discriminated by ctype "_label"');
+    '_label is a property, discriminated by ctype "_label"');
 
 SELECT is(
     (public.get_schema('lt_applications')::jsonb)->'properties'->'_label'->>'source',
     'candidate_id',
-    'H9: _label property source reflects the spine FK (label_parent)');
+    '_label property source reflects the spine FK (label_parent)');
 
 SELECT is(
     (public.get_schema('lt_applications')::jsonb)->'properties'->'candidate_id_label'->>'ctype',
     'fk_label',
-    'H4: <fk>_label companion is a property with ctype "fk_label"');
+    '<fk>_label companion is a property with ctype "fk_label"');
 
 SELECT is(
     (public.get_schema('lt_applications')::jsonb)->'properties'->'candidate_id_label'->>'reference_table',
     'lt_candidates',
-    'H4: <fk>_label companion property names its referenced table');
+    '<fk>_label companion property names its referenced table');
 
 SELECT ok(
     NOT ((public.get_schema('lt_applications')::jsonb) ? 'label_columns'),
     'no separate label_columns list — derived columns live in properties');
 
 -- =====================================================
--- F. Name reservation and label_parent validation — still admin
+-- Name reservation and label_parent validation — still admin
 -- =====================================================
 SELECT throws_ok(
     $$INSERT INTO fields (table_name, field_name, title, format) VALUES ('lt_scorecards', '_secret', 'X', 'text')$$,
     '90224', NULL,
-    'F1: field name starting with "_" is rejected');
+    'field name starting with "_" is rejected');
 
 -- The "_label" SUFFIX is NOT reserved: denormalized display columns like customer_label are common.
 SELECT lives_ok(
     $$INSERT INTO fields (table_name, field_name, title, format) VALUES ('lt_scorecards', 'customer_label', 'X', 'text')$$,
-    'F2: a field name ending in "_label" is allowed (suffix is not reserved)');
+    'a field name ending in "_label" is allowed (suffix is not reserved)');
 
 SELECT lives_ok(
     $$INSERT INTO fields (table_name, field_name, title, format) VALUES ('lt_scorecards', 'extra_note', 'Note', 'text')$$,
-    'F3: an ordinary field name is allowed');
+    'an ordinary field name is allowed');
 
 -- Collision-aware: a REAL column that owns a <fk>_label name wins over the generated companion.
 -- lt_scorecards has the FK interview_id (companion interview_id_label); add a real interview_id_label.
@@ -195,12 +196,12 @@ SELECT is(
 SELECT throws_ok(
     $$UPDATE entities SET label_parent = 'score_date' WHERE table_name = 'lt_scorecards'$$,
     '90227', NULL,
-    'F6: label_parent naming a non-FK field is rejected');
+    'label_parent naming a non-FK field is rejected');
 
 SELECT throws_ok(
     $$UPDATE entities SET label_parent = 'no_such_field' WHERE table_name = 'lt_scorecards'$$,
     '90226', NULL,
-    'F7: label_parent naming a non-existent field is rejected');
+    'label_parent naming a non-existent field is rejected');
 
 -- self-reference: a spine FK pointing at its own entity is rejected
 INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
@@ -208,7 +209,7 @@ VALUES ('lt_candidates', 'self_ref', 'Self', 'reference', 50, 'lt_candidates', '
 SELECT throws_ok(
     $$UPDATE entities SET label_parent = 'self_ref' WHERE table_name = 'lt_candidates'$$,
     '90228', NULL,
-    'F8a: self-referential label_parent is rejected');
+    'self-referential label_parent is rejected');
 
 -- cycle: candidates -> applications -> candidates
 INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
@@ -216,23 +217,23 @@ VALUES ('lt_candidates', 'app_ref', 'App', 'reference', 60, 'lt_applications', '
 SELECT throws_ok(
     $$UPDATE entities SET label_parent = 'app_ref' WHERE table_name = 'lt_candidates'$$,
     '90230', NULL,
-    'F8b: a label_parent edit forming a cycle is rejected');
+    'a label_parent edit forming a cycle is rejected');
 
--- label_parent targeting a junction (F10) and set on a junction (F11)
+-- label_parent may neither target a junction nor be set on one
 INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
 VALUES ('lt_scorecards', 'link_ref', 'Link', 'reference', 70, 'lt_link', 'clear');
 SELECT throws_ok(
     $$UPDATE entities SET label_parent = 'link_ref' WHERE table_name = 'lt_scorecards'$$,
     '90229', NULL,
-    'F10: label_parent targeting a junction is rejected');
+    'label_parent targeting a junction is rejected');
 
 SELECT throws_ok(
     $$UPDATE entities SET label_parent = 'left_id' WHERE table_name = 'lt_link'$$,
     '90225', NULL,
-    'F11: label_parent set on a junction entity is rejected');
+    'label_parent set on a junction entity is rejected');
 
 -- =====================================================
--- K. The label rebuild is skipped for a field that cannot change a body
+-- The label rebuild is skipped for a field that cannot change a body
 -- =====================================================
 -- rebuild_entity_function_columns drops and recreates _label plus one function
 -- per reference field, and every one of those is a DDL event. Most fields
@@ -264,12 +265,12 @@ VALUES ('lt_gate', 'note', 'Note', 'string', 30);
 SELECT is(
     to_regprocedure('public._label(public.lt_gate)')::oid,
     (SELECT oid FROM lt_oid WHERE tag = 'start'),
-    'K1: a plain scalar field does not rebuild the label functions');
+    'a plain scalar field does not rebuild the label functions');
 
 SELECT is(
     (SELECT public._label(g) FROM lt_gate g WHERE g.label = 'gate one'),
     'gate one',
-    'K1: and the composed label still answers');
+    'and the composed label still answers');
 
 -- A reference field adds an <fk>_label companion, so it must rebuild.
 INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
@@ -278,7 +279,7 @@ VALUES ('lt_gate', 'cand_id', 'Candidate', 'reference', 40, 'lt_candidates', 'cl
 SELECT isnt(
     to_regprocedure('public._label(public.lt_gate)')::oid,
     (SELECT oid FROM lt_oid WHERE tag = 'start'),
-    'K2: a reference field rebuilds, and its cand_id_label companion exists: '
+    'a reference field rebuilds, and its cand_id_label companion exists: '
         || COALESCE(to_regprocedure('public.cand_id_label(public.lt_gate)')::text, 'MISSING'));
 
 -- A junction is recognized by a heuristic that reads EVERY field, so one plain
@@ -291,7 +292,7 @@ VALUES ('lt_link', 'note', 'Note', 'string', 40);
 SELECT isnt(
     to_regprocedure('public._label(public.lt_link)')::oid,
     (SELECT oid FROM lt_oid WHERE tag = 'link'),
-    'K3: a plain field on an entity with two parent legs rebuilds');
+    'a plain field on an entity with two parent legs rebuilds');
 
 -- A field whose name collides with an <fk>_label companion: a real column wins,
 -- so the function it would shadow has to go.
@@ -301,10 +302,10 @@ VALUES ('lt_gate', 'cand_id_label', 'Candidate Label', 'string', 50);
 SELECT is(
     to_regprocedure('public.cand_id_label(public.lt_gate)')::text,
     NULL,
-    'K4: a field colliding with an <fk>_label companion rebuilds and drops it');
+    'a field colliding with an <fk>_label companion rebuilds and drops it');
 
 -- =====================================================
--- C/J. Security: viewer-relative labels, no parent leak (as user1, who lacks 'admin')
+-- Security: viewer-relative labels, no parent leak (as user1, who lacks 'admin')
 -- user1 can read lt_applications (public:read) but NOT lt_candidates (admin).
 -- =====================================================
 SELECT authenticate_as('user1');
@@ -312,15 +313,15 @@ SELECT authenticate_as('user1');
 SELECT is(
     (SELECT public._label(a) FROM lt_applications a WHERE a.job_title = 'Sr Backend Engineer'),
     'Sr Backend Engineer',
-    'C2: caller who cannot read the parent sees _label degraded to local');
+    'caller who cannot read the parent sees _label degraded to local');
 
 SELECT ok(
     (SELECT public._label(a) FROM lt_applications a WHERE a.job_title = 'Sr Backend Engineer') NOT LIKE '%Chen Wei%',
-    'C2: hidden parent label never leaks through _label');
+    'hidden parent label never leaks through _label');
 
 SELECT ok(
     COALESCE((SELECT public._label(l) FROM lt_link l WHERE l.label = 'pair'), '') NOT LIKE '%Chen Wei%',
-    'J3: junction with hidden legs leaks nothing');
+    'junction with hidden legs leaks nothing');
 
 -- =====================================================
 -- Labels of is_a and has_a entities

@@ -296,7 +296,7 @@ SELECT n, TRUE FROM unnest(ARRAY[
             'public.dd_key_type', 'public.dd_key_cast', 'public.rename_dd_record_refs',
             'public.dd_key_mint_sql', 'public.dd_id_sequence', 'public.dd_id_sequence_sync',
             'common.attach_check', 'common.attach_record_rules', 'common.attach_target', 'common.attached_step', 'public.check_entity_attach',
-            'public.check_entity_attachable_row', 'public.dd_attach_case_sql', 'public.dd_attach_change_sql', 'public.dd_attach_entity_changed',
+            'public.check_entity_attachable_row', 'public.dd_attach_case_sql', 'public.dd_attach_change_sql', 'public.dd_policy_caller_term', 'public.dd_attach_entity_changed',
             'public.dd_attach_policy_terms', 'public.dd_attach_refresh', 'public.dd_attach_targets',
             'public.dd_attachments_exist', 'public.dd_build_attached_triggers', 'public.dd_attach_target_purge', 'public.dd_attach_target_exists',
             'public.dd_key_prefix_sql', 'public.dd_refresh_family', 'public.dd_relation_has_rows',
@@ -310,7 +310,8 @@ SELECT n, TRUE FROM unnest(ARRAY[
             'public.queue_event_install_triggers', 'public.quote_default_value', 'public.raci_sync_triggers',
             'public.rebuild_entity_function_columns', 'public.rename_dd_table', 'public.rollup_backfill',
             'public.rollup_build_guard', 'public.rollup_build_link', 'public.rollup_create_function',
-            'public.rollup_definition', 'public.jsonlogic_to_sql_condition_column', 'public.jsonlogic_to_sql_condition_cond',
+            'public.rollup_definition', 'public.jsonlogic_to_sql_condition_column', 'public.jsonlogic_to_sql_condition_column_check',
+            'public.jsonlogic_to_sql_condition_cond',
             'public.jsonlogic_to_sql_condition_date_arg', 'public.jsonlogic_to_sql_condition_date_op', 'public.jsonlogic_to_sql_condition_literal',
             'public.jsonlogic_to_sql_condition_operand', 'public.jsonlogic_to_sql_condition_operands', 'public.rollup_rename_field_refs',
             'public.jsonlogic_to_sql_condition_caller', 'public.jsonlogic_to_sql_condition_filter', 'public.jsonlogic_to_sql_condition_nullable',
@@ -329,7 +330,9 @@ SELECT n, FALSE FROM unnest(ARRAY[
             'public.check_entity_rules', 'public.dd_rule_naming_field',
             -- The problem texts of 90925, 91104 and 91103, and the JSON text of a var.
             'public.zz_validate_filter_field', 'public.dd_multi_reference_resolve',
-            'public.jsonlogic_to_sql_condition_rename_var'
+            'public.jsonlogic_to_sql_condition_rename_var',
+            -- The problem text of 90927 for a comparison that reads the caller.
+            'public.jsonlogic_to_sql_condition_caller_check'
         ]) AS n;
 
 CREATE TEMP VIEW sec_sql_scan AS

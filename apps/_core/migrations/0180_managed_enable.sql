@@ -1243,7 +1243,7 @@ REVOKE EXECUTE ON FUNCTION dd_drop_filter_function(TEXT, TEXT) FROM PUBLIC;
 --     goes to this column instead. It is NULL in storage, and NULL means "not
 --     sent": a client that saves a whole row back sends NULL and changes
 --     nothing, where {} would empty the junction;
---   * the function common.multi_reference_write_<t> and its three triggers,
+--   * the function common.multi_reference_write_<t> and its four triggers,
 --     which turn a value written to <f>_set into a diff of the junction in the
 --     same statement, as the caller;
 --   * on the junction, a unique index on the pair of fields, which the write
@@ -1272,7 +1272,8 @@ CREATE OR REPLACE FUNCTION dd_multi_reference_triggers()
 RETURNS TABLE (name TEXT, tgtype SMALLINT, timing TEXT)
 LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
 AS $fn$
-    VALUES ('zzzz_multi_reference_set'::text,   23::smallint, 'BEFORE INSERT OR UPDATE OF %s ON public.%I FOR EACH ROW'::text),
+    VALUES ('zzzz_multi_reference_guard'::text, 22::smallint, 'BEFORE INSERT OR UPDATE OF %s ON public.%I FOR EACH STATEMENT'::text),
+           ('zzzz_multi_reference_set'::text,   23::smallint, 'BEFORE INSERT OR UPDATE OF %s ON public.%I FOR EACH ROW'::text),
            ('zzzz_multi_reference_apply'::text, 21::smallint, 'AFTER INSERT OR UPDATE OF %s ON public.%I FOR EACH ROW'::text),
            ('zzzz_multi_reference_check'::text, 20::smallint, 'AFTER INSERT OR UPDATE OF %s ON public.%I FOR EACH STATEMENT'::text)
 $fn$;
@@ -1404,6 +1405,20 @@ REVOKE EXECUTE ON FUNCTION dd_drop_multi_reference(TEXT, TEXT, TEXT) FROM PUBLIC
 -- the write adds or removes, as they do for a write of the junction itself.
 -- Its value goes from the BEFORE to the AFTER trigger in a transaction-local
 -- setting per relation, field and trigger depth, holding JSON {key: array}:
+--   * zzzz_multi_reference_guard, BEFORE INSERT OR UPDATE OF the write columns
+--     FOR EACH STATEMENT, raises 91109 when the setting already holds values as
+--     the statement starts. A session can write any setting, and the AFTER
+--     trigger cannot tell a value the BEFORE trigger stored from one the
+--     session stored itself, which the AFTER trigger would write to the
+--     junction with the rights of whatever statement writes the record: a
+--     SECURITY DEFINER function's, get_userinfo's first-login INSERT into
+--     users among them, which would then assign any role the session named.
+--     Once the statement runs, no code of the session runs until it ends, so
+--     everything the AFTER trigger finds was stored by a row this statement
+--     wrote. It refuses rather than clears: a statement that writes the entity
+--     from a function the writing statement itself calls runs at the same
+--     trigger depth (pg_trigger_depth counts triggers, not statements), and
+--     clearing would drop the outer statement's values without an error;
 --   * zzzz_multi_reference_set, BEFORE INSERT OR UPDATE OF the write columns,
 --     sorts after every other BEFORE ROW trigger, zz_row_move included, so the
 --     key is the one the row is stored under (a Typed Id or Typed Number is
@@ -1419,8 +1434,17 @@ REVOKE EXECUTE ON FUNCTION dd_drop_multi_reference(TEXT, TEXT, TEXT) FROM PUBLIC
 --     the table the junction check of 0450_attachables.sql needs). It deletes
 --     the junction rows of the record the caller sees that are not in the
 --     array, inserts the missing pairs, raises 91106 when a row it sees outside
---     the array remains (row-level security skips a delete without an error),
---     and removes the record's entry;
+--     the array remains (row-level security skips a delete without an error,
+--     and so does a junction trigger that keeps the row), and removes the
+--     record's entry. While it deletes, it names the junction in the
+--     transaction-local setting app.multi_reference_delete, so a trigger of
+--     the junction can tell the write's delete from any other and keep a row
+--     only from the write (permission_hierarchy keeps its system pairs,
+--     0100_rbac_rls.sql). The setting only ever keeps rows, so a session that
+--     sets it itself gains nothing. The previous value is restored after the
+--     delete rather than cleared, because the junction's own triggers may write
+--     another multi-reference, whose delete would otherwise clear the setting
+--     for the rows left in this one;
 --   * zzzz_multi_reference_check, AFTER INSERT OR UPDATE OF the same columns FOR
 --     EACH STATEMENT, raises 91107 for an entry left over, a value no row
 --     applied: an upsert whose conflict target is not the key, or ON CONFLICT DO
@@ -1428,9 +1452,9 @@ REVOKE EXECUTE ON FUNCTION dd_drop_multi_reference(TEXT, TEXT, TEXT) FROM PUBLIC
 -- The setting is named by the trigger depth as well because an AFTER ROW
 -- trigger of the entity may write the entity again in a nested statement
 -- (the attachable switch of entities creates a link entity), whose own
--- statement trigger must not take the outer statement's pending entries for
--- leftovers; the triggers of one statement all run at one depth. A key is
--- never part of a setting's name: TKT-12 is no identifier.
+-- statement triggers must not take the outer statement's pending entries for
+-- planted values or leftovers; the triggers of one statement all run at one
+-- depth. A key is never part of a setting's name: TKT-12 is no identifier.
 --
 -- The pair index is created when the first multi-reference names the pair,
 -- unless a unique index on that column set exists, in either order, valid,
@@ -1465,6 +1489,7 @@ DECLARE
     v_cols      TEXT[] := ARRAY[]::TEXT[];
     v_attnums   INT2[] := ARRAY[]::INT2[];
     v_decl      TEXT := '';
+    v_guard     TEXT := '';
     v_stmt      TEXT := '';
     v_before    TEXT := '';
     v_after     TEXT := '';
@@ -1606,11 +1631,18 @@ BEGIN
         -- names and types from the catalog; the setting names the relation by
         -- TG_RELID, so a rename of the entity keeps them apart. The setting
         -- carries no token as app.row_move does: the triggers run with the
-        -- caller's rights, which cannot read the secret. A value planted in it
-        -- is written to the junction with the rights of the statement that
-        -- writes the record, so in the planter's own statement it opens
-        -- nothing, and a client behind PostgREST cannot set it at all.
+        -- caller's rights, which cannot read the secret. The guard stands in
+        -- for one: a value the session stored before the statement refuses
+        -- the statement instead of reaching the junction.
         v_decl := v_decl || format(E'    v_values_%s %s;\n', v_n, v_type);
+        v_guard := v_guard || format($S$
+            v_setting := 'app.multi_reference_' || TG_RELID || '_' || %1$L || '_' || v_depth;
+            IF coalesce(current_setting(v_setting, true), '') NOT IN ('', '{}') THEN
+                RAISE EXCEPTION '${field_name} on ${table} holds values this statement did not write'
+                    USING ERRCODE = '91109',
+                          HINT = jsonb_build_object('field_name', %1$L, 'table', %2$L)::text;
+            END IF;
+$S$, r.field_name, p_table_name);
         v_stmt := v_stmt || format($S$
         v_setting := 'app.multi_reference_' || TG_RELID || '_' || %1$L || '_' || v_depth;
         v_entries := nullif(current_setting(v_setting, true), '')::jsonb;
@@ -1640,7 +1672,10 @@ $S$, v_column, r.field_name);
     v_entries := nullif(current_setting(v_setting, true), '')::jsonb;
     IF v_entries ? v_key THEN
         v_values_%2$s := ARRAY(SELECT x::%3$s FROM jsonb_array_elements_text(v_entries -> v_key) x);
+        v_mark := current_setting('app.multi_reference_delete', true);
+        PERFORM set_config('app.multi_reference_delete', %4$L, true);
         DELETE FROM public.%4$I j WHERE j.%5$I = NEW.%7$I AND NOT (j.%6$I = ANY (v_values_%2$s));
+        PERFORM set_config('app.multi_reference_delete', coalesce(v_mark, ''), true);
         INSERT INTO public.%4$I (%5$I, %6$I)
         SELECT DISTINCT NEW.%7$I, u.x FROM unnest(v_values_%2$s) AS u(x) WHERE TRUE
             ON CONFLICT (%5$I, %6$I) DO NOTHING;
@@ -1686,8 +1721,12 @@ DECLARE
     v_entries JSONB;
     v_key     TEXT;
     v_left    TEXT;
+    v_mark    TEXT;
 %1$sBEGIN
-    IF TG_LEVEL = 'STATEMENT' THEN%2$s
+    IF TG_LEVEL = 'STATEMENT' THEN
+        IF TG_WHEN = 'BEFORE' THEN%6$s
+            RETURN NULL;
+        END IF;%2$s
         RETURN NULL;
     END IF;
     v_key := NEW.%5$I::text;
@@ -1699,7 +1738,7 @@ DECLARE
     END IF;%4$s
     RETURN NULL;
 END;
-$B$, v_decl, v_stmt, v_before, v_after, v_entity.id_column);
+$B$, v_decl, v_stmt, v_before, v_after, v_entity.id_column, v_guard);
         v_src := E'\n-- Generated by rebuild_entity_multi_references\n' || v_body;
         v_fn_oid := pg_catalog.to_regprocedure(format('common.%I()', v_fn));
         IF v_fn_oid IS NULL OR (SELECT p.prosrc FROM pg_catalog.pg_proc p WHERE p.oid = v_fn_oid) IS DISTINCT FROM v_src THEN
@@ -1745,7 +1784,7 @@ END;
 $fn$;
 
 COMMENT ON FUNCTION rebuild_entity_multi_references(TEXT) IS
-'Generates the objects of the multi-reference fields of one entity: per field the read function <field>(<entity>) and the write column <field>_set, the write function common.multi_reference_write_<entity> with its triggers zzzz_multi_reference_set, _apply and _check, and the unique index on the pair of fields of each junction unless one exists; drops the function and the triggers of an entity without such fields. Resolves every field again (91103), refuses an entity that is not a plain entity (91104) and a junction with duplicate pairs (91108). Creates only what differs from the catalog, and marks its DDL as generated, out of the DDL audit, only when it runs some.';
+'Generates the objects of the multi-reference fields of one entity: per field the read function <field>(<entity>) and the write column <field>_set, the write function common.multi_reference_write_<entity> with its triggers zzzz_multi_reference_guard, _set, _apply and _check, and the unique index on the pair of fields of each junction unless one exists; drops the function and the triggers of an entity without such fields. Resolves every field again (91103), refuses an entity that is not a plain entity (91104) and a junction with duplicate pairs (91108). Creates only what differs from the catalog, and marks its DDL as generated, out of the DDL audit, only when it runs some.';
 
 REVOKE EXECUTE ON FUNCTION rebuild_entity_multi_references(TEXT) FROM PUBLIC;
 

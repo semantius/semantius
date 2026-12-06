@@ -11,10 +11,12 @@ that rule.
 The escape hatch is a **named operator** — a domain operator implemented once
 in the interpreter and emitted as native SQL by the policy builder. Named
 operators are cheap to evaluate and, where the emitted SQL is a plain column
-comparison, indexable. One operator is emitted that way today, in one position
-only: `has_permission` with a literal name, as a leading term of a
-`select_rule`'s top-level `or` (§6 below). `is_raci_actor`,
-`has_consultation` and every other operator are interpreted.
+comparison, indexable. No named operator exists yet. What a policy emits as SQL
+today is four exact term shapes, in one position only, the leading run of a
+`select_rule`'s top-level `or` (§6 below): `has_permission` with a literal
+name, a column against `$user_id`, a column in `$role_ids`, and a text column
+against a string. `is_raci_actor`, `has_consultation`, every other operator and
+every other shape are interpreted.
 
 This document is about deciding *which* operator to add next on evidence rather
 than on hunch. It is a periodic review, not something to automate or to run
@@ -44,14 +46,25 @@ These entities ship a `select_rule`:
   `{"or":[{"has_permission":"<t>:view_all"},{"!=":[{"var":"attached_to"},""]},{"==":[{"var":"created_by"},{"var":"$user_id"}]}, ...]}`,
   with one more term per assignee field.
 
-`tasks`, `files` and `comments` grow with use. The leading `has_permission` is
-checked once per statement (§6), so a holder of `<t>:view_all` pays nothing per
-row; for a reader without it every later term runs through the interpreter for
-every row. Measured on 2026-12-05 on the local pgdocker container, over 100,000
-tasks, a user without `tasks:view_all` who sees 22 of them waited 9,608 ms for
-a page of 25 and 9,985 ms for all of them.
+`tasks`, `files` and `comments` grow with use. Their rules, the default rule of
+every other attachable entity and the rule of `user_bookmarks` are made of the
+term shapes of §6 alone, so their policies check the whole rule as SQL and run
+no interpreter for a read. Measured on 2026-12-05 on the local pgdocker
+container, over 100,000 tasks, on a connection where `app.row_move` had never
+been set: a reader without `tasks:view_all` who sees 22 of them waits about 200 ms for all
+of them and about 27 ms for a page of 25, where the same rule run through the
+interpreter took about 10,400 ms and 9,800 ms. A holder of `tasks:view_all`
+waits about 170 ms for all 100,012. Both are still sequential scans (§6).
 
-**What makes this urgent is the first `select_rule` on an entity that grows.**
+What stays interpreted is every other shape: a term after the first term of
+another shape, `is_raci_actor`, `has_consultation`, `set_record`, a permission
+name read from the row, and a comparison over a column of another type. The
+rules of `entities` and `modules` are such rules: their leading `admin` term is
+checked once per statement, and the rest runs through the interpreter for every
+row.
+
+**What makes this urgent is the first `select_rule` of another shape on an
+entity that grows.**
 From that point the degradation is silent, unbounded and has no workaround: it
 is linear in row count, it never raises, and an index on the rule column is
 ignored. Treat that as the trigger to pick this up - not a slow-query report,
@@ -350,6 +363,16 @@ on the same data can answer 42501 or zero rows depending on the plan chosen,
 This permanently excludes context-free operators. That is a deliberate
 consequence, not a gap to close later.
 
+The four term shapes of §6 are the one exception. Their `$role_ids` term and
+their comparison with a text read no context, and they are gated by exactly
+such a separate conjunct, `(SELECT public.jl_request_context()) IS NOT NULL`,
+in front of the terms. The gate holds there because the same `or` always
+carries a term no index can answer: the per-row predicate, or, for a rule made
+of those terms alone, its row move check. The policy therefore never becomes an
+index condition, it stays a filter evaluated left to right, and the gate runs
+on the first row a scan reaches. A named operator meant to be an index
+condition cannot rely on that.
+
 ### 2. Resolve the column against the catalog, not against `format`
 
 Check `pg_attribute.atttypid` against an explicit allowlist. Do **not** derive
@@ -427,6 +450,10 @@ lost to named operators, recorded 2026-09-05:
   template the author cannot see; rewording it silently costs 500x.
 - **The backwards-compatibility argument is thin here.** Two rules ship
   (`user_bookmarks`, `modules`), both on tables that stay small.
+
+§6 is the exception: four exact term shapes, recognized in the leading run of
+a `select_rule` only, whose equivalence with the interpreter is short enough
+to state in full there.
 
 A general JsonLogic-to-SQL translator was designed and rejected twice. It is a
 second implementation of a 51-operator language, so the two drift silently, and
@@ -530,22 +557,63 @@ amount beyond the integer range. The write of such a child is refused with
 90272, which names the rollup, and the read of such a record through a filter
 with 90926, which names the filter.
 
-### 6. The second exception: leading `has_permission` terms
+### 6. The second exception: leading terms of four exact shapes
 
-`build_select_rule_policy` (`0210_computed_validation.sql`) does recognize one
-shape. The leading terms of a `select_rule`'s top-level `or` that are
-`{"has_permission": "<name>"}` with a literal name each go into the policy as
-their own sub-select, an InitPlan run once per statement, ORed in front of the
-per-row predicate, behind the gate `(SELECT public.jl_request_context()) IS NOT
-NULL`, which keeps 42501 for a session without valid claims. A holder of one of
-those permissions pays no per-row evaluation of the rule.
+`build_select_rule_policy` (`0210_computed_validation.sql`) does recognize
+shapes: four of them, and only in the leading run of a `select_rule`'s
+top-level `or`. A rule that is a single term counts as an `or` of that term.
+Each term of the run goes into the policy as SQL, ORed in front of the per-row
+predicate, behind the gate `(SELECT public.jl_request_context()) IS NOT NULL`,
+which keeps 42501 for a session without valid claims:
 
-It needs none of the proof §4 demands, because nothing is implemented twice:
-the native term calls `rbac.has_permission`, which the interpreter's
-`has_permission` calls too, and `or` stops at its first truthy term, so
-whenever one of these holds the rule holds, and when none holds the per-row
-predicate still evaluates the whole rule. Only a leading run of terms
-qualifies: a term after any other is not reached when that one raises, which
-hides the row, and lifting it would let the row through. Only a literal name
-qualifies, because a name read from the row differs per row. On an attachable
-entity the view permission is ANDed in front as well.
+| Term | Policy SQL |
+|---|---|
+| `{"has_permission": "<name>"}` | `(SELECT rbac.has_permission('<name>'))` |
+| `{"==": [{"var": c}, {"var": "$user_id"}]}`, either order | `c = ((SELECT public.jl_request_context()) ->> '$user_id')::bigint` |
+| `{"in": [{"var": c}, {"var": "$role_ids"}]}` | `c = ANY ((SELECT rbac.user_role_ids())::bigint[])` |
+| `{"==" or "!=": [{"var": c}, "<string>"]}` | `c IS [NOT] DISTINCT FROM '<string>'` |
+
+A reader whom one of them admits pays no per-row evaluation of the rule. Every
+read of the caller is a sub-select, an InitPlan run once per statement, so the
+planner never runs it while it plans (the volatility contract).
+
+**Exact shapes only.** `has_permission` takes a literal name, because a name
+read from the row differs per row. The other three take exactly two operands
+(the interpreter evaluates every operand, so a third that raises would hide
+the row), a `var` that is a single key holding a plain column name, without a
+path or a default, and a column of the policy's relation whose catalog type is
+`smallint`, `integer` or `bigint` for the two terms that read the caller and
+`text` for the comparison with a string. With another type, such as `varchar`,
+`bpchar` or an enum, the SQL comparison can disagree with the interpreter, or
+`CREATE POLICY` can fail. The terms that read the caller are recognized by
+`jsonlogic_to_sql_condition_caller_check` (`0055_jsonlogic_to_sql.sql`), the
+check the filter compiler of §5 makes as well, so the two never disagree about
+which comparison is one of them. The first term of any other shape ends the
+run, and so does a column that does not exist yet.
+
+**Why the answer is the interpreter's.**
+
+- `has_permission` calls `rbac.has_permission`, which the interpreter's
+  `has_permission` calls too.
+- `==` is `jl_loose_eq` (`0050_jsonlogic.sql`), which compares two values of
+  the same JSON type as they are. An integer column and `$user_id` are two
+  numbers there, compared by value, as SQL's `=` compares two integers; a text
+  column and a string are two strings, compared by their characters, as SQL
+  compares two texts. A NULL column is false on both sides: `jl_loose_eq` of
+  null and a number or a string is false, SQL's `=` is NULL, which a policy
+  reads as false, and `IS NOT DISTINCT FROM` is false. `!=` is the negation
+  on both sides, so it is true for a NULL column under both. `$user_id` itself
+  is never null: `jl_request_context` raises rather than answer without a
+  user.
+- `in` with a list looks for the value among its elements by jsonb equality,
+  which for numbers is equality by value: what `= ANY` answers over the same
+  `rbac.user_role_ids()` that `$role_ids` is made of. A NULL column is found
+  in neither.
+- `or` stops at its first truthy term, left to right, so whenever a term of
+  the run holds the rule holds, and when none holds the per-row predicate
+  evaluates the whole rule, the run included. Only a leading run qualifies: a
+  term after one that raises is not reached when that one raises, which hides
+  the row, and checking it up front would let the row through. None of the
+  four shapes raises.
+
+On an attachable entity the view permission is ANDed in front as well.

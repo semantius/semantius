@@ -240,10 +240,6 @@ Deno.test("local _core question: asked by the binary when a _core from the worki
   assert(ask({}), "any file without a ts is asked about, in migrate and in script mode alike");
   assert(!ask({ versions: [`${T0}.${HA}`, `${UNRELEASED_TS}.${HB}`] }), "the unreleased ts counts as a ts");
   assert(!ask({ confirm: true }), "--confirm skips the question");
-  assert(
-    !ask({ confirm: true, source: "cwd" }),
-    "reset and retest pass confirm, so they do not ask",
-  );
   assert(!ask({ source: "embedded" }), "the build's own _core is not asked about");
   assert(!ask({ underDeno: true }), "a checkout run is a development build and does not ask");
   // Only exactly Y applies it; prompt() answers null without a terminal.

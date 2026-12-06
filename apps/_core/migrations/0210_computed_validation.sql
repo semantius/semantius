@@ -1631,8 +1631,13 @@ DECLARE
     v_predicate TEXT;
     v_write_using TEXT;
     v_parent_pred TEXT;
+    v_terms JSONB;
     v_term JSONB;
-    v_arg JSONB;
+    v_op TEXT;
+    v_args JSONB;
+    v_caller JSONB;
+    v_native TEXT;
+    v_lifted INTEGER := 0;
     v_lead TEXT;
     v_rule_pred TEXT;
     v_attach RECORD;
@@ -1898,45 +1903,83 @@ $SEL$, v_fn_name, v_ctx)));
     -- with a bare call keeps paying per row on the write path.
     v_rule_pred := format('public.%I(%I.*, (SELECT %s))', v_fn_name, v_rel, v_ctx);
 
-    -- The leading terms of a rule's top-level "or" that are has_permission of a
-    -- name written into the rule, such as {"has_permission": "admin"} in the rules
-    -- of entities and modules, are checked once per statement as well: each one
-    -- goes into the policy as its own uncorrelated sub-select, an InitPlan, ORed in
-    -- front of the per-row predicate, so a holder of one of those permissions pays
-    -- no per-row evaluation of the rule (a plpgsql call, to_jsonb of the row and
-    -- the JsonLogic evaluator, for every row a statement reads). The predicate
-    -- still evaluates the whole rule, and the answer is the same: "or" stops at
-    -- the first truthy term, left to right, so whenever one of these terms holds
-    -- the rule holds and no later term is evaluated, and when none holds the rule
-    -- is evaluated as before. Only the leading terms qualify: a term after any
-    -- other one is not reached when that one raises, which hides the row, and
-    -- hoisting it would admit that row. Only a literal name qualifies, a string: a
-    -- name read from the row ({"var": ...}) differs per row and cannot be checked
-    -- once. The request context comes first, in a sub-select of its own: it is
-    -- what refuses a session without valid claims (jl_request_context calls
-    -- rbac.uid()), which a warm has_permission does not ask again, so a statement
-    -- is refused exactly where the predicate alone would refuse it. Each name is
-    -- quoted with %L, and the terms are joined with || rather than concat_ws():
-    -- plpgsql_check's security check (deno task lint-sql) follows quoting through
-    -- || and not through concat_ws, and would report the three policy statements
-    -- below as built from unsanitized text.
-    IF jl_is_operation(v_entity.select_rule)
-       AND v_entity.select_rule ? 'or'
-       AND jsonb_typeof(v_entity.select_rule -> 'or') = 'array' THEN
+    -- The leading terms of a rule's top-level "or" (a single-term rule counts
+    -- as an "or" of one) are checked as SQL in the policies, ORed in front of
+    -- the per-row predicate, when they have an exact shape whose SQL gives the
+    -- interpreter's answer and cannot raise: has_permission of a literal name
+    -- (a name read from the row differs per row), == $user_id and in $role_ids
+    -- over an integer column (jsonlogic_to_sql_condition_caller_check, shared
+    -- with the filter compiler), and == or != between a text column and a
+    -- string. SQL's = answers what jl_loose_eq answers for two numbers or two
+    -- strings, a NULL column is false on both sides, and IS DISTINCT FROM makes
+    -- != true for it as the interpreter does. Exactly two operands: the
+    -- interpreter evaluates every operand, so a third that raises would hide
+    -- the row. Another column type could compare otherwise or fail CREATE
+    -- POLICY, so such a term ends the run, as does a column that does not exist
+    -- yet; the insert of its field rebuilds the policies.
+    --
+    -- Only a leading run qualifies: a term after one that raises is not reached
+    -- when that one raises, which hides the row. When none of the run holds,
+    -- the per-row predicate evaluates the whole rule. When the whole rule is
+    -- the run, the predicate adds nothing but its row move check, so it is
+    -- called only while app.row_move is set. The COALESCE matters: on a
+    -- connection that has never written the setting is NULL, and NULL AND the
+    -- predicate would call it for every row. It is harmless in a policy; only a
+    -- request's own conditions need to be leakproof.
+    --
+    -- The request context comes first, in a sub-select of its own: it refuses
+    -- a session without valid claims, and the role and string terms read no
+    -- context. It runs before any row is admitted only because the "or" never
+    -- becomes an index condition (the predicate and its row move check cannot
+    -- be answered from an index), so it stays a filter evaluated from the gate
+    -- on. The readers of the caller are uncorrelated sub-selects, run once per
+    -- statement. Names are quoted with %I and literals with %L, and terms are
+    -- joined with || rather than concat_ws(): plpgsql_check's security check
+    -- (deno task lint-sql) follows quoting through || and not through concat_ws.
+    IF jl_is_operation(v_entity.select_rule) THEN
+        v_terms := CASE WHEN v_entity.select_rule ? 'or' AND jsonb_typeof(v_entity.select_rule -> 'or') = 'array'
+                        THEN v_entity.select_rule -> 'or'
+                        ELSE jsonb_build_array(v_entity.select_rule) END;
         FOR v_term IN
             SELECT t.term
-              FROM jsonb_array_elements(v_entity.select_rule -> 'or') WITH ORDINALITY AS t(term, ord)
+              FROM jsonb_array_elements(v_terms) WITH ORDINALITY AS t(term, ord)
              ORDER BY t.ord
         LOOP
-            v_arg := NULL;
-            IF jsonb_typeof(v_term) = 'object' AND v_term - 'has_permission' = '{}'::jsonb
-               AND v_term ? 'has_permission' THEN
-                v_arg := v_term -> 'has_permission';
+            v_native := NULL;
+            IF jl_is_operation(v_term) THEN
+                SELECT k INTO v_op FROM jsonb_object_keys(v_term) k;
+                v_args := v_term -> v_op;
+                IF v_op = 'has_permission' AND jsonb_typeof(v_args) = 'string' THEN
+                    v_native := format('(SELECT rbac.has_permission(%L))', v_args #>> '{}');
+                ELSIF v_op IN ('==', 'in') THEN
+                    v_caller := jsonlogic_to_sql_condition_caller_check(v_op, v_args, v_rel);
+                    IF v_caller ? 'column' THEN
+                        v_native := dd_policy_caller_term(format('%I.%I', v_rel, v_caller ->> 'column'),
+                                                          v_caller ->> 'variable');
+                    END IF;
+                END IF;
+                IF v_native IS NULL AND v_op IN ('==', '!=') AND jsonb_typeof(v_args) = 'array' THEN
+                    IF jsonb_array_length(v_args) = 2
+                       AND jsonb_typeof(v_args -> 0) = 'object' AND (v_args -> 0) - 'var' = '{}'::jsonb
+                       AND jsonb_typeof(v_args -> 0 -> 'var') = 'string'
+                       AND jsonb_typeof(v_args -> 1) = 'string'
+                       AND jsonlogic_to_sql_condition_column_check(v_args -> 0 ->> 'var', v_rel) ->> 'type' = 'text' THEN
+                        v_native := format('(%I.%I IS %sDISTINCT FROM %L)',
+                                           v_rel, v_args -> 0 ->> 'var',
+                                           CASE WHEN v_op = '==' THEN 'NOT ' ELSE '' END,
+                                           v_args ->> 1);
+                    END IF;
+                END IF;
             END IF;
-            EXIT WHEN v_arg IS NULL OR jsonb_typeof(v_arg) <> 'string';
-            v_lead := COALESCE(v_lead || ' OR ', '') || format('(SELECT rbac.has_permission(%L))', v_arg #>> '{}');
+            EXIT WHEN v_native IS NULL;
+            v_lead := COALESCE(v_lead || ' OR ', '') || v_native;
+            v_lifted := v_lifted + 1;
         END LOOP;
         IF v_lead IS NOT NULL THEN
+            IF v_lifted = jsonb_array_length(v_terms) THEN
+                v_rule_pred := format('(COALESCE(current_setting(''app.row_move'', true), '''') <> '''' AND %s)',
+                                      v_rule_pred);
+            END IF;
             v_rule_pred := format('((((SELECT public.jl_request_context()) IS NOT NULL) AND (%s)) OR %s)',
                                   v_lead, v_rule_pred);
         END IF;

@@ -38,6 +38,6 @@ CREATE DOMAIN common.typenumber AS text COLLATE "C"
     CONSTRAINT typenumber_format CHECK (common.typenumber_check_text(VALUE));
 
 COMMENT ON DOMAIN common.typenumber IS
-'A Typed Number key such as TASK-125: an uppercase prefix of up to 10 letters and digits, starting with a letter, a hyphen, and a number of 1 to 18 digits. Byte-ordered (COLLATE "C"). The key type of typenumber entities and of the columns that reference them.';
+'A Typed Number key such as TASK-125: a prefix of up to 10 letters and digits in either case, starting with a letter, a hyphen, and a number of 1 to 18 digits. Byte-ordered (COLLATE "C"). The key type of typenumber entities and of the columns that reference them.';
 
 GRANT USAGE ON DOMAIN common.typenumber TO semantius_user;

@@ -13,10 +13,12 @@
 --   6. A stored rule the save would refuse: it still builds, and what a reader
 --      sees under it
 --   7. The predicate handed no request context answers false
---   8. The leading has_permission terms of a rule, checked once per statement
+--   8. The leading terms of a rule checked as SQL: has_permission, the
+--      caller's terms and a comparison with a text, their shapes, and the
+--      rebuild when a field the rule reads comes or goes
 BEGIN;
 
-SELECT plan(52);
+SELECT plan(68);
 
 -- =====================================================
 -- PART 1: select_rule policy
@@ -624,17 +626,18 @@ SELECT is(
     'no context: a module whose view_permission everybody holds does not pass the rule of modules');
 
 -- =====================================================
--- PART 8: The leading has_permission terms of a rule
+-- PART 8: The leading terms of a rule checked as SQL
 -- =====================================================
--- The leading terms of a rule's top-level or that are has_permission of a
--- name written into the rule are checked once per statement, in front of the
--- per-row rule. The answer is the rule's own, because or stops at the first
--- term that holds. A has_permission term after any other term stays in the
--- per-row rule: a term before it that raises hides the row, and checking the
--- later term up front would show that row. The request context is asked in
--- front of the hoisted terms, so a statement is refused where the per-row
--- rule would refuse it, also for a holder of the permission whose check is
--- already answered from the transaction's cache.
+-- The leading terms of a rule's top-level or of an exact shape -
+-- has_permission of a name written into the rule, a column == $user_id, a
+-- column in $role_ids, a text column == or != a string - are checked as SQL
+-- in front of the per-row rule. The answer is the rule's own, because or
+-- stops at the first term that holds. A term after any other term stays in
+-- the per-row rule: a term before it that raises hides the row, and checking
+-- the later term up front would show that row. The request context is asked
+-- in front of those terms, so a statement is refused where the per-row rule
+-- would refuse it, also for a holder of the permission whose check is already
+-- answered from the transaction's cache.
 --
 -- Fixture, created as user3: spar_lead, whose rule is admin, then a term that
 -- raises on the row labeled boom, then public:read, with the rows boom and
@@ -669,6 +672,204 @@ SELECT throws_ok(
     $$SELECT count(*) FROM entities$$,
     '42501', 'Authentication required: JWT role claim must be authenticated',
     'leading terms: the request context is asked first, so claims that are no longer valid refuse the statement although admin is already answered from the cache');
+SELECT authenticate_as('user3');
+
+-- Besides has_permission, three shapes of a leading term are checked as SQL:
+-- a column equal to $user_id, either order, a column in $role_ids, and a
+-- text column compared with == or != to a string. spar_mine has a rule of
+-- five such terms and nothing else; spar_mine_i has the same rule behind a
+-- first term of another shape, {"==": [1, 2]}, which is always false and ends
+-- the run, so its rule is the same and runs through the interpreter. Both get
+-- the same rows. Each reader then sees under the native rule what the
+-- interpreter shows it: its own rows by owner and by helper (an integer
+-- column), the rows of a role it is a member of, the row whose kind is
+-- public but not the one whose kind is Public, and the rows that are not in
+-- the draft stage. owner and team are NULL on most rows, which neither
+-- shows. The fields come after the rule, so the run is checked as SQL from
+-- the insert of the fields on.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+SELECT authenticate_as('user3');
+
+INSERT INTO entities (table_name, singular, singular_label, plural_label, description, select_rule, module_id)
+VALUES ('spar_mine', 'spar_mine_item', 'Spar Mine', 'Spar Mines', 'Rows under a rule whose terms are all checked as SQL',
+        '{"or": [{"==": [{"var": "$user_id"}, {"var": "owner"}]}, {"==": [{"var": "helper"}, {"var": "$user_id"}]},
+                 {"in": [{"var": "team"}, {"var": "$role_ids"}]}, {"==": [{"var": "kind"}, "public"]},
+                 {"!=": [{"var": "stage"}, "draft"]}]}'::jsonb, 1),
+       ('spar_mine_i', 'spar_mine_i_item', 'Spar Mine I', 'Spar Mine Is', 'The rows of spar_mine under the same rule, interpreted',
+        '{"or": [{"==": [1, 2]}, {"==": [{"var": "$user_id"}, {"var": "owner"}]}, {"==": [{"var": "helper"}, {"var": "$user_id"}]},
+                 {"in": [{"var": "team"}, {"var": "$role_ids"}]}, {"==": [{"var": "kind"}, "public"]},
+                 {"!=": [{"var": "stage"}, "draft"]}]}'::jsonb, 1);
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+SELECT t.name, f.field_name, f.title, f.format, f.field_order, f.reference_table, f.reference_delete_mode
+  FROM unnest(ARRAY['spar_mine', 'spar_mine_i']) AS t(name)
+ CROSS JOIN (VALUES ('owner',  'Owner',  'reference', 30, 'users', 'clear'),
+                    ('helper', 'Helper', 'int32',     40, '',      ''),
+                    ('team',   'Team',   'reference', 50, 'roles', 'clear'),
+                    ('kind',   'Kind',   'text',      60, '',      ''),
+                    ('stage',  'Stage',  'text',      70, '',      ''))
+       AS f(field_name, title, format, field_order, reference_table, reference_delete_mode);
+
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+INSERT INTO spar_mine (label, owner, helper, team, kind, stage)
+SELECT v.label, o.id, coalesce(h.id, 0), r.id, v.kind, v.stage
+  FROM (VALUES ('own1',  'user1', NULL,    NULL,              'x',      'draft'),
+               ('own2',  'user2', NULL,    NULL,              'x',      'draft'),
+               ('own3',  'user3', NULL,    NULL,              'x',      'draft'),
+               ('help2', NULL,    'user2', NULL,              'x',      'draft'),
+               ('team',  NULL,    NULL,    'northwind_sales', 'x',      'draft'),
+               ('pub',   NULL,    NULL,    NULL,              'public', 'draft'),
+               ('Pub',   NULL,    NULL,    NULL,              'Public', 'draft'),
+               ('done',  NULL,    NULL,    NULL,              'x',      'done'),
+               ('none',  NULL,    NULL,    NULL,              'x',      'draft'))
+       AS v(label, owner, helper, team, kind, stage)
+  LEFT JOIN users o ON o.external_id = v.owner
+  LEFT JOIN users h ON h.external_id = v.helper
+  LEFT JOIN roles r ON r.slug = v.team;
+INSERT INTO spar_mine_i (label, owner, helper, team, kind, stage)
+SELECT label, owner, helper, team, kind, stage FROM spar_mine;
+
+-- The whole run of spar_mine in the policy, behind the request context; the
+-- predicate after it is called only while a row is being written, and the
+-- test of the setting is NULL-safe: on a connection that has never written,
+-- app.row_move does not exist, and a bare NULL there would call the predicate
+-- for every row. The suite runs on one connection that has written long
+-- before, where the setting is the empty string, so only the text shows it.
+SELECT is(
+    (SELECT qual FROM pg_policies WHERE schemaname = 'public' AND tablename = 'spar_mine' AND cmd = 'SELECT'),
+    '(((( SELECT jl_request_context() AS jl_request_context) IS NOT NULL) AND ('
+    '(owner = ((( SELECT jl_request_context() AS jl_request_context) ->> ''$user_id''::text))::bigint)'
+    ' OR (helper = ((( SELECT jl_request_context() AS jl_request_context) ->> ''$user_id''::text))::bigint)'
+    ' OR (team = ANY (( SELECT rbac.user_role_ids() AS user_role_ids)::bigint[]))'
+    ' OR (NOT (kind IS DISTINCT FROM ''public''::text))'
+    ' OR (stage IS DISTINCT FROM ''draft''::text)))'
+    ' OR ((COALESCE(current_setting(''app.row_move''::text, true), ''''::text) <> ''''::text)'
+    ' AND select_rule_spar_mine(spar_mine.*, ( SELECT (jl_request_context() || jsonb_build_object(''$role_ids'', jl_role_ids()))))))',
+    'mine terms: the SELECT policy checks the whole rule as SQL behind the request context, and calls the predicate only for the row being written, NULL-safe');
+
+SELECT is(
+    (SELECT qual FROM pg_policies WHERE schemaname = 'public' AND tablename = 'spar_mine_i' AND cmd = 'SELECT'),
+    'select_rule_spar_mine_i(spar_mine_i.*, ( SELECT (jl_request_context() || jsonb_build_object(''$role_ids'', jl_role_ids()))))',
+    'mine terms: a first term of another shape leaves the whole rule to the predicate');
+
+SELECT authenticate_as('user1');
+SELECT is(pg_temp.spar_labels('spar_mine') || ' / ' || pg_temp.spar_labels('spar_mine_i'),
+    'done, own1, pub / done, own1, pub',
+    'mine terms: user1 sees the same rows under the native rule as under the interpreted one');
+
+SELECT authenticate_as('user2');
+SELECT is(pg_temp.spar_labels('spar_mine') || ' / ' || pg_temp.spar_labels('spar_mine_i'),
+    'done, help2, own2, pub, team / done, help2, own2, pub, team',
+    'mine terms: so does user2, with the row of its role and the row it is the integer helper of');
+
+SELECT authenticate_as('user3');
+SELECT is(pg_temp.spar_labels('spar_mine') || ' / ' || pg_temp.spar_labels('spar_mine_i'),
+    'done, own3, pub / done, own3, pub',
+    'mine terms: and so does user3, whose rule has no permission term to pass it everything');
+
+-- Which terms qualify. spar_shape has the text field kind and the reference
+-- owner, and vc, a varchar column the data dictionary never creates, added
+-- here directly. pg_temp.spar_lifts stores a rule past the
+-- save, as Part 6 does, since the save refuses a comparison with three
+-- operands, builds the policies and answers whether any term of the rule is
+-- checked as SQL: the request context in front of the run is there exactly
+-- then. Every rule below but the first opens with a term of a shape that
+-- ends the run, followed by one that would qualify, so a run that went on
+-- past it would show.
+SELECT authenticate_as('user3');
+INSERT INTO entities (table_name, singular, singular_label, plural_label, description, module_id)
+VALUES ('spar_shape', 'spar_shape_item', 'Spar Shape', 'Spar Shapes', 'Rules of shapes that are and are not checked as SQL', 1);
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('spar_shape', 'kind',  'Kind',  'text',      30, '',      ''),
+       ('spar_shape', 'owner', 'Owner', 'reference', 40, 'users', 'clear');
+
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+ALTER TABLE public.spar_shape ADD COLUMN vc varchar(20) NOT NULL DEFAULT '';
+
+CREATE FUNCTION pg_temp.spar_lifts(p_rule JSONB) RETURNS BOOLEAN AS $$
+BEGIN
+    ALTER TABLE public.entities DISABLE TRIGGER USER;
+    UPDATE public.entities SET select_rule = p_rule WHERE table_name = 'spar_shape';
+    ALTER TABLE public.entities ENABLE TRIGGER USER;
+    PERFORM public.build_select_rule_policy('spar_shape');
+    RETURN (SELECT qual ~ 'IS NOT NULL' FROM pg_policies
+             WHERE schemaname = 'public' AND tablename = 'spar_shape' AND cmd = 'SELECT');
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT is(pg_temp.spar_lifts('{"==": [{"var": "kind"}, "public"]}'), TRUE,
+    'shapes: a rule that is a single term of a qualifying shape is checked as SQL');
+SELECT is(pg_temp.spar_lifts('{"or": [{"==": [{"var": "kind"}, "public", "public"]}, {"==": [{"var": "kind"}, "public"]}]}'), FALSE,
+    'shapes: a comparison with three operands ends the run');
+SELECT is(pg_temp.spar_lifts('{"or": [{"==": [{"var": "kind.x"}, "public"]}, {"==": [{"var": "kind"}, "public"]}]}'), FALSE,
+    'shapes: a var with a path ends the run');
+SELECT is(pg_temp.spar_lifts('{"or": [{"==": [{"var": ["kind", "public"]}, "public"]}, {"==": [{"var": "kind"}, "public"]}]}'), FALSE,
+    'shapes: a var with a default ends the run');
+SELECT is(pg_temp.spar_lifts('{"or": [{"==": [{"var": "vc"}, "public"]}, {"==": [{"var": "kind"}, "public"]}]}'), FALSE,
+    'shapes: a varchar column ends the run');
+
+-- A term of another shape in the middle: the terms in front of it are checked
+-- as SQL, and the rest of the rule is the predicate's, which evaluates the
+-- whole rule for every row they do not pass, so it is called as it is, not
+-- only for the row being written.
+SELECT pg_temp.spar_lifts('{"or": [{"==": [{"var": "kind"}, "public"]}, {"==": [{"var": "vc"}, "x"]}, {"==": [{"var": "owner"}, {"var": "$user_id"}]}]}');
+SELECT is(
+    (SELECT ARRAY[qual ~ 'kind IS DISTINCT FROM', qual ~ 'owner =', qual ~ 'app\.row_move', qual ~ 'select_rule_spar_shape\(']
+       FROM pg_policies WHERE schemaname = 'public' AND tablename = 'spar_shape' AND cmd = 'SELECT'),
+    ARRAY[TRUE, FALSE, FALSE, TRUE],
+    'shapes: a term of another shape in the middle leaves it and every term after it to the predicate');
+
+-- The insert and the delete of a field the rule reads rebuild the policies;
+-- an edit of the field does not. A term over a column that does not exist
+-- yet stays interpreted until its field is inserted. The delete of the field
+-- drops its column with CASCADE, and with it every policy that names the
+-- column: without the rebuild the table would be left with its INSERT policy
+-- alone, and no row could be read, changed or deleted.
+SELECT is(pg_temp.spar_lifts('{"==": [{"var": "late"}, "x"]}'), FALSE,
+    'lifecycle: a term over a column that does not exist yet stays interpreted');
+
+SELECT authenticate_as('user3');
+INSERT INTO fields (table_name, field_name, title, format, field_order)
+VALUES ('spar_shape', 'late', 'Late', 'text', 60);
+SELECT ok(
+    (SELECT qual ~ 'late IS DISTINCT FROM' FROM pg_policies
+      WHERE schemaname = 'public' AND tablename = 'spar_shape' AND cmd = 'SELECT'),
+    'lifecycle: the insert of the field gets its term checked as SQL');
+
+SELECT set_config('test.spar_policies',
+    (SELECT string_agg(p.oid::text, ',' ORDER BY p.oid) FROM pg_policy p WHERE p.polrelid = 'public.spar_shape'::regclass),
+    true);
+UPDATE fields SET title = 'Late Edited' WHERE table_name = 'spar_shape' AND field_name = 'late';
+SELECT is(
+    (SELECT string_agg(p.oid::text, ',' ORDER BY p.oid) FROM pg_policy p WHERE p.polrelid = 'public.spar_shape'::regclass),
+    current_setting('test.spar_policies'),
+    'lifecycle: an edit of the field leaves the policies as they are');
+
+DELETE FROM fields WHERE table_name = 'spar_shape' AND field_name = 'late';
+SELECT is(
+    (SELECT string_agg(cmd, ',' ORDER BY cmd) FROM pg_policies WHERE schemaname = 'public' AND tablename = 'spar_shape'),
+    'DELETE,INSERT,SELECT,UPDATE',
+    'lifecycle: the delete of the field leaves the SELECT, UPDATE and DELETE policies in place');
+
+-- The request context in front of the run is the refusal of a session
+-- without claims, also when no term of the run reads it: a comparison with a
+-- text reads only the row. A row has to be there, since the policy is
+-- evaluated only for a row the scan reaches.
+UPDATE entities SET select_rule = '{"==": [{"var": "kind"}, "public"]}'::jsonb WHERE table_name = 'spar_shape';
+INSERT INTO spar_shape (label, kind) VALUES ('gate', 'public');
+SELECT set_config('request.jwt.claim.sub', '', true);
+SELECT set_config('request.jwt.claim.role', '', true);
+SELECT set_config('app.context_initialized', '', true);
+SELECT set_config('app.current_external_id', '', true);
+SELECT throws_ok(
+    $$SELECT count(*) FROM spar_shape$$,
+    '42501', NULL,
+    'session without claims: a rule whose terms are all checked as SQL and read no context refuses the statement');
+-- authenticate_as reads users, which the request role without claims may not.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
 SELECT authenticate_as('user3');
 
 SELECT * FROM finish();

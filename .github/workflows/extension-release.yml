@@ -256,8 +256,9 @@ jobs:
 
       # pgxn_meta ships as a RUBY gem (pgxn_utils), not a PyPI package, so the
       # spec validator is installed with gem. Whether or not it is available,
-      # the checks below always run: they assert the four specific defects that
-      # open item B10 named, which a generic spec validation would not catch.
+      # the checks below always run: they assert four defects a generic spec
+      # validation would not catch (a git:// repository URL, a maintainer with no
+      # email, a missing release_status, a missing CHANGES.md).
       # One definition of the checks, shared with release.sh and
       # scripts/pgxn-release.sh, so CI and the local scripts cannot drift.
       - name: Validate the PGXN manifest

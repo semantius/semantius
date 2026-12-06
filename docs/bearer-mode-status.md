@@ -1,6 +1,6 @@
 # Bearer mode status
 
-**Status: experimental. Not a deployment target.** Last updated 2026-12-05.
+**Status: experimental. Not a deployment target.** Last updated 2026-12-06.
 
 Bearer mode is the deployment where a client connects to PostgreSQL 18
 directly with an OAuth access token over SASL `OAUTHBEARER`, PostgreSQL
@@ -94,21 +94,6 @@ Four more reasons are ours to fix:
    session that sets that marker itself can point a multi-reference at
    another parent field of its junction, and the junction's rows then read as
    keys of another entity. A client behind PostgREST can set neither marker.
-
-   A bearer session can also plant the values a multi-reference field writes.
-   A write of `<f>_set` hands its array from the BEFORE to the AFTER trigger
-   in the transaction-local setting `app.multi_reference_<relid>_<field>_<depth>`,
-   keyed by the record's key, and the AFTER trigger writes the junction from
-   it. Unlike `app.row_move`, the setting carries no token: the triggers run
-   with the caller's rights, and the request role cannot read the secret a
-   token is made with. A session that sets the setting itself before a write
-   of that record gets its own array written to the junction. In its own
-   statement that gains nothing, since the junction is written with the
-   session's own rights, the same rows it could write directly. It would gain
-   only if a function running with the owner's rights then wrote such a
-   record, and none does today. A client behind PostgREST cannot set the
-   setting. Like the markers above, the hand-off has to stop trusting a
-   setting the session can write before bearer sessions are enabled.
 
 Bearer mode graduates when 1 and 2 have changed in the ecosystem and 3 to 6
 are closed here. Tracking links are at the end.

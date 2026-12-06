@@ -192,6 +192,47 @@ COMMENT ON TRIGGER prevent_user_role_deletion_trigger ON user_roles IS
 'Prevents deletion of role 1 (User) from any user in user_roles table.';
 
 -- =====================================================
+-- TRIGGER: A write of included_permissions_set keeps the system pairs
+-- =====================================================
+-- The platform relies on its system pairs of permission_hierarchy:
+-- <t>:manage_all includes <t>:view_all for every attachable entity, because
+-- whoever may change every record has to see the records it changes. A write
+-- of permissions.included_permissions_set replaces the whole set, so a
+-- multi-select left without such a pair, or a client that sends only the
+-- value it means to add, would remove it as a side effect. Through that write
+-- a system pair is kept: the row is skipped, and the write's own check
+-- refuses the statement with 91106, naming the pair. A direct DELETE of the
+-- row still removes it, for an administrator who means to; so does the
+-- cascade of a deleted permission.
+--
+-- The write names the junction in app.multi_reference_delete while it
+-- deletes (rebuild_entity_multi_references, 0180_managed_enable.sql). A
+-- session can set that setting too, but it only keeps rows, so a session that
+-- does keeps only its own delete from removing a system pair.
+CREATE OR REPLACE FUNCTION rbac.keep_system_permission_hierarchy()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.origin = 'system'
+       AND current_setting('app.multi_reference_delete', true) = 'permission_hierarchy' THEN
+        RETURN NULL;
+    END IF;
+    RETURN OLD;
+END;
+$$ LANGUAGE plpgsql SET search_path = rbac, public, pg_temp;
+GRANT EXECUTE ON FUNCTION rbac.keep_system_permission_hierarchy() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.keep_system_permission_hierarchy IS
+'Trigger function that keeps a system pair of permission_hierarchy when a write of permissions.included_permissions_set would delete it; the write then raises 91106. A direct delete is not affected.';
+
+CREATE OR REPLACE TRIGGER keep_system_permission_hierarchy_trigger
+    BEFORE DELETE ON permission_hierarchy
+    FOR EACH ROW
+    EXECUTE FUNCTION rbac.keep_system_permission_hierarchy();
+
+COMMENT ON TRIGGER keep_system_permission_hierarchy_trigger ON permission_hierarchy IS
+'Keeps a system pair that a write of permissions.included_permissions_set would delete.';
+
+-- =====================================================
 -- TRIGGER: An administrator must always remain
 -- =====================================================
 -- A system with no enabled Administrator cannot be administered and cannot be
@@ -579,4 +620,5 @@ COMMENT ON TRIGGER record_granted_by_trigger ON user_permissions IS
 -- The request role keeps EXECUTE on rbac.record_actor: it is the invoker.
 REVOKE EXECUTE ON FUNCTION rbac.auto_assign_user_role() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rbac.prevent_user_role_deletion() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rbac.keep_system_permission_hierarchy() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rbac.record_actor() FROM PUBLIC;

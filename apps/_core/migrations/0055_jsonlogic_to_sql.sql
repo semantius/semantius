@@ -102,24 +102,29 @@ COMMENT ON FUNCTION jsonlogic_to_sql_condition_problem(TEXT) IS
 -- jsonlogic_to_sql_condition read the kind to admit the request variables and
 -- to compile the condition two-valued.
 
--- A column reference. The lookup is pinned to the relation, to attnum > 0 and
--- to columns that are not dropped, so no other table's column and no system
--- column can be named. A column that exists physically but has no fields row
--- is reachable, which is no leak (the aggregate and the filter read the
--- relation's own columns anyway) and keeps the compiler independent of the
--- data dictionary. The relation may be a view: the view of an is_a or has_a
--- entity shows every column of its record.
-CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
+-- A column reference, checked without raising: {name, type, kind}, or
+-- {problem} naming what is wrong. The compilers below raise the problem;
+-- build_select_rule_policy (0210_computed_validation.sql), which only asks
+-- whether a term of a select_rule can be checked as SQL, keeps the term
+-- interpreted instead, so a column the compilers would refuse is never read
+-- as SQL there either. The lookup is pinned to the relation, to attnum > 0
+-- and to columns that are not dropped, so no other table's column and no
+-- system column can be named. A column that exists physically but has no
+-- fields row is reachable, which is no leak (the aggregate, the filter and
+-- the policy read the relation's own columns anyway) and keeps the compiler
+-- independent of the data dictionary. The relation may be a view: the view of
+-- an is_a or has_a entity shows every column of its record.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_column_check(p_name TEXT, p_rel TEXT)
 RETURNS JSONB AS $fn$
 DECLARE
     v_oid  OID;
     v_type TEXT;
 BEGIN
     IF p_name LIKE '$%' THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('%s is a request variable; a rollup filter can only use columns of the child record', p_name));
+        RETURN jsonb_build_object('problem', format('%s is a request variable; a rollup filter can only use columns of the child record', p_name));
     END IF;
     IF p_name !~ '^[a-z_][a-z0-9_]*$' THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('var %s is not a plain column name', p_name));
+        RETURN jsonb_build_object('problem', format('var %s is not a plain column name', p_name));
     END IF;
     SELECT a.atttypid, pg_catalog.format_type(a.atttypid, a.atttypmod)
       INTO v_oid, v_type
@@ -129,7 +134,7 @@ BEGIN
        AND a.attnum > 0
        AND NOT a.attisdropped;
     IF NOT FOUND THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('column %s does not exist on %s', p_name, p_rel));
+        RETURN jsonb_build_object('problem', format('column %s does not exist on %s', p_name, p_rel));
     END IF;
     -- The catalog type, not the field's format: format_to_data_type falls back
     -- to TEXT for what it does not know, and a wrong type here would surface as
@@ -137,16 +142,36 @@ BEGIN
     IF v_oid <> ALL (ARRAY['text', 'bool', 'int2', 'int4', 'int8', 'numeric', 'float4', 'float8',
                            'date', 'timestamptz', 'time', 'uuid', 'interval']::regtype[])
        AND v_oid <> ALL (ARRAY['common.typeid', 'common.typenumber']::regtype[]) THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('column %s has type %s, which a filter cannot compare', p_name, v_type));
+        RETURN jsonb_build_object('problem', format('column %s has type %s, which a filter cannot compare', p_name, v_type));
     END IF;
     RETURN jsonb_build_object(
-        'sql',    format('%I.%I', p_alias, p_name),
+        'name',   p_name,
         'type',   v_type,
         'kind',   CASE WHEN v_oid = 'bool'::regtype THEN 'bool'
                        WHEN v_oid = 'common.typeid'::regtype THEN 'typeid'
                        WHEN v_oid = 'common.typenumber'::regtype THEN 'typenumber'
                        WHEN v_oid = 'interval'::regtype THEN 'interval'
-                       ELSE 'other' END,
+                       ELSE 'other' END);
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_column_check(TEXT, TEXT) IS
+'Checks a var of a condition against pg_attribute of the relation without raising: its name, catalog type and kind, or the problem that keeps it from being read as SQL (a request variable, not a plain name, no such column, a type outside the allow-list).';
+
+-- A column reference of a compiled condition, or 90927 naming what is wrong
+-- with it (jsonlogic_to_sql_condition_column_check).
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
+RETURNS JSONB AS $fn$
+DECLARE
+    v_col JSONB := jsonlogic_to_sql_condition_column_check(p_name, p_rel);
+BEGIN
+    IF v_col ? 'problem' THEN
+        PERFORM jsonlogic_to_sql_condition_problem(v_col ->> 'problem');
+    END IF;
+    RETURN jsonb_build_object(
+        'sql',    format('%I.%I', p_alias, p_name),
+        'type',   v_col ->> 'type',
+        'kind',   v_col ->> 'kind',
         'is_var', TRUE);
 END;
 $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
@@ -657,39 +682,39 @@ $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) IS
 'Compiles the operands of one comparison in a condition to SQL, casting every literal to the type of the first column among them and a date compared with a date-time to midnight UTC.';
 
--- The comparisons of a filter field that read the caller, the closed set that
--- "mine" is built from:
+-- The comparisons that read the caller, recognized without raising, for the
+-- two consumers that write them as SQL: the filter compiler
+-- (jsonlogic_to_sql_condition_caller below) and the select_rule policies
+-- (build_select_rule_policy, 0210_computed_validation.sql), which check the
+-- same comparisons once per statement, with sub-selects in place of the
+-- inlined readers. One check, so the two can never disagree about which
+-- comparison is one of these shapes:
 --   {"==": [{"var": c}, {"var": "$user_id"}]}, either order
---       (rec.c = rbac.caller_id() AND rec.c IS NOT NULL AND rbac.caller_id() IS NOT NULL)
 --   {"!=": [...]}, the same operands
---       NOT (the form above)
 --   {"in": [{"var": c}, {"var": "$role_ids"}]}
---       (rec.c = ANY (rbac.caller_role_ids()) AND rec.c IS NOT NULL)
--- c is a smallint, integer or bigint column; the keys of users and roles are
--- bigint. Each form is two-valued by construction: false, never NULL, for a
--- NULL column and without a user (rbac.caller_id() is NULL then, and
--- rbac.caller_role_ids() empty), so != and ! mean "not mine" and include the
--- records with no owner, as the interpreter answers. The column stands bare on
--- one side of = against a reader the planner inlines, with no COALESCE around
--- it, which is what lets an index answer "mine", under row-level security too
--- (rbac.caller_id, 0080_rbac_functions.sql).
+-- c is a smallint, integer or bigint column by its catalog type
+-- (jsonlogic_to_sql_condition_column_check); the keys of users and roles are
+-- bigint. Exactly two operands, because the interpreter evaluates every
+-- operand, so a third that raises would hide the row, and the var a single
+-- key holding a plain column name.
 --
--- NULL when the comparison reads neither variable, for the caller to compile
--- it as any other. A comparison that reads one in any other shape is refused,
--- naming it: another operator, a literal, a column that is not an integer, both
--- variables at once. Only a filter field reads them; for a rollup this answers
--- NULL, and the column lookup refuses the variable.
-CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_caller(p_op TEXT, p_args JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
-RETURNS TEXT AS $fn$
+-- NULL when the comparison has not exactly two operands or reads neither
+-- variable; {variable, problem} when it reads one in any other shape, the
+-- problem being the text the filter compiler raises: another operator, a
+-- literal, a column that is not an integer, both variables at once;
+-- {variable, column} for one of the shapes above.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_caller_check(p_op TEXT, p_args JSONB, p_rel TEXT)
+RETURNS JSONB AS $fn$
 DECLARE
     v_var     TEXT;
     v_problem TEXT;
     v_node    JSONB;
     v_col     JSONB;
-    v_form    TEXT;
 BEGIN
-    IF p_ctx ->> 'kind' IS DISTINCT FROM 'filter' OR jsonb_typeof(p_args) <> 'array'
-       OR jsonb_array_length(p_args) <> 2 THEN
+    IF jsonb_typeof(p_args) IS DISTINCT FROM 'array' THEN
+        RETURN NULL;
+    END IF;
+    IF jsonb_array_length(p_args) <> 2 THEN
         RETURN NULL;
     END IF;
     SELECT a ->> 'var' INTO v_var
@@ -709,24 +734,73 @@ BEGIN
     ELSIF p_op = 'in' AND p_args -> 1 = '{"var": "$role_ids"}'::jsonb THEN
         v_node := p_args -> 0;
     ELSE
-        PERFORM jsonlogic_to_sql_condition_problem(v_problem);
+        RETURN jsonb_build_object('variable', v_var, 'problem', v_problem);
     END IF;
     IF jsonb_typeof(v_node) <> 'object'
        OR (SELECT count(*) FROM jsonb_object_keys(v_node)) <> 1
        OR jsonb_typeof(v_node -> 'var') IS DISTINCT FROM 'string'
        OR (v_node ->> 'var') LIKE '$%' THEN
-        PERFORM jsonlogic_to_sql_condition_problem(v_problem);
+        RETURN jsonb_build_object('variable', v_var, 'problem', v_problem);
     END IF;
-    v_col := jsonlogic_to_sql_condition_column(v_node ->> 'var', p_rel, p_alias);
+    v_col := jsonlogic_to_sql_condition_column_check(v_node ->> 'var', p_rel);
+    IF v_col ? 'problem' THEN
+        RETURN jsonb_build_object('variable', v_var, 'problem', v_col ->> 'problem');
+    END IF;
     IF v_col ->> 'type' NOT IN ('smallint', 'integer', 'bigint') THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format(
+        RETURN jsonb_build_object('variable', v_var, 'problem', format(
             '%s compares only with an integer column; column %s has type %s', v_var, v_node ->> 'var', v_col ->> 'type'));
     END IF;
+    RETURN jsonb_build_object('variable', v_var, 'column', v_node ->> 'var');
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_caller_check(TEXT, JSONB, TEXT) IS
+'Recognizes, without raising, a comparison of two operands that reads the caller: $user_id with == or != against an integer column in either order, or an integer column in $role_ids. Returns {variable, column} for one of those shapes, {variable, problem} for another use of the two variables, NULL for a comparison that reads neither. Shared by the filter compiler (jsonlogic_to_sql_condition_caller) and the select_rule policies (build_select_rule_policy).';
+
+-- The comparisons of a filter field that read the caller, the closed set that
+-- "mine" is built from (jsonlogic_to_sql_condition_caller_check), as the
+-- filter writes them:
+--   == $user_id
+--       (rec.c = rbac.caller_id() AND rec.c IS NOT NULL AND rbac.caller_id() IS NOT NULL)
+--   != $user_id
+--       NOT (the form above)
+--   in $role_ids
+--       (rec.c = ANY (rbac.caller_role_ids()) AND rec.c IS NOT NULL)
+-- Each form is two-valued by construction: false, never NULL, for a NULL
+-- column and without a user (rbac.caller_id() is NULL then, and
+-- rbac.caller_role_ids() empty), so != and ! mean "not mine" and include the
+-- records with no owner, as the interpreter answers. The column stands bare on
+-- one side of = against a reader the planner inlines, with no COALESCE around
+-- it, which is what lets an index answer "mine", under row-level security too
+-- (rbac.caller_id, 0080_rbac_functions.sql).
+--
+-- NULL when the comparison reads neither variable, for the caller to compile
+-- it as any other. A comparison that reads one in any other shape is refused,
+-- naming it. Only a filter field reads them; for a rollup this answers NULL,
+-- and the column lookup refuses the variable.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_caller(p_op TEXT, p_args JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
+RETURNS TEXT AS $fn$
+DECLARE
+    v_term JSONB;
+    v_col  TEXT;
+    v_form TEXT;
+BEGIN
+    IF p_ctx ->> 'kind' IS DISTINCT FROM 'filter' THEN
+        RETURN NULL;
+    END IF;
+    v_term := jsonlogic_to_sql_condition_caller_check(p_op, p_args, p_rel);
+    IF v_term IS NULL THEN
+        RETURN NULL;
+    END IF;
+    IF v_term ? 'problem' THEN
+        PERFORM jsonlogic_to_sql_condition_problem(v_term ->> 'problem');
+    END IF;
+    v_col := format('%I.%I', p_alias, v_term ->> 'column');
 
     IF p_op = 'in' THEN
-        RETURN format('(%1$s = ANY (rbac.caller_role_ids()) AND %1$s IS NOT NULL)', v_col ->> 'sql');
+        RETURN format('(%1$s = ANY (rbac.caller_role_ids()) AND %1$s IS NOT NULL)', v_col);
     END IF;
-    v_form := format('(%1$s = rbac.caller_id() AND %1$s IS NOT NULL AND rbac.caller_id() IS NOT NULL)', v_col ->> 'sql');
+    v_form := format('(%1$s = rbac.caller_id() AND %1$s IS NOT NULL AND rbac.caller_id() IS NOT NULL)', v_col);
     RETURN CASE WHEN p_op = '!=' THEN format('NOT (%s)', v_form) ELSE v_form END;
 END;
 $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
@@ -1036,6 +1110,7 @@ COMMENT ON FUNCTION jsonlogic_to_sql_condition_rename_var(JSONB, TEXT, TEXT) IS
 'Rewrites every {"var": "<old>"} of a compiled condition to {"var": "<new>"}. Used when a field is renamed, for rollup filters and filter fields alike.';
 
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_problem(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_column_check(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_column(TEXT, TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_type(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_literal(JSONB, TEXT, TEXT) FROM PUBLIC;
@@ -1045,6 +1120,7 @@ REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_date_arg(JSONB, TEXT, TEXT
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_caller_check(TEXT, JSONB, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_caller(TEXT, JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_nullable(JSONB, TEXT) FROM PUBLIC;
@@ -1069,6 +1145,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
         GRANT EXECUTE ON FUNCTION
             jsonlogic_to_sql_condition_problem(TEXT),
+            jsonlogic_to_sql_condition_column_check(TEXT, TEXT),
             jsonlogic_to_sql_condition_column(TEXT, TEXT, TEXT),
             jsonlogic_to_sql_condition_type(TEXT),
             jsonlogic_to_sql_condition_literal(JSONB, TEXT, TEXT),
@@ -1078,6 +1155,7 @@ BEGIN
             jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB),
+            jsonlogic_to_sql_condition_caller_check(TEXT, JSONB, TEXT),
             jsonlogic_to_sql_condition_caller(TEXT, JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_nullable(JSONB, TEXT),

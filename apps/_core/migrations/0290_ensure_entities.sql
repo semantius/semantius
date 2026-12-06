@@ -247,11 +247,14 @@ AS $fn$
 DECLARE
     -- Keys the export carries but nothing writes: computed by the platform or
     -- implied by the document's structure. The write columns <field>_set of the
-    -- multi-references of entities and roles (entities.attachables,
-    -- roles.permission_names) are among them, with any value: an export
-    -- carries them as they are stored, NULL, and a document grants through its
-    -- entity_attachables and role_permissions sections, so a second route
-    -- would write what those do not list.
+    -- multi-references of entities, roles and permissions (entities.attachables,
+    -- roles.permission_names, permissions.included_permissions) are among them,
+    -- with any value: an export carries them as they are stored, NULL, and a
+    -- document grants through its entity_attachables, role_permissions and
+    -- permission_hierarchy sections, so a second route would write what those
+    -- do not list. It would also delete what they leave out, which the sections
+    -- never do, and give the pairs it adds the junction's default origin
+    -- rather than the one the permission_hierarchy section states.
     c_entity_ignored CONSTANT TEXT[] := ARRAY['searchable', 'is_child', 'plural', 'id',
         'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector']
         || dd_multi_reference_write_columns('entities');
@@ -281,6 +284,9 @@ DECLARE
         'default_admin_role_slug'];
     c_permission_ignored CONSTANT TEXT[] := ARRAY['module_id', 'created_at', 'updated_at',
         'created_by', 'updated_by', 'search_vector'];
+    -- Columns of permissions, so a permission row of the document may carry
+    -- them, and dropped before the row is written, as the roles' are below.
+    c_permission_write_columns CONSTANT TEXT[] := dd_multi_reference_write_columns('permissions');
     c_role_ignored CONSTANT TEXT[] := ARRAY['id', 'module_id', 'created_at', 'updated_at',
         'created_by', 'updated_by', 'search_vector'];
     -- Columns of roles, so a role row of the document may carry them, and
@@ -578,7 +584,7 @@ BEGIN
         FOR v_item IN SELECT e FROM jsonb_array_elements(coalesce(definition -> 'permissions', '[]')) e LOOP
             v_status := ensure_entities_row('permissions',
                 jsonb_build_object('permission_name', v_item -> 'permission_name'),
-                v_item || jsonb_build_object('module_id', v_module_id),
+                (v_item - c_permission_write_columns) || jsonb_build_object('module_id', v_module_id),
                 ARRAY['module_id'], 'permission ' || (v_item ->> 'permission_name'));
             IF v_status <> 'unchanged' THEN
                 v_summary := jsonb_insert(v_summary, ARRAY['permissions', v_status, '-1'],

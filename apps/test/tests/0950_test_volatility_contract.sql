@@ -34,8 +34,11 @@
 -- A filter function that reads $user_id or $role_ids does have that shape
 -- once inlined, `col = rbac.caller_id()`, in the caller's WHERE. That is safe
 -- because rbac.caller_id() and rbac.caller_role_ids() never raise: without
--- claims they answer NULL and an empty list. The last assertion of the group
--- is that EXPLAIN.
+-- claims they answer NULL and an empty list. The third assertion of the group
+-- is that EXPLAIN. The terms of a select_rule a policy checks as SQL compare a
+-- column with the caller too, but through sub-selects, which the planner never
+-- runs: the last assertion is the EXPLAIN of tasks, whose rule is all such
+-- terms.
 --
 -- GROUP 3: the labels themselves. The read-only RPCs are STABLE so PostgREST
 -- serves them over GET in a read-only transaction; public.get_userinfo upserts
@@ -47,7 +50,7 @@
 -- transaction, so it must come last among the authenticated groups.
 BEGIN;
 
-SELECT plan(10);
+SELECT plan(11);
 
 SELECT authenticate_as('user3');
 
@@ -181,6 +184,11 @@ SELECT throws_ok(
 SELECT lives_ok(
     $$ EXPLAIN (COSTS OFF) SELECT * FROM plan_fold WHERE plan_fold.is_mine = true $$,
     'a filter that reads $user_id and $role_ids plans without claims: its inlined readers do not raise'
+);
+
+SELECT lives_ok(
+    $$ EXPLAIN (COSTS OFF) SELECT * FROM tasks $$,
+    'a policy that checks the terms of a select_rule as SQL plans without claims: they read the caller through sub-selects'
 );
 
 SELECT * FROM finish();

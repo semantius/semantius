@@ -19,13 +19,16 @@
 --   PART 13  roles.permission_names
 --   PART 14  renames, changes of the junction (91103), 90260, deletes of the
 --            field and of the entity
+--   PART 15  users.roles
+--   PART 16  permissions.included_permissions
+--   PART 17  a value stored in the hand-off before the statement (91109)
 --
 -- Fixtures: user1 holds public:read and public:write, user2 is a member of
 -- Northwind Sales, user3 is an administrator. Fixture entities use the 'mr'
 -- prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(89);
+SELECT plan(110);
 
 SELECT authenticate_as('user3');
 
@@ -698,30 +701,34 @@ SELECT is(
 SELECT is((SELECT public.ensure_entities(doc) -> 'fields' FROM mr_doc), '{"created": [], "updated": []}'::jsonb,
     'and applied again, the value without a field matches the stored one: no change');
 
--- An export carries the write columns of entities and roles as they are
--- stored, NULL. A document may hold them with any value; they are accepted
--- and dropped, since a document grants through entity_attachables and
--- role_permissions.
+-- An export carries the write columns of entities, roles and permissions as
+-- they are stored, NULL. A document may hold them with any value; they are
+-- accepted and dropped, since a document grants through entity_attachables,
+-- role_permissions and permission_hierarchy.
 SELECT is(
-    (SELECT jsonb_build_object('entities', r -> 'entities', 'roles', r -> 'roles')
+    (SELECT jsonb_build_object('entities', r -> 'entities', 'roles', r -> 'roles', 'permissions', r -> 'permissions')
        FROM public.ensure_entities('{"version": 1, "module": {"module_name": "_core"},
+                "permissions": [{"permission_name": "user:manage", "included_permissions_set": null}],
                 "roles": [{"slug": "user", "permission_names_set": null}],
                 "entities": [{"entity": {"table_name": "mr_ee_tags", "attachables_set": null, "fields": []}}]}'::jsonb) AS r),
-    '{"entities": {"created": [], "updated": []}, "roles": {"created": [], "updated": []}}'::jsonb,
-    'ensure_entities: an entity and a role exported with their write columns apply again with no change');
+    '{"entities": {"created": [], "updated": []}, "roles": {"created": [], "updated": []}, "permissions": {"created": [], "updated": []}}'::jsonb,
+    'ensure_entities: an entity, a role and a permission exported with their write columns apply again with no change');
 SELECT is(
-    (SELECT jsonb_build_object('entities', r -> 'entities', 'roles', r -> 'roles')
+    (SELECT jsonb_build_object('entities', r -> 'entities', 'roles', r -> 'roles', 'permissions', r -> 'permissions')
        FROM public.ensure_entities('{"version": 1, "module": {"module_name": "_core"},
+                "permissions": [{"permission_name": "user:manage", "included_permissions_set": ["public:read"]}],
                 "roles": [{"slug": "user", "permission_names_set": ["admin"]}],
                 "entities": [{"entity": {"table_name": "mr_ee_tags", "attachables_set": ["comments"], "fields": []}}]}'::jsonb) AS r),
-    '{"entities": {"created": [], "updated": []}, "roles": {"created": [], "updated": []}}'::jsonb,
+    '{"entities": {"created": [], "updated": []}, "roles": {"created": [], "updated": []}, "permissions": {"created": [], "updated": []}}'::jsonb,
     'and with a value there, too');
 SELECT is(
     (SELECT count(*)::int FROM entity_attachables WHERE target = 'mr_ee_tags')
     + (SELECT count(*)::int FROM role_permissions rp JOIN roles ro ON ro.id = rp.role_id
-        WHERE ro.slug = 'user' AND rp.permission_name = 'admin'),
-    0,
-    'which grants nothing: no attachable switched on, no permission granted');
+        WHERE ro.slug = 'user' AND rp.permission_name = 'admin')
+    || ' ' || (SELECT string_agg(included_permission_name, ',' ORDER BY included_permission_name)
+                FROM permission_hierarchy WHERE including_permission_name = 'user:manage'),
+    '0 user:read',
+    'which grants nothing: no attachable switched on, no permission granted, and user:manage still includes user:read alone');
 
 SELECT authenticate_as('user3');
 
@@ -972,6 +979,189 @@ SELECT ok(
     to_regclass('public.mr_m_owners') IS NULL AND to_regclass('public.mr_m_pairs') IS NULL
     AND to_regprocedure('common.multi_reference_write_mr_m_owners()') IS NULL,
     'and the write function goes with the owning entity''s table');
+
+-- =====================================================
+-- PART 15: users.roles
+-- =====================================================
+SELECT authenticate_as('user3');
+SELECT is(
+    (SELECT reference_table || ' ' || (SELECT string_agg(field_name, ',' ORDER BY field_order)
+                                         FROM fields WHERE table_name = 'users' AND field_order BETWEEN 25 AND 30)
+       FROM fields WHERE table_name = 'users' AND field_name = 'roles'),
+    'user_roles:role_id display_name,roles,is_disabled',
+    'users.roles, given as user_roles, is stored with the field that points away from users, and comes before is_disabled');
+
+INSERT INTO roles (role_name) VALUES ('MR Staff');
+INSERT INTO roles (role_name, permission_names_set) VALUES ('MR Managers', ARRAY['user:manage']);
+INSERT INTO users (external_id, email, display_name, roles_set)
+VALUES ('mr_staff', 'mr_staff@test.com', 'MR Staff', ARRAY[1, (SELECT id FROM roles WHERE slug = 'mr_staff')]);
+SELECT is(
+    (SELECT (roles(u) = ARRAY[1, r.id])::text || ' ' || pg_typeof(roles(u))::text || ' ' || format_type(a.atttypid, a.atttypmod)
+            || ' ' || (SELECT (ur.assigned_by = 1003)::text FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id)
+       FROM users u, roles r, pg_attribute a
+      WHERE u.external_id = 'mr_staff' AND r.slug = 'mr_staff'
+        AND a.attrelid = 'public.users'::regclass AND a.attname = 'roles_set'),
+    'true bigint[] bigint[] true',
+    'a user created with roles_set holds the User role and the role given, read as a BIGINT[] of role ids, and user_roles records the caller in assigned_by');
+
+SELECT is(
+    pg_temp.mr_codes(ARRAY[
+        $$UPDATE users SET roles_set = ARRAY[(SELECT id FROM roles WHERE slug = 'mr_staff')] WHERE external_id = 'mr_staff'$$,
+        $$INSERT INTO users (external_id, email, display_name, roles_set)
+          VALUES ('mr_staff2', 'mr_staff2@test.com', 'MR Staff 2', ARRAY[(SELECT id FROM roles WHERE slug = 'mr_staff')])$$]),
+    '42501, 42501',
+    'an array without the User role is refused: user_roles keeps role 1, which a new user is given before the array applies');
+
+SELECT is(
+    catch_error($$UPDATE users u SET roles_set = array_remove(roles(u), 2::bigint) WHERE external_id = 'user3'$$) ->> 'message',
+    'This would leave the system without an enabled Administrator',
+    'and the last enabled Administrator keeps role 2');
+
+-- user1 gets user:manage, so it may write users but not user_roles.
+UPDATE users u SET roles_set = roles(u) || (SELECT id FROM roles WHERE slug = 'mr_managers') WHERE u.external_id = 'user1';
+SELECT authenticate_as('user1');
+SELECT is(
+    (SELECT roles(u)::text FROM users u WHERE u.external_id = 'mr_staff') || ' '
+    || pg_temp.mr_codes(ARRAY[
+        $$UPDATE users SET roles_set = ARRAY[1, (SELECT id FROM roles WHERE slug = 'mr_managers')] WHERE external_id = 'mr_staff'$$]),
+    '{} 42501',
+    'a holder of user:manage without admin reads no role of any user, and is refused when roles_set would assign one: user_roles is admin''s');
+SELECT authenticate_as('user3');
+
+SELECT is(
+    (SELECT (p -> 'roles' -> 'items' ->> 'type') || ' ' || (p -> 'roles' ->> 'reference_table_name')
+       FROM (SELECT get_schema('users')::jsonb -> 'properties' AS p) s),
+    'integer roles',
+    'get_schema(''users'') types the items as integers, the type of a role''s key, and offers the roles as the pick list');
+
+-- =====================================================
+-- PART 16: permissions.included_permissions
+-- =====================================================
+SELECT is(
+    (SELECT reference_table FROM fields WHERE table_name = 'permissions' AND field_name = 'included_permissions'),
+    'permission_hierarchy:included_permission_name',
+    'permissions.included_permissions names the field of permission_hierarchy that holds the values: both of its fields point at permissions');
+
+INSERT INTO permissions (permission_name, description, module_id) VALUES ('mrp:read', '', 1), ('mrp:write', '', 1);
+INSERT INTO permissions (permission_name, description, module_id, included_permissions_set)
+VALUES ('mrp:manage', '', 1, ARRAY['mrp:read', 'mrp:write']);
+SELECT is(
+    (SELECT included_permissions(p)::text || ' ' || pg_typeof(included_permissions(p))::text || ' '
+            || (SELECT string_agg(DISTINCT ph.origin, ',') FROM permission_hierarchy ph
+                 WHERE ph.including_permission_name = p.permission_name)
+       FROM permissions p WHERE p.permission_name = 'mrp:manage'),
+    '{mrp:read,mrp:write} text[] user',
+    'a permission created with included_permissions_set includes them, read as a TEXT[] of names, and the pairs take origin user');
+
+SELECT is(
+    pg_temp.mr_codes(ARRAY[
+        $$UPDATE permissions SET included_permissions_set = ARRAY['mrp:manage'] WHERE permission_name = 'mrp:read'$$,
+        $$UPDATE permissions SET included_permissions_set = ARRAY['mrp:read'] WHERE permission_name = 'mrp:read'$$]),
+    '90210, 23514',
+    'the junction''s checks apply: a cycle is refused (90210), and so is a permission that includes itself');
+
+UPDATE permissions SET included_permissions_set = ARRAY['mrp:read'] WHERE permission_name = 'mrp:manage';
+SELECT is((SELECT included_permissions(p)::text FROM permissions p WHERE p.permission_name = 'mrp:manage'), '{mrp:read}',
+    'a write removes a pair it leaves out that an administrator added');
+
+-- A system pair is kept from the write (keep_system_permission_hierarchy,
+-- 0100_rbac_rls.sql): user:manage includes user:read, seeded with origin system.
+SELECT is(
+    (SELECT (e ->> 'code') || ' ' || ((e ->> 'hint')::jsonb ->> 'values')
+       FROM catch_error($$UPDATE permissions SET included_permissions_set = '{}' WHERE permission_name = 'user:manage'$$) AS e)
+    || ' ' || (SELECT origin FROM permission_hierarchy WHERE id = 'user:manage.user:read'),
+    '91106 user:read system',
+    'but not a system pair: the write is refused with 91106 naming it, and the pair stays');
+
+SELECT set_config('app.multi_reference_delete', 'permission_hierarchy', true);
+DELETE FROM permission_hierarchy WHERE id = 'user:manage.user:read';
+SELECT set_config('mr.kept', (SELECT count(*) FROM permission_hierarchy WHERE id = 'user:manage.user:read')::text, true);
+SELECT set_config('app.multi_reference_delete', '', true);
+DELETE FROM permission_hierarchy WHERE id = 'user:manage.user:read';
+SELECT is(
+    current_setting('mr.kept') || ' ' || (SELECT count(*) FROM permission_hierarchy WHERE id = 'user:manage.user:read'),
+    '1 0',
+    'a direct delete removes a system pair; a session that names the junction in app.multi_reference_delete itself only keeps its own delete from doing so');
+
+UPDATE permissions SET included_permissions_set = ARRAY['user:read'] WHERE permission_name = 'user:manage';
+SELECT is((SELECT origin FROM permission_hierarchy WHERE id = 'user:manage.user:read'), 'user',
+    'a pair the write adds back is a user pair');
+
+INSERT INTO permission_hierarchy (including_permission_name, included_permission_name, origin)
+VALUES ('mrp:manage', 'mrp:write', 'system');
+DELETE FROM permissions WHERE permission_name = 'mrp:write';
+SELECT is((SELECT count(*)::int FROM permission_hierarchy WHERE id = 'mrp:manage.mrp:write'), 0,
+    'deleting a permission still takes its system pairs along');
+
+SELECT is(
+    (SELECT (p -> 'included_permissions' -> 'items' ->> 'type') || ' ' || (p -> 'included_permissions' ->> 'reference_table_name')
+       FROM (SELECT get_schema('permissions')::jsonb -> 'properties' AS p) s),
+    'string permissions',
+    'get_schema(''permissions'') types the items as strings, the type of a permission''s key, and offers the permissions as the pick list');
+
+-- =====================================================
+-- PART 17: a value stored in the hand-off before the statement
+-- =====================================================
+-- The array goes from the BEFORE to the AFTER trigger in a setting the session
+-- can write too. A statement that starts with values already there is refused
+-- (91109): the AFTER trigger would write them to the junction with the rights
+-- of whatever statement writes the record.
+SELECT set_config('app.multi_reference_' || 'public.mr_holders'::regclass::oid || '_tag_list_1',
+                  jsonb_build_object((SELECT id FROM mr_holders WHERE label = 'o1')::text,
+                                     jsonb_build_array(pg_temp.tag('t1')))::text,
+                  true);
+SELECT is(
+    pg_temp.mr_codes(ARRAY[
+        $$UPDATE mr_holders SET tag_list_set = ARRAY[pg_temp.tag('t2')] WHERE label = 'o1'$$,
+        $$INSERT INTO mr_holders (label) VALUES ('p1')$$,
+        $$UPDATE mr_holders SET label = 'o1' WHERE label = 'o1'$$]),
+    '91109, 91109, none',
+    'a value stored before the statement refuses every INSERT and every UPDATE of the write column, whether it writes values or not; an UPDATE that leaves the column out never reads it');
+SELECT is((SELECT pg_temp.tags(tag_list(o)) FROM mr_holders o WHERE o.label = 'o1'), '{t4}',
+    'and the stored value never reaches the junction');
+
+SELECT set_config('app.multi_reference_' || 'public.mr_holders'::regclass::oid || '_tag_list_1', '', true);
+UPDATE mr_holders SET tag_list_set = ARRAY[pg_temp.tag('t2')] WHERE label = 'o1';
+SELECT is((SELECT pg_temp.tags(tag_list(o)) FROM mr_holders o WHERE o.label = 'o1'), '{t2}',
+    'with the setting empty the same write goes through');
+
+-- The first login of a new principal: get_userinfo, SECURITY DEFINER, inserts
+-- the users row with the owner's rights. A value stored for the key that row
+-- takes would otherwise assign roles 1 and 2, Administrator, with those
+-- rights. The guard refuses the INSERT before its row is formed, so the
+-- refused login takes no key from the sequence, and the next one takes the
+-- key the value was stored for: the last assertion shows it was the right one.
+RESET ROLE;
+SELECT set_config('mr.next_user_id', (nextval(pg_get_serial_sequence('public.users', 'id')) + 1)::text, true);
+SELECT set_config('request.jwt.claim.role', 'authenticated', true);
+SELECT set_config('request.jwt.claim.sub', 'mr_newcomer', true);
+SELECT set_config('request.jwt.claim.email', 'mr_newcomer@test.com', true);
+SELECT set_config('request.jwt.claim.name', 'MR Newcomer', true);
+SELECT set_config('request.jwt.claim.given_name', '', true);
+SELECT set_config('request.jwt.claim.family_name', '', true);
+SELECT set_config('app.current_user_id', NULL, false);
+SELECT set_config('app.current_external_id', NULL, false);
+SELECT set_config('app.user_permissions', NULL, false);
+SELECT set_config('app.context_initialized', NULL, false);
+SELECT set_config('app.oauth_scopes', NULL, false);
+SET ROLE semantius_user;
+SELECT set_config('search_path', 'pgtap, public', true);
+SELECT set_config('app.multi_reference_' || 'public.users'::regclass::oid || '_roles_1',
+                  jsonb_build_object(current_setting('mr.next_user_id'), jsonb_build_array(1, 2))::text,
+                  true);
+SELECT is(catch_error($$SELECT get_userinfo()$$) ->> 'code', '91109',
+    'a value stored for the key of a first login refuses get_userinfo instead of assigning the roles it names');
+
+SELECT set_config('app.multi_reference_' || 'public.users'::regclass::oid || '_roles_1', '', true);
+SELECT is(
+    (SELECT string_agg(r ->> 'role_id', ',') FROM jsonb_array_elements(get_userinfo() -> 'roles') r),
+    '1',
+    'with the setting empty the first login goes through, and the newcomer holds only the User role');
+RESET ROLE;
+SELECT is(
+    (SELECT id::text FROM users WHERE external_id = 'mr_newcomer'),
+    current_setting('mr.next_user_id'),
+    'under the key the value was stored for, so the refused login would have applied it');
 
 SELECT * FROM finish();
 ROLLBACK;

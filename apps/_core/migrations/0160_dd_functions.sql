@@ -4338,6 +4338,44 @@ COMMENT ON FUNCTION apply_field_searchable_change IS
 --     handle_field_*, so an UPDATE changing both format and searchable would
 --     build the expression against the pre-ALTER column.
 
+-- The read policies of the entities whose select_rule reads one of the fields
+-- a statement inserted or deleted, rebuilt through build_select_rule_policy
+-- (0210_computed_validation.sql). A policy names a column when it checks a
+-- term of the rule as SQL, so the set of such terms follows the columns: a
+-- field inserted after its rule gets its term checked once per statement from
+-- now on, and the DROP COLUMN ... CASCADE of a deleted field (delete_dd_field)
+-- has dropped the SELECT, UPDATE and DELETE policies that named it, which
+-- would leave the table with row-level security on and no policy to read,
+-- change or delete through. Only for a rule that reads the field
+-- (dd_rule_reads), since a rebuild locks the table. The assignee fields of an
+-- attachable entity are left out: zz_attach_assignee_changed
+-- (0450_attachables.sql) rebuilds the policies for those already. A change of
+-- a field needs no rebuild: a field the rule reads cannot be renamed (90275),
+-- and its type cannot change on a managed entity (90223). Runs only after
+-- 0210_computed_validation.sql has defined what it calls: no migration
+-- inserts or deletes a field before.
+CREATE OR REPLACE FUNCTION dd_select_rule_fields_changed(p_fields JSONB)
+RETURNS VOID AS $$
+DECLARE
+    v_table TEXT;
+BEGIN
+    FOR v_table IN
+        SELECT DISTINCT f.table_name
+          FROM jsonb_to_recordset(p_fields) AS f(table_name TEXT, field_name TEXT, ctype TEXT)
+          JOIN entities e ON e.table_name = f.table_name
+         WHERE e.select_rule <> '{}'::jsonb
+           AND NOT (f.ctype = 'assignee' AND e.attachable)
+           AND dd_rule_reads(e.select_rule, f.field_name)
+         ORDER BY f.table_name
+    LOOP
+        PERFORM build_select_rule_policy(v_table);
+    END LOOP;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_select_rule_fields_changed(JSONB) IS
+'Rebuilds the SELECT, UPDATE and DELETE policies (build_select_rule_policy) of every entity whose select_rule reads one of the given inserted or deleted fields (an array of {table_name, field_name, ctype}), leaving out the assignee fields of an attachable entity, whose policies zz_attach_assignee_changed rebuilds. Called once per statement by handle_field_searchable_insert and handle_field_searchable_delete.';
+
 CREATE OR REPLACE FUNCTION handle_field_searchable_insert()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -4351,6 +4389,9 @@ BEGIN
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
     PERFORM dd_rebuild_multi_references(v_touched);
+    PERFORM dd_select_rule_fields_changed(
+        (SELECT jsonb_agg(jsonb_build_object('table_name', n.table_name, 'field_name', n.field_name, 'ctype', n.ctype))
+           FROM new_fields n));
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -4415,16 +4456,19 @@ BEGIN
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
     PERFORM dd_rebuild_multi_references(v_touched);
+    PERFORM dd_select_rule_fields_changed(
+        (SELECT jsonb_agg(jsonb_build_object('table_name', o.table_name, 'field_name', o.field_name, 'ctype', o.ctype))
+           FROM old_fields o));
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION handle_field_searchable_insert IS
-'Statement-level trigger function: rebuilds search_vector once per table for the fields inserted by one statement, and the multi-reference objects of those tables and of the entities that read through them.';
+'Statement-level trigger function: rebuilds search_vector once per table for the fields inserted by one statement, the multi-reference objects of those tables and of the entities that read through them, and the read policies of the entities whose select_rule reads one of the fields (dd_select_rule_fields_changed).';
 COMMENT ON FUNCTION handle_field_searchable_update IS
 'Statement-level trigger function: rebuilds search_vector once per table whose set of searchable fields changed in one statement, and the multi-reference objects of the tables the statement changed and of the entities that read through them, except of a table whose fields only moved to its new name.';
 COMMENT ON FUNCTION handle_field_searchable_delete IS
-'Statement-level trigger function: rebuilds search_vector once per table for the fields deleted by one statement, and the multi-reference objects of those tables and of the entities that read through them.';
+'Statement-level trigger function: rebuilds search_vector once per table for the fields deleted by one statement, the multi-reference objects of those tables and of the entities that read through them, and the read policies of the entities whose select_rule reads one of the fields (dd_select_rule_fields_changed).';
 
 -- One trigger per event: transition tables cannot be shared across events.
 CREATE OR REPLACE TRIGGER handle_field_searchable_insert_trigger
@@ -6705,6 +6749,33 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) IS
 'A SQL expression over a record reference that dispatches on its table name to the target tables of an attachable entity: whether the caller sees the target record (visible), sees it and holds the edit permission of every level (edit), or its composed label (label). Used by the attachable policies and attached_to_label.';
 
+-- A policy term that reads the caller, over p_column, a column reference
+-- already quoted: $user_id, the column is the caller, or $role_ids, the
+-- column is one of the caller's roles. The change side of the attachable
+-- pattern (dd_attach_change_sql) and the terms of a select_rule that
+-- build_select_rule_policy (0210_computed_validation.sql) checks once per
+-- statement are written by this one function, so the two read the caller the
+-- same way. Each reader is an uncorrelated sub-select, which the planner runs
+-- once per statement and never while it plans (the volatility contract,
+-- 0950_test_volatility_contract.sql). The caller's id is $user_id of the
+-- request context, and the roles are rbac.user_role_ids(), the source of
+-- $role_ids (public.jl_role_ids): the values the interpreter reads for the
+-- same rule. The cast to bigint[] makes = ANY read the sub-select as one
+-- array; without it PostgreSQL reads ANY over a sub-query, compares the
+-- column with each row the sub-query returns, which here is the array, and
+-- fails with "operator does not exist: bigint = bigint[]". NULL for any other
+-- variable.
+CREATE OR REPLACE FUNCTION dd_policy_caller_term(p_column TEXT, p_variable TEXT)
+RETURNS TEXT AS $$
+    SELECT CASE p_variable
+               WHEN '$user_id' THEN format('%s = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_column)
+               WHEN '$role_ids' THEN format('%s = ANY ((SELECT rbac.user_role_ids())::bigint[])', p_column)
+           END;
+$$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_policy_caller_term(TEXT, TEXT) IS
+'A policy term over an already quoted column reference that reads the caller once per statement: the column equals $user_id of the request context, or is one of rbac.user_role_ids() for $role_ids. NULL for any other variable. Used by dd_attach_change_sql and build_select_rule_policy.';
+
 -- The change side of the attachable pattern (0450_attachables.sql), as a SQL
 -- expression over a record of the attachable entity, p_row being the
 -- qualifier of its columns: the record is "mine" - the caller created it, or
@@ -6715,21 +6786,20 @@ COMMENT ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) IS
 -- the entity and of its link entity hold both, and the attach step asks it
 -- only of a record the caller sees. Generated from the catalog and not
 -- customizable, so the select_rule a module writes for reading does not
--- change who may change a record. Each reader of the caller is an
--- uncorrelated sub-select, which the planner runs once per statement and
--- never while it plans (the volatility contract,
--- 0950_test_volatility_contract.sql); the caller's id is $user_id of the
--- request context, the one the select_rule reads, so the two sides of the
--- pattern name the same user. Names are quoted with %I and %L.
+-- change who may change a record. The terms that read the caller are
+-- dd_policy_caller_term's, which reads $user_id of the request context, the
+-- one the select_rule reads, so the two sides of the pattern name the same
+-- user. Names are quoted with %I and %L.
 CREATE OR REPLACE FUNCTION dd_attach_change_sql(p_attachable TEXT, p_row TEXT)
 RETURNS TEXT AS $$
     SELECT '(' || string_agg(t.term, ' OR ' ORDER BY t.n, t.term) || ')'
-      FROM (SELECT 1 AS n, format('%s.created_by = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row) AS term
+      FROM (SELECT 1 AS n, dd_policy_caller_term(p_row || '.created_by', '$user_id') AS term
             UNION ALL
-            SELECT 2, CASE dd_reference_target(f.reference_table)
-                          WHEN 'roles' THEN format('%s.%I IN (SELECT unnest(rbac.user_role_ids()))', p_row, f.field_name)
-                          ELSE format('%s.%I = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row, f.field_name)
-                      END
+            SELECT 2, dd_policy_caller_term(format('%s.%I', p_row, f.field_name),
+                                            CASE dd_reference_target(f.reference_table)
+                                                WHEN 'roles' THEN '$role_ids'
+                                                ELSE '$user_id'
+                                            END)
               FROM fields f
               -- A field inserted with others in one statement gets its column
               -- with its own row's trigger, after the rows before it.
@@ -6788,6 +6858,7 @@ GRANT EXECUTE ON FUNCTION dd_record_ref_canonical(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_ref_like(TEXT) TO semantius_user;
 REVOKE EXECUTE ON FUNCTION dd_attach_targets(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_policy_caller_term(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_attach_change_sql(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_privileged_session() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_key_type(TEXT) FROM PUBLIC;
@@ -6916,6 +6987,8 @@ BEGIN
             dd_ref_like(TEXT),
             dd_attach_targets(TEXT),
             dd_attach_case_sql(TEXT, TEXT, TEXT),
+            dd_policy_caller_term(TEXT, TEXT),
+            dd_select_rule_fields_changed(JSONB),
             dd_attach_change_sql(TEXT, TEXT),
             dd_reference_lookup(TEXT, TEXT, TEXT, TEXT, BOOLEAN),
             dd_key_type(TEXT),
@@ -6943,6 +7016,7 @@ REVOKE EXECUTE ON FUNCTION update_table_searchable_flag(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_label_title_to_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_label_title_from_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION apply_field_searchable_change(TEXT[], TEXT[]) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_select_rule_fields_changed(JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION handle_field_searchable_insert() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION handle_field_searchable_update() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION handle_field_searchable_delete() FROM PUBLIC;

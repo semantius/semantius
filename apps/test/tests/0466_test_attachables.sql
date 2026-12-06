@@ -518,7 +518,7 @@ SELECT is(
              {"==": [{"var": "owner_user"}, {"var": "$user_id"}]}]}'::jsonb,
     'and the default rule takes the assignee fields in');
 SELECT ok((SELECT qual FROM pg_policies WHERE tablename = 'atx_pin' AND cmd = 'UPDATE') LIKE '%owner_user = %'
-          AND (SELECT qual FROM pg_policies WHERE tablename = 'atx_pin' AND cmd = 'UPDATE') LIKE '%owner_role IN %',
+          AND (SELECT qual FROM pg_policies WHERE tablename = 'atx_pin' AND cmd = 'UPDATE') LIKE '%owner_role = ANY %',
     'as does the change side of the policies');
 SELECT lives_ok(
     $$UPDATE fields SET ctype = '' WHERE table_name = 'atx_pin' AND field_name = 'owner_role'$$,

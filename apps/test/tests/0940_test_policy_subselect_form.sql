@@ -43,12 +43,15 @@
 -- The same rule and the same reasoning cover public.jl_request_context(), the statement-constant
 -- JsonLogic context that the select_rule policies pass into the per-row predicate. A bare call
 -- there resolves the request once per scanned row, which is the cost the two-argument predicate
--- exists to avoid.
+-- exists to avoid. They cover rbac.user_role_ids() too, which the terms of a select_rule checked
+-- as SQL and the change side of an attachable entity read for $role_ids
+-- (dd_policy_caller_term, 0160_dd_functions.sql): a call in any other position, such as
+-- IN (SELECT unnest(rbac.user_role_ids())), is left over after the strip and fails here.
 --
 -- Detection: pg_policies renders the sub-select form as
 --     ( SELECT rbac.has_permission('x'::text) AS has_permission)
--- Strip every `SELECT rbac.has_...(` or `SELECT jl_request_context(` occurrence from qual and
--- with_check; any such call left over is a bare, per-row call. The strip pattern allows parens
+-- Strip every `SELECT rbac.has_...(`, `SELECT rbac.user_role_ids(` or `SELECT jl_request_context(`
+-- occurrence from qual and with_check; any such call left over is a bare, per-row call. The strip pattern allows parens
 -- between SELECT and the call, because a caller that casts or indexes the result - for example
 -- (SELECT (jl_request_context() ->> '$user_id')::int) - deparses with one or two of them, and a
 -- pattern without that allowance would skip the strip and then report the residue as a failure.
@@ -56,10 +59,19 @@
 -- The positive assertions (count of sub-select-form policies) keep the sweep from passing
 -- vacuously on a table that lost its permission check altogether.
 --
--- Fixtures: user3 = Administrator. No DDL is issued directly (the request role cannot).
+-- Fixtures: user3 = Administrator. No DDL is issued as the request role (it cannot); the
+-- one helper is a temporary function, created before authenticate_as.
 BEGIN;
 
-SELECT plan(14);
+SELECT plan(16);
+
+-- Whether a policy calls a permission check or a reader of the caller outside a
+-- sub-select: the sub-select form is stripped first, so a call that is left is bare.
+CREATE FUNCTION pg_temp.has_bare_reader(p_qual TEXT, p_check TEXT) RETURNS BOOLEAN LANGUAGE sql IMMUTABLE AS $$
+    SELECT regexp_replace(coalesce(p_qual, '') || ' ' || coalesce(p_check, ''),
+                          'SELECT \(*(rbac\.has_(any_)?permission|rbac\.user_role_ids|jl_request_context)\(', '', 'g')
+           ~ '(rbac\.has_(any_)?permission|rbac\.user_role_ids|jl_request_context)\('
+$$;
 
 SELECT authenticate_as('user3');
 
@@ -71,11 +83,9 @@ SELECT is(
     (SELECT string_agg(schemaname || '.' || tablename || '.' || policyname, ', '
                        ORDER BY schemaname, tablename, policyname)
      FROM pg_policies
-     WHERE regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
-                          'SELECT \(*(rbac\.has_(any_)?permission|jl_request_context)\(', '', 'g')
-           ~ '(rbac\.has_(any_)?permission|jl_request_context)\('),
+     WHERE pg_temp.has_bare_reader(qual, with_check)),
     NULL::text,
-    'installed catalog: no policy calls rbac.has_permission() or jl_request_context() outside a sub-select');
+    'installed catalog: no policy calls rbac.has_permission(), rbac.user_role_ids() or jl_request_context() outside a sub-select');
 
 -- ---------------------------------------------------------------------------
 -- Part 2: the generators
@@ -91,9 +101,7 @@ SELECT is(
     (SELECT string_agg(policyname || ': ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), '; ')
      FROM pg_policies
      WHERE tablename = 'policy_form_initplan'
-       AND regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
-                          'SELECT \(*(rbac\.has_(any_)?permission|jl_request_context)\(', '', 'g')
-           ~ '(rbac\.has_(any_)?permission|jl_request_context)\('),
+       AND pg_temp.has_bare_reader(qual, with_check)),
     NULL::text,
     'create_dd_table: no bare rbac.has_permission() or jl_request_context() in the generated policies');
 
@@ -113,9 +121,7 @@ SELECT is(
     (SELECT string_agg(policyname || ': ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), '; ')
      FROM pg_policies
      WHERE tablename = 'policy_form_initplan'
-       AND regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
-                          'SELECT \(*(rbac\.has_(any_)?permission|jl_request_context)\(', '', 'g')
-           ~ '(rbac\.has_(any_)?permission|jl_request_context)\('),
+       AND pg_temp.has_bare_reader(qual, with_check)),
     NULL::text,
     'edit_permission change: no bare per-row call in the rebuilt policies');
 
@@ -136,9 +142,7 @@ SELECT is(
     (SELECT string_agg(policyname || ': ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), '; ')
      FROM pg_policies
      WHERE tablename = 'policy_form_initplan'
-       AND regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
-                          'SELECT \(*(rbac\.has_(any_)?permission|jl_request_context)\(', '', 'g')
-           ~ '(rbac\.has_(any_)?permission|jl_request_context)\('),
+       AND pg_temp.has_bare_reader(qual, with_check)),
     NULL::text,
     'select_rule set: no bare per-row call next to the rule function');
 
@@ -168,6 +172,27 @@ SELECT is(
     3,
     'select_rule set: the context is passed into the rule predicate rather than resolved inside it');
 
+-- build_select_rule_policy, rule branch with terms checked as SQL: a column against $user_id and
+-- a column in $role_ids read the caller in the policy itself, each through a sub-select
+UPDATE entities SET select_rule = '{"or": [{"==": [{"var": "created_by"}, {"var": "$user_id"}]}, {"in": [{"var": "updated_by"}, {"var": "$role_ids"}]}]}'::jsonb
+WHERE table_name = 'policy_form_initplan';
+
+SELECT is(
+    (SELECT string_agg(policyname || ': ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), '; ')
+     FROM pg_policies
+     WHERE tablename = 'policy_form_initplan'
+       AND pg_temp.has_bare_reader(qual, with_check)),
+    NULL::text,
+    'terms checked as SQL: no bare per-row call of a reader of the caller');
+
+SELECT is(
+    (SELECT count(*)::int FROM pg_policies
+     WHERE tablename = 'policy_form_initplan'
+       AND qual ~ 'created_by = \(\(\( SELECT jl_request_context\(\)'
+       AND qual ~ 'updated_by = ANY \(\( SELECT rbac\.user_role_ids\(\)'),
+    3,
+    'terms checked as SQL: SELECT, UPDATE and DELETE compare the columns with the caller read through sub-selects');
+
 -- build_select_rule_policy, permission-only branch again (rule removed)
 UPDATE entities SET select_rule = '{}'::jsonb WHERE table_name = 'policy_form_initplan';
 
@@ -175,9 +200,7 @@ SELECT is(
     (SELECT string_agg(policyname || ': ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), '; ')
      FROM pg_policies
      WHERE tablename = 'policy_form_initplan'
-       AND regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
-                          'SELECT \(*(rbac\.has_(any_)?permission|jl_request_context)\(', '', 'g')
-           ~ '(rbac\.has_(any_)?permission|jl_request_context)\('),
+       AND pg_temp.has_bare_reader(qual, with_check)),
     NULL::text,
     'select_rule cleared: no bare per-row call in the restored policies');
 
@@ -201,9 +224,7 @@ SELECT is(
     (SELECT string_agg(policyname || ': ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), '; ')
      FROM pg_policies
      WHERE tablename = 'policy_form_unmanaged'
-       AND regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
-                          'SELECT \(*(rbac\.has_(any_)?permission|jl_request_context)\(', '', 'g')
-           ~ '(rbac\.has_(any_)?permission|jl_request_context)\('),
+       AND pg_temp.has_bare_reader(qual, with_check)),
     NULL::text,
     'enable_dd_table: no bare per-row call in the policies of a managed-toggled entity');
 
@@ -222,11 +243,9 @@ SELECT is(
     (SELECT string_agg(schemaname || '.' || tablename || '.' || policyname, ', '
                        ORDER BY schemaname, tablename, policyname)
      FROM pg_policies
-     WHERE regexp_replace(coalesce(qual, '') || ' ' || coalesce(with_check, ''),
-                          'SELECT \(*(rbac\.has_(any_)?permission|jl_request_context)\(', '', 'g')
-           ~ '(rbac\.has_(any_)?permission|jl_request_context)\('),
+     WHERE pg_temp.has_bare_reader(qual, with_check)),
     NULL::text,
-    'final sweep: no policy anywhere calls rbac.has_permission() or jl_request_context() outside a sub-select');
+    'final sweep: no policy anywhere calls rbac.has_permission(), rbac.user_role_ids() or jl_request_context() outside a sub-select');
 
 SELECT * FROM finish();
 ROLLBACK;

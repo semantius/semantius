@@ -27,9 +27,11 @@ that links two records of the same entity, such as `entity_attachables`, whose
 fields both point at `entities`, needs the field named. Anything else is
 refused with 91103, which names the problem.
 
-The core entities carry two: `entities.attachables`, the attachable entities
-switched on for an entity, and `roles.permission_names`, the permissions
-granted to a role.
+The core entities carry four: `entities.attachables`, the attachable entities
+switched on for an entity, `roles.permission_names`, the permissions granted to
+a role, `users.roles`, the roles assigned to a user, and
+`permissions.included_permissions`, the narrower permissions a permission
+includes, read through `permission_hierarchy:included_permission_name`.
 
 ## The junction is the only source of truth
 
@@ -124,10 +126,46 @@ its label is not required.
   the caller is not inserted again and raises nothing.
 - Row-level security skips a visible row the caller may not delete without an
   error; the write turns that into 91106, which names the values that stay.
+- The junction's own triggers refuse what they refuse on any write. A user
+  never loses the User role (role 1), and the database gives every new user
+  that role before the write applies its array, so a `roles_set` without
+  role 1 is refused (42501) on a new user as on an existing one. The last
+  enabled Administrator keeps role 2. `permission_hierarchy` refuses a cycle
+  (90210), a chain deeper than 11 (90211) and a permission that includes
+  itself (23514).
+- A junction's trigger may keep a row that only the write would delete.
+  `permission_hierarchy` keeps its system pairs (`origin` `system`), such as
+  `<t>:manage_all` including `<t>:view_all`, which the platform relies on: a
+  write of `included_permissions_set` that leaves one out is refused with
+  91106, naming it. A direct delete of the pair removes it. The write names the
+  junction in the setting `app.multi_reference_delete` while it deletes, which
+  is how the trigger tells the two apart; a session that sets it itself only
+  keeps its own deletes from removing such rows. Pairs a module scaffold added
+  (`model`, `model_master`) are not kept, and the module's next deploy adds
+  them again. The pairs the write inserts take the junction's defaults,
+  `origin` `user` among them.
 
 `roles` is `public:read`, but `role_permissions` is admin-only, so a reader
 without `admin` reads `permission_names` as `[]` for every role. That is the
-junction's read rule applying, not a missing value.
+junction's read rule applying, not a missing value. The same holds for
+`users.roles`: `users` is read with `user:read` and written with
+`user:manage`, but `user_roles` is admin-only, so a holder of `user:manage`
+without `admin` reads `[]` and is refused (42501) when a write of `roles_set`
+would assign a role.
+
+## Only the writing statement's own values reach the junction
+
+The array goes from the BEFORE to the AFTER trigger in a transaction-local
+setting, and a session can write settings too. A statement that starts while
+that setting already holds values is refused (91109), so the AFTER trigger only
+ever applies values that a row of the same statement carried. Without the
+check, a value a session stored before calling a SECURITY DEFINER function that
+writes the record would be written to the junction with the owner's rights:
+`get_userinfo` inserts the `users` row of a first login, and the values would
+assign whatever roles the session named. A client behind PostgREST cannot write
+settings, but a session that runs SQL can. A function that the writing
+statement itself calls, and that writes the entity again while the statement's
+own values are pending, is refused the same way.
 
 ## Writing the junction directly
 
@@ -159,8 +197,8 @@ name, so renames need nothing. A junction that holds duplicate pairs is refused
 writes the field, and on a large junction that blocks every write to the
 junction until it is built. The index stays when the last multi-reference
 using it is deleted: dropping a uniqueness guarantee is not something a field
-delete does on the side. `entity_attachables` and `role_permissions` carry one
-from the start.
+delete does on the side. `entity_attachables`, `role_permissions`,
+`user_roles` and `permission_hierarchy` carry one from the start.
 
 ## What a multi-reference cannot be
 

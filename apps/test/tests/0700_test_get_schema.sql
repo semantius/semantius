@@ -11,7 +11,7 @@
 --   7. A reference to an entity the caller may not see
 BEGIN;
 
-SELECT plan(197);
+SELECT plan(170);
 
 -- =====================================================
 -- PART 1: get_schema()
@@ -874,215 +874,83 @@ SELECT is(
 );
 
 -- =====================================================
--- TEST: Verify that field properties include ctype, is_core, and searchable attributes
+-- TEST: The flags of a property: ctype, is_core, searchable
 -- =====================================================
+-- ctype is emitted only when the field has one, is_core is derived from it
+-- (dd_ctype_is_core) and searchable is copied from the field row. A client
+-- reads is_core and searchable without testing for them first, so every
+-- property carries both, the derived _label columns included.
 
--- Test that a field with ctype has it in the schema
-SELECT ok(
-    (SELECT public.get_schema('customers')::jsonb->'properties'->'id' ? 'ctype'),
-    'get_schema(customers) id field should include ctype'
+SELECT is(
+    (SELECT string_agg(key, ', ' ORDER BY key)
+       FROM jsonb_each(public.get_schema('customers')::jsonb->'properties')
+      WHERE NOT (value ? 'is_core' AND value ? 'searchable')),
+    NULL,
+    'every property of get_schema(customers) carries is_core and searchable'
 );
 
 SELECT is(
-    (SELECT public.get_schema('customers')::jsonb->'properties'->'id'->>'ctype'),
-    'id',
-    'get_schema(customers) id field ctype should be "id"'
-);
-
--- Test that all fields have is_core attribute
-SELECT ok(
-    (SELECT public.get_schema('customers')::jsonb->'properties'->'id' ? 'is_core'),
-    'get_schema(customers) id field should include is_core'
-);
-
-SELECT ok(
-    (SELECT public.get_schema('customers')::jsonb->'properties'->'company_name' ? 'is_core'),
-    'get_schema(customers) company_name field should include is_core'
-);
-
--- Test that all fields have searchable attribute
-SELECT ok(
-    (SELECT public.get_schema('customers')::jsonb->'properties'->'id' ? 'searchable'),
-    'get_schema(customers) id field should include searchable'
-);
-
-SELECT ok(
-    (SELECT public.get_schema('customers')::jsonb->'properties'->'company_name' ? 'searchable'),
-    'get_schema(customers) company_name field should include searchable'
+    (SELECT jsonb_build_object('ctype', p->'ctype', 'is_core', p->'is_core')
+       FROM (SELECT public.get_schema('customers')::jsonb #> '{properties,id}' AS p) AS s),
+    '{"ctype": "id", "is_core": true}'::jsonb,
+    'get_schema(customers) id carries ctype "id" and is core'
 );
 
 SELECT is(
-    (SELECT public.get_schema('customers')::jsonb->'properties'->'company_name'->>'searchable'),
-    'true',
-    'get_schema(customers) company_name field searchable should be true'
+    (SELECT jsonb_build_object('is_core', p->'is_core', 'searchable', p->'searchable')
+       FROM (SELECT public.get_schema('customers')::jsonb #> '{properties,company_name}' AS p) AS s),
+    '{"is_core": true, "searchable": true}'::jsonb,
+    'get_schema(customers) company_name, the label column, is core and searchable'
+);
+
+SELECT is(
+    (SELECT jsonb_build_object('has_ctype', p ? 'ctype', 'is_core', p->'is_core', 'searchable', p->'searchable')
+       FROM (SELECT public.get_schema('customers')::jsonb #> '{properties,phone}' AS p) AS s),
+    '{"has_ctype": false, "is_core": false, "searchable": false}'::jsonb,
+    'get_schema(customers) phone, a plain field, has no ctype and is neither core nor searchable'
 );
 
 -- =====================================================
--- TEST: Verify reference fields have reference_table, reference_delete_mode, and NEW reference columns
+-- TEST: A reference or parent property describes its target
 -- =====================================================
-
--- Test that reference fields include format property
-SELECT is(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id'->>'format'),
-    'reference',
-    'get_schema(orders) customer_id format should be "reference"'
-);
-
--- Test that customer_id field in orders has reference_table and reference_delete_mode
-SELECT ok(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id' ? 'reference_table'),
-    'get_schema(orders) customer_id should include reference_table'
-);
+-- A reference and a parent take the same path: the property carries the
+-- target, the delete mode and the relationship label from the field row, and
+-- the target's key column, label column and labels from the target's entities
+-- row, so a client draws the lookup without fetching the target's schema. A
+-- field of any other format carries none of these keys.
 
 SELECT is(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id'->>'reference_table'),
-    'customers',
-    'get_schema(orders) customer_id reference_table should be "customers"'
-);
-
-SELECT ok(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id' ? 'reference_delete_mode'),
-    'get_schema(orders) customer_id should include reference_delete_mode'
+    (SELECT jsonb_object_agg(key, value)
+       FROM jsonb_each(public.get_schema('orders')::jsonb #> '{properties,customer_id}')
+      WHERE key IN ('format', 'reference_table', 'reference_delete_mode', 'relationship_label',
+                    'reference_table_id_column', 'reference_table_label_column',
+                    'reference_table_singular_label', 'reference_table_plural_label')),
+    '{"format": "reference", "reference_table": "customers", "reference_delete_mode": "restrict",
+      "relationship_label": "places",
+      "reference_table_id_column": "id", "reference_table_label_column": "company_name",
+      "reference_table_singular_label": "Customer", "reference_table_plural_label": "Customers"}'::jsonb,
+    'get_schema(orders) customer_id, a reference, describes its target customers'
 );
 
 SELECT is(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id'->>'reference_delete_mode'),
-    'restrict',
-    'get_schema(orders) customer_id reference_delete_mode should be "restrict"'
-);
-
--- NEW: Test that customer_id has reference_table_id_column
-SELECT ok(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id' ? 'reference_table_id_column'),
-    'get_schema(orders) customer_id should include reference_table_id_column'
-);
-
-SELECT is(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id'->>'reference_table_id_column'),
-    'id',
-    'get_schema(orders) customer_id reference_table_id_column should be "id"'
-);
-
--- NEW: Test that customer_id has reference_table_label_column
-SELECT ok(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id' ? 'reference_table_label_column'),
-    'get_schema(orders) customer_id should include reference_table_label_column'
+    (SELECT jsonb_object_agg(key, value)
+       FROM jsonb_each(public.get_schema('order_details')::jsonb #> '{properties,order_id}')
+      WHERE key IN ('format', 'reference_table', 'reference_delete_mode', 'relationship_label',
+                    'reference_table_id_column', 'reference_table_label_column',
+                    'reference_table_singular_label', 'reference_table_plural_label')),
+    '{"format": "parent", "reference_table": "orders", "reference_delete_mode": "restrict",
+      "relationship_label": "contains",
+      "reference_table_id_column": "id", "reference_table_label_column": "label",
+      "reference_table_singular_label": "Order", "reference_table_plural_label": "Orders"}'::jsonb,
+    'get_schema(order_details) order_id, a parent, describes its target orders'
 );
 
 SELECT is(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id'->>'reference_table_label_column'),
-    'company_name',
-    'get_schema(orders) customer_id reference_table_label_column should be "company_name"'
-);
-
--- NEW: Test that customer_id has reference_table_singular_label
-SELECT ok(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id' ? 'reference_table_singular_label'),
-    'get_schema(orders) customer_id should include reference_table_singular_label'
-);
-
-SELECT is(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id'->>'reference_table_singular_label'),
-    'Customer',
-    'get_schema(orders) customer_id reference_table_singular_label should be "Customer"'
-);
-
--- NEW: Test that customer_id has reference_table_plural_label
-SELECT ok(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id' ? 'reference_table_plural_label'),
-    'get_schema(orders) customer_id should include reference_table_plural_label'
-);
-
-SELECT is(
-    (SELECT public.get_schema('orders')::jsonb->'properties'->'customer_id'->>'reference_table_plural_label'),
-    'Customers',
-    'get_schema(orders) customer_id reference_table_plural_label should be "Customers"'
-);
-
--- Test that category_id field in products has reference_table and reference_delete_mode
-SELECT ok(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id' ? 'reference_table'),
-    'get_schema(products) category_id should include reference_table'
-);
-
-SELECT is(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id'->>'reference_table'),
-    'categories',
-    'get_schema(products) category_id reference_table should be "categories"'
-);
-
--- NEW: Test that category_id has reference_table_id_column
-SELECT ok(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id' ? 'reference_table_id_column'),
-    'get_schema(products) category_id should include reference_table_id_column'
-);
-
-SELECT is(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id'->>'reference_table_id_column'),
-    'id',
-    'get_schema(products) category_id reference_table_id_column should be "id"'
-);
-
--- NEW: Test that category_id has reference_table_label_column
-SELECT ok(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id' ? 'reference_table_label_column'),
-    'get_schema(products) category_id should include reference_table_label_column'
-);
-
-SELECT is(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id'->>'reference_table_label_column'),
-    'category_name',
-    'get_schema(products) category_id reference_table_label_column should be "category_name"'
-);
-
--- NEW: Test that category_id has reference_table_singular_label
-SELECT ok(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id' ? 'reference_table_singular_label'),
-    'get_schema(products) category_id should include reference_table_singular_label'
-);
-
-SELECT is(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id'->>'reference_table_singular_label'),
-    'Category',
-    'get_schema(products) category_id reference_table_singular_label should be "Category"'
-);
-
--- NEW: Test that category_id has reference_table_plural_label
-SELECT ok(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id' ? 'reference_table_plural_label'),
-    'get_schema(products) category_id should include reference_table_plural_label'
-);
-
-SELECT is(
-    (SELECT public.get_schema('products')::jsonb->'properties'->'category_id'->>'reference_table_plural_label'),
-    'Categories',
-    'get_schema(products) category_id reference_table_plural_label should be "Categories"'
-);
-
--- =====================================================
--- TEST: Fields without reference_table should have empty strings
--- =====================================================
-
--- Test that a non-reference field (phone) has no reference_table_* keys
--- Since phone doesn't have format='reference', these properties should not be present at all
-SELECT ok(
-    NOT ((SELECT public.get_schema('customers')::jsonb->'properties'->'phone' ? 'reference_table_id_column')),
-    'get_schema(customers) phone (non-reference field) should NOT include reference_table_id_column'
-);
-
-SELECT ok(
-    NOT ((SELECT public.get_schema('customers')::jsonb->'properties'->'phone' ? 'reference_table_label_column')),
-    'get_schema(customers) phone (non-reference field) should NOT include reference_table_label_column'
-);
-
-SELECT ok(
-    NOT ((SELECT public.get_schema('customers')::jsonb->'properties'->'phone' ? 'reference_table_singular_label')),
-    'get_schema(customers) phone (non-reference field) should NOT include reference_table_singular_label'
-);
-
-SELECT ok(
-    NOT ((SELECT public.get_schema('customers')::jsonb->'properties'->'phone' ? 'reference_table_plural_label')),
-    'get_schema(customers) phone (non-reference field) should NOT include reference_table_plural_label'
+    (SELECT string_agg(key, ', ' ORDER BY key)
+       FROM jsonb_object_keys(public.get_schema('customers')::jsonb #> '{properties,phone}') AS key
+      WHERE key LIKE 'reference%' OR key = 'relationship_label'),
+    NULL,
+    'get_schema(customers) phone, a plain field, carries no reference keys'
 );
 
 -- =====================================================

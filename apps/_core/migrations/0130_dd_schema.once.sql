@@ -19,10 +19,9 @@ CREATE TABLE IF NOT EXISTS entities (
     plural TEXT DEFAULT '',  -- Nullable because trigger auto-sets it before constraint check
     singular_label TEXT NOT NULL DEFAULT '',
     plural_label TEXT NOT NULL DEFAULT '',
-    icon_name TEXT NOT NULL DEFAULT '',
-    name_sort TEXT NOT NULL DEFAULT '',
-    description TEXT DEFAULT '',
     module_id BIGINT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
+    icon_name TEXT NOT NULL DEFAULT '',
+    description TEXT DEFAULT '',
     -- RESTRICT, not the deferred NO ACTION modules.view_permission needs: an
     -- entity is always created after the permissions it names, so an immediate
     -- check fails early instead of at commit.
@@ -64,23 +63,20 @@ CREATE TABLE IF NOT EXISTS entities (
     -- 0160_dd_functions.sql keep this a copy of it.
     label_column_label TEXT NOT NULL DEFAULT '',
     label_parent TEXT NOT NULL DEFAULT '',  -- Composed-label identity spine: names a reference/parent FK on this entity (empty = intrinsic; composed _label = local label)
+    order_column TEXT NOT NULL DEFAULT '',
     managed BOOLEAN NOT NULL DEFAULT TRUE,
     searchable BOOLEAN NOT NULL DEFAULT FALSE,
     is_child BOOLEAN NOT NULL DEFAULT FALSE,
     edit_mode TEXT NOT NULL DEFAULT 'auto',
     cube_mode TEXT NOT NULL DEFAULT 'auto',
     audit_log BOOLEAN NOT NULL DEFAULT FALSE,
-    computed_fields JSONB NOT NULL DEFAULT '[]'::jsonb,
-    validation_rules JSONB NOT NULL DEFAULT '[]'::jsonb,
-    select_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
+    entity_type TEXT NOT NULL DEFAULT 'unclassified',    -- kind of data held; editable; the platform acts only on 'junction' and 'polymorph_junction' (dd_is_junction in 0180_managed_enable.sql)
+    name_sort TEXT NOT NULL DEFAULT '',
     -- Catalog codes: which catalog blueprint this entity was built from. The modeler writes them so a
     -- later run can find the entity again after a rename or merge. They default empty, which is what
     -- an entity created outside the catalog has.
     catalog_entity_code TEXT NOT NULL DEFAULT '',        -- canonical domain-map code; rename/dialect/silo join key
     catalog_owner_module TEXT NOT NULL DEFAULT '',       -- soft slug pointer to the catalog owner module (not an FK)
-    entity_type TEXT NOT NULL DEFAULT 'unclassified',    -- kind of data held; editable; the platform acts only on 'junction' and 'polymorph_junction' (dd_is_junction in 0180_managed_enable.sql)
-    catalog_entity_aliases JSONB NOT NULL DEFAULT '[]'::jsonb, -- append-only [{alias_code, source_domain, ...}] merge ledger
-    order_column TEXT NOT NULL DEFAULT '',
     -- Attachable entities (0450_attachables.sql): the records of an
     -- attachable entity are attached to records of the target entities listed
     -- in entity_attachables. Each record has an optional parent in the field
@@ -98,6 +94,10 @@ CREATE TABLE IF NOT EXISTS entities (
     attach_on_target_delete TEXT NOT NULL DEFAULT ''
         CONSTRAINT valid_attach_on_target_delete CHECK (attach_on_target_delete IN ('', 'cascade', 'restrict')),
     link_of TEXT REFERENCES entities(table_name) ON DELETE CASCADE ON UPDATE CASCADE,
+    catalog_entity_aliases JSONB NOT NULL DEFAULT '[]'::jsonb, -- append-only [{alias_code, source_domain, ...}] merge ledger
+    computed_fields JSONB NOT NULL DEFAULT '[]'::jsonb,
+    validation_rules JSONB NOT NULL DEFAULT '[]'::jsonb,
+    select_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- The audit columns, last and in their field order, with the foreign keys
     -- add_dd_field (0160_dd_functions.sql) gives an audit field, under the
     -- names it gives them.
@@ -146,17 +146,23 @@ CREATE TABLE IF NOT EXISTS entities (
     -- field row is seeded before the data dictionary's enum trigger exists.
     CONSTRAINT valid_id_type CHECK (id_type IN
         ('auto_increment', 'bigint', 'text', 'uuid', 'typeid', 'typenumber', 'is_a', 'has_a', 'computed')),
-    -- The two prefix grammars. A Typed Id prefix is up to 63 lowercase letters
-    -- and underscores, starting and ending with a letter; a Typed Number
-    -- prefix is an uppercase letter and up to 9 more uppercase letters or
-    -- digits (TASK, INC). The prefix is concatenated into every id, so nothing
-    -- outside them may get in. The grammars are disjoint, so the prefix of a
-    -- key is read the same way for both (common.type_prefix). A typeid entity
-    -- takes the first, a typenumber entity the second, and an is_a entity the
-    -- one of its root (90288, check_entity_family in 0160_dd_functions.sql).
+    -- The two prefix grammars. A Typed Id prefix is the TypeID specification's:
+    -- up to 63 lowercase letters and underscores, starting and ending with a
+    -- letter. A Typed Number prefix is a letter and up to 9 more letters or
+    -- digits, in upper or lower case (TASK, inc, Inc2), with no underscore,
+    -- hyphen or LIKE wildcard, which dd_id_sequence_sync relies on when it
+    -- matches keys with LIKE '<prefix>-%'. The prefix is concatenated into
+    -- every id, so nothing outside them may get in. A Typed Number key always
+    -- has a hyphen and a Typed Id never has one, so common.type_prefix tells
+    -- them apart by the hyphen. The case is part of the prefix, as everywhere
+    -- in a key (COLLATE "C"): inc-1 and INC-1 are two keys. A typeid entity
+    -- takes the first grammar, a typenumber entity the second, and an is_a
+    -- entity the one of its root (90288, check_entity_family in
+    -- 0160_dd_functions.sql), since a lowercase prefix of letters only (inc)
+    -- is in both.
     CONSTRAINT valid_type_prefix CHECK (type_prefix = ''
         OR (type_prefix ~ '^[a-z]([a-z_]{0,61}[a-z])?$' AND id_type IN ('typeid', 'is_a'))
-        OR (type_prefix ~ '^[A-Z][A-Z0-9]{0,9}$' AND id_type IN ('typenumber', 'is_a'))),
+        OR (type_prefix ~ '^[A-Za-z][A-Za-z0-9]{0,9}$' AND id_type IN ('typenumber', 'is_a'))),
     -- A typeid, typenumber or is_a entity has a prefix and no other kind has
     -- one. The Typed Id spec allows an empty prefix, but a bare suffix says
     -- nothing about which entity an id belongs to, which is the reason to
@@ -221,9 +227,9 @@ CREATE TABLE IF NOT EXISTS fields (
     -- ON UPDATE CASCADE carries a rename of entities.table_name (0170_dd_rename.sql) to the fields rows.
     table_name TEXT NOT NULL REFERENCES entities(table_name) ON DELETE CASCADE ON UPDATE CASCADE,
     field_name TEXT NOT NULL DEFAULT '',
+    format TEXT NOT NULL DEFAULT 'text',
     title TEXT NOT NULL DEFAULT '',
     description TEXT DEFAULT '',
-    format TEXT NOT NULL DEFAULT 'text',
     is_pk BOOLEAN NOT NULL DEFAULT FALSE,
     -- A default is a value (or one of the argument-less SQL expressions
     -- quote_default_value() allow-lists), never a statement: the data dictionary
@@ -254,10 +260,10 @@ CREATE TABLE IF NOT EXISTS fields (
     plural_label_parent TEXT NOT NULL DEFAULT '',
     unique_value BOOLEAN NOT NULL DEFAULT FALSE,
     cube_type TEXT NOT NULL DEFAULT 'auto',
-    input_type_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- Catalog/blueprint provenance (v0.1.2): stable design-time field identity (blueprint field name);
     -- the field-rename join key. Empty = created outside the deploy pipeline.
     catalog_field_code TEXT NOT NULL DEFAULT '',
+    input_type_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- A rollup definition (0440_rollup.sql): the field's value is an aggregate
     -- over the records of a child entity, maintained by the database. Empty
     -- for an ordinary field; the field's ctype is derived as 'rollup' from it.
