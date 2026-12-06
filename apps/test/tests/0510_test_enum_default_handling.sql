@@ -290,7 +290,7 @@ SELECT is(
 -- =====================================================
 
 SELECT is(
-    enum_value_list('["a", {"value": "b", "label": "B"}]'::jsonb),
+    common.enum_value_list('["a", {"value": "b", "label": "B"}]'::jsonb),
     '["a", "b"]'::jsonb,
     'enum_value_list takes the value of a pair and a plain entry as it is'
 );

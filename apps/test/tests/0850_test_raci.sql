@@ -619,7 +619,7 @@ SELECT ok(
     (SELECT EXISTS (
         SELECT 1 FROM pg_proc p
         JOIN pg_namespace n ON p.pronamespace = n.oid
-        WHERE p.proname = 'raci_emit_trigger_fn' AND n.nspname = 'public'
+        WHERE p.proname = 'raci_emit_trigger_fn' AND n.nspname = 'common'
     )),
     'raci_emit_trigger_fn trigger function should exist'
 );
@@ -952,7 +952,7 @@ SELECT is(
 -- caller-scope on has_consultation exists to close.
 SELECT authenticate_as('user1');
 SELECT throws_ok(
-    $$SELECT raci_blocking_consultation_pending('raci_probe', '1')$$,
+    $$SELECT common.raci_blocking_consultation_pending('raci_probe', '1')$$,
     '42501', NULL,
     'raci_blocking_consultation_pending is not callable by the request role'
 );

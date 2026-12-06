@@ -71,9 +71,9 @@ SELECT is(
                            AND x.reference_delete_mode = 'cascade')
         AND NOT EXISTS (
             SELECT 1 FROM pg_constraint k
-             WHERE k.conrelid = to_regclass('public.' || dd_relation(e.table_name, e.id_type))
+             WHERE k.conrelid = to_regclass('public.' || common.dd_relation(e.table_name, e.id_type))
                AND k.contype = 'f'
-               AND k.conname = dd_relation(e.table_name, e.id_type) || '_' || c.col || '_fkey'
+               AND k.conname = common.dd_relation(e.table_name, e.id_type) || '_' || c.col || '_fkey'
                AND k.confrelid = 'public.users'::regclass
                AND k.confdeltype = 'r'
                AND k.confupdtype = 'c'
@@ -88,12 +88,12 @@ SELECT is(
         AND e.table_name NOT IN (SELECT table_name FROM aa_excluded)
         AND (NOT EXISTS (SELECT 1 FROM pg_indexes i
                           WHERE i.schemaname = 'public'
-                            AND i.indexname = 'idx_' || dd_relation(e.table_name, e.id_type) || '_created_by')
+                            AND i.indexname = 'idx_' || common.dd_relation(e.table_name, e.id_type) || '_created_by')
           OR NOT EXISTS (SELECT 1 FROM pg_indexes i
                           WHERE i.schemaname = 'public'
-                            AND i.indexname = 'idx_' || dd_relation(e.table_name, e.id_type) || '_updated_by')
+                            AND i.indexname = 'idx_' || common.dd_relation(e.table_name, e.id_type) || '_updated_by')
           OR NOT EXISTS (SELECT 1 FROM pg_trigger t
-                          WHERE t.tgrelid = to_regclass('public.' || dd_relation(e.table_name, e.id_type))
+                          WHERE t.tgrelid = to_regclass('public.' || common.dd_relation(e.table_name, e.id_type))
                             AND t.tgname = 'a_stamp_audit'))),
     NULL,
     'every relation of a managed entity has the indexes of created_by and updated_by and the trigger a_stamp_audit');
@@ -118,7 +118,7 @@ SELECT is(
                FROM (SELECT a.attname, a.attnum FROM pg_attribute a
                       WHERE a.attrelid = ('public.' || t.rel)::regclass
                         AND a.attnum > 0 AND NOT a.attisdropped AND a.attname <> 'search_vector'
-                        AND a.attname::text <> ALL (dd_multi_reference_write_columns(t.rel))
+                        AND a.attname::text <> ALL (common.dd_multi_reference_write_columns(t.rel))
                       ORDER BY a.attnum DESC LIMIT 4) x)
             IS DISTINCT FROM 'updated_at,updated_by,created_at,created_by'),
     NULL,

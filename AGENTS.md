@@ -107,6 +107,7 @@ Deno fails to download dependencies with "client error (Connect)".
 ## Core Architecture
 
 - The CLI also ships as a self-contained `pg_semantius` executable that embeds `apps/` via `deno compile --include`, so nothing under `packages/cli/` may read SQL relative to the working directory - `packages/cli/assets.ts` is the only resolver
+- **A function in `public` is API.** PostgREST serves every function in `public` that a request role may execute as `/rpc/<name>`, and its OpenAPI spec lists every function there. `public` holds only the functions pinned by `0965_test_rpc_surface.sql` and the per-entity computed columns; every other function goes into `common`, with its grant to `semantius_user` when a policy, a trigger or an invoker function needs it. Code calls a function in `common` with its schema.
 - A change to `apps/_core/migrations/` is committed together with the regenerated build (`deno task extension <default_version from extension/pg_semantius.control>`): the `pgdocker/pg-ext-*` harnesses install whatever is in `extension/`, and `test.yml` rejects a commit whose build does not match its migrations
 
 ### Migration files
@@ -125,10 +126,10 @@ once, `9900_*` runs last.
   overload that keeps the old one's grants), so drop the old signature first. Each
   object is defined in exactly one repeatable file; a second definition elsewhere
   is downgraded whenever the earlier file re-runs.
-- **Entity metadata is a `.jsonc` file** applied by `public.ensure_entities()`.
+- **Entity metadata is a `.jsonc` file** applied by `common.ensure_entities()`.
   No migration or other code may create, replace or drop an object the data dictionary generates (`<t>_*_policy`,
-  `select_rule_<t>` with the `zz_row_move` and `zz_row_move_clear` triggers on
-  its table, `compute_validate_<t>`, `common.record_rules_<t>`,
+  `common.select_rule_<t>` with the `zz_row_move` and `zz_row_move_clear` triggers on
+  its table, `common.compute_validate_<t>`, `common.record_rules_<t>`,
   `<t>_<f>_fkey/_assert/_check/_unique`, `idx_<t>_<f>`, the functions `_label(<t>)`, `<f>_label(<t>)` per reference or parent field and `<f>(<t>)` per filter field, and for an is_a or has_a entity
   its view `<t>`, its table `<t>_ext`, `common.record_write_<t>`,
   `common.view_write_<t>` and the root's `common.is_a_dispatch_<root>`, and for a
@@ -162,7 +163,7 @@ once, `9900_*` runs last.
 
 The permission readers - `rbac.uid`, `user_id`, `user_role_ids`, `caller_id`,
 `caller_role_ids`, `has_permission`, `has_any_permission`, `get_current_user_permissions`, `whoami`,
-`public.jl_request_context`, `public.jl_role_ids`, `is_raci_actor`,
+`common.jl_request_context`, `common.jl_role_ids`, `is_raci_actor`,
 `has_consultation`, the generated `select_rule_*` - are declared `STABLE` **and they write**, through
 `rbac.ensure_context_initialized`. The full reasoning is in the header of
 `apps/test/tests/0950_test_volatility_contract.sql`, which pins it, and in

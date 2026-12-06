@@ -52,6 +52,7 @@ VALUES ('Sweep Bookmark', 'https://example.com/sweep');
 -- from pg_class rather than from parsing a formatted signature.
 CREATE TEMP TABLE _gen_fns ON COMMIT DROP AS
 SELECT p.oid          AS fn_oid,
+       n.nspname      AS fn_schema,
        p.proname      AS fn_name,
        c.relname      AS row_type,
        CASE WHEN p.proname LIKE 'select\_rule\_%' THEN 'select_rule'
@@ -62,11 +63,10 @@ SELECT p.oid          AS fn_oid,
 FROM pg_catalog.pg_proc p
 JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
 JOIN pg_catalog.pg_class c     ON c.reltype = p.proargtypes[0]
-WHERE n.nspname = 'public'
-  AND p.pronargs = 1
-  AND (   (p.proname LIKE '%\_label'        AND p.proargnames = ARRAY['rec'])
-       OR (p.proname LIKE '%\_url'          AND p.proargnames = ARRAY['rec'])
-       OR (p.proname LIKE 'select\_rule\_%' AND p.proargnames = ARRAY['p_row']));
+WHERE p.pronargs = 1
+  AND (   (n.nspname = 'public' AND p.proname LIKE '%\_label'        AND p.proargnames = ARRAY['rec'])
+       OR (n.nspname = 'public' AND p.proname LIKE '%\_url'          AND p.proargnames = ARRAY['rec'])
+       OR (n.nspname = 'common' AND p.proname LIKE 'select\_rule\_%' AND p.proargnames = ARRAY['p_row']));
 
 CREATE TEMP TABLE _sweep_errors (fn text, detail text) ON COMMIT DROP;
 CREATE TEMP TABLE _sweep_called (fn_oid oid) ON COMMIT DROP;
@@ -88,7 +88,7 @@ DECLARE
 BEGIN
     FOR r IN SELECT * FROM _gen_fns LOOP
         BEGIN
-            EXECUTE format('SELECT public.%I(NULL::public.%I)', r.fn_name, r.row_type);
+            EXECUTE format('SELECT %I.%I(NULL::public.%I)', r.fn_schema, r.fn_name, r.row_type);
             INSERT INTO _sweep_called VALUES (r.fn_oid);
         EXCEPTION WHEN OTHERS THEN
             INSERT INTO _sweep_errors
@@ -164,7 +164,7 @@ BEGIN
     FOR r IN SELECT * FROM _gen_fns WHERE kind = 'select_rule' LOOP
         EXECUTE format(
             'SELECT count(*) FILTER ('
-            '         WHERE public.%I(t) IS DISTINCT FROM public.%I(t, public.jl_request_context())'
+            '         WHERE common.%I(t) IS DISTINCT FROM common.%I(t, common.jl_request_context())'
             '       ), count(*) FROM public.%I t',
             r.fn_name, r.fn_name, r.row_type)
         INTO v_bad, v_all;

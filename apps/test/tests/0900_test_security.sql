@@ -77,12 +77,6 @@ SELECT is(
         JOIN pg_namespace n ON p.pronamespace = n.oid
         WHERE n.nspname IN ('public', 'rbac', 'common', 'audit')
         AND pg_catalog.has_function_privilege('public', p.oid, 'EXECUTE')
-        -- pgcrypto extension functions are intentionally public
-        AND NOT EXISTS (
-            SELECT 1 FROM pg_extension e
-            JOIN pg_depend d ON d.refobjid = e.oid AND d.classid = 'pg_catalog.pg_proc'::regclass AND d.objid = p.oid
-            WHERE e.extname = 'pgcrypto'
-        )
     ),
     NULL::text,
     'No functions in public, rbac, common and audit schemas should be executable by public role'
@@ -100,34 +94,24 @@ SELECT is(
 -- calling this guard on every check.
 -- rbac.uid itself is excluded.
 -- Trigger functions are excluded (invoked by the DB engine, not by users).
+-- A function in common counts when the request role may execute it: PostgREST
+-- does not expose that schema, but a client that runs SQL as the request role
+-- (session mode, a PostgreSQL 18 bearer session) can call it with arguments of
+-- its own choosing. The ones the request role may not execute run only from
+-- triggers and data dictionary code, often with no JWT context at all.
 
 SELECT is(
     (
         SELECT string_agg(n.nspname || '.' || p.proname, ', ' ORDER BY n.nspname, p.proname)
         FROM pg_proc p
         JOIN pg_namespace n ON p.pronamespace = n.oid
-        WHERE n.nspname IN ('public', 'rbac')
+        WHERE (n.nspname IN ('public', 'rbac')
+               OR (n.nspname = 'common' AND has_function_privilege('semantius_user', p.oid, 'EXECUTE')))
         AND p.prosecdef = true                          -- SECURITY DEFINER only
         AND p.prorettype != 'trigger'::regtype          -- exclude trigger functions
         AND p.proname != 'uid'                          -- exclude uid itself
         AND p.prosrc NOT LIKE '%rbac.uid()%'            -- must call rbac.uid() directly
-        -- Exclude helper functions called by triggers during migrations (no JWT context).
-        -- These are NOT trigger functions themselves (they return VOID/BOOLEAN, not trigger)
-        -- but are invoked by trigger functions during DDL migrations.
         AND p.proname NOT IN (
-            'update_search_vector_column',
-            'update_table_searchable_flag',
-            'apply_field_searchable_change',
-            'update_table_is_child_flag',
-            'validate_api_key',
-            'apply_field_ddl',
-            'build_record_logic_trigger',
-            'build_select_rule_policy',
-            'raci_install_or_drop_emit_trigger',
-            'raci_install_or_drop_gate_trigger',
-            'rebuild_entity_function_columns',
-            'rebuild_entity_filter_functions',
-            'rebuild_entity_multi_references',
             -- Counts the enabled Administrators for rbac.assert_administrator_remains.
             -- It must answer for a session that carries no claims at all - a
             -- direct connection without BYPASSRLS, such as a superuser that
@@ -142,10 +126,22 @@ SELECT is(
             -- caller it exists for. 0507_test_file_downloads.sql pins that a
             -- URL that is altered, expired or signed with an unknown key is
             -- refused.
-            'get_file'
+            'get_file',
+            -- What a client running SQL as the request role learns from these
+            -- is documented and accepted in SECURITY.md: whether a blocking
+            -- consultation holds a record's state, and whether a family record
+            -- is missing a part. The generated write routine of an is_a or has_a
+            -- entity, which runs as the caller, calls both.
+            'raci_held_state',
+            'is_a_part_missing'
         )
-        -- Exclude generated select_rule_* functions (called from RLS policies, not by users directly)
+        -- The per-row predicate of an entity's RLS policies (common.select_rule_<t>)
+        -- and an entity's rules (common.record_rules_<t>) run inside the
+        -- caller's own statement, the rules on writes without claims as well,
+        -- such as a migration's; they read the caller through the request
+        -- context (rbac.user_id_or_null, jl_request_context) instead.
         AND p.proname NOT LIKE 'select\_rule\_%'
+        AND p.proname NOT LIKE 'record\_rules\_%'
     ),
     NULL::text,
     'All non-trigger SECURITY DEFINER functions must call rbac.uid()'
@@ -170,9 +166,9 @@ SELECT ok(
 -- query and runs as the reader, so the two run-time helpers of the condition
 -- compiler are the request role's; the compiler itself is not.
 SELECT ok(
-    pg_catalog.has_function_privilege('semantius_user', 'public.jsonlogic_to_sql_date_value(jsonb, text, jsonb, jsonb, jsonb)', 'EXECUTE')
-    AND pg_catalog.has_function_privilege('semantius_user', 'public.jsonlogic_to_sql_interval_iso(interval)', 'EXECUTE')
-    AND NOT pg_catalog.has_function_privilege('semantius_user', 'public.jsonlogic_to_sql_condition(jsonb, text, text, jsonb)', 'EXECUTE'),
+    pg_catalog.has_function_privilege('semantius_user', 'common.jsonlogic_to_sql_date_value(jsonb, text, jsonb, jsonb, jsonb)', 'EXECUTE')
+    AND pg_catalog.has_function_privilege('semantius_user', 'common.jsonlogic_to_sql_interval_iso(interval)', 'EXECUTE')
+    AND NOT pg_catalog.has_function_privilege('semantius_user', 'common.jsonlogic_to_sql_condition(jsonb, text, text, jsonb)', 'EXECUTE'),
     'the request role may run the compiled conditions'' run-time helpers, not the compiler'
 );
 
@@ -191,7 +187,7 @@ SELECT ok(
 );
 
 SELECT ok(
-    NOT pg_catalog.has_function_privilege('semantius_user', 'public.validate_api_key(text)', 'EXECUTE'),
+    NOT pg_catalog.has_function_privilege('semantius_user', 'common.validate_api_key(text)', 'EXECUTE'),
     'the request role cannot run the API-key validator'
 );
 
@@ -283,56 +279,56 @@ INSERT INTO sec_sql_builders (name, builds_sql)
 SELECT n, TRUE FROM unnest(ARRAY[
             'audit.disable_tracking', 'audit.enable_tracking', 'common.has_a_guard',
             'common.is_a_part_missing', 'common.typeid_assign', 'common.typenumber_assign',
-            'public.add_dd_field', 'public.apply_field_ddl', 'public.auto_set_order_value',
-            'public.build_record_logic_trigger', 'public.build_select_rule_policy', 'public.check_entity_family',
-            'public.computed_backfill', 'public.create_dd_table', 'public.create_entity_policies',
-            'public.dd_add_required_check', 'public.dd_backfill_mute', 'public.dd_build_family_view',
-            'public.dd_build_is_a_dispatch', 'public.dd_build_record_write', 'public.dd_build_view_write',
-            'public.dd_check_audit_fields', 'public.dd_check_enum_values_cover_rows', 'public.dd_check_family_dependents', 'public.dd_check_id_column',
-            'public.dd_constraint_exists', 'public.dd_dispatch_case', 'public.dd_drop_own_index',
-            'public.dd_drop_required_check', 'public.dd_family_columns', 'public.dd_field_has_missing',
-            'public.dd_id_column_ddl', 'public.dd_index_name_free', 'public.dd_install_id_triggers',
-            'public.dd_install_key_rule_checks', 'public.dd_install_missing_checks', 'public.dd_key_kept_sql',
-            'public.dd_key_type', 'public.dd_key_cast', 'public.rename_dd_record_refs',
-            'public.dd_key_mint_sql', 'public.dd_id_sequence', 'public.dd_id_sequence_sync',
-            'common.attach_check', 'common.attach_record_rules', 'common.attach_target', 'common.attached_step', 'public.check_entity_attach',
-            'public.check_entity_attachable_row', 'public.dd_attach_case_sql', 'public.dd_attach_change_sql', 'public.dd_policy_caller_term', 'public.dd_attach_entity_changed',
-            'public.dd_attach_policy_terms', 'public.dd_attach_refresh', 'public.dd_attach_targets',
-            'public.dd_attachments_exist', 'public.dd_build_attached_triggers', 'public.dd_attach_target_purge', 'public.dd_attach_target_exists',
-            'public.dd_key_prefix_sql', 'public.dd_refresh_family', 'public.dd_relation_has_rows',
-            'public.dd_replace_enum_check', 'public.dd_required_check_expr', 'public.dd_required_default_ok',
-            'public.dd_required_test', 'public.dd_sync_audit_fks', 'public.dd_sync_typeid_prefix', 'public.dd_typeid_trigger_args',
-            'public.dd_unique_predicate', 'public.delete_dd_field', 'public.delete_dd_table',
-            'public.enable_dd_table', 'public.ensure_entities', 'public.ensure_entities_insert_rows',
-            'public.ensure_entities_row', 'public.dd_reference_lookup',
-            'public.get_record_by_id', 'public.handle_entity_order_column', 'public.manage_audit_log',
-            'public.manage_record_logic_trigger', 'public.manage_select_rule_policy', 'public.queue_event_drop_triggers',
-            'public.queue_event_install_triggers', 'public.quote_default_value', 'public.raci_sync_triggers',
-            'public.rebuild_entity_function_columns', 'public.rename_dd_table', 'public.rollup_backfill',
-            'public.rollup_build_guard', 'public.rollup_build_link', 'public.rollup_create_function',
-            'public.rollup_definition', 'public.jsonlogic_to_sql_condition_column', 'public.jsonlogic_to_sql_condition_column_check',
-            'public.jsonlogic_to_sql_condition_cond',
-            'public.jsonlogic_to_sql_condition_date_arg', 'public.jsonlogic_to_sql_condition_date_op', 'public.jsonlogic_to_sql_condition_literal',
-            'public.jsonlogic_to_sql_condition_operand', 'public.jsonlogic_to_sql_condition_operands', 'public.rollup_rename_field_refs',
-            'public.jsonlogic_to_sql_condition_caller', 'public.jsonlogic_to_sql_condition_filter', 'public.jsonlogic_to_sql_condition_nullable',
-            'public.dd_generated_body', 'public.dd_drop_filter_function', 'public.rebuild_entity_filter_functions',
-            'public.dd_filter_function_sql', 'public.dd_drop_multi_reference', 'public.rebuild_entity_multi_references',
-            'public.rollup_sync_field', 'public.rollup_value_sql', 'public.update_dd_field',
-            'public.update_dd_table_comment', 'public.update_entity_policies', 'public.update_search_vector_column',
-            'public.validate_field_rename_and_format', 'public.zz_rollup_entity_change', 'public.zz_rollup_entity_delete',
+            'common.add_dd_field', 'common.apply_field_ddl', 'common.auto_set_order_value',
+            'common.build_record_logic_trigger', 'common.build_select_rule_policy', 'common.check_entity_family',
+            'common.computed_backfill', 'common.create_dd_table', 'common.create_entity_policies',
+            'common.dd_add_required_check', 'common.dd_backfill_mute', 'common.dd_build_family_view',
+            'common.dd_build_is_a_dispatch', 'common.dd_build_record_write', 'common.dd_build_view_write',
+            'common.dd_check_audit_fields', 'common.dd_check_enum_values_cover_rows', 'common.dd_check_family_dependents', 'common.dd_check_id_column',
+            'common.dd_constraint_exists', 'common.dd_dispatch_case', 'common.dd_drop_own_index',
+            'common.dd_drop_required_check', 'common.dd_family_columns', 'common.dd_field_has_missing',
+            'common.dd_id_column_ddl', 'common.dd_index_name_free', 'common.dd_install_id_triggers',
+            'common.dd_install_key_rule_checks', 'common.dd_install_missing_checks', 'common.dd_key_kept_sql',
+            'common.dd_key_type', 'common.dd_key_cast', 'common.rename_dd_record_refs',
+            'common.dd_key_mint_sql', 'common.dd_id_sequence', 'common.dd_id_sequence_sync',
+            'common.attach_check', 'common.attach_record_rules', 'common.attach_target', 'common.attached_step', 'common.check_entity_attach',
+            'common.check_entity_attachable_row', 'common.dd_attach_case_sql', 'common.dd_attach_change_sql', 'common.dd_policy_caller_term', 'common.dd_attach_entity_changed',
+            'common.dd_attach_policy_terms', 'common.dd_attach_refresh', 'common.dd_attach_targets',
+            'common.dd_attachments_exist', 'common.dd_build_attached_triggers', 'common.dd_attach_target_purge', 'common.dd_attach_target_exists',
+            'common.dd_key_prefix_sql', 'common.dd_refresh_family', 'common.dd_relation_has_rows',
+            'common.dd_replace_enum_check', 'common.dd_required_check_expr', 'common.dd_required_default_ok',
+            'common.dd_required_test', 'common.dd_sync_audit_fks', 'common.dd_sync_typeid_prefix', 'common.dd_typeid_trigger_args',
+            'common.dd_unique_predicate', 'common.delete_dd_field', 'common.delete_dd_table',
+            'common.enable_dd_table', 'common.ensure_entities', 'common.ensure_entities_insert_rows',
+            'common.ensure_entities_row', 'common.dd_reference_lookup',
+            'public.get_record_by_id', 'common.handle_entity_order_column', 'common.manage_audit_log',
+            'common.manage_record_logic_trigger', 'common.manage_select_rule_policy', 'common.queue_event_drop_triggers',
+            'common.queue_event_install_triggers', 'common.quote_default_value', 'common.raci_sync_triggers',
+            'common.rebuild_entity_function_columns', 'common.rename_dd_table', 'common.rollup_backfill',
+            'common.rollup_build_guard', 'common.rollup_build_link', 'common.rollup_create_function',
+            'common.rollup_definition', 'common.jsonlogic_to_sql_condition_column', 'common.jsonlogic_to_sql_condition_column_check',
+            'common.jsonlogic_to_sql_condition_cond',
+            'common.jsonlogic_to_sql_condition_date_arg', 'common.jsonlogic_to_sql_condition_date_op', 'common.jsonlogic_to_sql_condition_literal',
+            'common.jsonlogic_to_sql_condition_operand', 'common.jsonlogic_to_sql_condition_operands', 'common.rollup_rename_field_refs',
+            'common.jsonlogic_to_sql_condition_caller', 'common.jsonlogic_to_sql_condition_filter', 'common.jsonlogic_to_sql_condition_nullable',
+            'common.dd_generated_body', 'common.dd_drop_filter_function', 'common.rebuild_entity_filter_functions',
+            'common.dd_filter_function_sql', 'common.dd_drop_multi_reference', 'common.rebuild_entity_multi_references',
+            'common.rollup_sync_field', 'common.rollup_value_sql', 'common.update_dd_field',
+            'common.update_dd_table_comment', 'common.update_entity_policies', 'common.update_search_vector_column',
+            'common.validate_field_rename_and_format', 'common.zz_rollup_entity_change', 'common.zz_rollup_entity_delete',
             'rbac.record_actor',
             'common.file_blob_check', 'common.file_blobs', 'common.file_sign',
-            'public.dd_file_blobs_check_now', 'public.dd_sync_file_blobs', 'public.get_file',
+            'common.dd_file_blobs_check_now', 'common.dd_sync_file_blobs', 'public.get_file',
             'public.get_file_content'
         ]) AS n
 UNION ALL
 SELECT n, FALSE FROM unnest(ARRAY[
-            'public.check_entity_rules', 'public.dd_rule_naming_field',
+            'common.check_entity_rules', 'common.dd_rule_naming_field',
             -- The problem texts of 90925, 91104 and 91103, and the JSON text of a var.
-            'public.zz_validate_filter_field', 'public.dd_multi_reference_resolve',
-            'public.jsonlogic_to_sql_condition_rename_var',
+            'common.zz_validate_filter_field', 'common.dd_multi_reference_resolve',
+            'common.jsonlogic_to_sql_condition_rename_var',
             -- The problem text of 90927 for a comparison that reads the caller.
-            'public.jsonlogic_to_sql_condition_caller_check'
+            'common.jsonlogic_to_sql_condition_caller_check'
         ]) AS n;
 
 CREATE TEMP VIEW sec_sql_scan AS

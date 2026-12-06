@@ -345,7 +345,7 @@ until it is added there with the proof §4 demands.
 ### 1. The operator must consume the request context itself
 
 Do **not** try to gate authentication with a separate
-`(SELECT jl_request_context()) IS NOT NULL AND ...` conjunct. An InitPlan is
+`(SELECT common.jl_request_context()) IS NOT NULL AND ...` conjunct. An InitPlan is
 evaluated lazily, so once the predicate becomes an index condition the gate is
 left as a filter over the index output and never runs first. Requiring the
 operator itself to reference `$user_id` / `$today` / `$now` or `has_permission`
@@ -365,7 +365,7 @@ consequence, not a gap to close later.
 
 The four term shapes of §6 are the one exception. Their `$role_ids` term and
 their comparison with a text read no context, and they are gated by exactly
-such a separate conjunct, `(SELECT public.jl_request_context()) IS NOT NULL`,
+such a separate conjunct, `(SELECT common.jl_request_context()) IS NOT NULL`,
 in front of the terms. The gate holds there because the same `or` always
 carries a term no index can answer: the per-row predicate, or, for a rule made
 of those terms alone, its row move check. The policy therefore never becomes an
@@ -563,13 +563,13 @@ with 90926, which names the filter.
 shapes: four of them, and only in the leading run of a `select_rule`'s
 top-level `or`. A rule that is a single term counts as an `or` of that term.
 Each term of the run goes into the policy as SQL, ORed in front of the per-row
-predicate, behind the gate `(SELECT public.jl_request_context()) IS NOT NULL`,
+predicate, behind the gate `(SELECT common.jl_request_context()) IS NOT NULL`,
 which keeps 42501 for a session without valid claims:
 
 | Term | Policy SQL |
 |---|---|
 | `{"has_permission": "<name>"}` | `(SELECT rbac.has_permission('<name>'))` |
-| `{"==": [{"var": c}, {"var": "$user_id"}]}`, either order | `c = ((SELECT public.jl_request_context()) ->> '$user_id')::bigint` |
+| `{"==": [{"var": c}, {"var": "$user_id"}]}`, either order | `c = ((SELECT common.jl_request_context()) ->> '$user_id')::bigint` |
 | `{"in": [{"var": c}, {"var": "$role_ids"}]}` | `c = ANY ((SELECT rbac.user_role_ids())::bigint[])` |
 | `{"==" or "!=": [{"var": c}, "<string>"]}` | `c IS [NOT] DISTINCT FROM '<string>'` |
 

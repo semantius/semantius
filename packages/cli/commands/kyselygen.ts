@@ -11,7 +11,7 @@
  *
  * Kysely is purely type-driven: there are no runtime table objects, only types.
  *
- * The type mapping mirrors public.format_to_data_type() / public.is_nullable()
+ * The type mapping mirrors common.format_to_data_type() / common.is_nullable()
  * (apps/_core/migrations/0160_dd_functions.sql) AND the runtime value decoding
  * the example does via node-postgres' `pg-types` (keyed by column type OID). So
  * the generated types match what a query actually returns: integers are numbers,
@@ -28,7 +28,7 @@
  * created_at/updated_at, any field with a default) are wrapped in
  * `Generated<T>` so they are optional on insert. `enum` fields become a literal-union type ('a' | 'b' | …), matching
  * the DB's TEXT + CHECK (not a native PG enum) — with '' included for
- * non-required enums, mirroring public.effective_enum_values().
+ * non-required enums, mirroring common.effective_enum_values().
  *
  *   deno task kyselygen                                # -> ./kysely/types.ts
  *   deno task kyselygen --output bearer-auth-experimental/examples/kysely/src/types.ts
@@ -100,7 +100,7 @@ function key(name: string): string {
 }
 
 /**
- * Mirror of public.is_nullable(format), for the formats that have a column (a
+ * Mirror of common.is_nullable(format), for the formats that have a column (a
  * multi-reference has none; its write column is typed by multiReferenceSetType).
  */
 function isNullable(format: string): boolean {
@@ -108,7 +108,7 @@ function isNullable(format: string): boolean {
 }
 
 /**
- * Mirror of public.effective_enum_values(): the set a TEXT enum column can hold.
+ * Mirror of common.effective_enum_values(): the set a TEXT enum column can hold.
  * Only the value of a {value, label} entry is stored in the column.
  * Non-required enums also accept '' (the implicit empty default), so we add it
  * to keep the generated literal union in sync with the DB CHECK constraint.

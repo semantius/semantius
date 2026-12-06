@@ -479,7 +479,7 @@ SET LOCAL search_path TO public, pgtap;
 
 -- A filter listed before the rollup it reads, and before the entity the rollup
 -- counts: ensure_entities applies the filters after everything else.
-SELECT lives_ok($$SELECT public.ensure_entities('{
+SELECT lives_ok($$SELECT common.ensure_entities('{
     "version": 1,
     "entities": [
         {"entity": {"table_name": "ee_ft_parent", "module_name": "_core", "singular_label": "EE FT Parent", "plural_label": "EE FT Parents",
@@ -527,7 +527,7 @@ DECLARE
     v      JSONB;
     v_same BOOLEAN;
 BEGIN
-    v := jsonlogic_to_sql_condition_date_op(v_op, p_rule -> v_op, 'fd_rows', 'c', '{"kind": "filter"}');
+    v := common.jsonlogic_to_sql_condition_date_op(v_op, p_rule -> v_op, 'fd_rows', 'c', '{"kind": "filter"}');
     IF NOT v ? 'native' THEN
         RETURN p_rule::text || ' is not native';
     END IF;
@@ -627,15 +627,15 @@ SELECT ok(
 -- it names carries its schema.
 SELECT is_empty(
     $$SELECT p.oid::regprocedure::text FROM pg_proc p
-       WHERE public.dd_is_filter_function(p.oid)
+       WHERE common.dd_is_filter_function(p.oid)
          AND (p.prosrc ~ '(^|[^.a-z_])(date_trunc|make_interval|to_jsonb|jsonlogic_to_sql_date_value|jsonlogic_to_sql_interval_iso)\('
               OR p.prosrc ~ '::(text|date|uuid|jsonb)\M'
               OR p.prosrc ~ 'COLLATE "C"')$$,
     'no filter function body names a function, a collation or a plain-name type without its schema');
 SELECT ok(
     (SELECT bool_or(p.prosrc ~ 'pg_catalog\.date_trunc\(') AND bool_or(p.prosrc ~ 'pg_catalog\.make_interval\(')
-            AND bool_or(p.prosrc ~ 'public\.jsonlogic_to_sql_date_value\(') AND bool_or(p.prosrc ~ 'pg_catalog\.to_jsonb\(')
-       FROM pg_proc p WHERE public.dd_is_filter_function(p.oid)),
+            AND bool_or(p.prosrc ~ 'common\.jsonlogic_to_sql_date_value\(') AND bool_or(p.prosrc ~ 'pg_catalog\.to_jsonb\(')
+       FROM pg_proc p WHERE common.dd_is_filter_function(p.oid)),
     'and the bodies it reads include native date operators and the per-record call');
 
 -- =====================================================
@@ -723,8 +723,8 @@ BEGIN
         EXECUTE format(
             'SELECT string_agg(t.label, '','' ORDER BY t.id) FROM public.ft_tickets t
               WHERE public.%I(t) IS DISTINCT FROM
-                    public.jl_truthy(public.evaluate_json_logic(%L::jsonb,
-                        to_jsonb(t) || public.jl_request_context() || jsonb_build_object(''$role_ids'', public.jl_role_ids())))',
+                    common.jl_truthy(public.evaluate_json_logic(%L::jsonb,
+                        to_jsonb(t) || common.jl_request_context() || jsonb_build_object(''$role_ids'', common.jl_role_ids())))',
             v_field, v_rule) INTO v_diff;
         IF v_diff IS NOT NULL THEN
             v_out := concat_ws('; ', v_out, p_user || ' ' || v_field || ': ' || v_diff);
@@ -816,7 +816,7 @@ SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, fo
 -- beside "mine", and around a ! over a nullable comparison. No COALESCE.
 RESET ROLE;
 SELECT is(
-    (SELECT string_agg(f.field_name || ': ' || public.dd_filter_function_sql('ft_tickets', 'ft_tickets', f.field_name, f.filter -> 'filter'),
+    (SELECT string_agg(f.field_name || ': ' || common.dd_filter_function_sql('ft_tickets', 'ft_tickets', f.field_name, f.filter -> 'filter'),
                        E'\n' ORDER BY f.field_order)
        FROM fields f
       WHERE f.table_name = 'ft_tickets' AND f.field_name IN ('is_mine', 'not_mine', 'my_role', 'mine_due', 'mine_open', 'not_due')),
@@ -830,7 +830,7 @@ SELECT is(
 
 SELECT is_empty(
     $$SELECT p.oid::regprocedure::text FROM pg_proc p
-       WHERE public.dd_is_filter_function(p.oid) AND p.prosrc ~* 'coalesce'$$,
+       WHERE common.dd_is_filter_function(p.oid) AND p.prosrc ~* 'coalesce'$$,
     'no filter function holds a COALESCE');
 
 -- Every filter field of every entity answers what COALESCE((<rule>), FALSE)
@@ -844,14 +844,14 @@ BEGIN
     FOR r IN
         SELECT e.table_name AS entity, f.table_name, f.field_name, f.filter -> 'filter' AS rule
           FROM public.entities e
-         CROSS JOIN LATERAL public.dd_family_fields(e.table_name) f
+         CROSS JOIN LATERAL common.dd_family_fields(e.table_name) f
          WHERE f.format = 'filter'
            AND to_regprocedure(format('public.%I(public.%I)', f.field_name, e.table_name)) IS NOT NULL
          ORDER BY e.table_name, f.field_name
     LOOP
         EXECUTE format('SELECT count(*) FROM public.%I rec WHERE COALESCE((%s), FALSE) IS DISTINCT FROM public.%I(rec)',
                        r.entity,
-                       public.jsonlogic_to_sql_condition_cond(r.rule, r.entity, 'rec',
+                       common.jsonlogic_to_sql_condition_cond(r.rule, r.entity, 'rec',
                            jsonb_build_object('kind', 'filter', 'table', r.table_name, 'field_name', r.field_name)),
                        r.field_name) INTO v_n;
         IF v_n > 0 THEN

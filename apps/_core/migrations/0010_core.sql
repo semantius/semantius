@@ -4,8 +4,29 @@
 -- Repeatable: the extension, the two API roles (guarded), the common schema
 -- and its trigger function. The first tables are in 0020_settings.once.sql.
 
--- Enable pgcrypto for gen_random_bytes()
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
+-- pgcrypto, for the API keys and the signed file URLs, lives in the schema
+-- extensions, where hosted platforms such as Supabase keep it too. In public,
+-- PostgREST would serve each of its functions as an RPC to every role, the
+-- anonymous one included, because CREATE EXTENSION leaves them executable by
+-- PUBLIC, and only their owner could take that back: of a trusted extension
+-- that a non-superuser creates, as on Neon, that is the bootstrap superuser.
+-- The schema is what this install controls instead. PostgREST does not expose
+-- it, and no request role may use it: the Semantius functions that call
+-- pgcrypto are SECURITY DEFINER and name it extensions.<function>, and
+-- 9900_owner_hardening.sql lets the role they run as use the schema.
+CREATE SCHEMA IF NOT EXISTS extensions;
+CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;
+
+DO $$
+DECLARE
+    v_schema TEXT := (SELECT e.extnamespace::regnamespace::text FROM pg_extension e WHERE e.extname = 'pgcrypto');
+BEGIN
+    IF v_schema IS DISTINCT FROM 'extensions' THEN
+        RAISE EXCEPTION 'pgcrypto must be installed in schema extensions, not in %', v_schema
+            USING ERRCODE = '55000',
+                  HINT = 'As the owner of the extension: ALTER EXTENSION pgcrypto SET SCHEMA extensions. Code that calls pgcrypto without a schema then needs extensions on its search_path.';
+    END IF;
+END $$;
 
 -- Ensure the authenticated role exists (create it if missing)
 DO $$

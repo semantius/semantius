@@ -789,7 +789,7 @@ SELECT lives_ok(
     $$CREATE TRIGGER queue_stray_insert_on_suppliers
           AFTER INSERT ON suppliers
           REFERENCING NEW TABLE AS new_rows
-          FOR EACH STATEMENT EXECUTE FUNCTION queue_build_record_json()$$,
+          FOR EACH STATEMENT EXECUTE FUNCTION common.queue_build_record_json()$$,
     'fixture: a queue trigger on a table that no mapping names');
 SELECT set_config('queue_test.messages',
     (SELECT coalesce(sum(queue_length), 0)::text FROM pgmq.metrics_all()), true);

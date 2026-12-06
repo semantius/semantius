@@ -16,7 +16,7 @@
 --   $today    -> current date in UTC
 --   $now      -> current timestamp in UTC
 --   $user_id  -> internal user_id from JWT context, null when no context
---   $role_ids -> the ids of the user's roles (public.jl_role_ids), empty when
+--   $role_ids -> the ids of the user's roles (common.jl_role_ids), empty when
 --                no context
 --   $old      -> previous row as JSON on UPDATE and DELETE, null on INSERT
 --   $mode     -> the operation: 'insert' | 'update' | 'delete'
@@ -43,7 +43,7 @@
 -- The cast is guarded rather than tested with a leading brace: text that starts
 -- with one can still be malformed, and a raise in here would replace the error
 -- the caller is trying to report.
-CREATE OR REPLACE FUNCTION public.jl_error_hint(p_hint TEXT, p_add JSONB)
+CREATE OR REPLACE FUNCTION common.jl_error_hint(p_hint TEXT, p_add JSONB)
 RETURNS TEXT AS $$
 DECLARE
     v_obj JSONB;
@@ -64,10 +64,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.jl_error_hint(TEXT, JSONB) IS
+COMMENT ON FUNCTION common.jl_error_hint(TEXT, JSONB) IS
 'Merges locating keys into the JSON hint of an error being re-raised, keeping every key the original hint already carries. A hint that is not a JSON object is wrapped as {"hint": <text>} first.';
 
-REVOKE EXECUTE ON FUNCTION public.jl_error_hint(TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.jl_error_hint(TEXT, JSONB) FROM PUBLIC;
 
 -- =====================================================
 -- A rule is checked when the entity is saved
@@ -115,18 +115,18 @@ REVOKE EXECUTE ON FUNCTION public.jl_error_hint(TEXT, JSONB) FROM PUBLIC;
 -- changes, so an entity that stores a rule it refuses cannot be saved again -
 -- renamed, re-applied by ensure_entities, edited in any column - until the
 -- rule is put right. A delete is not checked.
-CREATE OR REPLACE FUNCTION dd_check_rule(p_table TEXT, p_rule TEXT, p_logic JSONB, p_operation_only BOOLEAN)
+CREATE OR REPLACE FUNCTION common.dd_check_rule(p_table TEXT, p_rule TEXT, p_logic JSONB, p_operation_only BOOLEAN)
 RETURNS VOID AS $$
 DECLARE
     v_op TEXT;
 BEGIN
-    IF p_operation_only AND NOT jl_is_operation(p_logic) THEN
+    IF p_operation_only AND NOT common.jl_is_operation(p_logic) THEN
         RAISE EXCEPTION '${rule} on ${table} must be a single JsonLogic operation: an object with exactly one key'
             USING ERRCODE = '90919',
                   HINT = jsonb_build_object('rule', p_rule, 'table', p_table)::text;
     END IF;
 
-    v_op := jl_unknown_operator(p_logic);
+    v_op := common.jl_unknown_operator(p_logic);
     IF v_op IS NOT NULL THEN
         RAISE EXCEPTION '${rule} on ${table} uses an operation the evaluator does not implement: ${op}'
             USING ERRCODE = '90909',
@@ -135,7 +135,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN) IS
+COMMENT ON FUNCTION common.dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN) IS
 'Raises 90919 when a rule that has to be one JsonLogic operation is not, and 90909 when a rule names an operator the evaluator does not implement. p_rule is the rule''s place in the entity, such as validation_rules[0].';
 
 -- A name of a computed field and a message of a validation rule are text, as
@@ -147,7 +147,7 @@ COMMENT ON FUNCTION dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN) IS
 -- write is allowed. The builder itself does not demand text, because it
 -- installs rules stored before this check as well, and refusing one there
 -- would block every later rebuild of its entity.
-CREATE OR REPLACE FUNCTION dd_check_rule_entry_types(p_table TEXT, p_column TEXT, p_idx INT, p_item JSONB)
+CREATE OR REPLACE FUNCTION common.dd_check_rule_entry_types(p_table TEXT, p_column TEXT, p_idx INT, p_item JSONB)
 RETURNS VOID AS $$
 BEGIN
     IF jsonb_typeof(p_item) <> 'object' THEN
@@ -167,13 +167,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB) IS
+COMMENT ON FUNCTION common.dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB) IS
 'Raises 90900 when the name of a computed_fields entry is not text, and 90903 when the message of a validation_rules entry (p_column) is not text. A missing key is left to dd_check_rule_entry.';
 
 -- The keys an entry of computed_fields (p_column) or validation_rules needs,
 -- and the class of a validation rule's code. The builder runs this over every
 -- entry it installs.
-CREATE OR REPLACE FUNCTION dd_check_rule_entry(p_table TEXT, p_column TEXT, p_idx INT, p_item JSONB)
+CREATE OR REPLACE FUNCTION common.dd_check_rule_entry(p_table TEXT, p_column TEXT, p_idx INT, p_item JSONB)
 RETURNS VOID AS $$
 DECLARE
     v_code TEXT := p_item ->> 'code';
@@ -230,17 +230,17 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_check_rule_entry(TEXT, TEXT, INT, JSONB) IS
+COMMENT ON FUNCTION common.dd_check_rule_entry(TEXT, TEXT, INT, JSONB) IS
 'Raises 90900 to 90906 when an entry of computed_fields or validation_rules (p_column) lacks a key it needs or carries a code outside its class.';
 
 -- The mistakes jl_rule_problem finds, raised under the rule's place and table
 -- as dd_check_rule raises its own, with the path inside the rule beside them.
 -- An unknown operator is dd_check_rule's to report, and is raised here only
 -- in the same form, for a caller that runs this check alone.
-CREATE OR REPLACE FUNCTION dd_check_rule_detail(p_table TEXT, p_rule TEXT, p_logic JSONB)
+CREATE OR REPLACE FUNCTION common.dd_check_rule_detail(p_table TEXT, p_rule TEXT, p_logic JSONB)
 RETURNS VOID AS $$
 DECLARE
-    v_problem JSONB := jl_rule_problem(p_logic);
+    v_problem JSONB := common.jl_rule_problem(p_logic);
     v_hint    TEXT;
 BEGIN
     IF v_problem IS NULL THEN
@@ -268,7 +268,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_check_rule_detail(TEXT, TEXT, JSONB) IS
+COMMENT ON FUNCTION common.dd_check_rule_detail(TEXT, TEXT, JSONB) IS
 'Raises the first mistake jl_rule_problem finds in a rule: 90921 an argument count, 90922 a literal argument, 90923 an object with several keys, 90924 a variable with no value where it is read. The hint carries rule, table and path, and the parameters of the mistake.';
 
 -- A computed_fields or validation_rules entry is new or changed when the row
@@ -276,7 +276,7 @@ COMMENT ON FUNCTION dd_check_rule_detail(TEXT, TEXT, JSONB) IS
 -- adding one, leaves the others alone. An entry that is no object, or has no
 -- "jsonlogic" key, is left to the builders, which refuse it with the code that
 -- names what is missing.
-CREATE OR REPLACE FUNCTION check_entity_rules()
+CREATE OR REPLACE FUNCTION common.check_entity_rules()
 RETURNS TRIGGER AS $$
 DECLARE
     v_item       JSONB;
@@ -295,9 +295,9 @@ BEGIN
     END IF;
 
     IF jsonb_typeof(NEW.select_rule) = 'object' AND NEW.select_rule <> '{}'::jsonb THEN
-        PERFORM dd_check_rule(NEW.table_name, 'select_rule', NEW.select_rule, TRUE);
+        PERFORM common.dd_check_rule(NEW.table_name, 'select_rule', NEW.select_rule, TRUE);
         IF TG_OP = 'INSERT' OR NEW.select_rule IS DISTINCT FROM v_old_select THEN
-            PERFORM dd_check_rule_detail(NEW.table_name, 'select_rule', NEW.select_rule);
+            PERFORM common.dd_check_rule_detail(NEW.table_name, 'select_rule', NEW.select_rule);
         END IF;
     END IF;
 
@@ -307,12 +307,12 @@ BEGIN
             v_place := format('validation_rules[%s]', v_idx);
             v_new := NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_old_valid) AS o(item) WHERE o.item = v_item);
             IF v_new THEN
-                PERFORM dd_check_rule_entry_types(NEW.table_name, 'validation_rules', v_idx, v_item);
+                PERFORM common.dd_check_rule_entry_types(NEW.table_name, 'validation_rules', v_idx, v_item);
             END IF;
             IF jsonb_typeof(v_item) = 'object' AND v_item ? 'jsonlogic' THEN
-                PERFORM dd_check_rule(NEW.table_name, v_place, v_item -> 'jsonlogic', TRUE);
+                PERFORM common.dd_check_rule(NEW.table_name, v_place, v_item -> 'jsonlogic', TRUE);
                 IF v_new THEN
-                    PERFORM dd_check_rule_detail(NEW.table_name, v_place, v_item -> 'jsonlogic');
+                    PERFORM common.dd_check_rule_detail(NEW.table_name, v_place, v_item -> 'jsonlogic');
                 END IF;
             END IF;
         END LOOP;
@@ -324,7 +324,7 @@ BEGIN
             v_place := format('computed_fields[%s]', v_idx);
             v_new := NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_old_comp) AS o(item) WHERE o.item = v_item);
             IF v_new THEN
-                PERFORM dd_check_rule_entry_types(NEW.table_name, 'computed_fields', v_idx, v_item);
+                PERFORM common.dd_check_rule_entry_types(NEW.table_name, 'computed_fields', v_idx, v_item);
             END IF;
             -- A rule's result would replace what e_file_blobs stores in a file
             -- field (0160_dd_functions.sql): no computed file field, of this
@@ -337,7 +337,7 @@ BEGIN
                    AND f.field_name = split_part(v_item ->> 'name', '.', 1)
                    AND f.table_name IN (SELECT CASE WHEN TG_OP = 'UPDATE' THEN OLD.table_name ELSE NEW.table_name END
                                         UNION ALL
-                                        SELECT a.table_name FROM dd_ancestors(coalesce(NEW.id_refentity, '')) a)
+                                        SELECT a.table_name FROM common.dd_ancestors(coalesce(NEW.id_refentity, '')) a)
                  LIMIT 1;
                 IF v_file_owner IS NOT NULL THEN
                     RAISE EXCEPTION '${rule} on ${table} computes the file field ${field_name}, whose value is the file''s metadata'
@@ -360,9 +360,9 @@ BEGIN
                 END IF;
             END IF;
             IF jsonb_typeof(v_item) = 'object' AND v_item ? 'jsonlogic' THEN
-                PERFORM dd_check_rule(NEW.table_name, v_place, v_item -> 'jsonlogic', FALSE);
+                PERFORM common.dd_check_rule(NEW.table_name, v_place, v_item -> 'jsonlogic', FALSE);
                 IF v_new THEN
-                    PERFORM dd_check_rule_detail(NEW.table_name, v_place, v_item -> 'jsonlogic');
+                    PERFORM common.dd_check_rule_detail(NEW.table_name, v_place, v_item -> 'jsonlogic');
                 END IF;
             END IF;
         END LOOP;
@@ -372,20 +372,20 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION check_entity_rules() IS
+COMMENT ON FUNCTION common.check_entity_rules() IS
 'BEFORE INSERT OR UPDATE trigger on entities. On every write it refuses a rule that names an unknown operator (90909) and a select_rule or validation rule that is not one JsonLogic operation (90919). On a rule that is new or changed it also refuses a name or message that is not text (90900, 90903), a computed field that names a file field of the entity or of a level above it (90293) and the mistakes of dd_check_rule_detail (90921 to 90924).';
 
 -- The check runs as whoever saves the entity, so the request role needs the
 -- helpers; the trigger function itself is called by the trigger alone.
-REVOKE EXECUTE ON FUNCTION dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN) TO semantius_user;
-REVOKE EXECUTE ON FUNCTION dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB) TO semantius_user;
-REVOKE EXECUTE ON FUNCTION dd_check_rule_entry(TEXT, TEXT, INT, JSONB) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION dd_check_rule_entry(TEXT, TEXT, INT, JSONB) TO semantius_user;
-REVOKE EXECUTE ON FUNCTION dd_check_rule_detail(TEXT, TEXT, JSONB) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION dd_check_rule_detail(TEXT, TEXT, JSONB) TO semantius_user;
-REVOKE EXECUTE ON FUNCTION check_entity_rules() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.dd_check_rule_entry(TEXT, TEXT, INT, JSONB) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_check_rule_entry(TEXT, TEXT, INT, JSONB) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.dd_check_rule_detail(TEXT, TEXT, JSONB) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_check_rule_detail(TEXT, TEXT, JSONB) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.check_entity_rules() FROM PUBLIC;
 
 -- On an upgrade the data dictionary's definer code already runs as semantius_owner,
 -- while a function new in this file stays owned by the installer until
@@ -395,10 +395,10 @@ DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
         GRANT EXECUTE ON FUNCTION
-            dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN),
-            dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB),
-            dd_check_rule_entry(TEXT, TEXT, INT, JSONB),
-            dd_check_rule_detail(TEXT, TEXT, JSONB)
+            common.dd_check_rule(TEXT, TEXT, JSONB, BOOLEAN),
+            common.dd_check_rule_entry_types(TEXT, TEXT, INT, JSONB),
+            common.dd_check_rule_entry(TEXT, TEXT, INT, JSONB),
+            common.dd_check_rule_detail(TEXT, TEXT, JSONB)
         TO semantius_owner;
     END IF;
 END $$;
@@ -406,7 +406,7 @@ END $$;
 CREATE OR REPLACE TRIGGER check_entity_rules_trigger
     BEFORE INSERT OR UPDATE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION check_entity_rules();
+    EXECUTE FUNCTION common.check_entity_rules();
 
 COMMENT ON TRIGGER check_entity_rules_trigger ON entities IS
 'Refuses an entity whose rules name an unknown operator or whose select_rule or validation rules are not single JsonLogic operations.';
@@ -417,7 +417,7 @@ COMMENT ON TRIGGER check_entity_rules_trigger ON entities IS
 -- hidden field into an ordinary one without a word. It is refused when the
 -- field is saved, like the rules of an entity. The rule yields an input type,
 -- so it may be a literal, and the empty object means that there is no rule.
-CREATE OR REPLACE FUNCTION check_field_rules()
+CREATE OR REPLACE FUNCTION common.check_field_rules()
 RETURNS TRIGGER AS $$
 DECLARE
     v_old JSONB;
@@ -426,24 +426,24 @@ BEGIN
         v_old := OLD.input_type_rule;
     END IF;
     IF NEW.input_type_rule IS NOT NULL AND NEW.input_type_rule <> '{}'::jsonb THEN
-        PERFORM dd_check_rule(NEW.table_name, NEW.field_name || '.input_type_rule', NEW.input_type_rule, FALSE);
+        PERFORM common.dd_check_rule(NEW.table_name, NEW.field_name || '.input_type_rule', NEW.input_type_rule, FALSE);
         IF TG_OP = 'INSERT' OR NEW.input_type_rule IS DISTINCT FROM v_old THEN
-            PERFORM dd_check_rule_detail(NEW.table_name, NEW.field_name || '.input_type_rule', NEW.input_type_rule);
+            PERFORM common.dd_check_rule_detail(NEW.table_name, NEW.field_name || '.input_type_rule', NEW.input_type_rule);
         END IF;
     END IF;
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION check_field_rules() IS
+COMMENT ON FUNCTION common.check_field_rules() IS
 'BEFORE INSERT OR UPDATE trigger on fields: refuses an input_type_rule that names an unknown operator (90909) on every write of the field, and one with a mistake of dd_check_rule_detail (90921 to 90924) when it is new or changed, under the rule name <field>.input_type_rule.';
 
-REVOKE EXECUTE ON FUNCTION check_field_rules() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.check_field_rules() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER check_field_rules_trigger
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION check_field_rules();
+    EXECUTE FUNCTION common.check_field_rules();
 
 COMMENT ON TRIGGER check_field_rules_trigger ON fields IS
 'Refuses a field whose input_type_rule names an unknown operator, or whose new or changed input_type_rule has a mistake the evaluator would not report.';
@@ -459,16 +459,16 @@ COMMENT ON TRIGGER check_field_rules_trigger ON fields IS
 -- {"var":{"cat":["$ol","d.label"]}} resolves to $old.label with the name
 -- nowhere in the rule; what such a key will be cannot be known here, so it
 -- counts as reading every variable.
-CREATE OR REPLACE FUNCTION dd_rule_reads(p_logic JSONB, p_variable TEXT)
+CREATE OR REPLACE FUNCTION common.dd_rule_reads(p_logic JSONB, p_variable TEXT)
 RETURNS BOOLEAN AS $$
-    SELECT EXISTS (SELECT 1 FROM jl_row_keys(p_logic) AS k(key)
+    SELECT EXISTS (SELECT 1 FROM common.jl_row_keys(p_logic) AS k(key)
                     WHERE k.key IS NULL OR k.key = p_variable OR starts_with(k.key, p_variable || '.'));
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_rule_reads(JSONB, TEXT) IS
+COMMENT ON FUNCTION common.dd_rule_reads(JSONB, TEXT) IS
 'TRUE when a JsonLogic rule reads the given $ variable, a path below it, or a key it computes (jl_row_keys).';
 
-REVOKE EXECUTE ON FUNCTION dd_rule_reads(JSONB, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_rule_reads(JSONB, TEXT) FROM PUBLIC;
 
 -- Whether a record rule of an entity - a computed field or a validation rule -
 -- reads a $ variable (dd_rule_reads). The rule functions
@@ -476,48 +476,48 @@ REVOKE EXECUTE ON FUNCTION dd_rule_reads(JSONB, TEXT) FROM PUBLIC;
 -- build the costly variables, $old and $role_ids, only for an entity whose
 -- record rules read them; a select_rule predicate asks dd_rule_reads of the
 -- select_rule itself.
-CREATE OR REPLACE FUNCTION dd_entity_reads(p_entity entities, p_variable TEXT)
+CREATE OR REPLACE FUNCTION common.dd_entity_reads(p_entity entities, p_variable TEXT)
 RETURNS BOOLEAN AS $$
     SELECT EXISTS (SELECT 1
                      FROM jsonb_array_elements(coalesce(p_entity.computed_fields, '[]'::jsonb)
                                                || coalesce(p_entity.validation_rules, '[]'::jsonb)) AS r(item)
-                    WHERE dd_rule_reads(r.item -> 'jsonlogic', p_variable));
+                    WHERE common.dd_rule_reads(r.item -> 'jsonlogic', p_variable));
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_entity_reads(entities, TEXT) IS
+COMMENT ON FUNCTION common.dd_entity_reads(entities, TEXT) IS
 'TRUE when a computed field or a validation rule of the entity reads the given $ variable (dd_rule_reads).';
 
-REVOKE EXECUTE ON FUNCTION dd_entity_reads(entities, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_entity_reads(entities, TEXT) FROM PUBLIC;
 
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
-        GRANT EXECUTE ON FUNCTION dd_rule_reads(JSONB, TEXT), dd_entity_reads(entities, TEXT) TO semantius_owner;
+        GRANT EXECUTE ON FUNCTION common.dd_rule_reads(JSONB, TEXT), common.dd_entity_reads(entities, TEXT) TO semantius_owner;
     END IF;
 END $$;
 
 -- $role_ids, the ids of the caller's roles (rbac.user_role_ids, empty without a
 -- user) as a JSON array. It reads user_roles, so a rule gets it only when it
 -- reads it (dd_entity_reads, dd_rule_reads).
-CREATE OR REPLACE FUNCTION public.jl_role_ids()
+CREATE OR REPLACE FUNCTION common.jl_role_ids()
 RETURNS JSONB AS $$
     SELECT to_jsonb(rbac.user_role_ids());
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.jl_role_ids() IS
+COMMENT ON FUNCTION common.jl_role_ids() IS
 'The JsonLogic variable $role_ids: the ids of the caller''s roles as a JSON array, empty without a user.';
 
-REVOKE EXECUTE ON FUNCTION public.jl_role_ids() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.jl_role_ids() TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.jl_role_ids() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.jl_role_ids() TO semantius_user;
 
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
-        GRANT EXECUTE ON FUNCTION public.jl_role_ids() TO semantius_owner;
+        GRANT EXECUTE ON FUNCTION common.jl_role_ids() TO semantius_owner;
     END IF;
 END $$;
 
-CREATE OR REPLACE FUNCTION build_record_logic_trigger(p_table_name TEXT)
+CREATE OR REPLACE FUNCTION common.build_record_logic_trigger(p_table_name TEXT)
 RETURNS VOID AS $$
 DECLARE
     v_entity entities%ROWTYPE;
@@ -551,7 +551,7 @@ BEGIN
         -- entities DELETE arm drops the functions itself, so this is reached
         -- only by a caller naming a table the data dictionary does not know - drop
         -- whatever is there under those names and leave.
-        EXECUTE format('DROP FUNCTION IF EXISTS public.%I() CASCADE', v_fn_name);
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', v_fn_name);
         EXECUTE format('DROP FUNCTION IF EXISTS common.%I(text, jsonb, jsonb)', v_rules_name);
         RETURN;
     END IF;
@@ -577,16 +577,16 @@ BEGIN
         -- repeated behind this trigger, and a rule set without one loses them,
         -- so they follow every change of the rules. Only the late checks: the
         -- key triggers themselves belong to the table (dd_install_id_triggers).
-        PERFORM dd_install_key_rule_checks(v_entity.table_name, v_entity.id_column, v_entity.id_type, v_entity.type_prefix);
+        PERFORM common.dd_install_key_rule_checks(v_entity.table_name, v_entity.id_column, v_entity.id_type, v_entity.type_prefix);
     END IF;
-    EXECUTE format('DROP FUNCTION IF EXISTS public.%I() CASCADE', v_fn_name);
+    EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', v_fn_name);
 
     -- Both arrays empty → nothing to install
     IF jsonb_array_length(COALESCE(v_entity.computed_fields, '[]'::jsonb)) = 0
        AND jsonb_array_length(COALESCE(v_entity.validation_rules, '[]'::jsonb)) = 0 THEN
         EXECUTE format('DROP FUNCTION IF EXISTS common.%I(text, jsonb, jsonb)', v_rules_name);
         IF v_derived AND v_had_rules THEN
-            PERFORM dd_refresh_family(ARRAY[p_table_name]);
+            PERFORM common.dd_refresh_family(ARRAY[p_table_name]);
         END IF;
         RETURN;
     END IF;
@@ -604,7 +604,7 @@ BEGIN
     -- counts value_changed too: it never names $old but reads the key itself
     -- and returns true whenever it is absent, so an entity using it would
     -- silently start reporting every field as changed.
-    v_needs_old := dd_entity_reads(v_entity, '$old');
+    v_needs_old := common.dd_entity_reads(v_entity, '$old');
 
     IF v_needs_old THEN
         v_extra_ctx := v_extra_ctx || $CTX$,
@@ -612,10 +612,10 @@ BEGIN
     END IF;
 
     -- $role_ids reads user_roles on every write, so it is built only for the
-    -- entities whose rules read it, found the same way (public.jl_role_ids).
-    IF dd_entity_reads(v_entity, '$role_ids') THEN
+    -- entities whose rules read it, found the same way (common.jl_role_ids).
+    IF common.dd_entity_reads(v_entity, '$role_ids') THEN
         v_extra_ctx := v_extra_ctx || $CTX$,
-        '$role_ids', public.jl_role_ids()$CTX$;
+        '$role_ids', common.jl_role_ids()$CTX$;
     END IF;
 
     v_extra_ctx := v_extra_ctx || $CTX$,
@@ -625,7 +625,7 @@ BEGIN
     FOR v_idx IN 0 .. jsonb_array_length(COALESCE(v_entity.computed_fields, '[]'::jsonb)) - 1 LOOP
         v_item := v_entity.computed_fields -> v_idx;
         v_name := v_item ->> 'name';
-        PERFORM dd_check_rule_entry(p_table_name, 'computed_fields', v_idx, v_item);
+        PERFORM common.dd_check_rule_entry(p_table_name, 'computed_fields', v_idx, v_item);
         -- A rollup column takes its value from other records, and a rule
         -- writing it would run after the rollup guard and overwrite the
         -- aggregate; a filter field has no column a rule could write. One
@@ -695,7 +695,7 @@ $BLOCK$    BEGIN
             RAISE EXCEPTION '%%', v_err_msg
                 USING ERRCODE = v_err_state,
                       DETAIL  = COALESCE(v_err_detail, ''),
-                      HINT    = jl_error_hint(v_err_hint, jsonb_build_object(
+                      HINT    = common.jl_error_hint(v_err_hint, jsonb_build_object(
                                     'entity', %s,
                                     'field',  %s));
     END;
@@ -713,7 +713,7 @@ $BLOCK$,
         v_code := v_item ->> 'code';
         v_message := v_item ->> 'message';
         v_rule_hint := v_item ->> 'hint';
-        PERFORM dd_check_rule_entry(p_table_name, 'validation_rules', v_idx, v_item);
+        PERFORM common.dd_check_rule_entry(p_table_name, 'validation_rules', v_idx, v_item);
 
         v_logic_lit := quote_literal((v_item -> 'jsonlogic')::text);
 
@@ -742,11 +742,11 @@ $BLOCK$    BEGIN
             RAISE EXCEPTION '%%', v_err_msg
                 USING ERRCODE = v_err_state,
                       DETAIL  = COALESCE(v_err_detail, ''),
-                      HINT    = jl_error_hint(v_err_hint, jsonb_build_object(
+                      HINT    = common.jl_error_hint(v_err_hint, jsonb_build_object(
                                     'entity', %s,
                                     'rule',   %s));
     END;
-    IF NOT jl_truthy(v_result) THEN
+    IF NOT common.jl_truthy(v_result) THEN
         RAISE EXCEPTION '%%', %s USING ERRCODE = %s, HINT = %s;
     END IF;
 $BLOCK$,
@@ -783,7 +783,7 @@ $BLOCK$,
     -- every other function that turns a row into rule data.
     v_body := format($FUNC$
 CREATE OR REPLACE FUNCTION common.%I(p_mode text, p_old jsonb, p_data jsonb) RETURNS jsonb AS %s LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
-$FUNC$, v_rules_name, dd_generated_body('build_record_logic_trigger', format($RULES$
+$FUNC$, v_rules_name, common.dd_generated_body('build_record_logic_trigger', format($RULES$
 DECLARE
     v_data jsonb;
     v_result jsonb;
@@ -819,7 +819,7 @@ $RULES$, v_extra_ctx, v_rules_block)));
 
     IF v_derived THEN
         IF NOT v_had_rules THEN
-            PERFORM dd_refresh_family(ARRAY[p_table_name]);
+            PERFORM common.dd_refresh_family(ARRAY[p_table_name]);
         END IF;
         RETURN;
     END IF;
@@ -850,8 +850,8 @@ $WB$;
     -- On DELETE there is no NEW row; the rules evaluate against the row being
     -- removed (OLD), which is also $old.
     v_body := format($FUNC$
-CREATE FUNCTION public.%I() RETURNS TRIGGER AS %s LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
-$FUNC$, v_fn_name, dd_generated_body('build_record_logic_trigger', format($TRIG$
+CREATE FUNCTION common.%I() RETURNS TRIGGER AS %s LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
+$FUNC$, v_fn_name, common.dd_generated_body('build_record_logic_trigger', format($TRIG$
 DECLARE
     v_data jsonb;
 BEGIN
@@ -874,10 +874,10 @@ $TRIG$, v_rules_name,
     EXECUTE v_body;
 
     -- Revoke PUBLIC execute on trigger function (security best practice)
-    EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I() FROM PUBLIC', v_fn_name);
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', v_fn_name);
 
     EXECUTE format(
-        'COMMENT ON FUNCTION public.%I() IS %L',
+        'COMMENT ON FUNCTION common.%I() IS %L',
         v_fn_name,
         format('Per-row BEFORE INSERT/UPDATE/DELETE trigger function evaluating computed_fields and validation_rules for entity "%s" through common.%s.', p_table_name, v_rules_name));
 
@@ -959,21 +959,21 @@ $TRIG$, v_rules_name,
     -- again, in that order, and its <entity>_ext table refuses any other
     -- writer first (a_ext_write_guard).
     EXECUTE format(
-        'CREATE TRIGGER %I BEFORE INSERT OR UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION public.%I()',
+        'CREATE TRIGGER %I BEFORE INSERT OR UPDATE OR DELETE ON %I FOR EACH ROW EXECUTE FUNCTION common.%I()',
         v_trg_name, p_table_name, v_fn_name);
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION build_record_logic_trigger IS
+COMMENT ON FUNCTION common.build_record_logic_trigger IS
 'Generates (or drops) the rule function common.record_rules_<entity> evaluating an entity''s computed_fields and validation_rules over a record, and for an entity with a table of its own the per-table BEFORE INSERT OR UPDATE OR DELETE trigger wrapping it. On DELETE the rules evaluate against OLD with $mode=delete; computed output is discarded but validation_rules can abort the delete. An is_a or has_a entity gets no trigger: its write routine calls the rule function.';
 
-REVOKE EXECUTE ON FUNCTION build_record_logic_trigger(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.build_record_logic_trigger(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- STEP 2: Trigger on entities to keep per-row trigger in sync
 -- =====================================================
 
-CREATE OR REPLACE FUNCTION manage_record_logic_trigger()
+CREATE OR REPLACE FUNCTION common.manage_record_logic_trigger()
 RETURNS TRIGGER AS $$
 DECLARE
     v_fn_name TEXT;
@@ -983,7 +983,7 @@ BEGIN
               jsonb_array_length(COALESCE(NEW.computed_fields, '[]'::jsonb)) > 0
            OR jsonb_array_length(COALESCE(NEW.validation_rules, '[]'::jsonb)) > 0
         ) THEN
-            PERFORM build_record_logic_trigger(NEW.table_name);
+            PERFORM common.build_record_logic_trigger(NEW.table_name);
         END IF;
         RETURN NEW;
     END IF;
@@ -993,7 +993,7 @@ BEGIN
            OR OLD.validation_rules IS DISTINCT FROM NEW.validation_rules
            OR OLD.managed IS DISTINCT FROM NEW.managed
            OR OLD.table_name IS DISTINCT FROM NEW.table_name THEN
-            PERFORM build_record_logic_trigger(NEW.table_name);
+            PERFORM common.build_record_logic_trigger(NEW.table_name);
         END IF;
         -- The ctype marker of the fields the rules name follows the rules. A
         -- write that changes nothing of its own runs zz_derive_computed_ctype
@@ -1012,14 +1012,14 @@ BEGIN
         -- a rule writes nothing: its column keeps the last value as ordinary data.
         IF OLD.computed_fields IS DISTINCT FROM NEW.computed_fields
            OR (NEW.managed AND NOT OLD.managed) THEN
-            PERFORM computed_backfill(NEW.table_name);
+            PERFORM common.computed_backfill(NEW.table_name);
         END IF;
         RETURN NEW;
     END IF;
 
     IF TG_OP = 'DELETE' THEN
         v_fn_name := 'compute_validate_' || OLD.table_name;
-        EXECUTE format('DROP FUNCTION IF EXISTS public.%I() CASCADE', v_fn_name);
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', v_fn_name);
         EXECUTE format('DROP FUNCTION IF EXISTS common.%I(text, jsonb, jsonb)', 'record_rules_' || OLD.table_name);
         RETURN OLD;
     END IF;
@@ -1028,7 +1028,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION manage_record_logic_trigger IS
+COMMENT ON FUNCTION common.manage_record_logic_trigger IS
 'Trigger function on entities that creates/updates/drops the rule function and the per-table BEFORE row trigger for computed_fields and validation_rules.';
 
 -- AFTER INSERT/UPDATE so it runs after create_table_trigger (which creates the
@@ -1038,9 +1038,9 @@ COMMENT ON FUNCTION manage_record_logic_trigger IS
 CREATE OR REPLACE TRIGGER manage_record_logic_trigger
     AFTER INSERT OR UPDATE OR DELETE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION manage_record_logic_trigger();
+    EXECUTE FUNCTION common.manage_record_logic_trigger();
 
-REVOKE EXECUTE ON FUNCTION manage_record_logic_trigger() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.manage_record_logic_trigger() FROM PUBLIC;
 
 -- =====================================================
 -- STEP 2b: the derived ctype of a computed field
@@ -1069,7 +1069,7 @@ REVOKE EXECUTE ON FUNCTION manage_record_logic_trigger() FROM PUBLIC;
 -- fields_ctype_lock and validate_field_rename_and_format_trigger (which points
 -- entities.label_column at a renamed label field) and before
 -- zz_validate_rollup_field, which refuses a rollup on a computed field.
-CREATE OR REPLACE FUNCTION zz_derive_computed_ctype()
+CREATE OR REPLACE FUNCTION common.zz_derive_computed_ctype()
 RETURNS TRIGGER AS $$
 DECLARE
     v_named BOOLEAN;
@@ -1083,7 +1083,7 @@ BEGIN
          WHERE e.table_name = NEW.table_name
            AND c ->> 'name' = NEW.field_name)
       INTO v_named;
-    IF dd_ctype_is_label(NEW.ctype) THEN
+    IF common.dd_ctype_is_label(NEW.ctype) THEN
         NEW.ctype := CASE WHEN v_named THEN 'computed_label' ELSE 'label' END;
     ELSE
         NEW.ctype := CASE WHEN v_named THEN 'computed' ELSE '' END;
@@ -1092,15 +1092,15 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION zz_derive_computed_ctype() IS
+COMMENT ON FUNCTION common.zz_derive_computed_ctype() IS
 'BEFORE INSERT OR UPDATE trigger function on fields: sets ctype computed on a field that one of its entity''s computed_fields names and computed_label on such a label column, and returns the marker to empty or label when no rule names the field. input_type is left as set.';
 
-REVOKE EXECUTE ON FUNCTION zz_derive_computed_ctype() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.zz_derive_computed_ctype() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER zz_derive_computed_ctype
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION zz_derive_computed_ctype();
+    EXECUTE FUNCTION common.zz_derive_computed_ctype();
 
 -- =====================================================
 -- STEP 2c: applying a rule to the records that already exist
@@ -1128,8 +1128,7 @@ CREATE OR REPLACE TRIGGER zz_derive_computed_ctype
 -- (rename_dd_record_refs, 0170_dd_rename.sql): it switches off every plainly
 -- enabled trigger, on the entity's own relation only, which is all such a
 -- write touches.
-DROP FUNCTION IF EXISTS dd_backfill_mute(TEXT);
-CREATE OR REPLACE FUNCTION dd_backfill_mute(p_table TEXT, p_rewrite BOOLEAN DEFAULT FALSE)
+CREATE OR REPLACE FUNCTION common.dd_backfill_mute(p_table TEXT, p_rewrite BOOLEAN DEFAULT FALSE)
 RETURNS TEXT[] AS $fn$
 DECLARE
     v_undo TEXT[] := ARRAY[]::TEXT[];
@@ -1156,7 +1155,7 @@ BEGIN
         SELECT c.relname, t.tgname
           FROM reach
           JOIN entities e ON e.table_name = reach.t
-          JOIN pg_class c ON c.oid = pg_catalog.to_regclass(format('public.%I', dd_relation(e.table_name, e.id_type)))
+          JOIN pg_class c ON c.oid = pg_catalog.to_regclass(format('public.%I', common.dd_relation(e.table_name, e.id_type)))
           JOIN pg_trigger t ON t.tgrelid = c.oid
          WHERE NOT t.tgisinternal
            AND t.tgenabled = 'O'
@@ -1164,8 +1163,8 @@ BEGIN
                 OR t.tgfoid = ANY (ARRAY[to_regproc('common.update_updated_at_column'),
                                          to_regproc('common.stamp_audit_columns'),
                                          to_regproc('audit.insert_update_delete_trigger'),
-                                         to_regproc('public.queue_build_record_json'),
-                                         to_regproc('public.raci_emit_trigger_fn')]::oid[]))
+                                         to_regproc('common.queue_build_record_json'),
+                                         to_regproc('common.raci_emit_trigger_fn')]::oid[]))
     LOOP
         EXECUTE format('ALTER TABLE public.%I DISABLE TRIGGER %I', r.relname, r.tgname);
         v_undo := v_undo || format('ALTER TABLE public.%I ENABLE TRIGGER %I', r.relname, r.tgname);
@@ -1174,14 +1173,14 @@ BEGIN
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_backfill_mute(TEXT, BOOLEAN) IS
+COMMENT ON FUNCTION common.dd_backfill_mute(TEXT, BOOLEAN) IS
 'Disables the updated_at, a_stamp_audit, audit UPDATE, queue and RACI event triggers on the tables a backfill of the entity can write - with p_rewrite every plainly enabled trigger of the entity''s own relation - and returns the statements that enable them again.';
 
-REVOKE EXECUTE ON FUNCTION dd_backfill_mute(TEXT, BOOLEAN) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_backfill_mute(TEXT, BOOLEAN) FROM PUBLIC;
 
 -- The computed rules in order over a record that already carries its context, as
 -- the block build_record_logic_trigger generates for each rule does.
-CREATE OR REPLACE FUNCTION computed_values(p_rules JSONB, p_data JSONB)
+CREATE OR REPLACE FUNCTION common.computed_values(p_rules JSONB, p_data JSONB)
 RETURNS JSONB AS $fn$
 DECLARE
     v_data JSONB := p_data;
@@ -1195,10 +1194,10 @@ BEGIN
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION computed_values(JSONB, JSONB) IS
+COMMENT ON FUNCTION common.computed_values(JSONB, JSONB) IS
 'Evaluates a computed_fields array over a record and returns the record with the values applied.';
 
-REVOKE EXECUTE ON FUNCTION computed_values(JSONB, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.computed_values(JSONB, JSONB) FROM PUBLIC;
 
 -- One pass over the records of an entity after its computed_fields changed.
 --
@@ -1221,7 +1220,7 @@ REVOKE EXECUTE ON FUNCTION computed_values(JSONB, JSONB) FROM PUBLIC;
 -- Values are compared as text through the column types, so 163.625 from a rule
 -- and 163.63 in a two-decimal column count as equal, and json columns compare at
 -- all.
-CREATE OR REPLACE FUNCTION computed_backfill(p_table TEXT)
+CREATE OR REPLACE FUNCTION common.computed_backfill(p_table TEXT)
 RETURNS VOID AS $fn$
 DECLARE
     v_e       entities%ROWTYPE;
@@ -1261,8 +1260,8 @@ BEGIN
         '$now',     to_jsonb(CURRENT_TIMESTAMP),
         '$user_id', CASE WHEN v_uid IS NULL OR v_uid = '' THEN 'null'::jsonb ELSE to_jsonb(v_uid::bigint) END,
         '$mode',    'update')
-        || CASE WHEN dd_entity_reads(v_e, '$role_ids')
-                THEN jsonb_build_object('$role_ids', public.jl_role_ids()) ELSE '{}'::jsonb END;
+        || CASE WHEN common.dd_entity_reads(v_e, '$role_ids')
+                THEN jsonb_build_object('$role_ids', common.jl_role_ids()) ELSE '{}'::jsonb END;
 
     v_differs := format(
         'SELECT ROW(%1$s) IS DISTINCT FROM ROW(%2$s) FROM jsonb_populate_record(NULL::public.%3$I, $1) o, jsonb_populate_record(NULL::public.%3$I, $2) n',
@@ -1286,7 +1285,7 @@ BEGIN
         -- open on. The first stops at the first record that moves, so a pass with
         -- nothing to write takes no lock and leaves no DDL in the audit log.
         FOR v_old IN EXECUTE format('SELECT to_jsonb(t) FROM public.%I t', p_table) LOOP
-            v_new := computed_values(v_e.computed_fields, v_old || v_ctx || jsonb_build_object('$old', v_old));
+            v_new := common.computed_values(v_e.computed_fields, v_old || v_ctx || jsonb_build_object('$old', v_old));
             EXECUTE v_differs INTO v_moved USING v_old, v_new;
             EXIT WHEN v_moved;
         END LOOP;
@@ -1294,9 +1293,9 @@ BEGIN
             RETURN;
         END IF;
 
-        v_undo := dd_backfill_mute(p_table);
+        v_undo := common.dd_backfill_mute(p_table);
         FOR v_old IN EXECUTE format('SELECT to_jsonb(t) FROM public.%I t', p_table) LOOP
-            v_new := computed_values(v_e.computed_fields, v_old || v_ctx || jsonb_build_object('$old', v_old));
+            v_new := common.computed_values(v_e.computed_fields, v_old || v_ctx || jsonb_build_object('$old', v_old));
             EXECUTE v_differs INTO v_moved USING v_old, v_new;
             IF v_moved THEN
                 EXECUTE v_write USING v_new, v_old;
@@ -1317,17 +1316,17 @@ BEGIN
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
 
-COMMENT ON FUNCTION computed_backfill(TEXT) IS
+COMMENT ON FUNCTION common.computed_backfill(TEXT) IS
 'Applies an entity''s computed_fields to its existing records, writing only those whose value moves, without touching updated_at, the audit log, queues or RACI events. A record that cannot take its new value refuses the change (90908).';
 
-REVOKE EXECUTE ON FUNCTION computed_backfill(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.computed_backfill(TEXT) FROM PUBLIC;
 
 -- The other order of the two steps: a rule that named a field before it existed.
 -- zz_ puts it after add_field_trigger, which creates the column. A computed_label
 -- row is not handled here: the label column only arrives with its table, from
 -- create_dd_table (no records yet) or enable_dd_table, whose switch to managed
 -- runs computed_backfill from manage_record_logic_trigger once the rules are built.
-CREATE OR REPLACE FUNCTION zz_computed_field_added()
+CREATE OR REPLACE FUNCTION common.zz_computed_field_added()
 RETURNS TRIGGER AS $$
 DECLARE
     v_rule_entity TEXT;
@@ -1339,7 +1338,7 @@ BEGIN
         SELECT m.table_name INTO v_rule_entity
           FROM (SELECT NEW.table_name AS table_name, 0 AS depth
                 UNION ALL
-                SELECT d.table_name, d.depth FROM dd_descendants(NEW.table_name) d) m
+                SELECT d.table_name, d.depth FROM common.dd_descendants(NEW.table_name) d) m
           JOIN entities e ON e.table_name = m.table_name
          CROSS JOIN LATERAL jsonb_array_elements(
                    CASE WHEN jsonb_typeof(e.computed_fields) = 'array' THEN e.computed_fields ELSE '[]'::jsonb END) AS c(item)
@@ -1355,21 +1354,21 @@ BEGIN
     END IF;
 
     IF NEW.ctype = 'computed' THEN
-        PERFORM computed_backfill(NEW.table_name);
+        PERFORM common.computed_backfill(NEW.table_name);
     END IF;
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION zz_computed_field_added() IS
+COMMENT ON FUNCTION common.zz_computed_field_added() IS
 'AFTER INSERT trigger function on fields: refuses a file field that a computed rule of its entity or of an entity below it names (90293), and applies the rule to existing records when a field arrives that a computed rule already names.';
 
-REVOKE EXECUTE ON FUNCTION zz_computed_field_added() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.zz_computed_field_added() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER zz_computed_field_added
     AFTER INSERT ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION zz_computed_field_added();
+    EXECUTE FUNCTION common.zz_computed_field_added();
 
 -- =====================================================
 -- STEP 3: Per-row SELECT policy generator (select_rule)
@@ -1404,7 +1403,7 @@ CREATE OR REPLACE TRIGGER zz_computed_field_added
 -- so this is not the last raw read in the codebase - it is one fewer. Going
 -- through the helper also means a subject with no users row raises 42501 here,
 -- the same answer the other RLS paths give.
-CREATE OR REPLACE FUNCTION public.jl_request_context()
+CREATE OR REPLACE FUNCTION common.jl_request_context()
 RETURNS JSONB AS $$
 DECLARE
     v_uid BIGINT;
@@ -1421,11 +1420,11 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
 
-COMMENT ON FUNCTION public.jl_request_context() IS
+COMMENT ON FUNCTION common.jl_request_context() IS
 'Statement-constant JsonLogic context: $today, $now and $user_id ($role_ids is added by the predicates whose rule reads it). Raises insufficient_privilege when the session carries no valid claims. Called from RLS quals through an uncorrelated sub-select so it runs once per statement.';
 
-REVOKE EXECUTE ON FUNCTION public.jl_request_context() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.jl_request_context() TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.jl_request_context() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.jl_request_context() TO semantius_user;
 
 -- =====================================================
 -- A row being written passes the read rule for that one check
@@ -1571,7 +1570,7 @@ END $$;
 -- view permission, and its edit permission (build_select_rule_policy). The
 -- targets are read as the caller through their own policies, so a target's
 -- row-level security applies to every record attached to it.
-CREATE OR REPLACE FUNCTION dd_attach_policy_terms(p_table_name TEXT, OUT sel TEXT, OUT edit TEXT) AS $$
+CREATE OR REPLACE FUNCTION common.dd_attach_policy_terms(p_table_name TEXT, OUT sel TEXT, OUT edit TEXT) AS $$
 DECLARE
     v_entity     entities%ROWTYPE;
     v_attachable entities%ROWTYPE;
@@ -1580,7 +1579,7 @@ DECLARE
     v_record     TEXT;
 BEGIN
     SELECT * INTO v_entity FROM entities WHERE table_name = p_table_name;
-    v_rel := dd_relation(p_table_name, v_entity.id_type);
+    v_rel := common.dd_relation(p_table_name, v_entity.id_type);
     v_ref := format('%I.attached_to', v_rel);
 
     -- The columns come after the table (0450_attachables.sql adds them to an
@@ -1600,25 +1599,25 @@ BEGIN
             RETURN;
         END IF;
         v_record := format('EXISTS (SELECT 1 FROM public.%I a WHERE a.%I = %I.%I',
-                           dd_relation(v_attachable.table_name, v_attachable.id_type), v_attachable.id_column,
+                           common.dd_relation(v_attachable.table_name, v_attachable.id_type), v_attachable.id_column,
                            v_rel, v_attachable.table_name || '_id');
-        sel := v_record || ') AND ' || dd_attach_case_sql(v_attachable.table_name, v_ref, 'visible');
-        edit := v_record || ' AND ' || dd_attach_change_sql(v_attachable.table_name, 'a')
-                || ') AND ' || dd_attach_case_sql(v_attachable.table_name, v_ref,
+        sel := v_record || ') AND ' || common.dd_attach_case_sql(v_attachable.table_name, v_ref, 'visible');
+        edit := v_record || ' AND ' || common.dd_attach_change_sql(v_attachable.table_name, 'a')
+                || ') AND ' || common.dd_attach_case_sql(v_attachable.table_name, v_ref,
                                    CASE WHEN v_attachable.attach_permission = 'edit' THEN 'edit' ELSE 'visible' END);
     ELSIF v_entity.attachable THEN
-        sel := format('(%s = '''' OR %s)', v_ref, dd_attach_case_sql(p_table_name, v_ref, 'visible'));
-        edit := sel || ' AND ' || dd_attach_change_sql(p_table_name, quote_ident(v_rel));
+        sel := format('(%s = '''' OR %s)', v_ref, common.dd_attach_case_sql(p_table_name, v_ref, 'visible'));
+        edit := sel || ' AND ' || common.dd_attach_change_sql(p_table_name, quote_ident(v_rel));
     END IF;
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_attach_policy_terms(TEXT) IS
+COMMENT ON FUNCTION common.dd_attach_policy_terms(TEXT) IS
 'The terms the policies of an attachable entity or of a link entity add to its own: sel for SELECT (an attachable record''s parent is visible, a link row''s record and target are), edit for UPDATE and DELETE (sel and the change side of the pattern; for a link row, the right to change its record and the attach permission on its target). NULL for every other entity. Used by build_select_rule_policy.';
 
-REVOKE EXECUTE ON FUNCTION dd_attach_policy_terms(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_attach_policy_terms(TEXT) FROM PUBLIC;
 
-CREATE OR REPLACE FUNCTION build_select_rule_policy(p_table_name TEXT)
+CREATE OR REPLACE FUNCTION common.build_select_rule_policy(p_table_name TEXT)
 RETURNS VOID AS $$
 DECLARE
     v_entity entities%ROWTYPE;
@@ -1642,7 +1641,7 @@ DECLARE
     v_rule_pred TEXT;
     v_attach RECORD;
     v_sel TEXT;
-    v_ctx TEXT := 'public.jl_request_context()';
+    v_ctx TEXT := 'common.jl_request_context()';
     v_mark_name TEXT := 'row_move_mark_' || p_table_name;
 BEGIN
     SELECT * INTO v_entity FROM entities WHERE table_name = p_table_name;
@@ -1652,8 +1651,8 @@ BEGIN
         -- CASCADE that removes the dependent policies rides on it. The row move
         -- function goes as well, with the trigger that runs it.
         v_fn_name := 'select_rule_' || p_table_name;
-        EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I, jsonb) CASCADE', v_fn_name, p_table_name);
-        EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I) CASCADE', v_fn_name, p_table_name);
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I, jsonb) CASCADE', v_fn_name, p_table_name);
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I) CASCADE', v_fn_name, p_table_name);
         EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', v_mark_name);
         RETURN;
     END IF;
@@ -1666,15 +1665,15 @@ BEGIN
     -- The policies and the rule functions belong to the entity's physical
     -- relation, <entity>_ext for an is_a or has_a entity, and are named after
     -- it; the functions keep the entity's name.
-    v_rel := dd_relation(p_table_name, v_entity.id_type);
+    v_rel := common.dd_relation(p_table_name, v_entity.id_type);
     v_fn_name := 'select_rule_' || p_table_name;
     v_policy_name := v_rel || '_select_policy';
 
     -- Always drop both overloads before rebuilding (CASCADE removes anything
     -- depending on them). Dropping only one leaves the other behind and the
     -- CREATE below then fails with a duplicate-function error.
-    EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I, jsonb) CASCADE', v_fn_name, v_rel);
-    EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I) CASCADE', v_fn_name, v_rel);
+    EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I, jsonb) CASCADE', v_fn_name, v_rel);
+    EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I) CASCADE', v_fn_name, v_rel);
 
     -- Drop the existing select policy so we can recreate it
     EXECUTE format('DROP POLICY IF EXISTS %I ON %I', v_policy_name, v_rel);
@@ -1695,7 +1694,7 @@ BEGIN
 
     -- An attachable record, and a link row, add the terms of their targets to
     -- every policy below (dd_attach_policy_terms).
-    v_attach := dd_attach_policy_terms(p_table_name);
+    v_attach := common.dd_attach_policy_terms(p_table_name);
 
     -- Every rbac.has_permission() below is wrapped in a scalar sub-select: PostgreSQL then
     -- evaluates it once per statement (InitPlan) instead of once per row (1.7 s vs 10 ms on
@@ -1750,11 +1749,11 @@ BEGIN
 
     v_logic_lit := quote_literal(v_entity.select_rule::text);
 
-    -- $role_ids (public.jl_role_ids) only for a rule that reads it, merged
+    -- $role_ids (common.jl_role_ids) only for a rule that reads it, merged
     -- into the request context of both overloads below; once per statement,
     -- as the rest of the context.
-    IF dd_rule_reads(v_entity.select_rule, '$role_ids') THEN
-        v_ctx := '(public.jl_request_context() || jsonb_build_object(''$role_ids'', public.jl_role_ids()))';
+    IF common.dd_rule_reads(v_entity.select_rule, '$role_ids') THEN
+        v_ctx := '(common.jl_request_context() || jsonb_build_object(''$role_ids'', common.jl_role_ids()))';
     END IF;
 
     -- The data the rule sees. A policy on <entity>_ext hands the function
@@ -1807,7 +1806,7 @@ BEGIN
     -- return the object itself, which is truthy: every row would be visible
     -- to everyone, whatever the rule was meant to say. Hiding every row is the
     -- failure that gets noticed and that leaks nothing.
-    IF jl_is_operation(v_entity.select_rule) THEN
+    IF common.jl_is_operation(v_entity.select_rule) THEN
         v_predicate := format($SEL$
 DECLARE
     v_data jsonb;
@@ -1839,7 +1838,7 @@ BEGIN
         RETURN FALSE;
     END;
 
-    IF jl_truthy(v_result) THEN
+    IF common.jl_truthy(v_result) THEN
         RETURN TRUE;
     END IF;
     -- The rule hides the row. It passes all the same when it is the row the
@@ -1866,14 +1865,14 @@ $SEL$;
     END IF;
 
     v_body := format($FUNC$
-CREATE FUNCTION public.%I(p_row public.%I, p_ctx jsonb) RETURNS BOOLEAN AS %s LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
+CREATE FUNCTION common.%I(p_row public.%I, p_ctx jsonb) RETURNS BOOLEAN AS %s LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
 
-CREATE FUNCTION public.%I(p_row public.%I) RETURNS BOOLEAN AS %s LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
+CREATE FUNCTION common.%I(p_row public.%I) RETURNS BOOLEAN AS %s LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp SET timezone = 'UTC' SET intervalstyle = 'iso_8601';
 $FUNC$, v_fn_name, v_rel,
-        dd_generated_body('build_select_rule_policy', v_predicate),
+        common.dd_generated_body('build_select_rule_policy', v_predicate),
         v_fn_name, v_rel,
-        dd_generated_body('build_select_rule_policy', format($SEL$
-    SELECT public.%I(p_row, %s);
+        common.dd_generated_body('build_select_rule_policy', format($SEL$
+    SELECT common.%I(p_row, %s);
 $SEL$, v_fn_name, v_ctx)));
 
     EXECUTE v_body;
@@ -1882,17 +1881,17 @@ $SEL$, v_fn_name, v_ctx)));
     -- attach to a signature, not to a name, so an overload left out is callable
     -- by any role and undocumented. 0900_test_security.sql and
     -- 0910_test_no_unsafe_functions.sql sweep for exactly that.
-    EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(public.%I, jsonb) FROM PUBLIC', v_fn_name, v_rel);
-    EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(public.%I, jsonb) TO semantius_user', v_fn_name, v_rel);
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I(public.%I, jsonb) FROM PUBLIC', v_fn_name, v_rel);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION common.%I(public.%I, jsonb) TO semantius_user', v_fn_name, v_rel);
     EXECUTE format(
-        'COMMENT ON FUNCTION public.%I(public.%I, jsonb) IS %L',
+        'COMMENT ON FUNCTION common.%I(public.%I, jsonb) IS %L',
         v_fn_name, v_rel,
         format('Per-row FOR SELECT RLS predicate evaluating the select_rule JsonLogic for entity "%s" against a caller-supplied statement context.', p_table_name));
 
-    EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(public.%I) FROM PUBLIC', v_fn_name, v_rel);
-    EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(public.%I) TO semantius_user', v_fn_name, v_rel);
+    EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I(public.%I) FROM PUBLIC', v_fn_name, v_rel);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION common.%I(public.%I) TO semantius_user', v_fn_name, v_rel);
     EXECUTE format(
-        'COMMENT ON FUNCTION public.%I(public.%I) IS %L',
+        'COMMENT ON FUNCTION common.%I(public.%I) IS %L',
         v_fn_name, v_rel,
         format('Per-row FOR SELECT RLS predicate evaluating the select_rule JsonLogic for entity "%s", resolving the request context itself.', p_table_name));
 
@@ -1901,7 +1900,7 @@ $SEL$, v_fn_name, v_ctx)));
     -- scanned row. It has to appear in all three policies: a USING clause is
     -- evaluated per row for every UPDATE and DELETE as well, so a policy left
     -- with a bare call keeps paying per row on the write path.
-    v_rule_pred := format('public.%I(%I.*, (SELECT %s))', v_fn_name, v_rel, v_ctx);
+    v_rule_pred := format('common.%I(%I.*, (SELECT %s))', v_fn_name, v_rel, v_ctx);
 
     -- The leading terms of a rule's top-level "or" (a single-term rule counts
     -- as an "or" of one) are checked as SQL in the policies, ORed in front of
@@ -1936,7 +1935,7 @@ $SEL$, v_fn_name, v_ctx)));
     -- statement. Names are quoted with %I and literals with %L, and terms are
     -- joined with || rather than concat_ws(): plpgsql_check's security check
     -- (deno task lint-sql) follows quoting through || and not through concat_ws.
-    IF jl_is_operation(v_entity.select_rule) THEN
+    IF common.jl_is_operation(v_entity.select_rule) THEN
         v_terms := CASE WHEN v_entity.select_rule ? 'or' AND jsonb_typeof(v_entity.select_rule -> 'or') = 'array'
                         THEN v_entity.select_rule -> 'or'
                         ELSE jsonb_build_array(v_entity.select_rule) END;
@@ -1946,15 +1945,15 @@ $SEL$, v_fn_name, v_ctx)));
              ORDER BY t.ord
         LOOP
             v_native := NULL;
-            IF jl_is_operation(v_term) THEN
+            IF common.jl_is_operation(v_term) THEN
                 SELECT k INTO v_op FROM jsonb_object_keys(v_term) k;
                 v_args := v_term -> v_op;
                 IF v_op = 'has_permission' AND jsonb_typeof(v_args) = 'string' THEN
                     v_native := format('(SELECT rbac.has_permission(%L))', v_args #>> '{}');
                 ELSIF v_op IN ('==', 'in') THEN
-                    v_caller := jsonlogic_to_sql_condition_caller_check(v_op, v_args, v_rel);
+                    v_caller := common.jsonlogic_to_sql_condition_caller_check(v_op, v_args, v_rel);
                     IF v_caller ? 'column' THEN
-                        v_native := dd_policy_caller_term(format('%I.%I', v_rel, v_caller ->> 'column'),
+                        v_native := common.dd_policy_caller_term(format('%I.%I', v_rel, v_caller ->> 'column'),
                                                           v_caller ->> 'variable');
                     END IF;
                 END IF;
@@ -1963,7 +1962,7 @@ $SEL$, v_fn_name, v_ctx)));
                        AND jsonb_typeof(v_args -> 0) = 'object' AND (v_args -> 0) - 'var' = '{}'::jsonb
                        AND jsonb_typeof(v_args -> 0 -> 'var') = 'string'
                        AND jsonb_typeof(v_args -> 1) = 'string'
-                       AND jsonlogic_to_sql_condition_column_check(v_args -> 0 ->> 'var', v_rel) ->> 'type' = 'text' THEN
+                       AND common.jsonlogic_to_sql_condition_column_check(v_args -> 0 ->> 'var', v_rel) ->> 'type' = 'text' THEN
                         v_native := format('(%I.%I IS %sDISTINCT FROM %L)',
                                            v_rel, v_args -> 0 ->> 'var',
                                            CASE WHEN v_op = '==' THEN 'NOT ' ELSE '' END,
@@ -1980,7 +1979,7 @@ $SEL$, v_fn_name, v_ctx)));
                 v_rule_pred := format('(COALESCE(current_setting(''app.row_move'', true), '''') <> '''' AND %s)',
                                       v_rule_pred);
             END IF;
-            v_rule_pred := format('((((SELECT public.jl_request_context()) IS NOT NULL) AND (%s)) OR %s)',
+            v_rule_pred := format('((((SELECT common.jl_request_context()) IS NOT NULL) AND (%s)) OR %s)',
                                   v_lead, v_rule_pred);
         END IF;
     END IF;
@@ -2022,7 +2021,7 @@ $SEL$, v_fn_name, v_ctx)));
     -- dd_dollar_quote.
     EXECUTE format($FUNC$
 CREATE OR REPLACE FUNCTION common.%I() RETURNS TRIGGER AS %s LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
-$FUNC$, v_mark_name, dd_generated_body('build_select_rule_policy', format($MARK$
+$FUNC$, v_mark_name, common.dd_generated_body('build_select_rule_policy', format($MARK$
 DECLARE
     v_secret TEXT;
 BEGIN
@@ -2077,16 +2076,16 @@ $MARK$, v_entity.id_column, v_rel)));
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION build_select_rule_policy IS
+COMMENT ON FUNCTION common.build_select_rule_policy IS
 'The one generator of an entity''s SELECT, UPDATE and DELETE policies, called when the entity is created or made managed and whenever its view_permission, edit_permission or select_rule changes. Generates (or drops) the per-row policy function that evaluates the select_rule JsonLogic against a row, in two overloads - one taking the request context, one without - and builds the three policies on top of it, UPDATE and DELETE as the edit permission and the rule, with the zz_row_move triggers that let a write move a row out of the writer''s own rule and the function common.row_move_mark_<entity> the first of them runs. With no select_rule set, SELECT is the view permission, UPDATE and DELETE are the edit permission and the view permission, and the triggers and that function are dropped. On fields, one semi-join on entities takes the place of the view permission: a row of fields is visible exactly when the row of its entity in entities is. The policies of an attachable entity and of a link entity carry the terms of dd_attach_policy_terms as well, and the rule of an attachable entity is ANDed with its view permission instead of taking its place. The generated functions have EXECUTE revoked from PUBLIC.';
 
-REVOKE EXECUTE ON FUNCTION build_select_rule_policy(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.build_select_rule_policy(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- STEP 4: Trigger on entities to keep select_rule policy in sync
 -- =====================================================
 
-CREATE OR REPLACE FUNCTION manage_select_rule_policy()
+CREATE OR REPLACE FUNCTION common.manage_select_rule_policy()
 RETURNS TRIGGER AS $$
 DECLARE
     v_fn_name TEXT;
@@ -2101,7 +2100,7 @@ BEGIN
            OR OLD.managed IS DISTINCT FROM NEW.managed
            OR OLD.table_name IS DISTINCT FROM NEW.table_name
            OR OLD.id_refentity IS DISTINCT FROM NEW.id_refentity THEN
-            PERFORM build_select_rule_policy(NEW.table_name);
+            PERFORM common.build_select_rule_policy(NEW.table_name);
         END IF;
         RETURN NEW;
     END IF;
@@ -2110,19 +2109,19 @@ BEGIN
     -- this name, and the row move function, which outlives the table it was
     -- the trigger of.
     v_fn_name := 'select_rule_' || OLD.table_name;
-    EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I, jsonb) CASCADE', v_fn_name, dd_relation(OLD.table_name, OLD.id_type));
-    EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I) CASCADE', v_fn_name, dd_relation(OLD.table_name, OLD.id_type));
+    EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I, jsonb) CASCADE', v_fn_name, common.dd_relation(OLD.table_name, OLD.id_type));
+    EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I) CASCADE', v_fn_name, common.dd_relation(OLD.table_name, OLD.id_type));
     EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', 'row_move_mark_' || OLD.table_name);
     RETURN OLD;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION manage_select_rule_policy IS
+COMMENT ON FUNCTION common.manage_select_rule_policy IS
 'AFTER UPDATE OR DELETE trigger function on entities that keeps the SELECT, UPDATE and DELETE policies and the select_rule functions in step with the entity row: it rebuilds them through build_select_rule_policy when the rule, view_permission (which UPDATE and DELETE check as well), managed, the name or id_refentity changes, and drops the rule functions and the row move function when the entity is deleted. It does not fire on INSERT: create_dd_table builds the policies of a new managed entity itself, through create_entity_policies.';
 
 CREATE OR REPLACE TRIGGER manage_select_rule_policy_trigger
     AFTER UPDATE OR DELETE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION manage_select_rule_policy();
+    EXECUTE FUNCTION common.manage_select_rule_policy();
 
-REVOKE EXECUTE ON FUNCTION manage_select_rule_policy() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.manage_select_rule_policy() FROM PUBLIC;

@@ -1,4 +1,4 @@
--- Test public.jl_request_context() and the two-overload select_rule predicate.
+-- Test common.jl_request_context() and the two-overload select_rule predicate.
 --
 -- jl_request_context() supplies the statement-constant half of the JsonLogic
 -- data ($today, $now, $user_id) so the policies can resolve it once per
@@ -68,9 +68,9 @@ VALUES ('ctx-disabled', 'ctx-disabled@test.com', TRUE);
 SET ROLE semantius_user;
 
 SELECT throws_ok(
-    $$ SELECT public.jl_request_context() $$,
+    $$ SELECT common.jl_request_context() $$,
     '42501', NULL,
-    'unauth: jl_request_context() raises rather than returning a context'
+    'unauth: common.jl_request_context() raises rather than returning a context'
 );
 
 -- The gate has to hold through the policy, not only on the function. A rule
@@ -89,9 +89,9 @@ SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', 'no-such-subject', true);
 
 SELECT throws_ok(
-    $$ SELECT public.jl_request_context() $$,
+    $$ SELECT common.jl_request_context() $$,
     '42501', NULL,
-    'unknown subject: jl_request_context() raises rather than returning a null user'
+    'unknown subject: common.jl_request_context() raises rather than returning a null user'
 );
 
 SELECT throws_ok(
@@ -101,7 +101,7 @@ SELECT throws_ok(
 );
 
 SELECT is(
-    catch_error_hint($$ SELECT public.jl_request_context() $$) ->> 'code',
+    catch_error_hint($$ SELECT common.jl_request_context() $$) ->> 'code',
     '90006',
     'unknown subject: the refusal carries hint code 90006'
 );
@@ -112,13 +112,13 @@ SELECT is(
 SELECT set_config('request.jwt.claim.sub', 'ctx-disabled', true);
 
 SELECT throws_ok(
-    $$ SELECT public.jl_request_context() $$,
+    $$ SELECT common.jl_request_context() $$,
     '42501', NULL,
-    'disabled subject: jl_request_context() raises rather than returning a null user'
+    'disabled subject: common.jl_request_context() raises rather than returning a null user'
 );
 
 SELECT is(
-    catch_error_hint($$ SELECT public.jl_request_context() $$) ->> 'code',
+    catch_error_hint($$ SELECT common.jl_request_context() $$) ->> 'code',
     '90013',
     'disabled subject: the refusal carries hint code 90013'
 );
@@ -137,15 +137,15 @@ RESET ROLE;
 SELECT authenticate_as('user3');
 
 SELECT is(
-    (SELECT public.jl_request_context() ? '$today'
-        AND public.jl_request_context() ? '$now'
-        AND public.jl_request_context() ? '$user_id'),
+    (SELECT common.jl_request_context() ? '$today'
+        AND common.jl_request_context() ? '$now'
+        AND common.jl_request_context() ? '$user_id'),
     TRUE,
     'authenticated: the context carries $today, $now and $user_id'
 );
 
 SELECT is(
-    (SELECT (public.jl_request_context() ->> '$user_id')::bigint),
+    (SELECT (common.jl_request_context() ->> '$user_id')::bigint),
     (SELECT rbac.user_id()),
     'authenticated: $user_id is the internal user id, not the JWT subject'
 );
@@ -156,14 +156,14 @@ SELECT is(
 -- matters there because a SQL NULL would make the whole || merge in the
 -- predicate NULL and silently empty the rule data.
 SELECT is(
-    (SELECT jsonb_typeof(public.jl_request_context() -> '$user_id')),
+    (SELECT jsonb_typeof(common.jl_request_context() -> '$user_id')),
     'number',
     'authenticated: $user_id is a JSON number'
 );
 
 -- $role_ids reads user_roles, so it is not part of the context every policy
 -- reads: only the predicate of a rule that reads it adds it.
-SELECT ok(NOT (public.jl_request_context() ? '$role_ids'),
+SELECT ok(NOT (common.jl_request_context() ? '$role_ids'),
     'authenticated: $role_ids is not part of the context every policy reads');
 SELECT is((SELECT string_agg(label, ', ') FROM public.ctx_roles), 'mine',
     'authenticated: a select_rule that reads $role_ids sees the caller''s roles');
@@ -185,7 +185,7 @@ SELECT is(
 SELECT is(
     (SELECT count(*)::int
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = 'select_rule_ctx_gate'),
+     WHERE n.nspname = 'common' AND p.proname = 'select_rule_ctx_gate'),
     2,
     'select_rule_ctx_gate exists in both the one- and two-argument forms'
 );
@@ -193,7 +193,7 @@ SELECT is(
 SELECT is(
     (SELECT count(*)::int
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = 'select_rule_ctx_gate'
+     WHERE n.nspname = 'common' AND p.proname = 'select_rule_ctx_gate'
        AND p.proacl IS NOT NULL
        AND NOT has_function_privilege('public', p.oid, 'EXECUTE')
        AND has_function_privilege('semantius_user', p.oid, 'EXECUTE')),
@@ -204,7 +204,7 @@ SELECT is(
 SELECT is(
     (SELECT count(*)::int
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = 'select_rule_ctx_gate'
+     WHERE n.nspname = 'common' AND p.proname = 'select_rule_ctx_gate'
        AND obj_description(p.oid, 'pg_proc') IS NOT NULL),
     2,
     'both overloads carry a comment'
@@ -213,7 +213,7 @@ SELECT is(
 -- The one-argument form is the entry point for callers outside a policy, and
 -- get_record_by_id is the one that ships.
 SELECT isnt(
-    (SELECT public.get_record_by_id('ctx_gate', (SELECT id FROM public.ctx_gate LIMIT 1))),
+    (SELECT public.get_record_by_id('ctx_gate', (SELECT id::text FROM public.ctx_gate LIMIT 1))),
     NULL,
     'get_record_by_id still resolves on a rule-bearing entity'
 );
@@ -232,7 +232,7 @@ WHERE table_name = 'ctx_gate';
 SELECT is(
     (SELECT count(*)::int
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = 'select_rule_ctx_gate'),
+     WHERE n.nspname = 'common' AND p.proname = 'select_rule_ctx_gate'),
     2,
     'after two rule rebuilds there are still exactly two overloads'
 );
@@ -245,7 +245,7 @@ UPDATE entities SET table_name = 'ctx_gate_renamed' WHERE table_name = 'ctx_gate
 SELECT is(
     (SELECT count(*)::int
      FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = 'select_rule_ctx_gate_renamed'),
+     WHERE n.nspname = 'common' AND p.proname = 'select_rule_ctx_gate_renamed'),
     2,
     'rename: both overloads are rebuilt under the new name'
 );
@@ -262,7 +262,7 @@ SELECT is(
 SELECT is(
     (SELECT count(*)::int FROM pg_policies
      WHERE tablename = 'ctx_gate_renamed'
-       AND qual ~ 'SELECT \(*jl_request_context\('),
+       AND qual ~ 'SELECT \(*common\.jl_request_context\('),
     3,
     'rename: the three rule-bearing policies resolve the context through a sub-select'
 );

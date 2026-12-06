@@ -268,17 +268,18 @@ SELECT throws_like(
 );
 
 -- =====================================================
--- TEST: get_user_modules() returns module_slug
+-- TEST: the modules of get_userinfo() carry module_slug
 -- =====================================================
+-- common.get_user_modules builds them; get_userinfo is how a client reads them.
 
 SELECT authenticate_as('user3');
 
 SELECT ok(
     (SELECT module->>'module_slug' = 'admin'
-     FROM jsonb_array_elements(public.get_user_modules()) AS module
+     FROM jsonb_array_elements(public.get_userinfo() -> 'modules') AS module
      WHERE module->>'module_name' = '_core'
      LIMIT 1),
-    'get_user_modules() returns module_slug = "admin" for the _core module'
+    'get_userinfo() modules: module_slug = "admin" for the _core module'
 );
 
 SELECT * FROM finish();

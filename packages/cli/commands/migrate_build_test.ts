@@ -168,7 +168,7 @@ Deno.test("script mode: each file is guarded by its run rule", async () => {
     "a repeatable file is guarded by its row and checksum",
   );
   assert(
-    sql.includes("EXECUTE $pgsem__core_0030_entities_jsonc$SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$// entities"),
+    sql.includes("EXECUTE $pgsem__core_0030_entities_jsonc$SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$// entities"),
     "a .jsonc runs as the ensure_entities() call",
   );
   assert(

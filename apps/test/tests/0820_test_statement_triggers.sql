@@ -365,7 +365,7 @@ VALUES ('ctx_no_old', 'ctx_no_old_item', 'Ctx No Old', 'Ctx No Olds',
 
 SELECT is(
     (SELECT count(*)::int FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = 'compute_validate_ctx_no_old'
+     WHERE n.nspname = 'common' AND p.proname = 'compute_validate_ctx_no_old'
        AND p.prosrc LIKE '%$old%'),
     0,
     'an entity whose rules never read $old does not build it'

@@ -24,7 +24,7 @@ BEGIN
         JOIN information_schema.tables t
           ON t.table_schema = 'public' AND t.table_name = e.table_name AND t.table_type = 'BASE TABLE'
     LOOP
-        v_comment := dd_table_comment(r.plural_label, r.description);
+        v_comment := common.dd_table_comment(r.plural_label, r.description);
         IF v_comment IS NOT NULL THEN
             EXECUTE format('COMMENT ON TABLE %I IS %L', r.table_name, v_comment);
         END IF;
@@ -36,7 +36,7 @@ BEGIN
         JOIN information_schema.columns c
           ON c.table_schema = 'public' AND c.table_name = f.table_name AND c.column_name = f.field_name
     LOOP
-        v_comment := dd_field_comment(r.title, r.format, r.description, r.enum_values);
+        v_comment := common.dd_field_comment(r.title, r.format, r.description, r.enum_values);
         IF v_comment IS NOT NULL THEN
             EXECUTE format('COMMENT ON COLUMN %I.%I IS %L', r.table_name, r.field_name, v_comment);
         END IF;
@@ -52,12 +52,12 @@ END $$;
 -- nothing has built their search_vector columns. Tables registered later
 -- through the data dictionary (e.g. webhook_receivers in
 -- 0380_webhook_receiver.jsonc) get them from that trigger.
-SELECT update_search_vector_column('entities');
-SELECT update_search_vector_column('fields');
-SELECT update_search_vector_column('users');
-SELECT update_search_vector_column('modules');
-SELECT update_search_vector_column('roles');
-SELECT update_search_vector_column('permissions');
+SELECT common.update_search_vector_column('entities');
+SELECT common.update_search_vector_column('fields');
+SELECT common.update_search_vector_column('users');
+SELECT common.update_search_vector_column('modules');
+SELECT common.update_search_vector_column('roles');
+SELECT common.update_search_vector_column('permissions');
 
 -- Update searchable flags for all core entities to ensure consistency
 UPDATE entities t
@@ -108,13 +108,13 @@ DECLARE
     v_table TEXT;
 BEGIN
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
-        PERFORM rebuild_entity_function_columns(r.table_name);
+        PERFORM common.rebuild_entity_function_columns(r.table_name);
     END LOOP;
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
-        PERFORM rebuild_entity_filter_functions(r.table_name);
+        PERFORM common.rebuild_entity_filter_functions(r.table_name);
     END LOOP;
     FOREACH v_table IN ARRAY ARRAY(SELECT table_name FROM entities ORDER BY table_name) LOOP
-        PERFORM rebuild_entity_multi_references(v_table);
+        PERFORM common.rebuild_entity_multi_references(v_table);
     END LOOP;
 END $$;
 
@@ -165,7 +165,7 @@ BEGIN
         WHERE jsonb_array_length(COALESCE(e.computed_fields, '[]'::jsonb)) > 0
            OR jsonb_array_length(COALESCE(e.validation_rules, '[]'::jsonb)) > 0
     LOOP
-        PERFORM build_record_logic_trigger(v_table_name);
+        PERFORM common.build_record_logic_trigger(v_table_name);
     END LOOP;
 END;
 $$;
@@ -177,7 +177,7 @@ $$;
 -- before create_dd_table existed, so nothing generated their policies. Generate them
 -- now, the same way the data dictionary does for every other entity, so that a
 -- later change to one of their permissions rebuilds them like any other.
-SELECT create_entity_policies(t)
+SELECT common.create_entity_policies(t)
   FROM unnest(ARRAY['entities', 'fields', 'users', 'modules', 'roles', 'permissions',
                     'user_roles', 'role_permissions', 'user_permissions',
                     'permission_hierarchy', 'entity_attachables']) AS t;

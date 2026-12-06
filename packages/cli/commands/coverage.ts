@@ -248,12 +248,12 @@ const GENERATED_TEMPLATES: {
   {
     generator: "build_record_logic_trigger",
     description: /^Per-row BEFORE INSERT\/UPDATE\/DELETE trigger function /,
-    template: "public.compute_validate_<entity>",
+    template: "common.compute_validate_<entity>",
   },
   {
     generator: "build_select_rule_policy",
     description: /^Per-row FOR SELECT RLS predicate /,
-    template: "public.select_rule_<entity>",
+    template: "common.select_rule_<entity>",
   },
   {
     generator: "build_select_rule_policy",

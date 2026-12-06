@@ -190,12 +190,12 @@ SELECT is(
     'creating a *_label function directly in SQL is audited'
 );
 
--- The shipped case: public.snake_to_label(text) comes with the migrations, and
+-- The shipped case: common.snake_to_label(text) comes with the migrations, and
 -- a filter on the name alone would drop it from the log.
 SELECT ok(
     (SELECT count(*) FROM audit_ddl_logs
-      WHERE object_identity LIKE 'public.snake_to_label(%') > 0,
-    'public.snake_to_label, which a migration declares, is audited'
+      WHERE object_identity LIKE 'common.snake_to_label(%') > 0,
+    'common.snake_to_label, which a migration declares, is audited'
 );
 
 

@@ -12,7 +12,7 @@
 -- =====================================================
 -- Increments version and sets version_date on the modules row directly.
 -- Called by AFTER triggers on modules itself.
-CREATE OR REPLACE FUNCTION bump_module_version()
+CREATE OR REPLACE FUNCTION common.bump_module_version()
 RETURNS TRIGGER AS $$
 BEGIN
     -- On INSERT or UPDATE, bump the version for the affected module
@@ -51,7 +51,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 -- bumped as well as the one it joined, each once. A NULL on either side names
 -- no module and matches no row.
 
-CREATE OR REPLACE FUNCTION bump_module_version_from_related()
+CREATE OR REPLACE FUNCTION common.bump_module_version_from_related()
 RETURNS TRIGGER AS $$
 DECLARE
     v_module_id BIGINT;
@@ -94,7 +94,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 -- Resolving to nothing is not an error - a cascading entity DELETE removes the
 -- entities row first, and its own DELETE has already bumped.
 
-CREATE OR REPLACE FUNCTION bump_module_version_from_fields()
+CREATE OR REPLACE FUNCTION common.bump_module_version_from_fields()
 RETURNS TRIGGER AS $$
 DECLARE
     v_module_id BIGINT;
@@ -128,11 +128,11 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION bump_module_version() IS
+COMMENT ON FUNCTION common.bump_module_version() IS
 'Trigger function on modules that increments the module version when a version-relevant column changes, unless a related-table bump is already in progress (guarded by app.bumping_module_version).';
-COMMENT ON FUNCTION bump_module_version_from_related() IS
+COMMENT ON FUNCTION common.bump_module_version_from_related() IS
 'Trigger function on module-scoped tables (entities, roles, permissions, processes, …) that bumps the owning module''s version when a related row changes, and the version of the module a row left when its module_id changes, using app.bumping_module_version to avoid recursive double-bumps.';
-COMMENT ON FUNCTION bump_module_version_from_fields() IS
+COMMENT ON FUNCTION common.bump_module_version_from_fields() IS
 'Trigger function on fields that bumps the owning module''s version, resolving the module through entities.table_name because fields has no module_id. A field edit changes what get_schema() returns, so it is a model change.';
 
 -- =====================================================
@@ -142,7 +142,7 @@ COMMENT ON FUNCTION bump_module_version_from_fields() IS
 CREATE OR REPLACE TRIGGER bump_module_version_trigger
     AFTER INSERT OR UPDATE ON modules
     FOR EACH ROW
-    EXECUTE FUNCTION bump_module_version();
+    EXECUTE FUNCTION common.bump_module_version();
 
 -- =====================================================
 -- TRIGGERS ON RELATED TABLES
@@ -151,29 +151,29 @@ CREATE OR REPLACE TRIGGER bump_module_version_trigger
 CREATE OR REPLACE TRIGGER bump_module_version_on_entities
     AFTER INSERT OR UPDATE OR DELETE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION bump_module_version_from_related();
+    EXECUTE FUNCTION common.bump_module_version_from_related();
 
 CREATE OR REPLACE TRIGGER bump_module_version_on_roles
     AFTER INSERT OR UPDATE OR DELETE ON roles
     FOR EACH ROW
-    EXECUTE FUNCTION bump_module_version_from_related();
+    EXECUTE FUNCTION common.bump_module_version_from_related();
 
 CREATE OR REPLACE TRIGGER bump_module_version_on_permissions
     AFTER INSERT OR UPDATE OR DELETE ON permissions
     FOR EACH ROW
-    EXECUTE FUNCTION bump_module_version_from_related();
+    EXECUTE FUNCTION common.bump_module_version_from_related();
 
 CREATE OR REPLACE TRIGGER bump_module_version_on_processes
     AFTER INSERT OR UPDATE OR DELETE ON processes
     FOR EACH ROW
-    EXECUTE FUNCTION bump_module_version_from_related();
+    EXECUTE FUNCTION common.bump_module_version_from_related();
 
 CREATE OR REPLACE TRIGGER bump_module_version_on_fields
     AFTER INSERT OR UPDATE OR DELETE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION bump_module_version_from_fields();
+    EXECUTE FUNCTION common.bump_module_version_from_fields();
 
 -- Revoke default PUBLIC execute on trigger functions
-REVOKE EXECUTE ON FUNCTION bump_module_version() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION bump_module_version_from_related() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION bump_module_version_from_fields() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.bump_module_version() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.bump_module_version_from_related() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.bump_module_version_from_fields() FROM PUBLIC;

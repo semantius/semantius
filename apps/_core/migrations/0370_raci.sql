@@ -32,7 +32,7 @@
 -- NULL and users_external_id_not_empty (0060_rbac_schema.once.sql). INSERT only, on purpose:
 -- regenerating on UPDATE would rotate an agent's identity on an ordinary save
 -- and invalidate every token minted for it, so blanking it is refused instead.
-CREATE OR REPLACE FUNCTION assign_agent_external_id()
+CREATE OR REPLACE FUNCTION common.assign_agent_external_id()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.is_agent AND (NEW.external_id IS NULL OR btrim(NEW.external_id) = '') THEN
@@ -42,19 +42,19 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION assign_agent_external_id IS
+COMMENT ON FUNCTION common.assign_agent_external_id IS
 'Trigger function: gives an agent (is_agent) inserted without an external_id, or with an empty one, a generated agent:<uuid>. Users are left alone and refused by the column constraints.';
 
 CREATE OR REPLACE TRIGGER assign_agent_external_id_trigger
     BEFORE INSERT ON users
     FOR EACH ROW
-    EXECUTE FUNCTION assign_agent_external_id();
+    EXECUTE FUNCTION common.assign_agent_external_id();
 
 COMMENT ON TRIGGER assign_agent_external_id_trigger ON users IS
 'Generates agent:<uuid> as external_id for an agent inserted without one.';
 
 -- Revoke default PUBLIC execute on trigger function
-REVOKE EXECUTE ON FUNCTION assign_agent_external_id() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.assign_agent_external_id() FROM PUBLIC;
 
 -- =====================================================
 -- STEP 6: SQL functions — RACI operators
@@ -198,7 +198,7 @@ GRANT  SELECT ON user_process_raci TO semantius_user;
 -- raci_gates_manage_emit_trigger (a trigger on process_gates).
 -- This mirrors the queue_table_events pattern.
 
-CREATE OR REPLACE FUNCTION raci_emit_trigger_fn()
+CREATE OR REPLACE FUNCTION common.raci_emit_trigger_fn()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -258,10 +258,10 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION raci_emit_trigger_fn IS
+COMMENT ON FUNCTION common.raci_emit_trigger_fn IS
 'Generic AFTER INSERT OR UPDATE trigger function. For each process_gates row with emits_events=TRUE, detects state transitions and inserts raci_events rows for Consulted/Informed actors.';
 
-REVOKE EXECUTE ON FUNCTION raci_emit_trigger_fn() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_emit_trigger_fn() FROM PUBLIC;
 
 -- =====================================================
 -- STEP 8b: A blocking consultation holds the process
@@ -300,7 +300,7 @@ REVOKE EXECUTE ON FUNCTION raci_emit_trigger_fn() FROM PUBLIC;
 -- EXECUTE is taken away from the request role at the end of this file. Reached
 -- any other way it sees nothing and reports nothing blocking, which fails toward
 -- the write landing rather than toward a record nobody can move.
-CREATE OR REPLACE FUNCTION raci_blocking_consultation_pending(
+CREATE OR REPLACE FUNCTION common.raci_blocking_consultation_pending(
     p_entity    TEXT,
     p_record_id TEXT
 )
@@ -323,14 +323,14 @@ AS $$
     );
 $$;
 
-COMMENT ON FUNCTION raci_blocking_consultation_pending IS
+COMMENT ON FUNCTION common.raci_blocking_consultation_pending IS
 'TRUE while the record has a consulted raci_events row that is still open (status below 50, not acted) and whose assignment carries consult_mode 50 (block). Ignores the caller: a gate that asked who is writing would let a writer outside the process past it.';
 
 -- Not reachable by the request role: answering about the record rather than the
 -- caller is exactly the existence oracle the caller-scope on has_consultation
 -- exists to close, and over RPC that is what this would be.
-REVOKE EXECUTE ON FUNCTION raci_blocking_consultation_pending(TEXT, TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION raci_blocking_consultation_pending(TEXT, TEXT) FROM semantius_user;
+REVOKE EXECUTE ON FUNCTION common.raci_blocking_consultation_pending(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_blocking_consultation_pending(TEXT, TEXT) FROM semantius_user;
 
 -- The state columns a blocking consultation holds on a record of p_entity
 -- that p_new would change: an object mapping each of them to its stored value
@@ -366,7 +366,7 @@ BEGIN
     -- Asked once rather than once per gate: the answer is a property of the
     -- record, and the common answer is no, which leaves a write that changes
     -- no state costing one indexed EXISTS.
-    IF NOT raci_blocking_consultation_pending(p_entity, COALESCE(p_new ->> COALESCE(v_id_col, 'id'), '')) THEN
+    IF NOT common.raci_blocking_consultation_pending(p_entity, COALESCE(p_new ->> COALESCE(v_id_col, 'id'), '')) THEN
         RETURN '{}'::jsonb;
     END IF;
 
@@ -391,7 +391,7 @@ GRANT EXECUTE ON FUNCTION common.raci_held_state(TEXT, JSONB, JSONB) TO semantiu
 -- only: a row being inserted has no state to be held at, and no consultation of
 -- its own can be pending before it exists. Where it runs relative to the
 -- entity's rules: raci_install_or_drop_gate_trigger.
-CREATE OR REPLACE FUNCTION raci_gate_trigger_fn()
+CREATE OR REPLACE FUNCTION common.raci_gate_trigger_fn()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -407,10 +407,10 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION raci_gate_trigger_fn IS
+COMMENT ON FUNCTION common.raci_gate_trigger_fn IS
 'Per-row BEFORE UPDATE trigger function on a governed table: while a blocking consultation on the record is unacted, any state column a process gate governs is written back to its stored value (common.raci_held_state). Other columns are untouched and the statement succeeds.';
 
-REVOKE EXECUTE ON FUNCTION raci_gate_trigger_fn() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_gate_trigger_fn() FROM PUBLIC;
 
 -- Installed for any entity that has a gate at all, not only one that emits
 -- events, so the state columns a gate names are governed whatever the emit
@@ -434,13 +434,13 @@ REVOKE EXECUTE ON FUNCTION raci_gate_trigger_fn() FROM PUBLIC;
 -- A computed field derived from a state another rule wrote, where the later
 -- gate then puts the state back, keeps the value of the held one. The second
 -- run costs one more indexed EXISTS per update of a governed table.
-CREATE OR REPLACE FUNCTION raci_install_or_drop_gate_trigger(p_entity TEXT)
+CREATE OR REPLACE FUNCTION common.raci_install_or_drop_gate_trigger(p_entity TEXT)
 RETURNS VOID
 SECURITY DEFINER
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
 BEGIN
-    PERFORM raci_sync_triggers(
+    PERFORM common.raci_sync_triggers(
         p_entity,
         ARRAY[('a_raci_gate_on_' || p_entity)::name, ('raci_gate_on_' || p_entity)::name],
         EXISTS (SELECT 1 FROM process_gates
@@ -449,16 +449,16 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION raci_install_or_drop_gate_trigger IS
+COMMENT ON FUNCTION common.raci_install_or_drop_gate_trigger IS
 'Installs or drops the a_raci_gate_on_<entity> and raci_gate_on_<entity> triggers, which run the gate before and after the entity''s computed fields and validation rules, depending on whether any process_gates row for that entity names a state column and a to_state.';
 
-REVOKE EXECUTE ON FUNCTION raci_install_or_drop_gate_trigger(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_install_or_drop_gate_trigger(TEXT) FROM PUBLIC;
 
 -- Trigger installer / uninstaller: fires when process_gates changes.
 -- Installs the emit trigger on the entity table when any gate for
 -- that entity has emits_events=TRUE; drops it when none do.
 
-CREATE OR REPLACE FUNCTION raci_gates_manage_emit_trigger()
+CREATE OR REPLACE FUNCTION common.raci_gates_manage_emit_trigger()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -483,34 +483,34 @@ BEGIN
     -- Determine affected entity (handle UPDATE that changes entity)
     IF TG_OP = 'UPDATE' AND OLD.entity IS DISTINCT FROM NEW.entity THEN
         -- Handle old entity
-        PERFORM raci_install_or_drop_emit_trigger(OLD.entity);
-        PERFORM raci_install_or_drop_gate_trigger(OLD.entity);
+        PERFORM common.raci_install_or_drop_emit_trigger(OLD.entity);
+        PERFORM common.raci_install_or_drop_gate_trigger(OLD.entity);
         -- Handle new entity
-        PERFORM raci_install_or_drop_emit_trigger(NEW.entity);
-        PERFORM raci_install_or_drop_gate_trigger(NEW.entity);
+        PERFORM common.raci_install_or_drop_emit_trigger(NEW.entity);
+        PERFORM common.raci_install_or_drop_gate_trigger(NEW.entity);
         RETURN NEW;
     END IF;
 
     v_entity := CASE WHEN TG_OP = 'DELETE' THEN OLD.entity ELSE NEW.entity END;
-    PERFORM raci_install_or_drop_emit_trigger(v_entity);
-    PERFORM raci_install_or_drop_gate_trigger(v_entity);
+    PERFORM common.raci_install_or_drop_emit_trigger(v_entity);
+    PERFORM common.raci_install_or_drop_gate_trigger(v_entity);
 
     RETURN COALESCE(NEW, OLD);
 END;
 $$;
 
-REVOKE EXECUTE ON FUNCTION raci_gates_manage_emit_trigger() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_gates_manage_emit_trigger() FROM PUBLIC;
 
 -- Helper: install or drop the emit trigger for a given entity.
 -- Called by raci_gates_manage_emit_trigger after every INSERT/UPDATE/DELETE.
 
-CREATE OR REPLACE FUNCTION raci_install_or_drop_emit_trigger(p_entity TEXT)
+CREATE OR REPLACE FUNCTION common.raci_install_or_drop_emit_trigger(p_entity TEXT)
 RETURNS VOID
 SECURITY DEFINER
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
 BEGIN
-    PERFORM raci_sync_triggers(
+    PERFORM common.raci_sync_triggers(
         p_entity,
         ARRAY[('raci_emit_on_' || p_entity)::name],
         EXISTS (SELECT 1 FROM process_gates WHERE entity = p_entity AND emits_events = TRUE),
@@ -528,7 +528,7 @@ $$;
 -- there keeps a first install free of NOTICEs. The names are of type name,
 -- which truncates them to 63 bytes as CREATE TRIGGER does, so a long entity
 -- name still finds its trigger.
-CREATE OR REPLACE FUNCTION raci_sync_triggers(p_entity TEXT, p_names NAME[], p_needs BOOLEAN, p_kind TEXT)
+CREATE OR REPLACE FUNCTION common.raci_sync_triggers(p_entity TEXT, p_names NAME[], p_needs BOOLEAN, p_kind TEXT)
 RETURNS VOID
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
@@ -552,11 +552,11 @@ BEGIN
             CASE p_kind
                 WHEN 'gate' THEN
                     EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON public.%I
-                                        FOR EACH ROW EXECUTE FUNCTION raci_gate_trigger_fn()',
+                                        FOR EACH ROW EXECUTE FUNCTION common.raci_gate_trigger_fn()',
                                    v_trigger, p_entity);
                 WHEN 'emit' THEN
                     EXECUTE format('CREATE TRIGGER %I AFTER INSERT OR UPDATE ON public.%I
-                                        FOR EACH ROW EXECUTE FUNCTION raci_emit_trigger_fn()',
+                                        FOR EACH ROW EXECUTE FUNCTION common.raci_emit_trigger_fn()',
                                    v_trigger, p_entity);
             END CASE;
         END LOOP;
@@ -564,24 +564,24 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION raci_sync_triggers(TEXT, NAME[], BOOLEAN, TEXT) IS
+COMMENT ON FUNCTION common.raci_sync_triggers(TEXT, NAME[], BOOLEAN, TEXT) IS
 'Drops the named RACI triggers present on the entity''s table and, when needed, creates each of them as a gate or an emit trigger. Does nothing unless the entity is a table. Shared by raci_install_or_drop_emit_trigger, raci_install_or_drop_gate_trigger and raci_entity_renamed.';
 
-REVOKE EXECUTE ON FUNCTION raci_sync_triggers(TEXT, NAME[], BOOLEAN, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_sync_triggers(TEXT, NAME[], BOOLEAN, TEXT) FROM PUBLIC;
 
-COMMENT ON FUNCTION raci_install_or_drop_emit_trigger IS
+COMMENT ON FUNCTION common.raci_install_or_drop_emit_trigger IS
 'Installs or drops the raci_emit_on_<entity> trigger depending on whether any process_gates row for that entity has emits_events=TRUE.';
 
-REVOKE EXECUTE ON FUNCTION raci_install_or_drop_emit_trigger(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_install_or_drop_emit_trigger(TEXT) FROM PUBLIC;
 
-COMMENT ON FUNCTION raci_gates_manage_emit_trigger() IS
+COMMENT ON FUNCTION common.raci_gates_manage_emit_trigger() IS
 'Trigger function on process_gates that (re)runs raci_install_or_drop_emit_trigger and raci_install_or_drop_gate_trigger for the affected entity/entities, so the raci_emit_on_<entity>, a_raci_gate_on_<entity> and raci_gate_on_<entity> triggers follow the gates as they change.';
 
 -- Wire the installer to process_gates
 CREATE OR REPLACE TRIGGER raci_gates_manage_emit_trigger
     AFTER INSERT OR UPDATE OR DELETE ON process_gates
     FOR EACH ROW
-    EXECUTE FUNCTION raci_gates_manage_emit_trigger();
+    EXECUTE FUNCTION common.raci_gates_manage_emit_trigger();
 
 -- A governed entity's name lives on in three places besides entities: the
 -- process_gates and raci_events rows that name it, and the names of its
@@ -595,13 +595,13 @@ CREATE OR REPLACE TRIGGER raci_gates_manage_emit_trigger
 -- (raci_gates_manage_emit_trigger). The triggers under the old name are
 -- dropped here. AFTER the rename, so the table already carries the new name
 -- (rename_dd_table, 0170_dd_rename.sql).
-CREATE OR REPLACE FUNCTION raci_entity_renamed()
+CREATE OR REPLACE FUNCTION common.raci_entity_renamed()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
 BEGIN
-    PERFORM raci_sync_triggers(
+    PERFORM common.raci_sync_triggers(
         NEW.table_name,
         ARRAY[('raci_emit_on_' || OLD.table_name)::name,
               ('a_raci_gate_on_' || OLD.table_name)::name,
@@ -612,13 +612,13 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION raci_entity_renamed() IS
+COMMENT ON FUNCTION common.raci_entity_renamed() IS
 'AFTER UPDATE OF table_name trigger function on entities: drops the RACI triggers carrying the old name. The process_gates and raci_events rows follow the rename through the ON UPDATE CASCADE of their foreign keys, and the moved gates install the triggers again under the new name.';
 
-REVOKE EXECUTE ON FUNCTION raci_entity_renamed() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.raci_entity_renamed() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER raci_entity_renamed_trigger
     AFTER UPDATE OF table_name ON entities
     FOR EACH ROW
     WHEN (OLD.table_name IS DISTINCT FROM NEW.table_name)
-    EXECUTE FUNCTION raci_entity_renamed();
+    EXECUTE FUNCTION common.raci_entity_renamed();

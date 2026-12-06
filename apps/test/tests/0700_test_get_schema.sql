@@ -1,17 +1,16 @@
--- public.get_schema() and its multi-table wrapper public.get_schemas().
+-- public.get_schema().
 --
 -- Each part sets up its own fixtures; a part after the first starts by
 -- restoring the connection's role and the runner's search_path. Parts:
 --   1. get_schema()
---   2. get_schemas()
---   3. get_schema of is_a and has_a entities
---   4. get_schema_children()
---   5. The schema functions follow the catalog's visibility rule
---   6. An entity the caller may not see answers as a missing one
---   7. A reference to an entity the caller may not see
+--   2. get_schema of is_a and has_a entities
+--   3. the children in get_schema()
+--   4. The schema functions follow the catalog's visibility rule
+--   5. An entity the caller may not see answers as a missing one
+--   6. A reference to an entity the caller may not see
 BEGIN;
 
-SELECT plan(170);
+SELECT plan(156);
 
 -- =====================================================
 -- PART 1: get_schema()
@@ -1195,101 +1194,7 @@ SELECT ok(
 );
 
 -- =====================================================
--- PART 2: get_schemas()
--- =====================================================
--- Test public.get_schemas() (multi-table wrapper around get_schema()).
---
--- Caller is user2 (nwind:view) reading the persisted nwind entity 'customers';
--- user1 cannot read nwind. Per-schema structure ($schema, title, properties,
--- table, required, children) is covered by part 1; here the
--- single-table result is pinned to be identical to get_schema() instead.
-
-RESET ROLE;
-SET LOCAL search_path TO public, pgtap;
-
--- =====================================================
--- TEST: get_schemas() returns correct data
--- =====================================================
-select authenticate_as('user2');
-
--- Test that get_schemas() returns a JSON value for a single table
-SELECT ok(
-    public.get_schemas('customers') IS NOT NULL,
-    'get_schemas() should return a non-null JSON value'
-);
-
--- Test that get_schemas() returns an array type
-SELECT ok(
-    json_typeof(public.get_schemas('customers')) = 'array',
-    'get_schemas() should return a JSON array'
-);
-
--- Test that a single-table call returns an array with one element
-SELECT is(
-    json_array_length(public.get_schemas('customers')),
-    1,
-    'get_schemas() with one table name should return an array with one element'
-);
-
--- Test empty string returns empty array (blank entries are always skipped)
-SELECT is(
-    json_array_length(public.get_schemas('')),
-    0,
-    'get_schemas() with empty string should return empty array'
-);
-
--- Test that get_schemas() output matches get_schema() for the same table
-SELECT is(
-    (public.get_schemas('customers')::jsonb)->0,
-    public.get_schema('customers')::jsonb,
-    'get_schemas() single-table result should match get_schema() output exactly'
-);
-
--- Blank entries (a leading, repeated or trailing comma, or a lone space) are
--- skipped and never looked up as a table named ''
-SELECT is(
-    json_array_length(public.get_schemas(' , ')),
-    0,
-    'get_schemas() with only blank entries should return an empty array'
-);
-
-SELECT is(
-    (public.get_schemas(',customers, ,')::jsonb),
-    jsonb_build_array(public.get_schema('customers')::jsonb),
-    'get_schemas() should skip blank entries around a table name'
-);
-
--- =====================================================
--- TEST: get_schemas() raises errors for missing/inaccessible tables
--- =====================================================
-
--- Test that a non-existent table raises an error
-SELECT throws_ok(
-    'SELECT public.get_schemas(''nonexistent_table_xyz'')',
-    '42P01',
-    'Table "nonexistent_table_xyz" not found in entities',
-    'get_schemas() should raise an error for a non-existent table'
-);
-
--- Test that a non-existent table in a mixed list still raises an error
-SELECT throws_ok(
-    'SELECT public.get_schemas(''customers, nonexistent_table_xyz'')',
-    '42P01',
-    'Table "nonexistent_table_xyz" not found in entities',
-    'get_schemas() should raise an error even when only one table in the list does not exist'
-);
-
--- Test that a table the user cannot access raises the error of a missing one
--- (user2 does not have admin permission, so webhook_receivers is inaccessible)
-SELECT throws_ok(
-    'SELECT public.get_schemas(''customers, webhook_receivers'')',
-    '42P01',
-    'Table "webhook_receivers" not found in entities',
-    'get_schemas() should raise an error when the user lacks view permission for any table in the list'
-);
-
--- =====================================================
--- PART 3: get_schema of is_a and has_a entities
+-- PART 2: get_schema of is_a and has_a entities
 -- =====================================================
 -- The schema of a derived entity describes its whole record: the root's
 -- fields first, then each level's, then its own, the inherited ones marked
@@ -1418,21 +1323,21 @@ SELECT throws_ok($$ SELECT public.get_schema('gs_vendors') $$,
     'family schema: the view permission of every level gates the schema');
 
 -- =====================================================
--- PART 4: get_schema_children()
+-- PART 3: the children in get_schema()
 -- =====================================================
 -- The children of a table are the fields of other tables that point at it with
--- format 'parent'. They are part of what get_schema() shows about the parent,
--- and the function is callable on its own. The caller sees a child only when
+-- format 'parent'. get_schema() lists them under children, as
+-- common.get_schema_children builds them. The caller sees a child only when
 -- the caller may see the child's table (its view_permission): a child the
 -- caller may not view is not described to them, and a parent the caller may
--- not view lists no children.
+-- not view answers as a missing table, children included.
 --
 -- Fixtures: the persisted orders (view nwind:view) with its child order_details,
 -- and an ephemeral parent gsc_parent (public:read) with two children, gsc_open
 -- (public:read) and gsc_closed (admin). user2 holds nwind:view, user1 holds
 -- neither it nor admin.
 --
--- pg_temp.child_ids reports the child field ids the function returns, or the
+-- pg_temp.child_ids reports the child field ids get_schema() lists, or the
 -- SQLSTATE it raised, so a refusal shows up in the assertion and does not abort
 -- the file.
 
@@ -1443,7 +1348,7 @@ CREATE FUNCTION pg_temp.child_ids(p_table TEXT) RETURNS TEXT AS $$
 BEGIN
     RETURN COALESCE(
         (SELECT string_agg(c ->> 'id', ', ' ORDER BY c ->> 'id')
-           FROM json_array_elements(public.get_schema_children(p_table)) AS c),
+           FROM json_array_elements(public.get_schema(p_table) -> 'children') AS c),
         '');
 EXCEPTION WHEN OTHERS THEN
     RETURN 'raised ' || SQLSTATE;
@@ -1461,24 +1366,24 @@ VALUES ('gsc_open',   'parent_id', 'Parent', 'parent', 'gsc_parent', 'cascade', 
        ('gsc_closed', 'parent_id', 'Parent', 'parent', 'gsc_parent', 'cascade', 30);
 
 SELECT is(pg_temp.child_ids('gsc_parent'), 'gsc_closed.parent_id, gsc_open.parent_id',
-    'get_schema_children: an administrator sees every child of the parent');
+    'get_schema children: an administrator sees every child of the parent');
 
 SELECT authenticate_as('user2');
 SELECT is(pg_temp.child_ids('orders'), 'order_details.order_id',
-    'get_schema_children: a caller who may view the parent and the child sees the child');
+    'get_schema children: a caller who may view the parent and the child sees the child');
 
 SELECT is(pg_temp.child_ids('gsc_parent'), 'gsc_open.parent_id',
-    'get_schema_children: a child the caller may not view is not listed');
+    'get_schema children: a child the caller may not view is not listed');
 
 SELECT authenticate_as('user1');
 SELECT is(pg_temp.child_ids('gsc_parent'), 'gsc_open.parent_id',
-    'get_schema_children: a plain user sees only the child it may view');
+    'get_schema children: a plain user sees only the child it may view');
 
-SELECT is(pg_temp.child_ids('orders'), '',
-    'get_schema_children: a caller who may not view the parent or the child sees no child');
+SELECT is(pg_temp.child_ids('orders'), 'raised 42P01',
+    'get_schema children: a caller who may not view the parent gets the error of a missing table, and no child');
 
-SELECT is(pg_temp.child_ids('no_such_table'), '',
-    'get_schema_children: a table that is nobody''s parent has no children');
+SELECT is(pg_temp.child_ids('gsc_open'), '',
+    'get_schema children: a table that is nobody''s parent has no children');
 
 -- No claims at all: the authentication gate refuses before anything is read.
 RESET ROLE;
@@ -1488,12 +1393,12 @@ SELECT set_config('app.context_initialized', '', true);
 SELECT set_config('app.current_external_id', '', true);
 SET ROLE semantius_user;
 SELECT is(pg_temp.child_ids('orders'), 'raised 42501',
-    'get_schema_children: a session without claims is refused');
+    'get_schema children: a session without claims is refused');
 
 -- =====================================================
--- PART 5: The schema functions follow the catalog's visibility rule
+-- PART 4: The schema functions follow the catalog's visibility rule
 -- =====================================================
--- get_schema, get_schemas, build_schema_for_table and get_schema_children
+-- get_schema, and the build_schema_for_table and get_schema_children it uses,
 -- describe an entity to exactly the users who see its rows in entities and
 -- fields (0300_test_rls.sql): a holder of its view permission, its edit
 -- permission or admin, and for an is_a or has_a entity on every level of its
@@ -1518,7 +1423,7 @@ SELECT is(pg_temp.child_ids('orders'), 'raised 42501',
 -- pg_temp.gsv_tables runs a statement that returns a schema or an array of
 -- them and reports the tables they describe, pg_temp.gsv_extensions reports
 -- the extensions get_schema lists for a has_a base, and pg_temp.child_ids
--- (PART 4) the children; each reports a refusal by its SQLSTATE, so it shows
+-- (PART 3) the children; each reports a refusal by its SQLSTATE, so it shows
 -- up in the assertion and does not abort the file.
 
 RESET ROLE;
@@ -1601,8 +1506,8 @@ SELECT u.id, g.permission_name
 -- ---------------------------------------------------------------------------
 SELECT authenticate_as('gsv_viewer');
 
-SELECT is(pg_temp.child_ids('gsv_org'), '',
-    'schema visibility, is_a parent, own view permission, base hidden: get_schema_children lists no child');
+SELECT is(pg_temp.child_ids('gsv_org'), 'raised 42P01',
+    'schema visibility, is_a parent, own view permission, base hidden: get_schema answers as for a missing table, children included');
 
 -- ---------------------------------------------------------------------------
 -- The edit permission alone
@@ -1611,12 +1516,8 @@ SELECT authenticate_as('gsv_editor');
 
 SELECT is(pg_temp.gsv_tables($$SELECT public.get_schema('gsv_guarded')$$), 'gsv_guarded',
     'schema visibility, edit permission only: get_schema returns the schema');
-SELECT is(pg_temp.gsv_tables($$SELECT public.get_schemas('gsv_guarded')$$), 'gsv_guarded',
-    'schema visibility, edit permission only: get_schemas returns the schema');
-SELECT is(pg_temp.gsv_tables($$SELECT public.build_schema_for_table('gsv_guarded')$$), 'gsv_guarded',
-    'schema visibility, edit permission only: build_schema_for_table returns the schema');
 SELECT is(pg_temp.child_ids('gsv_guarded'), 'gsv_line.guarded_id',
-    'schema visibility, edit permission only: get_schema_children lists the child');
+    'schema visibility, edit permission only: get_schema lists the child');
 SELECT is(pg_temp.gsv_extensions('gsv_party'), 'gsv_party_addon',
     'schema visibility, edit permission only: a has_a base lists the extension');
 
@@ -1637,14 +1538,14 @@ SELECT is(pg_temp.gsv_tables($$SELECT public.get_schema('gsv_org')$$), 'gsv_org'
     'schema visibility, admin without the permissions of any level: get_schema returns the schema');
 
 -- =====================================================
--- PART 6: An entity the caller may not see answers as a missing one
+-- PART 5: An entity the caller may not see answers as a missing one
 -- =====================================================
 -- A caller who may not see an entity gets exactly the answer it gets for an
 -- entity that does not exist, so the answer does not tell it that the entity
 -- exists: every field of the error is the same, the table name aside. A
 -- holder of admin sees every entity, so it tells a missing entity from an
 -- existing one by the answer itself: "not found in entities" for the first,
--- the schema (PART 5) for the second.
+-- the schema (PART 4) for the second.
 --
 -- pg_temp.gsv_error fills the table name into a statement, runs it, and
 -- returns every field of the error it raises with the name replaced by
@@ -1705,17 +1606,9 @@ SELECT is(
     pg_temp.gsv_error('SELECT public.get_schema(%L)', 'gsv_guarded'),
     pg_temp.gsv_error('SELECT public.get_schema(%L)', 'gsv_missing'),
     'schema answer, neither permission: get_schema raises exactly the error of a missing entity');
-SELECT is(
-    pg_temp.gsv_error('SELECT public.get_schemas(%L)', 'gsv_guarded'),
-    pg_temp.gsv_error('SELECT public.get_schemas(%L)', 'gsv_missing'),
-    'schema answer, neither permission: get_schemas raises exactly the error of a missing entity');
-SELECT is(
-    pg_temp.gsv_error('SELECT public.build_schema_for_table(%L)', 'gsv_guarded'),
-    pg_temp.gsv_error('SELECT public.build_schema_for_table(%L)', 'gsv_missing'),
-    'schema answer, neither permission: build_schema_for_table raises exactly the error of a missing entity');
 
 -- =====================================================
--- PART 7: A reference to an entity the caller may not see
+-- PART 6: A reference to an entity the caller may not see
 -- =====================================================
 -- A field that references an entity the caller may not see keeps the
 -- target's table name, as its fields row does, and nothing more:
@@ -1725,7 +1618,7 @@ SELECT is(
 -- target gets them.
 --
 -- Fixture, created as user3: gsv_pointer, viewed with public:read, with the
--- reference fields target_id to gsv_guarded and org_id to gsv_org (PART 5),
+-- reference fields target_id to gsv_guarded and org_id to gsv_org (PART 4),
 -- whose key is a Typed Id. user1 may see neither target; gsv_viewer may see
 -- gsv_guarded. gsv_targets keeps, as stored, what a reference property takes
 -- from that target.

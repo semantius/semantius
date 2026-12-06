@@ -12,7 +12,7 @@
 -- This function manually filters modules by permission since it may be
 -- called from a SECURITY DEFINER context where RLS is bypassed
 -- Used internally by get_userinfo()
-CREATE OR REPLACE FUNCTION public.get_user_modules()
+CREATE OR REPLACE FUNCTION common.get_user_modules()
 RETURNS JSONB AS $$
 BEGIN
     RETURN COALESCE(
@@ -22,15 +22,14 @@ BEGIN
         '[]'::jsonb
     );
 END;
--- STABLE: writes no row, so PostgREST serves it over GET.
+-- STABLE: it writes no row.
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.get_user_modules IS 
+COMMENT ON FUNCTION common.get_user_modules IS 
 'Returns modules array filtered by RLS. Used internally by get_userinfo().';
 
--- Revoke default PUBLIC execute, then grant only to semantius_user
-REVOKE EXECUTE ON FUNCTION public.get_user_modules() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_user_modules() TO semantius_user;
+-- No grant: get_userinfo, SECURITY DEFINER, is its only caller.
+REVOKE EXECUTE ON FUNCTION common.get_user_modules() FROM PUBLIC;
 
 -- =====================================================
 -- GET USER INFO
@@ -131,7 +130,7 @@ BEGIN
     PERFORM set_config('app.current_role_ids', '', true);
 
     -- Build modules array (filtered by permissions via helper function)
-    v_modules := public.get_user_modules();
+    v_modules := common.get_user_modules();
     
     -- Build the final JSON result
     SELECT jsonb_build_object(
@@ -181,7 +180,8 @@ GRANT EXECUTE ON FUNCTION public.get_userinfo() TO semantius_user;
 -- entities.plural_label, entities.id_column, entities.label_column
 --
 -- As SECURITY DEFINER this function reads entities and fields without their
--- RLS, and it is reachable as an RPC by every signed-in user. So it applies
+-- RLS, and what it returns reaches every signed-in user through get_schema. So
+-- it applies
 -- the catalog's visibility rule (0150_dd_bootstrap.once.sql) itself, through
 -- dd_entity_viewable: a child is listed only when the caller sees the child's
 -- entity, and only under a parent the caller sees. Without that, it would
@@ -189,14 +189,14 @@ GRANT EXECUTE ON FUNCTION public.get_userinfo() TO semantius_user;
 -- off a table, which RLS keeps from it. A parent the caller may not see
 -- answers with the empty list, as a table that does not exist or is nobody's
 -- parent does, so the answer does not say whether it exists.
-CREATE OR REPLACE FUNCTION public.get_schema_children(p_table_name TEXT)
+CREATE OR REPLACE FUNCTION common.get_schema_children(p_table_name TEXT)
 RETURNS JSON AS $$
 DECLARE
     v_result JSON;
 BEGIN
     PERFORM rbac.uid();
 
-    IF NOT dd_entity_viewable(p_table_name) THEN
+    IF NOT common.dd_entity_viewable(p_table_name) THEN
         RETURN '[]'::json;
     END IF;
 
@@ -218,20 +218,19 @@ BEGIN
     INTO v_result
     FROM fields f
     JOIN entities e ON f.table_name = e.table_name
-    WHERE dd_reference_target(f.reference_table) = p_table_name
+    WHERE common.dd_reference_target(f.reference_table) = p_table_name
       AND f.format = 'parent'
-      AND dd_entity_viewable(e.table_name);
+      AND common.dd_entity_viewable(e.table_name);
 
     RETURN v_result;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.get_schema_children IS 
+COMMENT ON FUNCTION common.get_schema_children IS 
 'Returns array of child relationships (fields with format=''parent'') that reference the given table, limited to the child entities the caller sees in the catalog (dd_entity_viewable); empty when the caller does not see the table itself, as for a table that does not exist. Each entry contains field id, title, and the child entity''s singular_label, plural_label, id_column, and label_column.';
 
--- Revoke default PUBLIC execute, then grant only to semantius_user
-REVOKE EXECUTE ON FUNCTION public.get_schema_children(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_schema_children(TEXT) TO semantius_user;
+-- No grant: build_schema_for_table, SECURITY DEFINER, is its only caller.
+REVOKE EXECUTE ON FUNCTION common.get_schema_children(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- THE SHAPE OF A KEY (Internal helper)
@@ -245,7 +244,7 @@ GRANT EXECUTE ON FUNCTION public.get_schema_children(TEXT) TO semantius_user;
 -- reference may hold ids minted under an entity's earlier prefix or digits.
 -- The property of a key or a reference carries it, and the items of a
 -- multi-reference.
-CREATE OR REPLACE FUNCTION public.dd_key_pattern(p_key_type REGTYPE)
+CREATE OR REPLACE FUNCTION common.dd_key_pattern(p_key_type REGTYPE)
 RETURNS JSONB AS $$
     SELECT CASE p_key_type
         WHEN 'common.typeid'::regtype
@@ -256,10 +255,10 @@ RETURNS JSONB AS $$
     END
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.dd_key_pattern(REGTYPE) IS
+COMMENT ON FUNCTION common.dd_key_pattern(REGTYPE) IS
 'The JSON Schema pattern of a key of the given type, {"pattern": ...} for a Typed Id or Typed Number key, {} for any other. Used by dd_schema_properties.';
 
-REVOKE EXECUTE ON FUNCTION public.dd_key_pattern(REGTYPE) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_key_pattern(REGTYPE) FROM PUBLIC;
 
 -- =====================================================
 -- SCHEMA PROPERTIES OF AN ENTITY (Internal helper)
@@ -272,7 +271,7 @@ REVOKE EXECUTE ON FUNCTION public.dd_key_pattern(REGTYPE) FROM PUBLIC;
 -- keeps the entity's own fields without its key, which is how a has_a base
 -- lists its extensions. Not granted: build_schema_for_table, the one caller,
 -- runs as the definer and has made the permission check.
-CREATE OR REPLACE FUNCTION public.dd_schema_properties(p_table_name TEXT, p_own_only BOOLEAN)
+CREATE OR REPLACE FUNCTION common.dd_schema_properties(p_table_name TEXT, p_own_only BOOLEAN)
 RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required BOOLEAN) AS $$
     WITH ent AS (
         SELECT e.id_column, e.id_type FROM entities e WHERE e.table_name = p_table_name
@@ -318,7 +317,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- name the field row itself holds, and the key type of the target,
             -- which its own column follows (key_type and json_type below),
             -- and nothing else.
-            (t.table_name IS NOT NULL AND dd_entity_viewable(t.table_name)) AS reference_visible,
+            (t.table_name IS NOT NULL AND common.dd_entity_viewable(t.table_name)) AS reference_visible,
             -- The key type the property holds a value of: the entity's own for
             -- its key column (dd_key_type), the referenced entity's for a
             -- reference and the target's for a multi-reference
@@ -331,7 +330,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- hidden, as the JSON type does.
             CASE
                 WHEN f.table_name = p_table_name AND f.field_name = ent.id_column
-                THEN coalesce(dd_key_type(p_table_name), dd_id_type_data_type(ent.id_type)::regtype)
+                THEN coalesce(common.dd_key_type(p_table_name), common.dd_id_type_data_type(ent.id_type)::regtype)
                 ELSE lk.key_type::regtype
             END AS key_type,
             -- The property's JSON type. A reference takes the type of the key it
@@ -339,8 +338,8 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- "integer"; a hard-coded list of text-keyed tables would go stale the
             -- first time an entity changes its key. A multi-reference is an
             -- array, whose items are typed as a reference to its target.
-            field_json_type(f.format, f.reference_table) AS json_type,
-            CASE WHEN f.format = 'multi-reference' THEN field_json_type('reference', lk.target) END AS items_json_type,
+            common.field_json_type(f.format, f.reference_table) AS json_type,
+            CASE WHEN f.format = 'multi-reference' THEN common.field_json_type('reference', lk.target) END AS items_json_type,
             lk.junction,
             lk.named_field,
             lk.back_field,
@@ -349,14 +348,14 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             f.filter,
             ent.id_column AS entity_id_column,
             ent.id_type AS entity_id_type
-        FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
+        FROM common.dd_family_fields(p_table_name) WITH ORDINALITY AS f
         CROSS JOIN ent
         -- What the field points at (dd_reference_lookup): for a reference the
         -- entity of <table>:<field>, whose property keeps the stored value,
         -- filter included, for the client to split; for a multi-reference the
         -- target its junction's named field points at, resolved as the field
         -- was, with the named field's own reference_table as the pick list.
-        LEFT JOIN LATERAL dd_reference_lookup(f.format, f.reference_table, f.table_name, f.field_name) lk ON TRUE
+        LEFT JOIN LATERAL common.dd_reference_lookup(f.format, f.reference_table, f.table_name, f.field_name) lk ON TRUE
         LEFT JOIN entities t ON t.table_name = lk.target
         WHERE NOT p_own_only
            OR (f.table_name = p_table_name AND f.field_name <> ent.id_column)
@@ -380,7 +379,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- Add is_core field — derived from ctype, not stored (core =
         -- dd_ctype_is_core, which leaves the derived rollup marker out)
-        jsonb_build_object('is_core', dd_ctype_is_core(ctype)) ||
+        jsonb_build_object('is_core', common.dd_ctype_is_core(ctype)) ||
         -- Add searchable field
         jsonb_build_object('searchable', searchable) ||
         -- Add cube_type field
@@ -389,7 +388,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         jsonb_build_object('unique_value', unique_value) ||
         -- Add precision only for number formats
         CASE
-            WHEN format_to_json_type(format)::text = '"number"'
+            WHEN common.format_to_json_type(format)::text = '"number"'
             THEN jsonb_build_object('precision', "precision")
             ELSE '{}'::jsonb
         END ||
@@ -425,7 +424,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- A Typed Id or Typed Number key, and every reference to one, is
         -- described by its shape (dd_key_pattern).
-        CASE WHEN format = 'multi-reference' THEN '{}'::jsonb ELSE dd_key_pattern(key_type) END ||
+        CASE WHEN format = 'multi-reference' THEN '{}'::jsonb ELSE common.dd_key_pattern(key_type) END ||
         -- A multi-reference: an array of its target's keys, described by the
         -- type and shape of one key; the value stored, the junction it reads
         -- through, and in reference_table_name the table its lookup reads, the
@@ -436,7 +435,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         CASE
             WHEN format = 'multi-reference' AND junction IS NOT NULL
             THEN jsonb_build_object(
-                'items', jsonb_build_object('type', items_json_type) || dd_key_pattern(key_type),
+                'items', jsonb_build_object('type', items_json_type) || common.dd_key_pattern(key_type),
                 'reference_table', reference_table,
                 'relationship_label', relationship_label,
                 'junction', jsonb_build_object('table', junction, 'field', named_field, 'back_field', back_field),
@@ -447,12 +446,12 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         -- Add enum field if enum_values is present
         CASE
             WHEN enum_values IS NOT NULL AND jsonb_array_length(enum_values) > 0
-            THEN jsonb_build_object('enum', effective_enum_values(input_type, enum_values))
+            THEN jsonb_build_object('enum', common.effective_enum_values(input_type, enum_values))
             ELSE '{}'::jsonb
         END ||
         -- Add reference_table field if format is 'reference' or 'parent'
         CASE
-            WHEN dd_is_fk_format(format) AND reference_table != ''
+            WHEN common.dd_is_fk_format(format) AND reference_table != ''
             THEN jsonb_build_object(
                 'reference_table', reference_table,
                 'reference_delete_mode', reference_delete_mode,
@@ -463,7 +462,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         -- and what it takes from the referenced entity's row, for a caller who
         -- sees it; for a multi-reference, its target's
         CASE
-            WHEN (dd_is_fk_format(format) OR format = 'multi-reference') AND reference_table != '' AND reference_visible
+            WHEN (common.dd_is_fk_format(format) OR format = 'multi-reference') AND reference_table != '' AND reference_visible
             THEN jsonb_build_object(
                 'reference_table_id_column', reference_table_id_column,
                 'reference_table_label_column', reference_table_label_column,
@@ -488,14 +487,14 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             WHEN format IN ('filter', 'multi-reference') THEN '{}'::jsonb
             -- Enum: use effective default (its explicit default, else '')
             WHEN format = 'enum' THEN
-                jsonb_build_object('default', effective_enum_default(default_value, input_type, enum_values))
+                jsonb_build_object('default', common.effective_enum_default(default_value, input_type, enum_values))
             WHEN default_value IS NOT NULL AND trim(default_value) != '' THEN
                 CASE
                     -- The current-user default comes back as written, as CURRENT_DATE does
                     -- on a date: the schema describes the field, not one caller, and the
                     -- database fills in the id when a write leaves the field out. It is
                     -- not a number, so it never reaches the integer cast below.
-                    WHEN dd_is_current_user_default(format, reference_table, default_value)
+                    WHEN common.dd_is_current_user_default(format, reference_table, default_value)
                         THEN jsonb_build_object('default', trim(default_value))
                     WHEN json_type::text = '"integer"' THEN jsonb_build_object('default', (default_value::BIGINT))
                     WHEN json_type::text = '"number"' THEN jsonb_build_object('default', (default_value::NUMERIC))
@@ -511,7 +510,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- does for a reference to an integer-keyed entity.
             -- Nor for the key: '' is not a key a text entity may be saved
             -- under, and a uuid or Typed Id key is generated when it is left out.
-            WHEN json_type::text = '"string"' AND NOT dd_is_fk_format(format)
+            WHEN json_type::text = '"string"' AND NOT common.dd_is_fk_format(format)
                  AND coalesce(ctype, '') <> 'id' THEN jsonb_build_object('default', '')
             -- For JSON types without explicit default, add empty object default
             WHEN format IN ('json', 'jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
@@ -523,7 +522,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         -- left out when the database generates it or, for has_a, when it is
         -- optional.
         ((field_name = entity_id_column AND entity_id_type IN ('bigint', 'text'))
-         OR (is_nullable(format) = FALSE
+         OR (common.is_nullable(format) = FALSE
              AND field_name != entity_id_column
              AND field_name NOT IN ('created_at', 'updated_at')
              AND default_value IS NULL
@@ -533,10 +532,10 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
     ORDER BY ord;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.dd_schema_properties(TEXT, BOOLEAN) IS
+COMMENT ON FUNCTION common.dd_schema_properties(TEXT, BOOLEAN) IS
 'The JSON Schema property and the required flag of every field of an entity''s record (dd_family_fields), in order; inherited fields carry inherited_from. With p_own_only, the entity''s own fields without its key. Used by build_schema_for_table.';
 
-REVOKE EXECUTE ON FUNCTION public.dd_schema_properties(TEXT, BOOLEAN) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_schema_properties(TEXT, BOOLEAN) FROM PUBLIC;
 
 -- =====================================================
 -- GET SCHEMA FOR TABLE (Internal helper)
@@ -544,10 +543,10 @@ REVOKE EXECUTE ON FUNCTION public.dd_schema_properties(TEXT, BOOLEAN) FROM PUBLI
 
 -- Helper that builds a schema JSON for a single table. Self-gating: it applies the
 -- catalog's visibility check itself and raises, for a table the caller may not
--- see, the undefined_table of a missing one, so it is safe to expose directly to
--- the request role.
--- Used by get_schema()/get_schemas()/get_*_cubes() so any future change applies to all.
-CREATE OR REPLACE FUNCTION public.build_schema_for_table(p_table_name TEXT)
+-- see, the undefined_table of a missing one, as its callers do before they call
+-- it.
+-- Used by get_schema() and get_*_cubes() so any future change applies to all.
+CREATE OR REPLACE FUNCTION common.build_schema_for_table(p_table_name TEXT)
 RETURNS JSON AS $$
 DECLARE
     v_table_record RECORD;
@@ -566,18 +565,16 @@ BEGIN
     FROM entities
     WHERE table_name = p_table_name;
 
-    -- The visibility check. build_schema_for_table is granted to the request
-    -- role and reachable as /rpc/build_schema_for_table, and as SECURITY
-    -- DEFINER it reads entities and fields without their RLS. So it applies
-    -- the check of get_schema() itself, and a direct call answers as
-    -- get_schema() does: the schema goes only to a caller who sees the
+    -- The visibility check. As SECURITY DEFINER this function reads entities
+    -- and fields without their RLS. Its three callers make the same check
+    -- before they call; it is repeated here so the function stays safe for
+    -- whatever calls it next: the schema goes only to a caller who sees the
     -- entity's row in entities (dd_entity_viewable). Anybody else gets the
     -- error of a table that has no entities row, raised by the same
     -- statement, so that no field of it, the context with its line number
     -- included, tells the two apart. Without the check, every caller would
-    -- get here the entities and fields rows that RLS keeps from it. Its four
-    -- callers make the same check before they call.
-    IF NOT FOUND OR NOT dd_entity_viewable(p_table_name) THEN
+    -- get here the entities and fields rows that RLS keeps from it.
+    IF NOT FOUND OR NOT common.dd_entity_viewable(p_table_name) THEN
         SELECT value INTO v_cache_version FROM _settings WHERE name = 'cache_version';
         SELECT value INTO v_db_version    FROM _settings WHERE name = 'db_version';
         RAISE EXCEPTION 'Table "%" not found in entities', p_table_name
@@ -600,19 +597,19 @@ BEGIN
     -- file's value holds (common.file_blobs).
     WITH family AS (
         SELECT f.*, f.ordinality AS ord
-        FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
+        FROM common.dd_family_fields(p_table_name) WITH ORDINALITY AS f
     ),
     label_props AS (
         SELECT
             '_label'::text AS field_name,
-            (COALESCE((SELECT ord FROM family WHERE dd_ctype_is_label(ctype) ORDER BY ord LIMIT 1), 1)::numeric * 1000 + 1) AS sort_order,
+            (COALESCE((SELECT ord FROM family WHERE common.dd_ctype_is_label(ctype) ORDER BY ord LIMIT 1), 1)::numeric * 1000 + 1) AS sort_order,
             jsonb_build_object(
                 'type', 'string', 'format', 'text',
                 'title', v_table_record.singular_label,
                 'description', 'Composed, human-readable label folded from the parent chain',
                 'inputMode', 'readonly', 'width', 'default',
                 'field_order', COALESCE((SELECT field_order FROM family
-                                         WHERE dd_ctype_is_label(ctype)
+                                         WHERE common.dd_ctype_is_label(ctype)
                                          ORDER BY ord LIMIT 1), 1),
                 'ctype', '_label', 'is_core', false, 'searchable', false,
                 'writable', false, 'selectable', true,
@@ -630,25 +627,25 @@ BEGIN
                 -- field holds. The entity alone, without a :<field> filter:
                 -- these name where the label comes from.
                 'description', 'Composed label of the referenced '
-                               || COALESCE(e2.singular_label, dd_reference_target(f.reference_table)),
+                               || COALESCE(e2.singular_label, common.dd_reference_target(f.reference_table)),
                 'inputMode', 'readonly', 'width', 'default',
                 'field_order', f.field_order,
                 'ctype', 'fk_label', 'is_core', false, 'searchable', false,
                 'writable', false, 'selectable', true,
-                'reference_table', dd_reference_target(f.reference_table),
-                'source', jsonb_build_object('field', f.field_name, 'reference_table', dd_reference_target(f.reference_table))
+                'reference_table', common.dd_reference_target(f.reference_table),
+                'source', jsonb_build_object('field', f.field_name, 'reference_table', common.dd_reference_target(f.reference_table))
             )
         FROM family f
-        LEFT JOIN entities e2 ON e2.table_name = dd_reference_target(f.reference_table)
-                             AND dd_entity_viewable(e2.table_name)
-        WHERE public.dd_is_fk_format(f.format)
+        LEFT JOIN entities e2 ON e2.table_name = common.dd_reference_target(f.reference_table)
+                             AND common.dd_entity_viewable(e2.table_name)
+        WHERE common.dd_is_fk_format(f.format)
           AND f.reference_table <> ''
           -- collision-aware: a real column owning the <fk>_label name wins, so add no phantom
           AND NOT EXISTS (SELECT 1 FROM family f2
                           WHERE f2.field_name = f.field_name || '_label')
     ),
     field_props AS (
-        SELECT * FROM public.dd_schema_properties(p_table_name, FALSE)
+        SELECT * FROM common.dd_schema_properties(p_table_name, FALSE)
     ),
     all_props AS (
         SELECT field_name, sort_order, property AS property_value
@@ -667,16 +664,16 @@ BEGIN
     SELECT json_agg(json_build_object(
                'table', x.table_name,
                'properties', COALESCE((SELECT json_object_agg(p.field_name, p.property ORDER BY p.sort_order)
-                                         FROM public.dd_schema_properties(x.table_name, TRUE) p), '{}'::json),
+                                         FROM common.dd_schema_properties(x.table_name, TRUE) p), '{}'::json),
                'required', COALESCE((SELECT json_agg(p.field_name ORDER BY p.sort_order)
-                                       FROM public.dd_schema_properties(x.table_name, TRUE) p
+                                       FROM common.dd_schema_properties(x.table_name, TRUE) p
                                       WHERE p.is_required), '[]'::json))
              ORDER BY x.table_name)
       INTO v_extensions
       FROM entities x
      WHERE x.id_refentity = p_table_name
        AND x.id_type = 'has_a'
-       AND dd_entity_viewable(x.table_name);
+       AND common.dd_entity_viewable(x.table_name);
 
     -- An attachable entity (0450_attachables.sql) names its target entities,
     -- and every entity the attachable entities whose records can be attached
@@ -693,7 +690,7 @@ BEGIN
           INTO v_attach_targets
           FROM entity_attachables ea
          WHERE ea.attachable = p_table_name
-           AND dd_entity_viewable(ea.target);
+           AND common.dd_entity_viewable(ea.target);
     END IF;
     -- From entities rather than entity_attachables: an attachable entity
     -- switched on for both a subtype and its base is listed once.
@@ -708,8 +705,8 @@ BEGIN
       FROM entities e
      WHERE e.table_name IN (SELECT ea.attachable
                               FROM entity_attachables ea
-                             WHERE ea.target IN (SELECT a.table_name FROM dd_ancestors(p_table_name) a))
-       AND dd_entity_viewable(e.table_name);
+                             WHERE ea.target IN (SELECT a.table_name FROM common.dd_ancestors(p_table_name) a))
+       AND common.dd_entity_viewable(e.table_name);
 
     -- Build the final JSON Schema result. The derived _label / <fk>_label columns are ordinary
     -- entries inside `properties` (marked by ctype _label / fk_label) — there is no separate list.
@@ -739,14 +736,14 @@ BEGIN
           (3, 'title', to_json(v_table_record.singular_label)),
           (4, 'description', to_json(v_table_record.description)),
           (5, 'table', to_json(to_jsonb(v_table_record)
-                  - dd_multi_reference_write_columns('entities')
+                  - common.dd_multi_reference_write_columns('entities')
                   || jsonb_build_object(
                   'module_slug',
                   (SELECT m.module_slug FROM modules m WHERE m.id = v_table_record.module_id)))),
           (6, 'type', to_json('object'::text)),
           (7, 'properties', v_properties),
           (8, 'required', v_required),
-          (9, 'children', public.get_schema_children(p_table_name)),
+          (9, 'children', common.get_schema_children(p_table_name)),
           (10, 'additionalProperties', to_json(false)),
           (11, 'extensions', v_extensions),
           (12, 'attachable', CASE WHEN v_table_record.attachable THEN to_json(true) END),
@@ -757,17 +754,17 @@ BEGIN
 
     RETURN v_result;
 END;
--- STABLE: it only reads the data dictionary, and its callers get_schema, get_schemas,
+-- STABLE: it only reads the data dictionary, and its callers get_schema,
 -- get_module_cubes and get_user_cubes are STABLE already. Raising is not a side
--- effect, and PostgREST serves a STABLE function over GET.
+-- effect.
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.build_schema_for_table IS
-'Builds a schema JSON for a single table. Self-gating: returns it only to a caller who sees the entity in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level an is_a/has_a entity is stored in) and raises for anybody else exactly the error of a missing table, matching get_schema(). The properties are those of the whole record, inherited ones marked inherited_from; a reference to an entity the caller does not see carries its name and nothing taken from its row. A has_a base lists the extensions the caller sees; an attachable entity attachable (true) and the target entities the caller sees (attach_targets); every entity lists the attachable entities the caller sees whose records can be attached to its records (attachables: entity_name, singular_label, plural_label, icon_name, view_permission, edit_permission), an empty array where there are none. Used by get_schema()/get_schemas()/get_module_cubes()/get_user_cubes() for consistent output from a single implementation.';
+COMMENT ON FUNCTION common.build_schema_for_table IS
+'Builds a schema JSON for a single table. Self-gating: returns it only to a caller who sees the entity in the catalog (dd_entity_viewable: admin, or the view_permission or edit_permission of every level an is_a/has_a entity is stored in) and raises for anybody else exactly the error of a missing table, matching get_schema(). The properties are those of the whole record, inherited ones marked inherited_from; a reference to an entity the caller does not see carries its name and nothing taken from its row. A has_a base lists the extensions the caller sees; an attachable entity attachable (true) and the target entities the caller sees (attach_targets); every entity lists the attachable entities the caller sees whose records can be attached to its records (attachables: entity_name, singular_label, plural_label, icon_name, view_permission, edit_permission), an empty array where there are none. Used by get_schema()/get_module_cubes()/get_user_cubes() for consistent output from a single implementation.';
 
--- Revoke default PUBLIC execute, then grant only to semantius_user
-REVOKE EXECUTE ON FUNCTION public.build_schema_for_table(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.build_schema_for_table(TEXT) TO semantius_user;
+-- No grant: get_schema and the two cube functions, all SECURITY DEFINER, are
+-- its only callers.
+REVOKE EXECUTE ON FUNCTION common.build_schema_for_table(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- GET SCHEMA
@@ -784,7 +781,7 @@ DECLARE
 BEGIN
     PERFORM rbac.uid();
 
-    IF NOT dd_entity_viewable(p_table_name) THEN
+    IF NOT common.dd_entity_viewable(p_table_name) THEN
         SELECT value INTO v_cache_version FROM _settings WHERE name = 'cache_version';
         SELECT value INTO v_db_version    FROM _settings WHERE name = 'db_version';
         RAISE EXCEPTION 'Table "%" not found in entities', p_table_name
@@ -792,7 +789,7 @@ BEGIN
                   DETAIL = json_build_object('cache_current', v_cache_version IS NOT NULL AND v_db_version IS NOT NULL AND v_cache_version >= v_db_version)::text;
     END IF;
 
-    RETURN public.build_schema_for_table(p_table_name);
+    RETURN common.build_schema_for_table(p_table_name);
 END;
 -- STABLE: writes no row.
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
@@ -805,59 +802,10 @@ REVOKE EXECUTE ON FUNCTION public.get_schema(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_schema(TEXT) TO semantius_user;
 
 -- =====================================================
--- GET SCHEMAS
--- =====================================================
-
--- Get schemas for multiple tables in extended JSON Schema format
--- Accepts a comma-separated list of table names
--- Returns a JSON array of schemas, one per table
--- Each schema uses the same format as get_schema()
--- Raises an error if any table is not found or the caller does not see it in
--- the catalog: one statement raises both, as in get_schema()
-CREATE OR REPLACE FUNCTION public.get_schemas(p_table_names TEXT)
-RETURNS JSON AS $$
-DECLARE
-    v_table_name TEXT;
-    v_schemas JSON[] := ARRAY[]::JSON[];
-    v_schema JSON;
-BEGIN
-    PERFORM rbac.uid();
-
-    FOREACH v_table_name IN ARRAY string_to_array(p_table_names, ',')
-    LOOP
-        v_table_name := trim(v_table_name);
-        -- Skip blank entries that result from leading/trailing commas or spaces
-        IF v_table_name = '' THEN
-            CONTINUE;
-        END IF;
-
-        -- Raise error if table not found in entities metadata
-        IF NOT dd_entity_viewable(v_table_name) THEN
-            RAISE EXCEPTION 'Table "%" not found in entities', v_table_name
-                USING ERRCODE = 'undefined_table';
-        END IF;
-
-        v_schema := public.build_schema_for_table(v_table_name);
-        v_schemas := array_append(v_schemas, v_schema);
-    END LOOP;
-
-    RETURN array_to_json(v_schemas);
-END;
--- STABLE: writes no row.
-$$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION public.get_schemas IS 
-'Returns an array of table schemas in extended JSON Schema format for the given comma-separated list of table names. Raises an error (undefined_table) if any table is not found or the current user does not see it in the catalog, the same error for both, matching the error behavior of get_schema(). Delegates per-table schema building to build_schema_for_table().';
-
--- Revoke default PUBLIC execute, then grant only to semantius_user
-REVOKE EXECUTE ON FUNCTION public.get_schemas(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_schemas(TEXT) TO semantius_user;
-
--- =====================================================
 -- PING
 -- =====================================================
 
-CREATE OR REPLACE FUNCTION public.ping()
+CREATE OR REPLACE FUNCTION common.ping()
 RETURNS TABLE(
     server_time TIMESTAMPTZ,
     current_user_name TEXT,
@@ -873,12 +821,12 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.ping IS 
+COMMENT ON FUNCTION common.ping IS 
 'Returns the current server timestamp and user information as a table. Useful for testing connectivity and server time.';
 
 -- Revoke default PUBLIC execute, then grant only to semantius_user
-REVOKE EXECUTE ON FUNCTION public.ping() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.ping() TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.ping() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.ping() TO semantius_user;
 
 -- =====================================================
 -- HAS PERMISSION (public RPC wrapper)
@@ -956,21 +904,21 @@ BEGIN
             -- All entities referenced via reference_table from fields of module
             -- entities. Not through a multi-reference, whose reference_table
             -- names its junction: the cube has no column to join it by.
-            SELECT dd_reference_target(f.reference_table)
+            SELECT common.dd_reference_target(f.reference_table)
             FROM fields f
             JOIN entities fe ON fe.table_name = f.table_name
             JOIN modules m ON m.id = fe.module_id
             WHERE m.module_slug = p_module_name
               AND f.reference_table != ''
               AND f.format <> 'multi-reference'
-              AND dd_entity_viewable(fe.table_name)
+              AND common.dd_entity_viewable(fe.table_name)
         )
         ORDER BY e.table_name
     LOOP
-        -- build_schema_for_table checks again: it is self-gating as an RPC of
-        -- its own, and the repeat is a second get_record_by_id of its row.
-        IF dd_entity_viewable(v_table_record.table_name) THEN
-            v_schema := public.build_schema_for_table(v_table_record.table_name);
+        -- build_schema_for_table checks again, as it does for every caller; the
+        -- repeat is a second get_record_by_id of its row.
+        IF common.dd_entity_viewable(v_table_record.table_name) THEN
+            v_schema := common.build_schema_for_table(v_table_record.table_name);
             IF v_schema IS NOT NULL THEN
                 RETURN NEXT v_schema;
             END IF;
@@ -1008,8 +956,8 @@ BEGIN
         FROM entities e
         ORDER BY e.table_name
     LOOP
-        IF dd_entity_viewable(v_table_record.table_name) THEN
-            v_schema := public.build_schema_for_table(v_table_record.table_name);
+        IF common.dd_entity_viewable(v_table_record.table_name) THEN
+            v_schema := common.build_schema_for_table(v_table_record.table_name);
             IF v_schema IS NOT NULL THEN
                 RETURN NEXT v_schema;
             END IF;
@@ -1072,14 +1020,14 @@ BEGIN
                   HINT = jsonb_build_object('table', p_table)::text;
     END IF;
     IF v_edit_permission IS NULL OR NOT rbac.has_permission(v_edit_permission)
-       OR NOT dd_entity_viewable(p_table) THEN
+       OR NOT common.dd_entity_viewable(p_table) THEN
         RAISE EXCEPTION 'Permission denied: cannot fix the id sequence of ${table}'
             USING ERRCODE = 'insufficient_privilege',
                   HINT = jsonb_build_object('code', '90106', 'table', p_table)::text;
     END IF;
 
     BEGIN
-        v_next := dd_id_sequence_sync(p_table, FALSE);
+        v_next := common.dd_id_sequence_sync(p_table, FALSE);
     EXCEPTION WHEN lock_not_available THEN
         RAISE EXCEPTION 'Table ${table} is busy, try again'
             USING ERRCODE = '90232',

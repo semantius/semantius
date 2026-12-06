@@ -29,9 +29,11 @@ core schema - tables, functions, triggers, policies and seed rows - as
 what makes a plain backup, a single-pass restore and a harmless
 `DROP EXTENSION` possible.
 
-`pgcrypto` is a runtime prerequisite. `semantius.migrate()` creates it in
-`public`, where the API-key code needs it; if it is already installed in
-another schema the install refuses with a hint.
+`pgcrypto` is a runtime prerequisite. `semantius.migrate()` creates it in the
+schema `extensions`, which PostgREST does not expose and no request role may
+use, so its functions are no RPCs; if it is already installed in another schema
+the install refuses with a hint. Other code in the database that calls pgcrypto
+without a schema needs `extensions` on its search_path.
 
 ## Upgrade
 
@@ -188,7 +190,7 @@ DROP ROLE semantius_user, authenticated, semantius_authenticator, semantius_anon
 ```
 
 The event triggers go first because they fire on every drop below them. The
-recipe leaves `pgcrypto` installed and keeps the `timezone` and
+recipe leaves `pgcrypto` installed, in the schema `extensions`, and keeps the `timezone` and
 `intervalstyle` settings `migrate()` gave the database.
 
 ## Roles
@@ -266,7 +268,7 @@ be given it. An app tier that sets the per-claim GUCs instead of
 | 42501 | `semantius.migrate() must be run by a superuser (current_user is ...)` |
 | 55000 | `pg_semantius requires a UTF8 database` |
 | 55000 | `the pgmq extension is installed; pg_semantius vendors its own pgmq schema` |
-| 55000 | `pgcrypto must be installed in schema public` |
+| 55000 | `pgcrypto must be installed in schema extensions, not in <schema>` |
 | 55000 | `existing role <role> has unexpected attributes` |
 | 55000 | `existing role semantius_owner already has members` |
 | 55000 | `semantius.migrate() cannot run inside a CREATE/ALTER EXTENSION script` |

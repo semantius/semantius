@@ -249,11 +249,11 @@ CREATE FUNCTION pg_temp.s1_sql(p_case TEXT, p_tag TEXT, p_value TEXT) RETURNS TE
                                      id_column)
                VALUES (%L, 'Hostile', 'Hostiles', 1, 'public:read', 'admin', %L)$q$, 's1_idcol_' || p_tag, p_value)
         WHEN 'ensure' THEN format(
-            $q$SELECT public.ensure_entities(jsonb_build_object('version', 1, 'module',
+            $q$SELECT common.ensure_entities(jsonb_build_object('version', 1, 'module',
                    jsonb_build_object('module_name', 's1_ensure', %L, 1)))$q$, p_value)
         -- Run as the installer only, below.
         WHEN 'erec' THEN format(
-            $q$SELECT public.ensure_entities(jsonb_build_object('version', 1, 'entities', jsonb_build_array(
+            $q$SELECT common.ensure_entities(jsonb_build_object('version', 1, 'entities', jsonb_build_array(
                    jsonb_build_object('entity', jsonb_build_object('table_name', 's1_host'),
                                       'records', jsonb_build_array(jsonb_build_object('id', 1, %L, 1))))))$q$, p_value)
     END;
@@ -324,7 +324,7 @@ INSERT INTO s1_cases VALUES
     (22, 'tren',   'entities.table_name, renamed',         '90273', 'P0002', '23514 valid_table_name', 'P0002'),
     (23, 'idcol',  'entities.id_column',                   '23514 valid_id_column', '42501',
                                                            '23514 valid_id_column', '42501'),
-    (24, 'ensure', 'public.ensure_entities',               '42501', '42501', '42501', '42501'),
+    (24, 'ensure', 'common.ensure_entities',               '42501', '42501', '42501', '42501'),
     (25, 'tnprefix', 'entities.type_prefix of a typenumber entity', '23514 valid_type_prefix', '42501',
                                                            '23514 valid_type_prefix', '42501');
 
@@ -505,9 +505,9 @@ SELECT is(concat_ws(' ', (SELECT count(*) FROM entities WHERE table_name = 's1_r
 -- by the installer, on the text of a migration file: the request role may
 -- not execute them, and no definer function calls them for it. Run by the
 -- installer, they refuse a hostile key before any statement is built from it.
-SELECT ok(NOT (has_function_privilege('semantius_user', 'public.ensure_entities(jsonb)', 'EXECUTE')
-            OR has_function_privilege('semantius_user', 'public.ensure_entities_row(text, jsonb, jsonb, text[], text)', 'EXECUTE')
-            OR has_function_privilege('semantius_user', 'public.ensure_entities_insert_rows(text, jsonb)', 'EXECUTE')),
+SELECT ok(NOT (has_function_privilege('semantius_user', 'common.ensure_entities(jsonb)', 'EXECUTE')
+            OR has_function_privilege('semantius_user', 'common.ensure_entities_row(text, jsonb, jsonb, text[], text)', 'EXECUTE')
+            OR has_function_privilege('semantius_user', 'common.ensure_entities_insert_rows(text, jsonb)', 'EXECUTE')),
     'the request role may execute neither ensure_entities nor its two helpers');
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_catalog.pg_proc p WHERE p.prosecdef AND p.prosrc ~ 'ensure_entities'),
     'and no definer function calls them for it');
@@ -635,8 +635,8 @@ VALUES ('s1_np', 'cnt_a', 'Count A', 'int64', 20,
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT is(
-    rollup_object_name('s1_long_rollup_link_child_name', 'parent_ref_qqqqqqabb04'),
-    rollup_object_name('s1_long_rollup_link_child_name', 'parent_ref_qqqqqqaanko'),
+    common.rollup_object_name('s1_long_rollup_link_child_name', 'parent_ref_qqqqqqabb04'),
+    common.rollup_object_name('s1_long_rollup_link_child_name', 'parent_ref_qqqqqqaanko'),
     'the two links shorten to one function name');
 SELECT authenticate_as('user3');
 SELECT throws_ok(
@@ -669,7 +669,7 @@ VALUES ('s1_long_rollup_link_child_name', 'parent_ref__60e2587a', 'E', 'referenc
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT is(
-    rollup_object_name('s1_long_rollup_link_child_name', 'parent_ref__60e2587a'),
+    common.rollup_object_name('s1_long_rollup_link_child_name', 'parent_ref__60e2587a'),
     'rollup_s1_long_rollup_link_child_name_parent_ref__60e2587a',
     'a function name of 58 characters is kept as it is, and here it is the shortened name of the first link');
 SELECT authenticate_as('user3');
@@ -755,8 +755,8 @@ VALUES ('s1_np', 'cnt_ra', 'Count RA', 'int64', 70,
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT is(
-    rollup_object_name('s1_ren_child_link', 'qqqqqqqqqqqqqqqqqqqqqqqqaaaaaaaahej'),
-    rollup_object_name('s1_ren_child', 'link_qqqqqqqqqqqqqqqqqqqqqqqqaaaaaaaaac9'),
+    common.rollup_object_name('s1_ren_child_link', 'qqqqqqqqqqqqqqqqqqqqqqqqaaaaaaaahej'),
+    common.rollup_object_name('s1_ren_child', 'link_qqqqqqqqqqqqqqqqqqqqqqqqaaaaaaaaac9'),
     'renamed to s1_ren_child_link, the second child''s link shortens to the first child''s function name');
 SELECT authenticate_as('user3');
 SELECT throws_ok(

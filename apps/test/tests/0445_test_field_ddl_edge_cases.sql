@@ -348,18 +348,18 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fd_adopt_filled_l
 -- PART 4: policies, search vector, enum values
 -- =====================================================
 SELECT throws_ok(
-    $$SELECT create_entity_policies('fd_nothing')$$,
+    $$SELECT common.create_entity_policies('fd_nothing')$$,
     '42501', 'permission denied for function create_entity_policies',
     'the policy builder is not callable by the request role');
 
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT throws_ok(
-    $$SELECT create_entity_policies('fd_nothing')$$,
+    $$SELECT common.create_entity_policies('fd_nothing')$$,
     '90231', 'Table ${table} is not an entity',
     'creating policies for a name that is not an entity is refused');
 SELECT is(
-    catch_error_hint($$SELECT create_entity_policies('fd_nothing')$$),
+    catch_error_hint($$SELECT common.create_entity_policies('fd_nothing')$$),
     '{"table": "fd_nothing"}'::jsonb,
     'and the refusal names the table');
 SELECT authenticate_as('user3');
@@ -382,22 +382,22 @@ SELECT hasnt_column('public', 'fd_plain', 'search_vector', 'the vector goes when
 
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
-SELECT lives_ok($$SELECT update_search_vector_column('fd_plain')$$,
+SELECT lives_ok($$SELECT common.update_search_vector_column('fd_plain')$$,
     'rebuilding the vector of an entity with no searchable field and no vector is accepted');
 SELECT hasnt_column('public', 'fd_plain', 'search_vector', 'and it creates no vector');
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'fd_plain_search_vector_idx'),
     'and no index');
 SELECT authenticate_as('user3');
 
-SELECT is(effective_enum_values('default', NULL::jsonb), NULL::jsonb,
+SELECT is(common.effective_enum_values('default', NULL::jsonb), NULL::jsonb,
     'the effective values of NULL are NULL');
-SELECT is(effective_enum_values('default', '[]'::jsonb), '[]'::jsonb,
+SELECT is(common.effective_enum_values('default', '[]'::jsonb), '[]'::jsonb,
     'the effective values of an empty list are the empty list');
-SELECT is(effective_enum_values('default', '{"a": 1}'::jsonb), '{"a": 1}'::jsonb,
+SELECT is(common.effective_enum_values('default', '{"a": 1}'::jsonb), '{"a": 1}'::jsonb,
     'the effective values of something that is not a list are returned as they are');
-SELECT is(effective_enum_values('default', '["a", "b"]'::jsonb), '["a", "b", ""]'::jsonb,
+SELECT is(common.effective_enum_values('default', '["a", "b"]'::jsonb), '["a", "b", ""]'::jsonb,
     'an optional enum gets the empty value added');
-SELECT is(effective_enum_values('required', '["a", "b"]'::jsonb), '["a", "b"]'::jsonb,
+SELECT is(common.effective_enum_values('required', '["a", "b"]'::jsonb), '["a", "b"]'::jsonb,
     'a required enum does not');
 
 -- =====================================================
@@ -436,9 +436,9 @@ SELECT is((SELECT count(*)::int FROM entities WHERE table_name = 'fd_part'), 1,
 -- after a given name. Past the last name there is nothing left.
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
-SELECT is((SELECT p_table FROM dd_install_missing_checks('~')), NULL,
+SELECT is((SELECT p_table FROM common.dd_install_missing_checks('~')), NULL,
     'past the last table the installer names none');
-SELECT is((SELECT p_skipped FROM dd_install_missing_checks('~')), '[]'::jsonb,
+SELECT is((SELECT p_skipped FROM common.dd_install_missing_checks('~')), '[]'::jsonb,
     'and skips none');
 
 -- A required enum without an explicit default whose column default is not ''
@@ -448,9 +448,9 @@ SELECT is((SELECT p_skipped FROM dd_install_missing_checks('~')), '[]'::jsonb,
 ALTER TABLE fd_fam ALTER COLUMN st SET DEFAULT 'a';
 CREATE VIEW public.fd_report AS SELECT id FROM public.fd_part;
 
-SELECT is((SELECT p_table FROM dd_install_missing_checks('fd_fal')), 'fd_fam',
+SELECT is((SELECT p_table FROM common.dd_install_missing_checks('fd_fal')), 'fd_fam',
     'the installer takes the next table after the given name');
-SELECT is((SELECT p_skipped -> 0 ->> 'reason' FROM dd_install_missing_checks('fd_fal')),
+SELECT is((SELECT p_skipped -> 0 ->> 'reason' FROM common.dd_install_missing_checks('fd_fal')),
     'This change drops ${views}, and with them ${dependents}, which the data dictionary did not create',
     'a table whose family cannot be rebuilt is skipped and reported');
 SELECT is(
@@ -458,7 +458,7 @@ SELECT is(
     '''a''::text',
     'and its column default is left as it was');
 DROP VIEW public.fd_report;
-SELECT is((SELECT p_skipped FROM dd_install_missing_checks('fd_fal')), '[]'::jsonb,
+SELECT is((SELECT p_skipped FROM common.dd_install_missing_checks('fd_fal')), '[]'::jsonb,
     'once the view is gone the table is handled');
 SELECT is(
     (SELECT column_default FROM information_schema.columns WHERE table_name = 'fd_fam' AND column_name = 'st'),

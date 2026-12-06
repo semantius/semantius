@@ -141,7 +141,7 @@ generates follows this table:
 |---|---|
 | SELECT policy | `access(row)` |
 | `get_record_by_id`, `set_record`, reference labels | `access(row)`. `get_record_by_id` evaluates it on every level the record is stored in, for a row of `fields` by asking itself for the `entities` row, and a record that fails it is answered with NULL, as a missing one is. `set_record` reads through `get_record_by_id`. The label functions are `SECURITY INVOKER`, so the referenced table's SELECT policy applies to them |
-| `get_schema`, `get_schemas`, `build_schema_for_table`, `get_schema_children`, `get_module_cubes`, `get_user_cubes`, the 90238 test of `get_record_by_id` | `access(row)` of the entity's own row in `entities`, the catalog rule above (`dd_entity_viewable`, which asks `get_record_by_id`). They return no record. A caller who does not see the entity gets exactly the answer for a missing one: SQLSTATE 42P01 with `Table "<name>" not found in entities`, raised by the same statement, so no field of the error tells the two apart; the empty list from `get_schema_children`; nothing from the cubes; NULL instead of 90238. A schema names a referenced entity the caller does not see by its table name and gives nothing else from that entity's row: no labels, no key or label column, no label in the `<fk>_label` description. The extensions of a `has_a` base and the children of a parent are the ones the caller sees |
+| `get_schema`, `build_schema_for_table`, `get_schema_children`, `get_module_cubes`, `get_user_cubes`, the 90238 test of `get_record_by_id` | `access(row)` of the entity's own row in `entities`, the catalog rule above (`dd_entity_viewable`, which asks `get_record_by_id`). They return no record. A caller who does not see the entity gets exactly the answer for a missing one: SQLSTATE 42P01 with `Table "<name>" not found in entities`, raised by the same statement, so no field of the error tells the two apart; the empty list from `get_schema_children`; nothing from the cubes; NULL instead of 90238. A schema names a referenced entity the caller does not see by its table name and gives nothing else from that entity's row: no labels, no key or label column, no label in the `<fk>_label` description. The extensions of a `has_a` base and the children of a parent are the ones the caller sees |
 | UPDATE and DELETE `USING` | `has_permission(edit_permission) AND access(row)`: a row the caller cannot read, it cannot write. Without a `select_rule` that is the edit permission and the view permission, one check when the two are the same, or on `fields` the edit permission and the `entities` row. On an attachable entity it is `change(row)` |
 | INSERT and UPDATE `WITH CHECK` | `has_permission(edit_permission)`. No rule applies to the row as it will be |
 | The new row of a write that reads a column (`WHERE`, `RETURNING`) | PostgreSQL holds it to the SELECT policy as well. On an entity with a `select_rule` the row the statement is writing passes that one check, so a write may move a row out of the writer's own rule; `access(row)` applies to the row again once the statement has ended. Without a `select_rule` the check is the view permission, or on `fields` the `entities` row, and a writer that fails it is refused |
@@ -201,8 +201,8 @@ The invariants hold across every value of these eight dimensions.
   operators `has_permission`, `is_raci_actor`, `has_consultation`, `set_record`,
   `require_permission`, `throw_error`, `value_changed`, and the comparison, logic, arithmetic
   and regular expression operators; the RPCs `/rpc/has_permission`, `/rpc/is_raci_actor`,
-  `/rpc/has_consultation`, `/rpc/evaluate_json_logic`, `/rpc/get_record_by_id`,
-  `/rpc/build_schema_for_table` and `/rpc/get_schema*`.
+  `/rpc/has_consultation`, `/rpc/evaluate_json_logic`, `/rpc/get_record_by_id` and
+  `/rpc/get_schema`.
 
 ## Invariants
 
@@ -328,7 +328,7 @@ Each holds across all of A1-A8, except for the privileged connections D4 puts ou
 - **I8 · No side channel.** `has_consultation` and `get_record_by_id` do not reveal that an
   inaccessible row exists or what it holds, and the catalog does not reveal what an entity
   the caller may not see consists of.
-  - `get_schema`, `get_schemas` and `build_schema_for_table` answer an entity the caller does
+  - `get_schema` and `build_schema_for_table` answer an entity the caller does
     not see in the catalog exactly as they answer a missing one: 42P01 with
     `Table "<name>" not found in entities`, every field of the error the same, the context
     included. A holder of `admin` sees every entity, so for it the error means missing.

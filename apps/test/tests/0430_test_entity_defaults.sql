@@ -29,28 +29,28 @@ SELECT authenticate_as('user3');  -- admin: may insert into entities
 -- snake_to_label() unit tests
 -- =====================================================
 
-SELECT is(snake_to_label('tenant_name'),    'Tenant Name',    'snake_to_label: tenant_name -> Tenant Name');
-SELECT is(snake_to_label('city'),           'City',           'snake_to_label: city -> City');
-SELECT is(snake_to_label('address_line_1'), 'Address Line 1', 'snake_to_label: address_line_1 -> Address Line 1');
-SELECT is(snake_to_label('label'),          'Label',          'snake_to_label: label -> Label');
+SELECT is(common.snake_to_label('tenant_name'),    'Tenant Name',    'snake_to_label: tenant_name -> Tenant Name');
+SELECT is(common.snake_to_label('city'),           'City',           'snake_to_label: city -> City');
+SELECT is(common.snake_to_label('address_line_1'), 'Address Line 1', 'snake_to_label: address_line_1 -> Address Line 1');
+SELECT is(common.snake_to_label('label'),          'Label',          'snake_to_label: label -> Label');
 
 -- =====================================================
 -- dd_label_field_title() unit tests
 -- =====================================================
 
-SELECT is(dd_label_field_title('company_name', 'company', 'companies'),      'Name',         'title: the entity singular is dropped (company_name on companies)');
-SELECT is(dd_label_field_title('category_name', 'category', 'categories'),   'Name',         'title: ...ies plural (category_name on categories)');
-SELECT is(dd_label_field_title('region_description', 'region', 'regions'),   'Description',  'title: not only _name loses the entity (region_description)');
-SELECT is(dd_label_field_title('address_line', 'addresse', 'addresses'),     'Line',         'title: a naively derived singular is covered by the plural (addresses)');
-SELECT is(dd_label_field_title('company_name', 'customer', 'customers'),     'Company Name', 'title: a column without the entity keeps its words');
-SELECT is(dd_label_field_title('last_name', 'employee', 'employees'),        'Last Name',    'title: last_name on employees');
-SELECT is(dd_label_field_title('city', 'city', 'cities'),                    'City',         'title: a column that is just the entity name stays');
-SELECT is(dd_label_field_title('name', 'x', 'xs'),                           'Name',         'title: name');
-SELECT is(dd_label_field_title('label', 'x', 'xs'),                          'Label',        'title: label');
-SELECT is(dd_label_field_title('offer_number', 'offer', 'offers'),           'Offer Number', 'title: a _number column keeps the entity');
-SELECT is(dd_label_field_title('invoice_id', 'invoice', 'invoices'),         'Invoice Id',   'title: an _id column keeps the entity');
-SELECT is(dd_label_field_title('ticket_no', 'ticket', 'tickets'),            'Ticket No',    'title: a _no column keeps the entity');
-SELECT is(dd_label_field_title('product_code', 'product', 'products'),       'Product Code', 'title: a _code column keeps the entity');
+SELECT is(common.dd_label_field_title('company_name', 'company', 'companies'),      'Name',         'title: the entity singular is dropped (company_name on companies)');
+SELECT is(common.dd_label_field_title('category_name', 'category', 'categories'),   'Name',         'title: ...ies plural (category_name on categories)');
+SELECT is(common.dd_label_field_title('region_description', 'region', 'regions'),   'Description',  'title: not only _name loses the entity (region_description)');
+SELECT is(common.dd_label_field_title('address_line', 'addresse', 'addresses'),     'Line',         'title: a naively derived singular is covered by the plural (addresses)');
+SELECT is(common.dd_label_field_title('company_name', 'customer', 'customers'),     'Company Name', 'title: a column without the entity keeps its words');
+SELECT is(common.dd_label_field_title('last_name', 'employee', 'employees'),        'Last Name',    'title: last_name on employees');
+SELECT is(common.dd_label_field_title('city', 'city', 'cities'),                    'City',         'title: a column that is just the entity name stays');
+SELECT is(common.dd_label_field_title('name', 'x', 'xs'),                           'Name',         'title: name');
+SELECT is(common.dd_label_field_title('label', 'x', 'xs'),                          'Label',        'title: label');
+SELECT is(common.dd_label_field_title('offer_number', 'offer', 'offers'),           'Offer Number', 'title: a _number column keeps the entity');
+SELECT is(common.dd_label_field_title('invoice_id', 'invoice', 'invoices'),         'Invoice Id',   'title: an _id column keeps the entity');
+SELECT is(common.dd_label_field_title('ticket_no', 'ticket', 'tickets'),            'Ticket No',    'title: a _no column keeps the entity');
+SELECT is(common.dd_label_field_title('product_code', 'product', 'products'),       'Product Code', 'title: a _code column keeps the entity');
 
 -- =====================================================
 -- TEST 1: insert of just table_name fills singular, singular_label,

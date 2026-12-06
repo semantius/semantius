@@ -235,7 +235,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'select_rule_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'select_rule function should be created for eptest4'
 );
@@ -252,7 +252,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'compute_validate_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'compute_validate function should be created for eptest4'
 );
@@ -271,7 +271,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'select_rule_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'select_rule function should still exist after view_permission change'
 );
@@ -299,7 +299,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'select_rule_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'select_rule function should still exist after changing select_rule to a different value'
 );
@@ -328,7 +328,7 @@ SELECT ok(
     NOT EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'select_rule_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'select_rule function should be dropped after removing select_rule'
 );
@@ -365,7 +365,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'compute_validate_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'compute_validate function should still exist after changing validation_rules'
 );
@@ -396,7 +396,7 @@ SELECT ok(
     NOT EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'compute_validate_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'compute_validate function should be dropped after removing validation_rules'
 );
@@ -425,7 +425,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'select_rule_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'select_rule function should be re-created for eptest4'
 );
@@ -441,7 +441,7 @@ SELECT ok(
     NOT EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'select_rule_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'select_rule function should be dropped after simultaneous removal + validation_rules add'
 );
@@ -451,7 +451,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'compute_validate_eptest4'
-          AND pronamespace = 'public'::regnamespace
+          AND pronamespace = 'common'::regnamespace
     ),
     'compute_validate function should be created after simultaneous select_rule removal + validation_rules add'
 );

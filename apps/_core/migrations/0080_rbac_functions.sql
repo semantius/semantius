@@ -1357,7 +1357,7 @@ COMMENT ON FUNCTION rbac.validate_oauth_scopes IS
 -- Get current user's internal database Id. On an audited UPDATE it is called
 -- once per row (audit.current_user_id -> user_id_or_null -> user_id), because
 -- audit_i_u_d is the one row-level audit trigger; audit_i and audit_d are
--- statement-level and reach it once. public.jl_request_context reaches it twice
+-- statement-level and reach it once. common.jl_request_context reaches it twice
 -- per statement. So unlike the other checkers a cold call here is not confined
 -- to the first check of a transaction - on the row-level path it recurs per
 -- row. The warm test is therefore inlined here
@@ -1435,7 +1435,7 @@ COMMENT ON FUNCTION rbac.user_id_or_null IS
 'Internal user_id of the current user, or NULL when no authenticated user context exists. Never reads app.current_user_id directly.';
 
 -- The ids of the roles the current user holds, the one source of them: $role_ids
--- in the rules that read it (public.jl_role_ids, 0210_computed_validation.sql),
+-- in the rules that read it (common.jl_role_ids, 0210_computed_validation.sql),
 -- and the role queues of public.my_tasks(). Empty without a user, as
 -- rbac.user_id_or_null answers NULL for a session without valid claims: a
 -- rule written without a user (a migration, a seed) then sees no roles. A
@@ -1473,7 +1473,7 @@ COMMENT ON FUNCTION rbac.user_role_ids IS
 -- WHERE <filter>(t) becomes "t.owner = <the caller>", which an index answers.
 -- PostgreSQL inlines a function only when it is LANGUAGE sql, one SELECT
 -- without a sub-select, not SECURITY DEFINER, without a SET clause, and
--- executable by the caller. rbac.user_id() and public.jl_request_context() are
+-- executable by the caller. rbac.user_id() and common.jl_request_context() are
 -- definer PL/pgSQL with SET clauses: a filter calling them would pay a PL/pgSQL
 -- frame per row of a sequential scan, and the sub-select the policies wrap
 -- them in cannot be inlined at all. Without SET search_path every name the

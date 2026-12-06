@@ -148,7 +148,7 @@ installs the core schema as **ordinary objects**, not extension members, which
 is what makes a plain `pg_dump`, a single-pass `pg_restore` and a harmless
 `DROP EXTENSION` work. `CASCADE` is omitted on purpose: it would install
 pgcrypto into the caller's default creation schema, while `migrate()` puts it
-in `public`, where the API-key code needs it.
+in the schema `extensions`, which PostgREST does not expose.
 
 The [pgdocker](pgdocker/) stack can also build a ready-to-run image with the
 extension baked in — see `pg-ext-create` in

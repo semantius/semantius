@@ -280,7 +280,7 @@ SELECT ok(
     EXISTS (SELECT 1 FROM pg_trigger
             WHERE tgrelid = 'public.user_bookmarks'::regclass
               AND tgname = 'compute_validate_trigger'
-              AND tgfoid = 'public.compute_validate_user_bookmarks()'::regprocedure
+              AND tgfoid = 'common.compute_validate_user_bookmarks()'::regprocedure
               AND NOT tgisinternal),
     'compute_validate_trigger (compute_validate_user_bookmarks) should be installed'
 );
@@ -349,7 +349,7 @@ SELECT is(
 SELECT is(
     (SELECT count(*)::int FROM user_bookmarks
       WHERE title LIKE 'BM %'
-        AND dd_record_ref_canonical(entity_name || ':' || entity_id) = entity_name || ':' || entity_id),
+        AND common.dd_record_ref_canonical(entity_name || ':' || entity_id) = entity_name || ':' || entity_id),
     5,
     'every bookmark forms the canonical reference of its record'
 );

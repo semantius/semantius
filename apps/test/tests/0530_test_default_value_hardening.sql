@@ -19,85 +19,85 @@ SELECT plan(85);
 -- =====================================================
 -- GROUP 1: quote_default_value never returns caller text bare
 -- =====================================================
-SELECT is(quote_default_value('(0); CREATE ROLE pwned_probe SUPERUSER', 'INTEGER'),
+SELECT is(common.quote_default_value('(0); CREATE ROLE pwned_probe SUPERUSER', 'INTEGER'),
     quote_literal('(0); CREATE ROLE pwned_probe SUPERUSER'),
     'quote_default_value: parentheses and a statement separator become a string literal');
-SELECT is(quote_default_value('now()::text', 'TEXT'), quote_literal('now()::text'),
+SELECT is(common.quote_default_value('now()::text', 'TEXT'), quote_literal('now()::text'),
     'quote_default_value: cast syntax becomes a string literal');
-SELECT is(quote_default_value('gen_random_uuid()::text || ''x''', 'UUID'), quote_literal('gen_random_uuid()::text || ''x'''),
+SELECT is(common.quote_default_value('gen_random_uuid()::text || ''x''', 'UUID'), quote_literal('gen_random_uuid()::text || ''x'''),
     'quote_default_value: an expression that is not allow-listed becomes a string literal');
-SELECT is(quote_default_value('now()', 'TIMESTAMPTZ'), 'NOW()',
+SELECT is(common.quote_default_value('now()', 'TIMESTAMPTZ'), 'NOW()',
     'quote_default_value: now() is allow-listed');
-SELECT is(quote_default_value('CURRENT_DATE', 'DATE'), 'CURRENT_DATE',
+SELECT is(common.quote_default_value('CURRENT_DATE', 'DATE'), 'CURRENT_DATE',
     'quote_default_value: CURRENT_DATE is allow-listed');
-SELECT is(quote_default_value('current_timestamp', 'TIMESTAMPTZ'), 'CURRENT_TIMESTAMP',
+SELECT is(common.quote_default_value('current_timestamp', 'TIMESTAMPTZ'), 'CURRENT_TIMESTAMP',
     'quote_default_value: the allow-list is case-insensitive');
-SELECT is(quote_default_value('gen_random_uuid()', 'UUID'), 'GEN_RANDOM_UUID()',
+SELECT is(common.quote_default_value('gen_random_uuid()', 'UUID'), 'GEN_RANDOM_UUID()',
     'quote_default_value: gen_random_uuid() is allow-listed');
-SELECT is(quote_default_value('0.5', 'NUMERIC(18, 2)'), '0.5',
+SELECT is(common.quote_default_value('0.5', 'NUMERIC(18, 2)'), '0.5',
     'quote_default_value: a plain numeric literal for a numeric column stays bare');
-SELECT is(quote_default_value('-3', 'INTEGER'), '-3',
+SELECT is(common.quote_default_value('-3', 'INTEGER'), '-3',
     'quote_default_value: a negative integer stays bare');
-SELECT is(quote_default_value('1e3', 'INTEGER'), quote_literal('1e3'),
+SELECT is(common.quote_default_value('1e3', 'INTEGER'), quote_literal('1e3'),
     'quote_default_value: any other numeric spelling becomes a literal (still castable)');
-SELECT is(quote_default_value('t', 'BOOLEAN'), 'TRUE',
+SELECT is(common.quote_default_value('t', 'BOOLEAN'), 'TRUE',
     'quote_default_value: boolean t becomes TRUE');
-SELECT is(quote_default_value('false', 'BOOLEAN'), 'FALSE',
+SELECT is(common.quote_default_value('false', 'BOOLEAN'), 'FALSE',
     'quote_default_value: boolean false becomes FALSE');
-SELECT is(quote_default_value('null', 'TEXT'), 'NULL',
+SELECT is(common.quote_default_value('null', 'TEXT'), 'NULL',
     'quote_default_value: the NULL keyword stays bare');
-SELECT is(quote_default_value('[]', 'JSONB'), quote_literal('[]'),
+SELECT is(common.quote_default_value('[]', 'JSONB'), quote_literal('[]'),
     'quote_default_value: a JSON default becomes a literal');
-SELECT is(quote_default_value('a (b)', 'TEXT'), quote_literal('a (b)'),
+SELECT is(common.quote_default_value('a (b)', 'TEXT'), quote_literal('a (b)'),
     'quote_default_value: text with parentheses stays a literal');
-SELECT is(quote_default_value('O''Brien', 'TEXT'), quote_literal('O''Brien'),
+SELECT is(common.quote_default_value('O''Brien', 'TEXT'), quote_literal('O''Brien'),
     'quote_default_value: embedded quotes are escaped');
-SELECT is(quote_default_value('', 'TEXT'), '',
+SELECT is(common.quote_default_value('', 'TEXT'), '',
     'quote_default_value: an empty value is returned as-is');
 
 -- A relative day or moment becomes a fixed expression that reads the day or the
 -- clock in UTC. The words would otherwise be quoted, and PostgreSQL converts a
 -- quoted 'today' once, when the default is set; the keywords would read the
 -- session's time zone, which a client can change.
-SELECT is(dd_date_token_default('today', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
+SELECT is(common.dd_date_token_default('today', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
     'dd_date_token_default: today on a date column is the UTC day');
-SELECT is(dd_date_token_default(' Tomorrow ', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date + 1)',
+SELECT is(common.dd_date_token_default(' Tomorrow ', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date + 1)',
     'dd_date_token_default: tomorrow is the next UTC day, in any case and with spaces around it');
-SELECT is(dd_date_token_default('yesterday', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date - 1)',
+SELECT is(common.dd_date_token_default('yesterday', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date - 1)',
     'dd_date_token_default: yesterday is the UTC day before');
-SELECT is(dd_date_token_default('$TODAY', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
+SELECT is(common.dd_date_token_default('$TODAY', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
     'dd_date_token_default: $today, the name a rule reads, is the same as today');
-SELECT is(dd_date_token_default('CURRENT_DATE', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
+SELECT is(common.dd_date_token_default('CURRENT_DATE', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
     'dd_date_token_default: CURRENT_DATE on a date column is the UTC day, not the session''s');
-SELECT is(dd_date_token_default('now()', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
+SELECT is(common.dd_date_token_default('now()', 'DATE'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)',
     'dd_date_token_default: a moment on a date column is its UTC day');
-SELECT is(dd_date_token_default('clock_timestamp()', 'DATE'), '((clock_timestamp() AT TIME ZONE ''UTC'')::date)',
+SELECT is(common.dd_date_token_default('clock_timestamp()', 'DATE'), '((clock_timestamp() AT TIME ZONE ''UTC'')::date)',
     'dd_date_token_default: clock_timestamp() keeps its own moment');
-SELECT is(dd_date_token_default('LOCALTIME', 'DATE'), NULL,
+SELECT is(common.dd_date_token_default('LOCALTIME', 'DATE'), NULL,
     'dd_date_token_default: a clock time names no day');
-SELECT is(dd_date_token_default('tomorrow', 'TIMESTAMPTZ'),
+SELECT is(common.dd_date_token_default('tomorrow', 'TIMESTAMPTZ'),
     '(((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date + 1)::timestamp AT TIME ZONE ''UTC'')',
     'dd_date_token_default: tomorrow on a date-time column is UTC midnight of the next day');
-SELECT is(dd_date_token_default('CURRENT_DATE', 'TIMESTAMPTZ'),
+SELECT is(common.dd_date_token_default('CURRENT_DATE', 'TIMESTAMPTZ'),
     '(((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date)::timestamp AT TIME ZONE ''UTC'')',
     'dd_date_token_default: CURRENT_DATE on a date-time column is UTC midnight, not the session''s');
-SELECT is(dd_date_token_default('$now', 'TIMESTAMPTZ'), 'CURRENT_TIMESTAMP',
+SELECT is(common.dd_date_token_default('$now', 'TIMESTAMPTZ'), 'CURRENT_TIMESTAMP',
     'dd_date_token_default: $now on a date-time column is the moment');
-SELECT is(dd_date_token_default('CURRENT_TIMESTAMP', 'TIMESTAMPTZ'), NULL,
+SELECT is(common.dd_date_token_default('CURRENT_TIMESTAMP', 'TIMESTAMPTZ'), NULL,
     'dd_date_token_default: a moment on a date-time column stays as written');
-SELECT is(dd_date_token_default('LOCALTIME', 'TIME'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::time)',
+SELECT is(common.dd_date_token_default('LOCALTIME', 'TIME'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::time)',
     'dd_date_token_default: LOCALTIME on a time column is the UTC clock');
-SELECT is(dd_date_token_default('now', 'TIME'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::time)',
+SELECT is(common.dd_date_token_default('now', 'TIME'), '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::time)',
     'dd_date_token_default: now on a time column is the UTC clock');
-SELECT is(dd_date_token_default('today', 'TIME'), NULL,
+SELECT is(common.dd_date_token_default('today', 'TIME'), NULL,
     'dd_date_token_default: a day on a time column is no default');
-SELECT is(dd_date_token_default('tomorrow 09:00', 'TIMESTAMPTZ'), NULL,
+SELECT is(common.dd_date_token_default('tomorrow 09:00', 'TIMESTAMPTZ'), NULL,
     'dd_date_token_default: a word with more text is no relative day');
-SELECT is(dd_date_token_default('2026-01-01', 'DATE'), NULL,
+SELECT is(common.dd_date_token_default('2026-01-01', 'DATE'), NULL,
     'dd_date_token_default: a fixed date stays a literal');
-SELECT is(dd_date_token_default('today', 'TEXT'), NULL,
+SELECT is(common.dd_date_token_default('today', 'TEXT'), NULL,
     'dd_date_token_default: a text column keeps the word');
-SELECT is(dd_column_default('date', 'tomorrow', 'default', NULL, 'DATE', ''),
+SELECT is(common.dd_column_default('date', 'tomorrow', 'default', NULL, 'DATE', ''),
     '((CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::date + 1)',
     'dd_column_default: a relative day is the expression, not a quoted literal');
 

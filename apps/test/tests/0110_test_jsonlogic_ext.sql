@@ -415,27 +415,27 @@ SELECT is(
 SELECT authenticate_as('user3');
 
 SELECT isnt(
-    get_record_by_id('modules', (SELECT id FROM nw)),
+    get_record_by_id('modules', (SELECT id::text FROM nw)),
     NULL,
     'get_record_by_id: should return a record for the existing Northwind module'
 );
 
 SELECT is(
-    (get_record_by_id('modules', (SELECT id FROM nw))) ->> 'module_name',
+    (get_record_by_id('modules', (SELECT id::text FROM nw))) ->> 'module_name',
     'Northwind',
     'get_record_by_id: returned Northwind module should have module_name Northwind'
 );
 
 -- get_record_by_id: existing entity but non-existing record
 SELECT is(
-    get_record_by_id('modules', 999999),
+    get_record_by_id('modules', '999999'),
     NULL,
     'get_record_by_id: should return NULL for non-existing record id'
 );
 
 -- get_record_by_id: non-existing entity
 SELECT is(
-    get_record_by_id('nonexistent_table', 1),
+    get_record_by_id('nonexistent_table', '1'),
     NULL,
     'get_record_by_id: should return NULL for non-existing entity'
 );
@@ -455,7 +455,7 @@ SELECT is(
 SELECT authenticate_as('user1');
 
 SELECT is(
-    get_record_by_id('modules', (SELECT id FROM nw)),
+    get_record_by_id('modules', (SELECT id::text FROM nw)),
     NULL,
     'security: user1 (no nwind:view) must get NULL from get_record_by_id on modules (no RLS bypass)'
 );
@@ -464,7 +464,7 @@ SELECT is(
 SELECT authenticate_as('user2');
 
 SELECT is(
-    (get_record_by_id('modules', (SELECT id FROM nw))) ->> 'module_name',
+    (get_record_by_id('modules', (SELECT id::text FROM nw))) ->> 'module_name',
     'Northwind',
     'security: user2 (holds nwind:view) reads the Northwind module via get_record_by_id, as RLS allows'
 );
@@ -496,7 +496,7 @@ SELECT is(
 SELECT authenticate_as('user3');
 
 SELECT is(
-    (get_record_by_id('modules', (SELECT id FROM nw))) ->> 'module_name',
+    (get_record_by_id('modules', (SELECT id::text FROM nw))) ->> 'module_name',
     'Northwind',
     'security: admin (user3) still reads the Northwind module via get_record_by_id (positive control)'
 );
@@ -1279,23 +1279,23 @@ RESET datestyle;
 
 -- The coercion helpers, called directly. An array or an object has no number; SQL
 -- NULL is the empty text and a falsy value rather than an error.
-SELECT is(pg_temp.jl_call($$SELECT jl_try_number('[1,2]'::jsonb)$$), 'SQL NULL',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_try_number('[1,2]'::jsonb)$$), 'SQL NULL',
     'jl_try_number: an array has no number');
-SELECT is(pg_temp.jl_call($$SELECT jl_try_number('{"a":1}'::jsonb)$$), 'SQL NULL',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_try_number('{"a":1}'::jsonb)$$), 'SQL NULL',
     'jl_try_number: an object has no number');
-SELECT is(pg_temp.jl_call($$SELECT '[' || jl_to_text(NULL::jsonb) || ']'$$), '[]',
+SELECT is(pg_temp.jl_call($$SELECT '[' || common.jl_to_text(NULL::jsonb) || ']'$$), '[]',
     'jl_to_text: SQL NULL is the empty text');
-SELECT is(pg_temp.jl_call($$SELECT jl_truthy(NULL::jsonb)$$), 'false',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_truthy(NULL::jsonb)$$), 'false',
     'jl_truthy: SQL NULL is falsy');
-SELECT is(pg_temp.jl_call($$SELECT jl_loose_eq('[1,2]'::jsonb, '{"a":1}'::jsonb)$$), 'false',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_loose_eq('[1,2]'::jsonb, '{"a":1}'::jsonb)$$), 'false',
     'jl_loose_eq: an array and an object are different');
-SELECT is(pg_temp.jl_call($$SELECT jl_loose_eq(NULL::jsonb, NULL::jsonb)$$), 'true',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_loose_eq(NULL::jsonb, NULL::jsonb)$$), 'true',
     'jl_loose_eq: two SQL NULLs are equal');
-SELECT is(pg_temp.jl_call($$SELECT jl_loose_eq(NULL::jsonb, '1'::jsonb)$$), 'false',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_loose_eq(NULL::jsonb, '1'::jsonb)$$), 'false',
     'jl_loose_eq: a SQL NULL is not equal to a value');
-SELECT is(pg_temp.jl_call($$SELECT jl_loose_eq('1'::jsonb, NULL::jsonb)$$), 'false',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_loose_eq('1'::jsonb, NULL::jsonb)$$), 'false',
     'jl_loose_eq: a value is not equal to a SQL NULL');
-SELECT is(pg_temp.jl_call($$SELECT jl_try_number(NULL::jsonb)$$), 'SQL NULL',
+SELECT is(pg_temp.jl_call($$SELECT common.jl_try_number(NULL::jsonb)$$), 'SQL NULL',
     'jl_try_number: SQL NULL has no number');
 
 -- At any instant one of these two zones is on a different calendar day from UTC.
@@ -1396,20 +1396,20 @@ SELECT is(
        FROM pg_catalog.pg_proc p,
             regexp_matches(p.prosrc, $re$\mop = '([^']+)'$re$, 'g') AS m
       WHERE p.oid = 'public.evaluate_json_logic(jsonb, jsonb)'::regprocedure),
-    (SELECT array_agg(o ORDER BY o) FROM unnest(jl_operators()) AS o),
+    (SELECT array_agg(o ORDER BY o) FROM unnest(common.jl_operators()) AS o),
     'jl_operators lists exactly the operators evaluate_json_logic dispatches on');
 
 -- jl_rule_problem counts the arguments of an operation by jl_operator_arity,
 -- so every operator of the list needs a count there, and nothing else does.
 SELECT is(
-    (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(jl_operator_arity()) AS k),
-    (SELECT array_agg(o ORDER BY o) FROM unnest(jl_operators()) AS o),
+    (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(common.jl_operator_arity()) AS k),
+    (SELECT array_agg(o ORDER BY o) FROM unnest(common.jl_operators()) AS o),
     'jl_operator_arity gives a count for exactly the operators of jl_operators');
 
 -- is_raci_actor compares its letter with raci_assignments.raci, so the letters
 -- the save accepts are the values that field can hold.
 SELECT is(
-    (SELECT array_agg(l ORDER BY l) FROM unnest(jl_raci_letters()) AS l),
+    (SELECT array_agg(l ORDER BY l) FROM unnest(common.jl_raci_letters()) AS l),
     (SELECT array_agg(v ->> 'value' ORDER BY v ->> 'value')
        FROM fields f, jsonb_array_elements(f.enum_values) AS v
       WHERE f.table_name = 'raci_assignments' AND f.field_name = 'raci'),
@@ -1421,14 +1421,14 @@ SELECT is(
 -- `set_record`, are never evaluated, so what stands there is not an operator.
 SELECT is(
     ARRAY[
-        jl_unknown_operator('{"if":[{"var":"a"},{"nope":[1]},null]}'::jsonb),
-        jl_unknown_operator('[{"var":"a"},{"nope":1}]'::jsonb),
-        jl_unknown_operator('{"merge":[{"a":1,"b":2},{}]}'::jsonb),
-        jl_unknown_operator('{"let":[{"a_name":1},1,{"var":"x"}]}'::jsonb),
-        jl_unknown_operator('{"let":["x",{"nope":1},{"var":"x"}]}'::jsonb),
-        jl_unknown_operator('{"set_record":[{"a_name":1},{"an_entity":1},{"an_id_rule":1},1]}'::jsonb),
-        jl_unknown_operator('"text"'::jsonb),
-        jl_unknown_operator(NULL::jsonb)
+        common.jl_unknown_operator('{"if":[{"var":"a"},{"nope":[1]},null]}'::jsonb),
+        common.jl_unknown_operator('[{"var":"a"},{"nope":1}]'::jsonb),
+        common.jl_unknown_operator('{"merge":[{"a":1,"b":2},{}]}'::jsonb),
+        common.jl_unknown_operator('{"let":[{"a_name":1},1,{"var":"x"}]}'::jsonb),
+        common.jl_unknown_operator('{"let":["x",{"nope":1},{"var":"x"}]}'::jsonb),
+        common.jl_unknown_operator('{"set_record":[{"a_name":1},{"an_entity":1},{"an_id_rule":1},1]}'::jsonb),
+        common.jl_unknown_operator('"text"'::jsonb),
+        common.jl_unknown_operator(NULL::jsonb)
     ],
     ARRAY['nope', 'nope', NULL, NULL, 'nope', 'an_id_rule', NULL, NULL],
     'jl_unknown_operator finds an unknown operator wherever the evaluator would evaluate it, and nowhere else');
@@ -1448,7 +1448,7 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 CREATE FUNCTION pg_temp.jl_keys(p_rule TEXT) RETURNS TEXT[] LANGUAGE sql AS $$
-    SELECT array_agg(COALESCE(k, '(any)') ORDER BY k) FROM jl_row_keys(p_rule::jsonb) AS k;
+    SELECT array_agg(COALESCE(k, '(any)') ORDER BY k) FROM common.jl_row_keys(p_rule::jsonb) AS k;
 $$;
 
 SELECT is(pg_temp.jl_keys('{"and":[{"var":"a.b"},{"var":["c",{"var":"d"}]},{"missing":["e","f"]},{"value_changed":"g"}]}'),

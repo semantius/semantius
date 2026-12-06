@@ -11,7 +11,7 @@
 -- rewritten, so renaming a module does not move its URLs or break a client
 -- that looks it up by slug (get_module_cubes matches on it).
 
-CREATE OR REPLACE FUNCTION auto_set_module_slug()
+CREATE OR REPLACE FUNCTION common.auto_set_module_slug()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.module_slug IS NULL OR trim(NEW.module_slug) = '' THEN
@@ -25,25 +25,25 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION auto_set_module_slug IS
+COMMENT ON FUNCTION common.auto_set_module_slug IS
 'Trigger function that derives module_slug from module_name when it is empty';
 
 CREATE OR REPLACE TRIGGER auto_set_module_slug_trigger
     BEFORE INSERT OR UPDATE ON modules
     FOR EACH ROW
-    EXECUTE FUNCTION auto_set_module_slug();
+    EXECUTE FUNCTION common.auto_set_module_slug();
 
 COMMENT ON TRIGGER auto_set_module_slug_trigger ON modules IS
 'Derives module_slug from module_name when it is empty';
 
-REVOKE EXECUTE ON FUNCTION auto_set_module_slug() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.auto_set_module_slug() FROM PUBLIC;
 
 -- =====================================================
 -- AUTO-SET ROLE SLUG TRIGGER
 -- =====================================================
 -- Automatically generates slug from role_name when not provided
 
-CREATE OR REPLACE FUNCTION auto_set_role_slug()
+CREATE OR REPLACE FUNCTION common.auto_set_role_slug()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.slug IS NULL OR trim(NEW.slug) = '' THEN
@@ -57,19 +57,19 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION auto_set_role_slug IS
+COMMENT ON FUNCTION common.auto_set_role_slug IS
 'Trigger function that auto-generates slug from role_name when not provided';
 
 CREATE OR REPLACE TRIGGER auto_set_role_slug_trigger
     BEFORE INSERT OR UPDATE ON roles
     FOR EACH ROW
-    EXECUTE FUNCTION auto_set_role_slug();
+    EXECUTE FUNCTION common.auto_set_role_slug();
 
 COMMENT ON TRIGGER auto_set_role_slug_trigger ON roles IS
 'Auto-generates slug from role_name when not explicitly provided';
 
 -- Revoke default PUBLIC execute on trigger function
-REVOKE EXECUTE ON FUNCTION auto_set_role_slug() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.auto_set_role_slug() FROM PUBLIC;
 
 -- modules.view_permission is a foreign key to permissions(permission_name) too,
 -- but it is NOT created here: it is DEFERRABLE INITIALLY DEFERRED, and a

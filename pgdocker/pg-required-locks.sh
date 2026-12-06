@@ -29,7 +29,7 @@ psqlrun "INSERT INTO public.entities (table_name, singular_label, plural_label, 
 
 echo "The search for missing values takes no lock that blocks a writer"
 MODES=$(docker exec "$CONTAINER" psql -U postgres -d "$DB" -tA -c "BEGIN;" \
-  -c "SELECT dd_field_has_missing(f, 'rq_lock_probe') FROM public.fields f WHERE f.table_name = 'rq_lock_probe' AND f.field_name = 'v';" \
+  -c "SELECT common.dd_field_has_missing(f, 'rq_lock_probe') FROM public.fields f WHERE f.table_name = 'rq_lock_probe' AND f.field_name = 'v';" \
   -c "SELECT string_agg(DISTINCT mode, ',') FROM pg_locks WHERE pid = pg_backend_pid() AND relation = 'public.rq_lock_probe'::regclass;" \
   -c "ROLLBACK;" | grep -E 'Lock$' || true)
 check "the search holds only an AccessShareLock" "$MODES" "AccessShareLock"
@@ -43,7 +43,7 @@ for _ in $(seq 50); do
 done
 
 START=$(date +%s)
-REASON=$(psqlq "SELECT p_skipped -> 0 ->> 'reason' FROM dd_install_missing_checks('rq_lock_prob')" | tail -1)
+REASON=$(psqlq "SELECT p_skipped -> 0 ->> 'reason' FROM common.dd_install_missing_checks('rq_lock_prob')" | tail -1)
 ELAPSED=$(( $(date +%s) - START ))
 case "$REASON" in
   *lock*) check "the busy table is reported as skipped" "lock" "lock" ;;
@@ -63,13 +63,13 @@ done
 check "the writer it found in the way finished" "$(psqlq "SELECT count(*) FROM public.rq_lock_probe WHERE label = 'held'")" "1"
 
 echo "A later pass picks the table up"
-psqlq "SELECT p_table FROM dd_install_missing_checks('rq_lock_prob')" >/dev/null
+psqlq "SELECT p_table FROM common.dd_install_missing_checks('rq_lock_prob')" >/dev/null
 check "the check is there now" "$(psqlq "SELECT count(*) FROM pg_constraint WHERE conname = 'rq_lock_probe_v_assert'")" "1"
 
 echo "A row already missing a value survives dump and restore"
 psqlrun "ALTER TABLE public.rq_lock_probe DROP CONSTRAINT rq_lock_probe_v_assert;
          INSERT INTO public.rq_lock_probe (label, v) VALUES ('old', '');
-         SELECT dd_add_required_check(f, 'rq_lock_probe') FROM public.fields f WHERE f.table_name = 'rq_lock_probe' AND f.field_name = 'v';"
+         SELECT common.dd_add_required_check(f, 'rq_lock_probe') FROM public.fields f WHERE f.table_name = 'rq_lock_probe' AND f.field_name = 'v';"
 RESTORE_DB=rq_lock_restore
 docker exec "$CONTAINER" psql -U postgres -d postgres -qc "DROP DATABASE IF EXISTS $RESTORE_DB" -c "CREATE DATABASE $RESTORE_DB" >/dev/null
 docker exec "$CONTAINER" sh -c "pg_dump -U postgres -Fc -d $DB -f /tmp/rq_lock.dump && pg_restore -U postgres -d $RESTORE_DB /tmp/rq_lock.dump" >/dev/null 2>&1 \

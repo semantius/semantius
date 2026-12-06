@@ -232,7 +232,7 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 SELECT lives_ok(
-    format('SELECT public.ensure_entities(%L::jsonb)',
+    format('SELECT common.ensure_entities(%L::jsonb)',
            jsonb_build_object('version', 1, 'entities', jsonb_build_array(jsonb_build_object('entity',
                jsonb_build_object('table_name', t.src, 'module_name', '_core', 'id_type', c.to_type)))))::text,
     'ensure_entities: a file that names ' || c.to_type || ' for the ' || t.id_type || ' entity applies')

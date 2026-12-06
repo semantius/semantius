@@ -50,14 +50,14 @@ BEGIN
     WHILE NOT v_done LOOP
         BEGIN
             -- Generate a 12-char random public ID (6 bytes = 12 hex chars)
-            v_new_key_id := v_key_prefix || encode(gen_random_bytes(6), 'hex');
+            v_new_key_id := v_key_prefix || encode(extensions.gen_random_bytes(6), 'hex');
 
             -- Generate a 32-char random secret (16 bytes = 32 hex chars)
-            v_new_secret := encode(gen_random_bytes(16), 'hex');
+            v_new_secret := encode(extensions.gen_random_bytes(16), 'hex');
 
             -- Attempt to insert with hashed secret and description
             INSERT INTO _apikeys (user_id, key_id, secret_hash, description)
-            VALUES (v_target_user_id, v_new_key_id, crypt(v_new_secret, gen_salt('bf', 10)), COALESCE(p_description, ''));
+            VALUES (v_target_user_id, v_new_key_id, extensions.crypt(v_new_secret, extensions.gen_salt('bf', 10)), COALESCE(p_description, ''));
 
             -- If we reach here, insert was successful
             v_full_api_key := v_new_key_id || '-' || v_new_secret;
@@ -89,18 +89,7 @@ GRANT EXECUTE ON FUNCTION public.generate_api_key(BIGINT, TEXT) TO semantius_use
 -- Updates last_used_at on successful validation.
 -- NOT accessible via PostgREST (no GRANT to semantius_user).
 
--- CREATE OR REPLACE cannot change a return type, so a copy that still returns
--- the INTEGER of the int4 user keys is dropped first; the catalog test keeps a
--- re-run from dropping the current version.
-DO $$
-BEGIN
-    IF (SELECT prorettype FROM pg_catalog.pg_proc
-         WHERE oid = pg_catalog.to_regprocedure('public.validate_api_key(text)')) = 'pg_catalog.int4'::regtype THEN
-        DROP FUNCTION public.validate_api_key(TEXT);
-    END IF;
-END $$;
-
-CREATE OR REPLACE FUNCTION public.validate_api_key(p_api_key TEXT)
+CREATE OR REPLACE FUNCTION common.validate_api_key(p_api_key TEXT)
 RETURNS BIGINT AS $$
 DECLARE
     v_key_id TEXT;
@@ -139,7 +128,7 @@ BEGIN
     END IF;
 
     -- Verify the secret against the stored bcrypt hash
-    IF v_record.secret_hash = crypt(v_secret, v_record.secret_hash) THEN
+    IF v_record.secret_hash = extensions.crypt(v_secret, v_record.secret_hash) THEN
         -- The key of a disabled user is no credential. The token it would
         -- mint is refused when the user is resolved, but a key that validates
         -- also records a use that never happened. The test stands after the
@@ -157,7 +146,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.validate_api_key IS
+COMMENT ON FUNCTION common.validate_api_key IS
 'Validates an API key and returns the user_id if valid, NULL otherwise; the key of a disabled user is not valid. Updates last_used_at on successful validation. Internal authentication primitive: reachable only from code that already runs as the owner, never by the request role.';
 
 -- Reachable from the auth tier over a direct owner connection, and from nothing
@@ -173,8 +162,8 @@ COMMENT ON FUNCTION public.validate_api_key IS
 -- id measurably faster than a wrong secret for a known one. The API-key tests
 -- reach it with RESET ROLE for the same reason. If a new entry point needs it,
 -- that entry point is a SECURITY DEFINER function, not a grant.
-REVOKE EXECUTE ON FUNCTION public.validate_api_key(TEXT) FROM semantius_user;
-REVOKE EXECUTE ON FUNCTION public.validate_api_key(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.validate_api_key(TEXT) FROM semantius_user;
+REVOKE EXECUTE ON FUNCTION common.validate_api_key(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- LIST API KEYS FUNCTION

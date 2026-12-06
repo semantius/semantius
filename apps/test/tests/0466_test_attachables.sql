@@ -825,7 +825,7 @@ SELECT lives_ok(
 -- ensure_entities is the migration runner's, run as the connecting role.
 RESET ROLE;
 SELECT is(
-    (SELECT ensure_entities('{"version": 1, "entity_attachables": [{"target": "atx_case", "attachable": "atx_file"},
+    (SELECT common.ensure_entities('{"version": 1, "entity_attachables": [{"target": "atx_case", "attachable": "atx_file"},
                                                                     {"target": "atx_orders", "attachable": "atx_file"}]}'::jsonb)
             -> 'entity_attachables' -> 'created'),
     '["atx_file on atx_case"]'::jsonb,

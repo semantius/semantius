@@ -442,10 +442,10 @@ VALUES ('idt_ghost_uuid', 'idt_ghost_uuid', 'GU', 'GUs', 1, false, 'uuid', ''),
        ('idt_ghost_text', 'idt_ghost_text', 'GX', 'GXs', 1, false, 'text', '');
 
 SELECT is(
-    field_data_type('reference', NULL, 'idt_ghost_uuid') || ' ' ||
-    field_data_type('parent', NULL, 'idt_ghost_tid') || ' ' ||
-    field_data_type('reference', NULL, 'idt_ghost_text') || ' ' ||
-    field_data_type('reference', NULL, 'idt_no_such_entity'),
+    common.field_data_type('reference', NULL, 'idt_ghost_uuid') || ' ' ||
+    common.field_data_type('parent', NULL, 'idt_ghost_tid') || ' ' ||
+    common.field_data_type('reference', NULL, 'idt_ghost_text') || ' ' ||
+    common.field_data_type('reference', NULL, 'idt_no_such_entity'),
     'UUID COMMON.TYPEID TEXT BIGINT',
     'without a table the reference is typed from id_type, and an unknown entity falls back to BIGINT');
 SELECT authenticate_as('user3');
@@ -498,17 +498,15 @@ SELECT is(get_record_by_id('idt_uuid', '7a1a1a1a-0000-4000-8000-000000000001') -
 SELECT is(get_record_by_id('idt_tid', (SELECT id FROM idt_tid WHERE label = 'g2')) ->> 'label', 'g2',
     'get_record_by_id: a typeid key');
 
-SELECT is(get_record_by_id('idt_big', 5) ->> 'label', 'b5',
-    'get_record_by_id: an integer argument resolves to the BIGINT overload');
+SELECT is(get_record_by_id('idt_big', '5') ->> 'label', 'b5',
+    'get_record_by_id: a bigint key');
 
-SELECT is(get_record_by_id('idt_auto', (SELECT id FROM idt_auto WHERE label = 'a2')) ->> 'label', 'a2',
-    'get_record_by_id: a bigint argument resolves to the BIGINT overload');
+SELECT is(get_record_by_id('idt_auto', (SELECT id::text FROM idt_auto WHERE label = 'a2')) ->> 'label', 'a2',
+    'get_record_by_id: an auto key');
 
 SELECT ok(has_function_privilege('semantius_user', 'public.get_record_by_id(text, text)', 'EXECUTE')
-      AND has_function_privilege('semantius_user', 'public.get_record_by_id(text, bigint)', 'EXECUTE')
-      AND NOT has_function_privilege('public', 'public.get_record_by_id(text, text)', 'EXECUTE')
-      AND NOT has_function_privilege('public', 'public.get_record_by_id(text, bigint)', 'EXECUTE'),
-    'get_record_by_id: the (TEXT, TEXT) and (TEXT, BIGINT) versions are granted to the request role only');
+      AND NOT has_function_privilege('public', 'public.get_record_by_id(text, text)', 'EXECUTE'),
+    'get_record_by_id: granted to the request role only');
 
 SELECT is(get_record_by_id('idt_text', 'nope'), NULL,
     'get_record_by_id: a record that does not exist is still NULL');
@@ -557,7 +555,7 @@ SELECT throws_ok(
 RESET ROLE;
 
 SELECT lives_ok($$
-    SELECT public.ensure_entities('{
+    SELECT common.ensure_entities('{
         "version": 1,
         "entities": [{"entity": {
             "table_name": "idt_ens", "module_name": "_core", "singular": "idt_ens",
@@ -576,7 +574,7 @@ SELECT ok(
 
 -- A later file with a changed prefix has it applied. A file that names another
 -- key type is pinned by 0437_test_entity_key_changes.sql.
-SELECT public.ensure_entities('{
+SELECT common.ensure_entities('{
     "version": 1,
     "entities": [{"entity": {
         "table_name": "idt_ens", "module_name": "_core", "id_type": "typeid", "type_prefix": "idtens_two",

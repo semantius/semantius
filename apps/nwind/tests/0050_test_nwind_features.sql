@@ -4,14 +4,14 @@
 -- The public RPC surface over the nwind model, read as user2 (Northwind
 -- Sales): get_schema() reference / children / enum / format / inputMode /
 -- composed-label metadata for orders, employees, suppliers, products,
--- order_details and customers; get_module_cubes('nwind'); get_schemas();
+-- order_details and customers; get_module_cubes('nwind');
 -- and get_user_cubes() for user1 (no nwind) vs user2.
 -- Requires: deno task migrate --apps _core,nwind,test
 -- =====================================================
 
 BEGIN;
 
-SELECT plan(33);
+SELECT plan(32);
 
 SELECT authenticate_as('user2');
 
@@ -116,7 +116,7 @@ SELECT is(
 
 -- Test 13
 SELECT ok(
-    NOT (enum_value_list((public.get_schema('orders')::jsonb)->'properties'->'status'->'enum') @> '[""]'::jsonb),
+    NOT (common.enum_value_list((public.get_schema('orders')::jsonb)->'properties'->'status'->'enum') @> '[""]'::jsonb),
     'orders.status enum should not include the empty string (required)'
 );
 
@@ -201,7 +201,7 @@ SELECT is(
 );
 
 -- =====================================================
--- get_module_cubes / get_schemas
+-- get_module_cubes / get_schema
 -- =====================================================
 
 -- Test 24
@@ -214,44 +214,37 @@ SELECT set_eq(
 
 -- Test 25
 SELECT is(
-    json_array_length(public.get_schemas('orders,customers')),
-    2,
-    'get_schemas(''orders,customers'') should return 2 schemas'
-);
-
--- Test 26
-SELECT is(
-    (public.get_schemas('orders,customers')::jsonb)->0->>'title',
+    public.get_schema('orders')::jsonb ->> 'title',
     'Order',
-    'get_schemas(''orders,customers'') element 0 should be the Order schema'
+    'get_schema(''orders'') should be the Order schema'
 );
 
 -- =====================================================
 -- get_schema('customers'): table object
 -- =====================================================
 
--- Test 27
+-- Test 26
 SELECT is(
     (public.get_schema('customers')::jsonb)->'table'->>'view_permission',
     'nwind:view',
     'customers table.view_permission should be nwind:view'
 );
 
--- Test 28
+-- Test 27
 SELECT is(
     ((public.get_schema('customers')::jsonb)->'table'->>'module_id')::bigint,
     (SELECT id FROM modules WHERE module_slug = 'nwind'),
     'customers table.module_id should be the Northwind module id'
 );
 
--- Test 29
+-- Test 28
 SELECT is(
     ((public.get_schema('customers')::jsonb)->'table'->>'audit_log')::boolean,
     true,
     'customers table.audit_log should be true'
 );
 
--- Test 30
+-- Test 29
 SELECT is(
     jsonb_array_length((public.get_schema('customers')::jsonb)->'children'),
     0,
@@ -263,7 +256,7 @@ SELECT is(
 -- =====================================================
 SELECT authenticate_as('user1');
 
--- Test 31
+-- Test 30
 SELECT ok(
     NOT EXISTS (
         SELECT 1 FROM public.get_user_cubes() AS s
@@ -276,7 +269,7 @@ SELECT ok(
 
 SELECT authenticate_as('user2');
 
--- Test 32
+-- Test 31
 SELECT ok(
     EXISTS (
         SELECT 1 FROM public.get_user_cubes() AS s
@@ -293,7 +286,7 @@ SELECT ok(
 -- out. The current-user default of a users reference follows the same rule
 -- (0531_test_current_user_default.sql).
 
--- Test 33
+-- Test 32
 SELECT is(
     (public.get_schema('orders')::jsonb)->'properties'->'required_date'->>'default',
     'CURRENT_DATE',

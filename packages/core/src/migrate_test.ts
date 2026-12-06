@@ -102,7 +102,7 @@ class FakeDb implements DatabaseClient {
           .map(([name, checksum]) => ({ name, checksum })),
       });
     }
-    if (s.includes("to_regprocedure('public.dd_install_missing_checks(text)')")) {
+    if (s.includes("to_regprocedure('common.dd_install_missing_checks(text)')")) {
       return Promise.resolve({ rows: [{ present: false }] });
     }
     if (s.startsWith("SELECT checksum FROM public._versions")) {
@@ -221,7 +221,7 @@ Deno.test("wrapJsonc: one ensure_entities call, tag refused inside the text", as
   const sql = wrapJsonc('// c\n{"version": 1}\n');
   assertEquals(
     sql,
-    `SELECT public.ensure_entities(public.jsonc_to_jsonb(${JSONC_TAG}// c\n{"version": 1}\n${JSONC_TAG}));\n`,
+    `SELECT common.ensure_entities(common.jsonc_to_jsonb(${JSONC_TAG}// c\n{"version": 1}\n${JSONC_TAG}));\n`,
     "the raw text is quoted verbatim",
   );
   await assertRejects(
@@ -246,7 +246,7 @@ Deno.test("executeMigrations: first pass, second pass, changes", async () => {
     assertEquals(first, { applied: 4, skipped: 0 }, "first pass applies all");
     assertEquals(
       db.executed.map((s) => s.split("\n")[0].slice(0, 30)),
-      ["schema v1", "code v1", `SELECT public.ensure_entities(`, "harden"],
+      ["schema v1", "code v1", `SELECT common.ensure_entities(`, "harden"],
       "in byte order, the .jsonc wrapped",
     );
     // The ledger key is the full name. A file without a version value records

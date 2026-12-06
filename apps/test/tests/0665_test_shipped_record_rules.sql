@@ -393,7 +393,7 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT is(
     (SELECT string_agg(title, ',' ORDER BY title) FROM user_bookmarks b
-      WHERE title LIKE 'sr user_ bookmark' AND public.select_rule_user_bookmarks(b)),
+      WHERE title LIKE 'sr user_ bookmark' AND common.select_rule_user_bookmarks(b)),
     'sr user1 bookmark',
     'select_rule_user_bookmarks: user1 passes its own bookmark only');
 
@@ -402,7 +402,7 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT is(
     (SELECT string_agg(title, ',' ORDER BY title) FROM user_bookmarks b
-      WHERE title LIKE 'sr user_ bookmark' AND public.select_rule_user_bookmarks(b)),
+      WHERE title LIKE 'sr user_ bookmark' AND common.select_rule_user_bookmarks(b)),
     'sr user2 bookmark',
     'select_rule_user_bookmarks: user2 passes its own bookmark only');
 
@@ -411,7 +411,7 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 SELECT is(
     (SELECT string_agg(title, ',' ORDER BY title) FROM user_bookmarks b
-      WHERE title LIKE 'sr user_ bookmark' AND public.select_rule_user_bookmarks(b)),
+      WHERE title LIKE 'sr user_ bookmark' AND common.select_rule_user_bookmarks(b)),
     'sr user3 bookmark',
     'select_rule_user_bookmarks: the administrator passes its own bookmark only');
 
@@ -419,13 +419,13 @@ SELECT is(
 SELECT is(
     (SELECT string_agg(title, ',' ORDER BY title) FROM user_bookmarks b
       WHERE title LIKE 'sr user_ bookmark'
-        AND public.select_rule_user_bookmarks(b,
+        AND common.select_rule_user_bookmarks(b,
               jsonb_build_object('$user_id', (SELECT id FROM users WHERE external_id = 'user1')))),
     'sr user1 bookmark',
     'select_rule_user_bookmarks: a context naming user1 passes user1''s bookmark');
 
 SELECT is(
-    (SELECT public.select_rule_user_bookmarks(b, '{}'::jsonb) FROM user_bookmarks b WHERE title = 'sr user1 bookmark'),
+    (SELECT common.select_rule_user_bookmarks(b, '{}'::jsonb) FROM user_bookmarks b WHERE title = 'sr user1 bookmark'),
     false,
     'select_rule_user_bookmarks: a context without $user_id passes nothing');
 
@@ -478,20 +478,20 @@ SET LOCAL search_path TO public, pgtap;
 SELECT is(
     (SELECT string_agg(module_slug, ',' ORDER BY module_slug) FROM modules m
       WHERE (module_slug IN ('admin', 'nwind') OR module_slug LIKE 'sr\_%')
-        AND public.select_rule_modules(m)),
+        AND common.select_rule_modules(m)),
     'sr_open',
     'select_rule_modules: user1 passes the module its view permission names, and neither the others nor an empty one');
 
 -- The two-argument form reads view_permission from the row merged with the
 -- context, so a context that carries one decides.
 SELECT is(
-    (SELECT public.select_rule_modules(m, '{"view_permission": "user:read"}'::jsonb)
+    (SELECT common.select_rule_modules(m, '{"view_permission": "user:read"}'::jsonb)
        FROM modules m WHERE module_slug = 'sr_hidden'),
     true,
     'select_rule_modules: a context that names a held permission lets the module through');
 
 SELECT is(
-    (SELECT public.select_rule_modules(m, '{}'::jsonb) FROM modules m WHERE module_slug = 'sr_hidden'),
+    (SELECT common.select_rule_modules(m, '{}'::jsonb) FROM modules m WHERE module_slug = 'sr_hidden'),
     false,
     'select_rule_modules: a context that names nothing leaves the row''s own view permission in force');
 
@@ -501,7 +501,7 @@ SET LOCAL search_path TO public, pgtap;
 SELECT is(
     (SELECT string_agg(module_slug, ',' ORDER BY module_slug) FROM modules m
       WHERE (module_slug IN ('admin', 'nwind') OR module_slug LIKE 'sr\_%')
-        AND public.select_rule_modules(m)),
+        AND common.select_rule_modules(m)),
     'nwind,sr_open',
     'select_rule_modules: user2 adds the Northwind module through nwind:view');
 
@@ -511,7 +511,7 @@ SET LOCAL search_path TO public, pgtap;
 SELECT is(
     (SELECT string_agg(module_slug, ',' ORDER BY module_slug) FROM modules m
       WHERE (module_slug IN ('admin', 'nwind') OR module_slug LIKE 'sr\_%')
-        AND public.select_rule_modules(m)),
+        AND common.select_rule_modules(m)),
     'admin,nwind,sr_blank,sr_hidden,sr_open',
     'select_rule_modules: the administrator passes every module, one with an empty or unheld view permission included');
 
@@ -551,7 +551,7 @@ BEGIN
 END $$;
 
 SELECT throws_ok(
-    $$SELECT public.select_rule_modules(m) FROM modules m WHERE module_slug = 'sr_open'$$,
+    $$SELECT common.select_rule_modules(m) FROM modules m WHERE module_slug = 'sr_open'$$,
     '42501', NULL,
     'select_rule_modules: without claims the request context refuses before the rule runs');
 
@@ -561,7 +561,7 @@ SELECT throws_ok(
     'rbac.has_permission: without claims the permission check raises, which is the error the rule function swallows');
 
 SELECT is(
-    (SELECT public.select_rule_modules(m, '{}'::jsonb) FROM modules m WHERE module_slug = 'sr_open'),
+    (SELECT common.select_rule_modules(m, '{}'::jsonb) FROM modules m WHERE module_slug = 'sr_open'),
     false,
     'select_rule_modules: an evaluation error answers false, never true');
 

@@ -33,7 +33,7 @@ REVOKE EXECUTE ON FUNCTION pgmq.convert_archive_partitioned(TEXT, TEXT, TEXT, IN
 -- UPDATE  -> reject queue_name change
 -- DELETE  -> pgmq.drop_queue(queue_name)
 
-CREATE OR REPLACE FUNCTION queue_after_insert()
+CREATE OR REPLACE FUNCTION common.queue_after_insert()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -58,15 +58,15 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION queue_after_insert() IS
+COMMENT ON FUNCTION common.queue_after_insert() IS
 'Trigger function that provisions the underlying pgmq queue (pgmq.create) when a row is inserted into the queues table.';
 
 CREATE OR REPLACE TRIGGER queue_after_insert_trigger
     AFTER INSERT ON queues
     FOR EACH ROW
-    EXECUTE FUNCTION queue_after_insert();
+    EXECUTE FUNCTION common.queue_after_insert();
 
-CREATE OR REPLACE FUNCTION queue_before_update()
+CREATE OR REPLACE FUNCTION common.queue_before_update()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -79,15 +79,15 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION queue_before_update() IS
+COMMENT ON FUNCTION common.queue_before_update() IS
 'Trigger function that rejects any attempt to change queues.queue_name after creation (the name is immutable once the pgmq queue exists).';
 
 CREATE OR REPLACE TRIGGER queue_before_update_trigger
     BEFORE UPDATE ON queues
     FOR EACH ROW
-    EXECUTE FUNCTION queue_before_update();
+    EXECUTE FUNCTION common.queue_before_update();
 
-CREATE OR REPLACE FUNCTION queue_before_delete()
+CREATE OR REPLACE FUNCTION common.queue_before_delete()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -102,13 +102,13 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION queue_before_delete() IS
+COMMENT ON FUNCTION common.queue_before_delete() IS
 'Trigger function that, when a row is deleted from the queues table, deletes its queue_table_events mappings (which drops their triggers) and then the underlying pgmq queue.';
 
 CREATE OR REPLACE TRIGGER queue_before_delete_trigger
     BEFORE DELETE ON queues
     FOR EACH ROW
-    EXECUTE FUNCTION queue_before_delete();
+    EXECUTE FUNCTION common.queue_before_delete();
 
 -- =====================================================
 -- STEP 4: Triggers on queue_table_events
@@ -118,7 +118,7 @@ CREATE OR REPLACE TRIGGER queue_before_delete_trigger
 -- its records into the parent queue; on DELETE, drop them; on a change of
 -- event_handler or queue_id, drop the old queue's and install the new set.
 
-CREATE OR REPLACE FUNCTION queue_event_before_update()
+CREATE OR REPLACE FUNCTION common.queue_event_before_update()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -135,20 +135,20 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION queue_event_before_update() IS
+COMMENT ON FUNCTION common.queue_event_before_update() IS
 'Trigger function that rejects changing queue_table_events.table_name on UPDATE (the mapping''s target table is immutable).';
 
 CREATE OR REPLACE TRIGGER queue_event_before_update_trigger
     BEFORE UPDATE ON queue_table_events
     FOR EACH ROW
-    EXECUTE FUNCTION queue_event_before_update();
+    EXECUTE FUNCTION common.queue_event_before_update();
 
 -- Helper: build one queue message per affected record. A message carries the
 -- operation, the timestamp, the table, the id column and the id value - enough
 -- to fetch the record, never the record itself, so a queue reader needs its own
 -- permission to read it. id_field comes from entities.id_column.
 
-CREATE OR REPLACE FUNCTION queue_build_record_json()
+CREATE OR REPLACE FUNCTION common.queue_build_record_json()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -256,14 +256,14 @@ $$;
 
 -- Manage event trigger creation / removal
 
-COMMENT ON FUNCTION queue_build_record_json() IS
+COMMENT ON FUNCTION common.queue_build_record_json() IS
 'Statement-level AFTER trigger function (installed on target tables by queue_table_events) that enqueues one pgmq message per affected record on the mapped queue, in batches. A message carries the operation, timestamp, table, id column and id value - never the record itself.';
 
 -- The install and the drop are shared by the three trigger functions below:
 -- a mapping that is inserted installs, one that is deleted drops, and one
 -- whose event_handler or queue_id changes does both.
 
-CREATE OR REPLACE FUNCTION queue_event_install_triggers(p_table_name TEXT, p_queue_id BIGINT, p_event_handler TEXT)
+CREATE OR REPLACE FUNCTION common.queue_event_install_triggers(p_table_name TEXT, p_queue_id BIGINT, p_event_handler TEXT)
 RETURNS VOID
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
@@ -341,7 +341,7 @@ BEGIN
                 AFTER %s ON %I
                 REFERENCING %s
                 FOR EACH STATEMENT
-                EXECUTE FUNCTION queue_build_record_json()',
+                EXECUTE FUNCTION common.queue_build_record_json()',
             v_trigger_name,
             v_event,
             p_table_name,
@@ -351,10 +351,10 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION queue_event_install_triggers(TEXT, BIGINT, TEXT) IS
+COMMENT ON FUNCTION common.queue_event_install_triggers(TEXT, BIGINT, TEXT) IS
 'Installs one statement-level queue_build_record_json trigger per DML event the handler covers on the mapped table, named queue_<queue>_<event>_on_<table>. Refuses an is_a or has_a entity (90249) and a trigger name longer than 63 bytes (90506). Shared by queue_event_after_insert and queue_event_after_update.';
 
-CREATE OR REPLACE FUNCTION queue_event_drop_triggers(p_table_name TEXT, p_queue_id BIGINT)
+CREATE OR REPLACE FUNCTION common.queue_event_drop_triggers(p_table_name TEXT, p_queue_id BIGINT)
 RETURNS VOID
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
@@ -392,29 +392,29 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION queue_event_drop_triggers(TEXT, BIGINT) IS
+COMMENT ON FUNCTION common.queue_event_drop_triggers(TEXT, BIGINT) IS
 'Drops the three queue_build_record_json trigger names queue_<queue>_<event>_on_<table> of the queue from the mapped table, whichever of them exist. Does nothing when the queue row is gone. Shared by queue_event_after_delete and queue_event_after_update.';
 
-CREATE OR REPLACE FUNCTION queue_event_after_insert()
+CREATE OR REPLACE FUNCTION common.queue_event_after_insert()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
 BEGIN
-    PERFORM queue_event_install_triggers(NEW.table_name, NEW.queue_id, NEW.event_handler);
+    PERFORM common.queue_event_install_triggers(NEW.table_name, NEW.queue_id, NEW.event_handler);
     RETURN NEW;
 END;
 $$;
 
-COMMENT ON FUNCTION queue_event_after_insert() IS
+COMMENT ON FUNCTION common.queue_event_after_insert() IS
 'Trigger function that installs one statement-level queue_build_record_json trigger per DML event on the mapped table when a queue_table_events mapping is inserted.';
 
 CREATE OR REPLACE TRIGGER queue_event_after_insert_trigger
     AFTER INSERT ON queue_table_events
     FOR EACH ROW
-    EXECUTE FUNCTION queue_event_after_insert();
+    EXECUTE FUNCTION common.queue_event_after_insert();
 
-CREATE OR REPLACE FUNCTION queue_event_after_update()
+CREATE OR REPLACE FUNCTION common.queue_event_after_update()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -422,13 +422,13 @@ LANGUAGE plpgsql AS $$
 BEGIN
     -- The drop goes first: with the queue unchanged, the old and the new set
     -- share names, and a drop after the install would remove the new triggers.
-    PERFORM queue_event_drop_triggers(OLD.table_name, OLD.queue_id);
-    PERFORM queue_event_install_triggers(NEW.table_name, NEW.queue_id, NEW.event_handler);
+    PERFORM common.queue_event_drop_triggers(OLD.table_name, OLD.queue_id);
+    PERFORM common.queue_event_install_triggers(NEW.table_name, NEW.queue_id, NEW.event_handler);
     RETURN NEW;
 END;
 $$;
 
-COMMENT ON FUNCTION queue_event_after_update() IS
+COMMENT ON FUNCTION common.queue_event_after_update() IS
 'Trigger function that reinstalls the queue_build_record_json triggers of a queue_table_events mapping whose event_handler or queue_id changed: it drops the names of the old queue and installs the set of the new handler and queue.';
 
 -- Only a real change reinstalls: a save that writes the same values back, as
@@ -437,38 +437,38 @@ CREATE OR REPLACE TRIGGER queue_event_after_update_trigger
     AFTER UPDATE OF event_handler, queue_id ON queue_table_events
     FOR EACH ROW
     WHEN (OLD.event_handler IS DISTINCT FROM NEW.event_handler OR OLD.queue_id IS DISTINCT FROM NEW.queue_id)
-    EXECUTE FUNCTION queue_event_after_update();
+    EXECUTE FUNCTION common.queue_event_after_update();
 
-CREATE OR REPLACE FUNCTION queue_event_after_delete()
+CREATE OR REPLACE FUNCTION common.queue_event_after_delete()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
 LANGUAGE plpgsql AS $$
 BEGIN
-    PERFORM queue_event_drop_triggers(OLD.table_name, OLD.queue_id);
+    PERFORM common.queue_event_drop_triggers(OLD.table_name, OLD.queue_id);
     RETURN OLD;
 END;
 $$;
 
-COMMENT ON FUNCTION queue_event_after_delete() IS
+COMMENT ON FUNCTION common.queue_event_after_delete() IS
 'Trigger function that drops every queue_build_record_json trigger from the mapped table when a queue_table_events mapping is deleted.';
 
 CREATE OR REPLACE TRIGGER queue_event_after_delete_trigger
     AFTER DELETE ON queue_table_events
     FOR EACH ROW
-    EXECUTE FUNCTION queue_event_after_delete();
+    EXECUTE FUNCTION common.queue_event_after_delete();
 
 -- Revoke public execute on trigger and helper functions
-REVOKE EXECUTE ON FUNCTION queue_after_insert() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_before_update() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_before_delete() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_event_before_update() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_build_record_json() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_event_install_triggers(TEXT, BIGINT, TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_event_drop_triggers(TEXT, BIGINT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_event_after_insert() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_event_after_update() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION queue_event_after_delete() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_after_insert() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_before_update() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_before_delete() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_event_before_update() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_build_record_json() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_event_install_triggers(TEXT, BIGINT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_event_drop_triggers(TEXT, BIGINT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_event_after_insert() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_event_after_update() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_event_after_delete() FROM PUBLIC;
 
 -- =====================================================
 -- STEP 5: RPC functions for PostgREST consumers
@@ -486,7 +486,7 @@ REVOKE EXECUTE ON FUNCTION queue_event_after_delete() FROM PUBLIC;
 -- so these wrappers are the only route to the messages and the check here is
 -- sufficient.
 
-CREATE OR REPLACE FUNCTION public.queue_authorize(
+CREATE OR REPLACE FUNCTION common.queue_authorize(
     p_queue_name TEXT,
     p_manage BOOLEAN
 )
@@ -524,10 +524,10 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.queue_authorize(TEXT, BOOLEAN) IS
+COMMENT ON FUNCTION common.queue_authorize(TEXT, BOOLEAN) IS
 'Authorization gate for the queue RPCs: resolves p_queue_name through the queues registry and requires its view_permission (p_manage = false) or manage_permission (p_manage = true). Unregistered queues raise 42501 with hint code 90105 for non-admins and 90504 for admins. Internal: not granted to semantius_user, called only by the SECURITY DEFINER wrappers.';
 
-REVOKE EXECUTE ON FUNCTION public.queue_authorize(TEXT, BOOLEAN) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.queue_authorize(TEXT, BOOLEAN) FROM PUBLIC;
 
 -- queue_read: read messages without removing them (visibility timeout).
 -- p_vt is clamped to 0..3600 seconds and p_qty to 1..100 so a single caller
@@ -548,7 +548,7 @@ DECLARE
     v_qty INTEGER := LEAST(GREATEST(COALESCE(p_qty, 1), 1), 100);
 BEGIN
     PERFORM rbac.uid();
-    PERFORM public.queue_authorize(p_queue_name, FALSE);
+    PERFORM common.queue_authorize(p_queue_name, FALSE);
 
     SELECT jsonb_agg(row_to_json(r))
     INTO v_result
@@ -577,7 +577,7 @@ DECLARE
     v_result JSONB;
 BEGIN
     PERFORM rbac.uid();
-    PERFORM public.queue_authorize(p_queue_name, TRUE);
+    PERFORM common.queue_authorize(p_queue_name, TRUE);
 
     SELECT jsonb_agg(row_to_json(r))
     INTO v_result
@@ -607,7 +607,7 @@ DECLARE
     v_result BOOLEAN;
 BEGIN
     PERFORM rbac.uid();
-    PERFORM public.queue_authorize(p_queue_name, TRUE);
+    PERFORM common.queue_authorize(p_queue_name, TRUE);
 
     v_result := pgmq.archive(p_queue_name, p_msg_id);
 
@@ -635,7 +635,7 @@ DECLARE
     v_result BOOLEAN;
 BEGIN
     PERFORM rbac.uid();
-    PERFORM public.queue_authorize(p_queue_name, TRUE);
+    PERFORM common.queue_authorize(p_queue_name, TRUE);
 
     v_result := pgmq.delete(p_queue_name, p_msg_id);
 

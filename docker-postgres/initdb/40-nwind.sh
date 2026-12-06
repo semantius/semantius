@@ -34,7 +34,7 @@
 #     file ran in this pass (on a failure this script stops instead, like the
 #     CLI's script mode)
 #   * a .jsonc runs as
-#       SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$<text>$pgsem_jsonc$));
+#       SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$<text>$pgsem_jsonc$));
 #   * an empty migration is an error, not a silent no-op
 #   * NOTIFY pgrst inside the transaction, so a running PostgREST reloads
 #
@@ -147,7 +147,7 @@ for base in "${files[@]}"; do
             exit 1
         fi
         body="$(mktemp)"
-        { printf 'SELECT public.ensure_entities(public.jsonc_to_jsonb($pgsem_jsonc$'
+        { printf 'SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$'
           tr -d '\r' < "$file"
           printf '$pgsem_jsonc$));\n'; } > "$body"
     fi

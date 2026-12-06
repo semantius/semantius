@@ -248,7 +248,7 @@ $fn$;
 -- views and the parts. Equal fingerprints mean nothing of it changed.
 CREATE FUNCTION pg_temp.fc_snapshot(p_root TEXT) RETURNS TEXT LANGUAGE sql AS $fn$
     WITH members AS (
-        SELECT d.table_name FROM dd_descendants(p_root) d
+        SELECT d.table_name FROM common.dd_descendants(p_root) d
     )
     SELECT md5(concat_ws(' | ',
         (SELECT string_agg(m.table_name || ':'
@@ -388,7 +388,7 @@ BEGIN
           FROM (SELECT v_key AS col, 0::BIGINT AS n
                 UNION ALL
                 SELECT f.field_name, f.ordinality
-                  FROM dd_family_fields(v_name) WITH ORDINALITY AS f
+                  FROM common.dd_family_fields(v_name) WITH ORDINALITY AS f
                  WHERE coalesce(f.ctype, '') NOT IN ('id', 'audit')
                 UNION ALL SELECT 'updated_at', 1000000
                 UNION ALL SELECT 'updated_by', 1000001
@@ -436,7 +436,7 @@ BEGIN
     v_have := pg_temp.fc_args(p_root, 'a_typeid_assign');
     SELECT v_key || ',' || e.type_prefix || ','
            || coalesce((SELECT string_agg(s.type_prefix || ',', '' ORDER BY s.type_prefix)
-                          FROM dd_descendants(p_root) d
+                          FROM common.dd_descendants(p_root) d
                           JOIN entities s ON s.table_name = d.table_name
                          WHERE s.id_type = 'is_a'), '')
       INTO v_want
@@ -470,8 +470,8 @@ BEGIN
           FROM pg_proc p
           JOIN pg_namespace n ON n.oid = p.pronamespace
          WHERE ((n.nspname = 'common' AND (p.proname LIKE 'view\_write\_%' OR p.proname LIKE 'is\_a\_dispatch\_%'
-                                           OR p.proname LIKE 'record\_write\_%'))
-                OR (n.nspname = 'public' AND (p.proname LIKE '%\_label' OR p.proname LIKE 'select\_rule\_%')))
+                                           OR p.proname LIKE 'record\_write\_%' OR p.proname LIKE 'select\_rule\_%'))
+                OR (n.nspname = 'public' AND p.proname LIKE '%\_label'))
            AND (p.proname LIKE v_pat OR p.prosrc LIKE v_pat);
     END IF;
     RETURN NEXT is(v_have, '',
@@ -866,7 +866,7 @@ SELECT is(
                        ', ' ORDER BY e.table_name COLLATE "C")
        FROM entities e
        JOIN fields f ON f.table_name = e.table_name AND f.ctype = 'id'
-       JOIN pg_constraint k ON k.conrelid = to_regclass(format('public.%I', dd_relation(e.table_name))) AND k.contype = 'p'
+       JOIN pg_constraint k ON k.conrelid = to_regclass(format('public.%I', common.dd_relation(e.table_name))) AND k.contype = 'p'
        JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = k.conkey[1]
       WHERE e.table_name IN ('fcc_parties', 'fcc_orgs', 'fcc_vendors', 'fcx_plain')),
     'fcc_orgs=id/id/id, fcc_parties=id/id/id, fcc_vendors=id/id/id, fcx_plain=id/id/id',

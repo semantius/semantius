@@ -45,7 +45,7 @@
 -- SECURITY DEFINER so the MAX() probe sees every row (true max), not just the rows
 -- the inserting user can read under RLS — otherwise concurrent inserts by limited
 -- users could collide on order values.
-CREATE OR REPLACE FUNCTION auto_set_order_value()
+CREATE OR REPLACE FUNCTION common.auto_set_order_value()
 RETURNS TRIGGER AS $$
 DECLARE
     v_col     TEXT := TG_ARGV[0];
@@ -87,10 +87,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION auto_set_order_value IS
+COMMENT ON FUNCTION common.auto_set_order_value IS
 'Generic BEFORE INSERT trigger: when the order column (TG_ARGV[0]) is unset (0/NULL), assigns MAX(order_column)+10 over rows below 900000 (or 10 for the first record). On the fields table the max is scoped per table_name. Installed per entity by handle_entity_order_column().';
 
-REVOKE EXECUTE ON FUNCTION auto_set_order_value() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.auto_set_order_value() FROM PUBLIC;
 
 -- =====================================================
 -- 2. Entity-level trigger: maintain the physical order column + its trigger
@@ -98,7 +98,7 @@ REVOKE EXECUTE ON FUNCTION auto_set_order_value() FROM PUBLIC;
 -- Fires AFTER the structural create/enable triggers (zz_ prefix) so the physical
 -- table already exists. Idempotent and additive-safe.
 
-CREATE OR REPLACE FUNCTION handle_entity_order_column()
+CREATE OR REPLACE FUNCTION common.handle_entity_order_column()
 RETURNS TRIGGER AS $$
 DECLARE
     v_old          TEXT := '';
@@ -146,7 +146,7 @@ BEGIN
         EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', v_trigger_name, NEW.table_name);
         EXECUTE format(
             'CREATE TRIGGER %I BEFORE INSERT ON public.%I '
-            'FOR EACH ROW EXECUTE FUNCTION auto_set_order_value(%L)',
+            'FOR EACH ROW EXECUTE FUNCTION common.auto_set_order_value(%L)',
             v_trigger_name, NEW.table_name, v_new
         );
         RAISE NOTICE 'Provisioned order column "%" on table "%"', v_new, NEW.table_name;
@@ -159,17 +159,17 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION handle_entity_order_column IS
+COMMENT ON FUNCTION common.handle_entity_order_column IS
 'AFTER INSERT/UPDATE trigger on entities: provisions or drops the physical order column named by entities.order_column and installs/removes the auto_set_order_value BEFORE INSERT trigger on the entity''s table.';
 
-REVOKE EXECUTE ON FUNCTION handle_entity_order_column() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.handle_entity_order_column() FROM PUBLIC;
 
 -- INSERT: only act when an order_column was supplied at creation time.
 CREATE OR REPLACE TRIGGER zz_entity_order_column_insert_trigger
     AFTER INSERT ON entities
     FOR EACH ROW
     WHEN (COALESCE(NEW.order_column, '') <> '')
-    EXECUTE FUNCTION handle_entity_order_column();
+    EXECUTE FUNCTION common.handle_entity_order_column();
 
 -- UPDATE: act when order_column changes, or when the table is enabled (managed F->T)
 -- and an order_column is already declared (so the column is provisioned on enable).
@@ -178,7 +178,7 @@ CREATE OR REPLACE TRIGGER zz_entity_order_column_update_trigger
     FOR EACH ROW
     WHEN (OLD.order_column IS DISTINCT FROM NEW.order_column
        OR (OLD.managed = FALSE AND NEW.managed = TRUE AND COALESCE(NEW.order_column, '') <> ''))
-    EXECUTE FUNCTION handle_entity_order_column();
+    EXECUTE FUNCTION common.handle_entity_order_column();
 
 -- =====================================================
 -- 3. Auto-assign trigger on the fields table
@@ -191,4 +191,4 @@ CREATE OR REPLACE TRIGGER zz_entity_order_column_update_trigger
 -- audit fields at 999990 to 999998 never inflate the max.
 CREATE OR REPLACE TRIGGER a_auto_order_fields
     BEFORE INSERT ON public.fields
-    FOR EACH ROW EXECUTE FUNCTION auto_set_order_value('field_order');
+    FOR EACH ROW EXECUTE FUNCTION common.auto_set_order_value('field_order');

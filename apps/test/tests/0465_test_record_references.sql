@@ -44,83 +44,83 @@ INSERT INTO rrf_tkx (id) SELECT id FROM rrf_tkt WHERE label = 'plain ticket';
 -- =====================================================
 -- PART 1: building and splitting
 -- =====================================================
-SELECT is(dd_record_ref('users', '42'), 'users:42',
+SELECT is(common.dd_record_ref('users', '42'), 'users:42',
     'auto_increment: the table name, a colon and the key');
 
-SELECT is(dd_record_ref('rrf_txt', 'A:1-2'), 'rrf_txt:A:1-2',
+SELECT is(common.dd_record_ref('rrf_txt', 'A:1-2'), 'rrf_txt:A:1-2',
     'text: a key with a colon and a dash is taken as it is');
 
 SELECT is(
-    (SELECT row(s.table_name, s.key)::text FROM dd_record_ref_split('rrf_txt:A:1-2') s),
+    (SELECT row(s.table_name, s.key)::text FROM common.dd_record_ref_split('rrf_txt:A:1-2') s),
     '(rrf_txt,A:1-2)',
     'split: the table name ends at the first colon, the key may hold more');
 
 SELECT is(
-    (SELECT row(s.table_name, s.key)::text FROM dd_record_ref_split('no colon') s),
+    (SELECT row(s.table_name, s.key)::text FROM common.dd_record_ref_split('no colon') s),
     '(,)',
     'split: text without a colon is no reference');
 
-SELECT ok('rrf_txt:A' LIKE dd_ref_like('rrf_txt') AND NOT ('rrfXtxt:A' LIKE dd_ref_like('rrf_txt')),
+SELECT ok('rrf_txt:A' LIKE common.dd_ref_like('rrf_txt') AND NOT ('rrfXtxt:A' LIKE common.dd_ref_like('rrf_txt')),
     'the LIKE pattern of a table matches its references and reads its underscores literally');
 
 -- =====================================================
 -- PART 2: the canonical spelling
 -- =====================================================
-SELECT is(dd_record_ref_canonical('rrf_big:042'), 'rrf_big:42',
+SELECT is(common.dd_record_ref_canonical('rrf_big:042'), 'rrf_big:42',
     'bigint: the key is spelled as its type spells it');
 
-SELECT is(dd_record_ref_canonical('rrf_auto:' || (SELECT id FROM rrf_auto)),
+SELECT is(common.dd_record_ref_canonical('rrf_auto:' || (SELECT id FROM rrf_auto)),
     'rrf_auto:' || (SELECT id FROM rrf_auto),
     'auto_increment: a canonical reference stays as it is');
 
-SELECT is(dd_record_ref_canonical('rrf_uid:' || upper((SELECT id::text FROM rrf_uid))),
+SELECT is(common.dd_record_ref_canonical('rrf_uid:' || upper((SELECT id::text FROM rrf_uid))),
     'rrf_uid:' || (SELECT id::text FROM rrf_uid),
     'uuid: an upper-case key is spelled in lower case');
 
-SELECT is(dd_record_ref_canonical('rrf_txt:A:1-2'), 'rrf_txt:A:1-2',
+SELECT is(common.dd_record_ref_canonical('rrf_txt:A:1-2'), 'rrf_txt:A:1-2',
     'text: the key is kept, colon and dash included');
 
-SELECT is(dd_record_ref_canonical('rrf_big:abc'), NULL,
+SELECT is(common.dd_record_ref_canonical('rrf_big:abc'), NULL,
     'a key that is no value of the key type gives no reference');
 
-SELECT is(dd_record_ref_canonical('rrf_nowhere:1'), NULL,
+SELECT is(common.dd_record_ref_canonical('rrf_nowhere:1'), NULL,
     'a table that is no entity gives no reference');
 
-SELECT is(dd_record_ref_canonical('rrf_act:not_a_typeid'), NULL,
+SELECT is(common.dd_record_ref_canonical('rrf_act:not_a_typeid'), NULL,
     'typeid: a key that is no Typed Id gives no reference');
 
 -- =====================================================
 -- PART 3: is_a and has_a
 -- =====================================================
-SELECT is(dd_record_ref('rrf_act', (SELECT id FROM rrf_mail)), 'rrf_mail:' || (SELECT id FROM rrf_mail),
+SELECT is(common.dd_record_ref('rrf_act', (SELECT id FROM rrf_mail)), 'rrf_mail:' || (SELECT id FROM rrf_mail),
     'is_a: a record reached through its root is named by its subtype, read from the key prefix');
 
-SELECT is(dd_record_ref('rrf_mail', (SELECT id FROM rrf_mail)), 'rrf_mail:' || (SELECT id FROM rrf_mail),
+SELECT is(common.dd_record_ref('rrf_mail', (SELECT id FROM rrf_mail)), 'rrf_mail:' || (SELECT id FROM rrf_mail),
     'is_a: the same reference through the subtype itself');
 
-SELECT is(dd_record_ref_canonical('rrf_act:' || (SELECT id FROM rrf_mail)), 'rrf_mail:' || (SELECT id FROM rrf_mail),
+SELECT is(common.dd_record_ref_canonical('rrf_act:' || (SELECT id FROM rrf_mail)), 'rrf_mail:' || (SELECT id FROM rrf_mail),
     'is_a: a reference through the supertype is rewritten to the subtype');
 
-SELECT is(dd_record_ref('rrf_act', (SELECT id FROM rrf_act WHERE label = 'plain activity')),
+SELECT is(common.dd_record_ref('rrf_act', (SELECT id FROM rrf_act WHERE label = 'plain activity')),
     'rrf_act:' || (SELECT id FROM rrf_act WHERE label = 'plain activity'),
     'typeid: a record of the root itself keeps the root''s name');
 
-SELECT is(dd_record_ref_canonical('rrf_more:' || (SELECT id FROM rrf_more)),
+SELECT is(common.dd_record_ref_canonical('rrf_more:' || (SELECT id FROM rrf_more)),
     'rrf_act:' || (SELECT id FROM rrf_more),
     'has_a: an extension record is named by its base record');
 
-SELECT is(dd_record_ref('rrf_tkt', (SELECT id FROM rrf_bug)), 'rrf_bug:' || (SELECT id FROM rrf_bug),
+SELECT is(common.dd_record_ref('rrf_tkt', (SELECT id FROM rrf_bug)), 'rrf_bug:' || (SELECT id FROM rrf_bug),
     'typenumber is_a: a record reached through its root is named by its subtype, read from the key prefix');
 
-SELECT is(dd_record_ref_canonical('rrf_tkt:' || (SELECT id FROM rrf_tkt WHERE label = 'plain ticket')),
+SELECT is(common.dd_record_ref_canonical('rrf_tkt:' || (SELECT id FROM rrf_tkt WHERE label = 'plain ticket')),
     'rrf_tkt:RRFT-1',
     'typenumber: a record of the root itself keeps the root''s name');
 
-SELECT is(dd_record_ref_canonical('rrf_tkx:' || (SELECT id FROM rrf_tkx)),
+SELECT is(common.dd_record_ref_canonical('rrf_tkx:' || (SELECT id FROM rrf_tkx)),
     'rrf_tkt:' || (SELECT id FROM rrf_tkx),
     'typenumber has_a: an extension record is named by its base record');
 
-SELECT is(dd_record_ref_canonical('rrf_tkt:rr_ft-1'), NULL,
+SELECT is(common.dd_record_ref_canonical('rrf_tkt:rr_ft-1'), NULL,
     'typenumber: a key that is no Typed Number gives no reference');
 
 -- =====================================================

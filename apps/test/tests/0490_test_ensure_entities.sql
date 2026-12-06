@@ -30,7 +30,7 @@ SELECT plan(132);
 -- back.
 
 CREATE TEMP TABLE ee_doc (doc JSONB);
-INSERT INTO ee_doc VALUES (jsonc_to_jsonb($jsonc$
+INSERT INTO ee_doc VALUES (common.jsonc_to_jsonb($jsonc$
 // A module with its own permissions, role and grant, and four entities.
 {
   "version": 1,
@@ -120,7 +120,7 @@ INSERT INTO ee_doc VALUES (jsonc_to_jsonb($jsonc$
 $jsonc$));
 
 -- ---------------------------------------------------------------- create
-SELECT lives_ok($$SELECT ensure_entities((SELECT doc FROM ee_doc))$$, 'a first apply succeeds');
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT doc FROM ee_doc))$$, 'a first apply succeeds');
 
 SELECT is((SELECT count(*)::int FROM permissions WHERE permission_name LIKE 'eetest:%'), 2,
     'module section: the permissions are created');
@@ -182,7 +182,7 @@ CREATE TEMP TABLE ee_snapshot AS
     UNION ALL SELECT 'line ' || id, ctid::TEXT FROM ee_lines;
 
 SELECT is(
-    ensure_entities((SELECT doc FROM ee_doc)) #> '{entities}',
+    common.ensure_entities((SELECT doc FROM ee_doc)) #> '{entities}',
     '{"created": [], "updated": []}'::jsonb,
     'an unchanged definition reports no entity change');
 SELECT is_empty(
@@ -198,7 +198,7 @@ SELECT is_empty(
     'an unchanged definition writes no row: metadata, module sections and records keep their position');
 
 -- ---------------------------------------------- partial update, by name
-CREATE TEMP TABLE ee_result AS SELECT ensure_entities(jsonc_to_jsonb($jsonc$
+CREATE TEMP TABLE ee_result AS SELECT common.ensure_entities(common.jsonc_to_jsonb($jsonc$
 {
   "version": 1,
   "module": {"module_name": "EE Test", "description": "changed"},
@@ -239,7 +239,7 @@ SELECT is((SELECT summary #> '{records,ee_items}' FROM ee_result), '{"inserted":
     'records: the summary counts one update');
 
 -- ------------------------------------------------ references across files
-SELECT lives_ok($$SELECT ensure_entities(jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
+SELECT lives_ok($$SELECT common.ensure_entities(common.jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
     "table_name": "ee_linkers", "module_name": "EE Test", "singular_label": "Link", "plural_label": "Links",
     "fields": [{"field_name": "item_id", "title": "Item", "format": "reference", "reference_table": "ee_items", "field_order": 10}]}}]}'))$$,
     'a definition may reference an entity created by an earlier one');
@@ -248,14 +248,14 @@ SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ee_linkers_item_i
 
 -- ------------------------------------------------------ the label title
 -- Given on the label field or on the entity, it ends up in both places.
-SELECT lives_ok($$SELECT ensure_entities(jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
+SELECT lives_ok($$SELECT common.ensure_entities(common.jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
     "table_name": "ee_titled", "module_name": "EE Test", "singular_label": "Titled", "plural_label": "Titleds",
     "label_column": "ref_number",
     "fields": [{"field_name": "ref_number", "ctype": "label", "title": "Ref #"}]}}]}'))$$,
     'a definition may title its label field');
 SELECT is((SELECT label_column_label FROM entities WHERE table_name = 'ee_titled'), 'Ref #',
     '  and the title wins over the default and is copied to label_column_label');
-SELECT lives_ok($$SELECT ensure_entities(jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
+SELECT lives_ok($$SELECT common.ensure_entities(common.jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
     "table_name": "ee_titled_too", "module_name": "EE Test", "singular_label": "Titled", "plural_label": "Titleds",
     "label_column": "ref_number", "label_column_label": "Reference", "fields": []}}]}'))$$,
     'a definition may give label_column_label');
@@ -268,78 +268,78 @@ SELECT is((SELECT title FROM fields WHERE id = 'ee_titled_too.ref_number'), 'Ref
 -- place. Applying the document again, or an export that carries
 -- computed_label, is not a ctype change; giving the label as a plain field is.
 CREATE TEMP TABLE ee_named_doc (doc JSONB);
-INSERT INTO ee_named_doc VALUES (jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
+INSERT INTO ee_named_doc VALUES (common.jsonc_to_jsonb('{"version": 1, "entities": [{"entity": {
     "table_name": "ee_named", "module_name": "EE Test", "singular_label": "Named", "plural_label": "Nameds",
     "label_column": "name", "computed_fields": [{"name": "name", "jsonlogic": {"var": "code"}}],
     "fields": [{"field_name": "name", "ctype": "label", "title": "Name"},
                {"field_name": "code", "title": "Code", "format": "text", "field_order": 30}]}}]}'));
-SELECT lives_ok($$SELECT ensure_entities((SELECT doc FROM ee_named_doc))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT doc FROM ee_named_doc))$$,
     'a definition may compute its label field');
 SELECT is((SELECT ctype FROM fields WHERE id = 'ee_named.name'), 'computed_label',
     '  and the label field carries computed_label');
-SELECT lives_ok($$SELECT ensure_entities((SELECT doc FROM ee_named_doc))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT doc FROM ee_named_doc))$$,
     '  applying it again with ctype label is not a ctype change');
-SELECT lives_ok($$SELECT ensure_entities(jsonb_set((SELECT doc FROM ee_named_doc),
+SELECT lives_ok($$SELECT common.ensure_entities(jsonb_set((SELECT doc FROM ee_named_doc),
                                                    '{entities,0,entity,fields,0,ctype}', '"computed_label"'))$$,
     '  nor is an export that carries computed_label');
-SELECT lives_ok($$SELECT ensure_entities(jsonb_set(jsonb_set((SELECT doc FROM ee_named_doc),
+SELECT lives_ok($$SELECT common.ensure_entities(jsonb_set(jsonb_set((SELECT doc FROM ee_named_doc),
                                                              '{entities,0,entity,table_name}', '"ee_named_export"'),
                                                    '{entities,0,entity,fields,0,ctype}', '"computed_label"'))$$,
     'an export that carries computed_label creates its entity');
 SELECT is((SELECT ctype FROM fields WHERE id = 'ee_named_export.name'), 'computed_label',
     '  and its label field ends up computed_label');
 SELECT throws_ok(
-    $$SELECT ensure_entities(jsonb_set((SELECT doc FROM ee_named_doc), '{entities,0,entity,fields,0,ctype}', '""'))$$,
+    $$SELECT common.ensure_entities(jsonb_set((SELECT doc FROM ee_named_doc), '{entities,0,entity,fields,0,ctype}', '""'))$$,
     '0A000', 'ensure_entities: field ee_named.name: ctype is set when a field is created and cannot change',
     'giving a computed label field as a plain field is a ctype change and is refused');
 
 -- -------------------------------------------------------------- refusals
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "field_order": 0}]}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "field_order": 0}]}}]}')$$,
     '22023', 'ensure_entities: field ee_items.zeta: field_order 0 is replaced by a trigger; give a position or omit it',
     'field_order 0 is refused (a trigger would replace it)');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "title": ""}]}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "title": ""}]}}]}')$$,
     '22023', 'ensure_entities: field ee_items.zeta: an empty title is derived by a trigger; omit it instead',
     'an empty field title is refused (a trigger would derive one)');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "singular": "", "fields": []}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "singular": "", "fields": []}}]}')$$,
     '22023', 'ensure_entities: entity ee_items: an empty singular is derived by a trigger; omit it instead',
     'an empty singular is refused (a trigger would derive one)');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "label_column_label": "", "fields": []}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "label_column_label": "", "fields": []}}]}')$$,
     '22023', 'ensure_entities: entity ee_items: an empty label_column_label is derived by a trigger; omit it instead',
     'an empty label_column_label is refused (a trigger would derive one)');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_titled", "label_column_label": "Ref", "fields": [{"field_name": "ref_number", "title": "Ref #"}]}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_titled", "label_column_label": "Ref", "fields": [{"field_name": "ref_number", "title": "Ref #"}]}}]}')$$,
     '22023', 'ensure_entities: entity ee_titled: label_column_label differs from the title of its label field; give one of them',
     'a label_column_label that differs from the label field''s title is refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "enum_values": {"a": 1}}]}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "fields": [{"field_name": "zeta", "enum_values": {"a": 1}}]}}]}')$$,
     '22023', 'ensure_entities: field ee_items.zeta: enum_values must be an array or null',
     'enum_values that is not an array is refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "bogus": "red", "fields": []}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "bogus": "red", "fields": []}}]}')$$,
     '22023', 'ensure_entities: entity ee_items: unknown key(s): bogus',
     'an unknown entity key is refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_new", "module_name": "No Such Module", "fields": []}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_new", "module_name": "No Such Module", "fields": []}}]}')$$,
     '22023', 'ensure_entities: entity ee_new: no module named No Such Module',
     'an unknown module is refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 2, "entities": []}')$$,
+    $$SELECT common.ensure_entities('{"version": 2, "entities": []}')$$,
     '22023', 'ensure_entities: "version" must be 1, not 2',
     'a version other than 1 is refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "order_column": "sort", "fields": []}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "order_column": "sort", "fields": []}}]}')$$,
     '0A000', 'ensure_entities: entity ee_items: order_column cannot change from position to sort (the old column would be dropped)',
     'changing order_column is refused (the old column would be dropped)');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "managed": false, "fields": []}}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items", "managed": false, "fields": []}}]}')$$,
     '0A000', 'ensure_entities: entity ee_items cannot change from managed to unmanaged',
     'managed true -> false is refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items"}, "records": [{"id": 40, "label": "neg", "zeta": "", "alpha": "", "mid": 0, "price": -1}]}]}')$$,
+    $$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"table_name": "ee_items"}, "records": [{"id": 40, "label": "neg", "zeta": "", "alpha": "", "mid": 0, "price": -1}]}]}')$$,
     '99101', 'price must not be negative',
     'records are written under the validation rules');
 
@@ -357,52 +357,52 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 SELECT is(
-    jsonc_to_jsonb('{"a": 1, "b": [true, null]}'),
+    common.jsonc_to_jsonb('{"a": 1, "b": [true, null]}'),
     '{"a": 1, "b": [true, null]}'::jsonb,
     'plain JSON passes through unchanged');
 
 SELECT is(
-    jsonc_to_jsonb('{"url": "https://example.com/a//b", "c": "/* not a comment */", "d": "x // y"}'),
+    common.jsonc_to_jsonb('{"url": "https://example.com/a//b", "c": "/* not a comment */", "d": "x // y"}'),
     '{"url": "https://example.com/a//b", "c": "/* not a comment */", "d": "x // y"}'::jsonb,
     'comment markers inside strings are kept');
 
 SELECT is(
-    jsonc_to_jsonb(E'{"q": "say \\"hi\\" // still a string", "b": "back\\\\"} // after'),
+    common.jsonc_to_jsonb(E'{"q": "say \\"hi\\" // still a string", "b": "back\\\\"} // after'),
     jsonb_build_object('q', 'say "hi" // still a string', 'b', E'back\\'),
     'escaped quotes and backslashes do not end a string early');
 
 SELECT is(
-    jsonc_to_jsonb(E'// leading\n{"a": /* inline */ 1}\n// trailing comment, no newline at the end'),
+    common.jsonc_to_jsonb(E'// leading\n{"a": /* inline */ 1}\n// trailing comment, no newline at the end'),
     '{"a": 1}'::jsonb,
     'line and block comments are removed, including one that ends the text');
 
 SELECT is(
-    jsonc_to_jsonb(E'{\r\n  "a": 1, // x\r\n  "b": 2\r\n}\r\n'),
+    common.jsonc_to_jsonb(E'{\r\n  "a": 1, // x\r\n  "b": 2\r\n}\r\n'),
     '{"a": 1, "b": 2}'::jsonb,
     'CRLF line ends');
 
 SELECT is(
-    jsonc_to_jsonb(chr(65279) || '{"a": 1}'),
+    common.jsonc_to_jsonb(chr(65279) || '{"a": 1}'),
     '{"a": 1}'::jsonb,
     'a byte order mark is dropped');
 
 SELECT is(
-    jsonc_to_jsonb(E'{"a": [1, 2, ], "b": {"c": 3, /* x */ }, "d": [4, // y\n ], }'),
+    common.jsonc_to_jsonb(E'{"a": [1, 2, ], "b": {"c": 3, /* x */ }, "d": [4, // y\n ], }'),
     '{"a": [1, 2], "b": {"c": 3}, "d": [4]}'::jsonb,
     'trailing commas are dropped, also with a comment before the bracket');
 
 SELECT is(
-    jsonc_to_jsonb('{"s": "a, ]", "t": "b,}"}'),
+    common.jsonc_to_jsonb('{"s": "a, ]", "t": "b,}"}'),
     '{"s": "a, ]", "t": "b,}"}'::jsonb,
     'a comma and a bracket inside a string are not a trailing comma');
 
 SELECT throws_ok(
-    $$SELECT jsonc_to_jsonb('{"a": }')$$,
+    $$SELECT common.jsonc_to_jsonb('{"a": }')$$,
     '22P02', NULL,
     'invalid JSON is refused by the jsonb cast');
 
 SELECT throws_ok(
-    $$SELECT jsonc_to_jsonb('{"a": "unterminated}')$$,
+    $$SELECT common.jsonc_to_jsonb('{"a": "unterminated}')$$,
     '22P02', NULL,
     'an unterminated string is refused');
 
@@ -428,7 +428,7 @@ CREATE TEMP TABLE ens_family_def AS SELECT '{
     ]
 }'::jsonb AS def;
 
-SELECT lives_ok($$ SELECT public.ensure_entities((SELECT def FROM ens_family_def)) $$,
+SELECT lives_ok($$ SELECT common.ensure_entities((SELECT def FROM ens_family_def)) $$,
     'family: ensure_entities creates an is_a entity after its base, with records');
 
 SELECT is(
@@ -437,12 +437,12 @@ SELECT is(
     'family: a record is written through the view into every table it spans');
 
 SELECT is(
-    public.ensure_entities((SELECT def FROM ens_family_def)) #> '{records,ens_orgs}',
+    common.ensure_entities((SELECT def FROM ens_family_def)) #> '{records,ens_orgs}',
     '{"inserted": 0, "updated": 0}'::jsonb,
     'family: applying the same definition again writes nothing');
 
 SELECT is(
-    public.ensure_entities(jsonb_set((SELECT def FROM ens_family_def), '{entities,1,records,0,city}', '"Milan"'))
+    common.ensure_entities(jsonb_set((SELECT def FROM ens_family_def), '{entities,1,records,0,city}', '"Milan"'))
         #> '{records,ens_orgs}',
     '{"inserted": 0, "updated": 1}'::jsonb,
     'family: a changed inherited field is an update of the record');
@@ -451,7 +451,7 @@ SELECT is((SELECT city FROM ens_parties), 'Milan',
     'family: ... which lands in the base''s table');
 
 SELECT throws_ok($$
-    SELECT public.ensure_entities('{
+    SELECT common.ensure_entities('{
         "version": 1,
         "entities": [
             {"entity": {"table_name": "ens_late", "module_name": "_core", "singular_label": "Late",
@@ -588,10 +588,10 @@ INSERT INTO ens4_docs VALUES ('v7', '{
 }');
 
 -- Growing the family.
-SELECT lives_ok($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v1'))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v1'))$$,
     'family file v1: a root and a subtype, with records');
 
-SELECT lives_ok($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v2'))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v2'))$$,
     'family file v2: a grandchild, an extension and a root field are added to a family that has records');
 
 SELECT lives_ok($$INSERT INTO ens4_banks (label, city, vat, bic) VALUES ('B1', 'Bern', 'CH1', 'BIC1')$$,
@@ -614,7 +614,7 @@ SELECT ok(
     'family file v2: the new root field reaches the views of the derived entities');
 
 -- The root's label column changes.
-SELECT lives_ok($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v3'))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v3'))$$,
     'family file v3: the root names a new label column, the derived entities the old one');
 
 SELECT is(
@@ -623,14 +623,14 @@ SELECT is(
     'ens4_banks=city, ens4_orgs=city, ens4_parties=city, ens4_vendors=city',
     'family file v3: the root''s new label column reaches every derived entity');
 
-SELECT is(pg_temp.ens4_value($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v3')) -> 'entities'$$),
+SELECT is(pg_temp.ens4_value($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v3')) -> 'entities'$$),
     ('{"created": [], "updated": []}'::jsonb)::TEXT,
     'family file v3: applying it again writes no entity');
 
-SELECT lives_ok($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v4'))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v4'))$$,
     'a derived entity whose label_column in the file is not its root''s is created');
 
-SELECT is(pg_temp.ens4_value($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v4')) -> 'entities'$$),
+SELECT is(pg_temp.ens4_value($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v4')) -> 'entities'$$),
     ('{"created": [], "updated": []}'::jsonb)::TEXT,
     'the same file applied again succeeds and writes nothing: a derived entity''s label settings are its root''s');
 
@@ -638,7 +638,7 @@ SELECT is((SELECT label_column FROM entities WHERE table_name = 'ens4_units'), '
     'the derived entity keeps its root''s label column');
 
 -- Records spread over the levels.
-SELECT lives_ok($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v5'))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v5'))$$,
     'records: a subtype record listed under the root and under the subtype is written');
 
 SELECT is(pg_temp.ens4_value($$
@@ -648,18 +648,18 @@ SELECT is(pg_temp.ens4_value($$
     'O2/Genoa/IT2',
     'records: the record is whole: its root row, its part and the subtype''s own field');
 
-SELECT is(pg_temp.ens4_value($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v5')) -> 'records'$$),
+SELECT is(pg_temp.ens4_value($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v5')) -> 'records'$$),
     ('{"ens4_orgs": {"inserted": 0, "updated": 0}, "ens4_parties": {"inserted": 0, "updated": 0}}'::jsonb)::TEXT,
     'records: applying the same file again writes nothing');
 
-SELECT lives_ok($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v6'))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v6'))$$,
     'records: a subtype record whose root copy differs from the subtype''s copy is written');
 
 SELECT is(pg_temp.ens4_value($$SELECT city FROM ens4_parties WHERE id = 'ensforg_01h455vb4pex5vsknk084sn02t'$$),
     'Turin',
     'records: the root''s copy is written last, so its value of a root field wins');
 
-SELECT lives_ok($$SELECT public.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v7'))$$,
+SELECT lives_ok($$SELECT common.ensure_entities((SELECT def FROM ens4_docs WHERE name = 'v7'))$$,
     'records: an extension listed before the subtype record it extends is written');
 
 SELECT is(pg_temp.ens4_value($$
@@ -670,7 +670,7 @@ SELECT is(pg_temp.ens4_value($$
     'records: the extension is attached to the subtype record');
 
 SELECT throws_ok($$
-    SELECT public.ensure_entities('{
+    SELECT common.ensure_entities('{
         "version": 1,
         "entities": [
             {"entity": {"table_name": "ens4_parties"},
@@ -686,7 +686,7 @@ INSERT INTO fields (table_name, field_name, title, format, reference_table, refe
 VALUES ('ens4_orgs', 'party_ref', 'Party', 'reference', 'ens4_parties', 'restrict', 40);
 
 SELECT throws_ok($$
-    SELECT public.ensure_entities('{
+    SELECT common.ensure_entities('{
         "version": 1,
         "entities": [
             {"entity": {"table_name": "ens4_parties"},
@@ -712,119 +712,119 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 -- The document itself.
-SELECT throws_ok($$SELECT ensure_entities('[]')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('[]')$$,
     '22023', 'ensure_entities: the definition must be a JSON object',
     'a definition that is an array is refused');
-SELECT throws_ok($$SELECT ensure_entities(NULL)$$,
+SELECT throws_ok($$SELECT common.ensure_entities(NULL)$$,
     '22023', 'ensure_entities: the definition must be a JSON object',
     'a NULL definition is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "bogus": "red"}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "bogus": "red"}')$$,
     '22023', 'ensure_entities: unknown top-level key(s): bogus',
     'an unknown top-level key is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "permissions": {}}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "permissions": {}}')$$,
     '22023', 'ensure_entities: "permissions" must be an array',
     'a section that is not an array is refused');
 
 -- The module section.
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"description": "no name"}}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"description": "no name"}}')$$,
     '22023', 'ensure_entities: "module" must be an object with a module_name',
     'a module without a module_name is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": ""}}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": ""}}')$$,
     '22023', 'ensure_entities: "module" must be an object with a module_name',
     'a module with an empty module_name is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse", "bogus": "red"}}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse", "bogus": "red"}}')$$,
     '22023', 'ensure_entities: module EE Refuse: unknown key(s): bogus',
     'an unknown module key is refused and names the module');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse", "module_slug": ""}}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse", "module_slug": ""}}')$$,
     '22023', 'ensure_entities: module EE Refuse: an empty module_slug is derived by a trigger; omit it instead',
     'an empty module_slug is refused: a trigger would derive another');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "permissions": [{"permission_name": "eerefuse:view"}]}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "permissions": [{"permission_name": "eerefuse:view"}]}')$$,
     '22023', 'ensure_entities: permissions and roles belong to the document''s "module", which is missing',
     'permissions without a module are refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "roles": [{"slug": "eerefuse_role"}]}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "roles": [{"slug": "eerefuse_role"}]}')$$,
     '22023', 'ensure_entities: permissions and roles belong to the document''s "module", which is missing',
     'roles without a module are refused');
 
 -- Permissions, the hierarchy, roles and grants.
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
     "permissions": [{"description": "no name"}]}')$$,
     '22023', 'ensure_entities: every permission needs a permission_name',
     'a permission without a permission_name is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
     "permissions": [{"permission_name": "eerefuse:view", "bogus": "red"}]}')$$,
     '22023', 'ensure_entities: permission eerefuse:view: unknown key(s): bogus',
     'an unknown permission key is refused and names the permission');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "permission_hierarchy": [{"including_permission_name": "eerefuse:manage"}]}')$$,
     '22023', 'ensure_entities: every permission_hierarchy row needs including_permission_name and included_permission_name',
     'a hierarchy row that names one permission is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "permission_hierarchy": [{"including_permission_name": "eerefuse:manage",
                               "included_permission_name": "eerefuse:view", "bogus": "red"}]}')$$,
     '22023', 'ensure_entities: permission_hierarchy: unknown key(s): bogus',
     'an unknown hierarchy key is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
     "roles": [{"role_name": "no slug"}]}')$$,
     '22023', 'ensure_entities: every role needs a slug (roles are matched by slug)',
     'a role without a slug is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
     "roles": [{"slug": "eerefuse_role", "bogus": "red"}]}')$$,
     '22023', 'ensure_entities: role eerefuse_role: unknown key(s): bogus',
     'an unknown role key is refused and names the role');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "role_permissions": [{"role_slug": "eerefuse_role"}]}')$$,
     '22023', 'ensure_entities: every role_permissions row needs role_slug and permission_name',
     'a grant that names no permission is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "role_permissions": [{"role_slug": "eerefuse_role", "permission_name": "eerefuse:view", "bogus": "red"}]}')$$,
     '22023', 'ensure_entities: role_permissions: unknown key(s): bogus',
     'an unknown grant key is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse"},
     "permissions": [{"permission_name": "eerefuse:view"}],
     "role_permissions": [{"role_slug": "eerefuse_nobody", "permission_name": "eerefuse:view"}]}')$$,
     '22023', 'ensure_entities: grant of eerefuse:view: no role with slug eerefuse_nobody',
     'a grant to a role that does not exist is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse",
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "module": {"module_name": "EE Refuse",
     "default_viewer_role_slug": "eerefuse_nobody"}}')$$,
     '22023', 'ensure_entities: module EE Refuse: default_viewer_role_slug: no role with slug eerefuse_nobody',
     'a default role that does not exist is refused');
 
 -- Entities and fields.
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "entities": [{"records": []}]}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "entities": [{"records": []}]}')$$,
     '22023', 'ensure_entities: every entry of "entities" needs an "entity" with a table_name',
     'an entry without an entity is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1, "entities": [{"entity": {"singular": "x"}}]}')$$,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1, "entities": [{"entity": {"singular": "x"}}]}')$$,
     '22023', 'ensure_entities: every entry of "entities" needs an "entity" with a table_name',
     'an entity without a table_name is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_x", "fields": []}, "bogus": "red"}]}')$$,
     '22023', 'ensure_entities: entry ee5_x: unknown key(s): bogus',
     'an unknown key beside the entity is refused and names the entry');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_x"}, "records": {}}]}')$$,
     '22023', 'ensure_entities: the records of ee5_x must be an array',
     'records that are not an array are refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_x", "fields": {}}}]}')$$,
     '22023', 'ensure_entities: the fields of ee5_x must be an array',
     'fields that are not an array are refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_x", "fields": [{"title": "no name"}]}}]}')$$,
     '22023', 'ensure_entities: every field of ee5_x needs a field_name',
     'a field without a field_name is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_x", "fields": [{"field_name": "f", "bogus": "red"}]}}]}')$$,
     '22023', 'ensure_entities: field ee5_x.f: unknown key(s): bogus',
     'an unknown field key is refused and names the field');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_x"}, "records": [1]}]}')$$,
     '22023', 'ensure_entities: every record of ee5_x must be an object',
     'a record that is not an object is refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_nowhere"}, "records": [{"id": 1}]}]}')$$,
     '22023', 'ensure_entities: entity ee5_nowhere does not exist and the definition carries no schema for it (no "fields")',
     'records for an entity that does not exist, with no fields to create it, are refused');
-SELECT throws_ok($$SELECT ensure_entities('{"version": 1,
+SELECT throws_ok($$SELECT common.ensure_entities('{"version": 1,
     "entities": [{"entity": {"table_name": "ee5_nomod", "fields": []}}]}')$$,
     '22023', 'ensure_entities: entity ee5_nomod needs a module_name to be created',
     'a new entity without a module_name is refused');
@@ -841,24 +841,24 @@ INSERT INTO ee5_doc VALUES ('{
 }');
 
 SELECT throws_ok(
-    $$SELECT ensure_entities(jsonb_set((SELECT doc FROM ee5_doc), '{entities,0,records}',
+    $$SELECT common.ensure_entities(jsonb_set((SELECT doc FROM ee5_doc), '{entities,0,records}',
                                        '[{"id": 1, "label": "a", "qty": 1}, {"id": 2, "label": "b"}]'))$$,
     '22023', 'ensure_entities: the records of ee5_rec do not all carry the same keys',
     'records that do not all carry the same keys are refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities(jsonb_set((SELECT doc FROM ee5_doc), '{entities,0,records}',
+    $$SELECT common.ensure_entities(jsonb_set((SELECT doc FROM ee5_doc), '{entities,0,records}',
                                        '[{"label": "a", "qty": 1}]'))$$,
     '22023', 'ensure_entities: the records of ee5_rec carry no id, the id column',
     'records without the id column are refused');
 SELECT throws_ok(
-    $$SELECT ensure_entities(jsonb_set((SELECT doc FROM ee5_doc), '{entities,0,records}',
+    $$SELECT common.ensure_entities(jsonb_set((SELECT doc FROM ee5_doc), '{entities,0,records}',
                                        '[{"id": 1, "label": "a", "nosuch": 1}]'))$$,
     '22023', 'ensure_entities: records of ee5_rec: ee5_rec has no field nosuch',
     'a record key that names no field is refused');
 
 -- A default role given as null is cleared. Nothing but the deferred role
 -- column differs in the second document, so the module still counts as updated.
-SELECT lives_ok($$SELECT ensure_entities('{
+SELECT lives_ok($$SELECT common.ensure_entities('{
     "version": 1,
     "module": {"module_name": "EE Defaults", "view_permission": "eedef:view", "default_viewer_role_slug": "eedef_viewer"},
     "permissions": [{"permission_name": "eedef:view"}],
@@ -870,7 +870,7 @@ SELECT ok(
        FROM modules WHERE module_name = 'EE Defaults'),
     'the default role is stored as the id of the role');
 
-CREATE TEMP TABLE ee5_cleared AS SELECT ensure_entities('{
+CREATE TEMP TABLE ee5_cleared AS SELECT common.ensure_entities('{
     "version": 1,
     "module": {"module_name": "EE Defaults", "default_viewer_role_slug": null}
 }') AS summary;
@@ -880,7 +880,7 @@ SELECT is((SELECT summary ->> 'module' FROM ee5_cleared), 'updated',
 SELECT is((SELECT default_viewer_role_id FROM modules WHERE module_name = 'EE Defaults'), NULL,
     'a default role given as null is cleared');
 SELECT is(
-    ensure_entities('{"version": 1, "module": {"module_name": "EE Defaults", "default_viewer_role_slug": null}}') ->> 'module',
+    common.ensure_entities('{"version": 1, "module": {"module_name": "EE Defaults", "default_viewer_role_slug": null}}') ->> 'module',
     'unchanged',
     'a default role that is already cleared is not a change');
 
@@ -888,9 +888,9 @@ SELECT is(
 -- name no column.
 CREATE TEMP TABLE ee5_count AS SELECT count(*)::int AS n FROM fields;
 
-SELECT lives_ok($$SELECT ensure_entities_insert_rows('fields', '[]')$$,
+SELECT lives_ok($$SELECT common.ensure_entities_insert_rows('fields', '[]')$$,
     'ensure_entities_insert_rows: an empty list of rows succeeds');
-SELECT lives_ok($$SELECT ensure_entities_insert_rows('fields', '[{}]')$$,
+SELECT lives_ok($$SELECT common.ensure_entities_insert_rows('fields', '[{}]')$$,
     'ensure_entities_insert_rows: a row without keys succeeds');
 SELECT is((SELECT count(*)::int FROM fields), (SELECT n FROM ee5_count),
     'ensure_entities_insert_rows: neither inserts a row');

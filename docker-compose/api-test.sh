@@ -86,7 +86,7 @@ echo "== 7. GET the read-only RPCs WITH token (STABLE -> served over GET) =="
 # get_userinfo is the control: it upserts the user row, so it is VOLATILE and
 # must stay POST-only. If it ever starts answering GET, something labeled a
 # writer as read-only.
-for fn in get_user_cubes get_schemas get_user_modules list_api_keys; do
+for fn in get_user_cubes list_api_keys; do
   code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOKEN}" "${API}/rpc/${fn}")"
   echo "   GET /rpc/${fn} HTTP ${code}  $([ "$code" != 405 ] && echo '(served)' || echo '(405 — still VOLATILE)')"
 done

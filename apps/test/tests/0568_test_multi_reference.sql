@@ -691,14 +691,14 @@ CREATE TEMP TABLE mr_doc ON COMMIT DROP AS SELECT '{
                     ]}}
     ]}'::jsonb AS doc;
 
-SELECT lives_ok($$SELECT public.ensure_entities(doc) FROM mr_doc$$,
+SELECT lives_ok($$SELECT common.ensure_entities(doc) FROM mr_doc$$,
     'ensure_entities: a multi-reference whose junction comes later in the document applies');
 SELECT is(
     (SELECT reference_table || ' ' || (to_regprocedure('public.tags(public.mr_ee_owners)') IS NOT NULL)::text
        FROM fields WHERE table_name = 'mr_ee_owners' AND field_name = 'tags'),
     'mr_ee_pairs:tag_id true',
     'and its value is stored with the field it resolves to, its function generated');
-SELECT is((SELECT public.ensure_entities(doc) -> 'fields' FROM mr_doc), '{"created": [], "updated": []}'::jsonb,
+SELECT is((SELECT common.ensure_entities(doc) -> 'fields' FROM mr_doc), '{"created": [], "updated": []}'::jsonb,
     'and applied again, the value without a field matches the stored one: no change');
 
 -- An export carries the write columns of entities, roles and permissions as
@@ -707,7 +707,7 @@ SELECT is((SELECT public.ensure_entities(doc) -> 'fields' FROM mr_doc), '{"creat
 -- role_permissions and permission_hierarchy.
 SELECT is(
     (SELECT jsonb_build_object('entities', r -> 'entities', 'roles', r -> 'roles', 'permissions', r -> 'permissions')
-       FROM public.ensure_entities('{"version": 1, "module": {"module_name": "_core"},
+       FROM common.ensure_entities('{"version": 1, "module": {"module_name": "_core"},
                 "permissions": [{"permission_name": "user:manage", "included_permissions_set": null}],
                 "roles": [{"slug": "user", "permission_names_set": null}],
                 "entities": [{"entity": {"table_name": "mr_ee_tags", "attachables_set": null, "fields": []}}]}'::jsonb) AS r),
@@ -715,7 +715,7 @@ SELECT is(
     'ensure_entities: an entity, a role and a permission exported with their write columns apply again with no change');
 SELECT is(
     (SELECT jsonb_build_object('entities', r -> 'entities', 'roles', r -> 'roles', 'permissions', r -> 'permissions')
-       FROM public.ensure_entities('{"version": 1, "module": {"module_name": "_core"},
+       FROM common.ensure_entities('{"version": 1, "module": {"module_name": "_core"},
                 "permissions": [{"permission_name": "user:manage", "included_permissions_set": ["public:read"]}],
                 "roles": [{"slug": "user", "permission_names_set": ["admin"]}],
                 "entities": [{"entity": {"table_name": "mr_ee_tags", "attachables_set": ["comments"], "fields": []}}]}'::jsonb) AS r),
@@ -806,7 +806,7 @@ SELECT is(
 SELECT ok(
     get_schema('entities')::text NOT LIKE '%attachables\_set%'
     AND NOT (get_schema('fields')::jsonb -> 'table') ? 'attachables_set'
-    AND NOT (get_schemas('entities,roles')::text LIKE '%\_set"%'),
+    AND NOT (get_schema('entities')::text || get_schema('roles')::text LIKE '%\_set"%'),
     'and no schema carries attachables_set, the table key of an entity included');
 
 -- =====================================================
@@ -908,7 +908,7 @@ UPDATE fields SET field_name = 'tag_ref' WHERE table_name = 'mr_holder_tags' AND
 UPDATE fields SET field_name = 'holder_id' WHERE table_name = 'mr_holder_tags' AND field_name = 'owner_id';
 SELECT is(
     (SELECT string_agg(table_name || '.' || field_name || '=' || reference_table, ', ' ORDER BY table_name)
-       FROM fields WHERE format = 'multi-reference' AND dd_reference_target(reference_table) = 'mr_holder_tags'),
+       FROM fields WHERE format = 'multi-reference' AND common.dd_reference_target(reference_table) = 'mr_holder_tags'),
     'mr_holders.tag_list=mr_holder_tags:tag_ref, mr_tags.owners=mr_holder_tags:holder_id',
     'renaming the junction and its fields rewrites the value of the multi-references on both sides');
 UPDATE mr_holders SET tag_list_set = (SELECT array_agg(id) FROM mr_tags WHERE label = 't4') WHERE label = 'o1';

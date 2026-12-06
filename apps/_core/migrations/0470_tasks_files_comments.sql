@@ -89,10 +89,10 @@ GRANT EXECUTE ON FUNCTION public.my_tasks() TO semantius_user;
 -- <t>_blobs holds its bytes: a subtype record's file of a field of its root is
 -- the root's. NULL when no level has a file field of that name. As the
 -- caller: what the caller cannot see in the catalog has no owner.
-CREATE OR REPLACE FUNCTION public.dd_file_owner(p_entity TEXT, p_field TEXT)
+CREATE OR REPLACE FUNCTION common.dd_file_owner(p_entity TEXT, p_field TEXT)
 RETURNS TEXT AS $$
     SELECT f.table_name
-      FROM dd_ancestors(p_entity) a
+      FROM common.dd_ancestors(p_entity) a
       JOIN fields f ON f.table_name = a.table_name
      WHERE f.field_name = p_field
        AND f.format = 'file'
@@ -100,11 +100,11 @@ RETURNS TEXT AS $$
      LIMIT 1;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION public.dd_file_owner(TEXT, TEXT) IS
+COMMENT ON FUNCTION common.dd_file_owner(TEXT, TEXT) IS
 'The entity among the family of p_entity (dd_ancestors) whose file field p_field is, and whose <entity>_blobs holds its bytes; NULL when there is none the caller sees.';
 
-REVOKE EXECUTE ON FUNCTION public.dd_file_owner(TEXT, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.dd_file_owner(TEXT, TEXT) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.dd_file_owner(TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_file_owner(TEXT, TEXT) TO semantius_user;
 
 -- Percent-encodes every byte of the UTF-8 text but the characters p_keep
 -- matches, for a URL query value (unreserved characters) and for the
@@ -197,13 +197,13 @@ DECLARE
 BEGIN
     PERFORM rbac.uid();
 
-    v_owner := public.dd_file_owner(entity, field);
+    v_owner := common.dd_file_owner(entity, field);
     IF v_owner IS NOT NULL THEN
-        SELECT e.id_column, public.dd_relation(e.table_name, e.id_type) INTO v_key, v_rel
+        SELECT e.id_column, common.dd_relation(e.table_name, e.id_type) INTO v_key, v_rel
           FROM public.entities e WHERE e.table_name = v_owner;
-        v_key_type := public.dd_key_type(v_owner);
+        v_key_type := common.dd_key_type(v_owner);
     END IF;
-    IF v_key_type IS NOT NULL AND id IS NOT NULL AND public.dd_key_cast(id, v_key_type) IS NULL THEN
+    IF v_key_type IS NOT NULL AND id IS NOT NULL AND common.dd_key_cast(id, v_key_type) IS NULL THEN
         RAISE EXCEPTION 'Invalid record id ${id} for entity ${table}'
             USING ERRCODE = '90238',
                   HINT = jsonb_build_object('id', id, 'table', entity)::text;
@@ -211,7 +211,7 @@ BEGIN
     IF v_key_type IS NOT NULL AND to_regclass(format('public.%I', v_owner || '_blobs')) IS NOT NULL THEN
         EXECUTE format('SELECT r.%I FROM public.%I r WHERE r.%I = $1::%s', field, v_rel, v_key, v_key_type)
             INTO v_meta USING id;
-        IF NOT public.dd_file_is_empty(v_meta) THEN
+        IF NOT common.dd_file_is_empty(v_meta) THEN
             EXECUTE format('SELECT b.content FROM public.%I b WHERE b.record_id = $1::%s AND b.field_name = $2',
                            v_owner || '_blobs', v_key_type)
                 INTO v_content USING id, field;
@@ -248,7 +248,7 @@ GRANT EXECUTE ON FUNCTION public.get_file_content(TEXT, TEXT, TEXT) TO semantius
 CREATE OR REPLACE FUNCTION common.file_sign(p_entity TEXT, p_id TEXT, p_field TEXT, p_expires BIGINT)
 RETURNS TEXT AS $$
 DECLARE
-    v_owner  TEXT := public.dd_file_owner(p_entity, p_field);
+    v_owner  TEXT := common.dd_file_owner(p_entity, p_field);
     v_record JSONB;
     v_id     TEXT;
     v_v      TEXT;
@@ -259,7 +259,7 @@ BEGIN
         RETURN NULL;
     END IF;
     v_record := public.get_record_by_id(v_owner, p_id);
-    IF v_record IS NULL OR public.dd_file_is_empty(v_record -> p_field) THEN
+    IF v_record IS NULL OR common.dd_file_is_empty(v_record -> p_field) THEN
         RETURN NULL;
     END IF;
     v_v := v_record -> p_field ->> 'sha256';
@@ -278,7 +278,7 @@ BEGIN
                   common.percent_encode(p_field, '[A-Za-z0-9._~-]'),
                   common.percent_encode(v_v, '[A-Za-z0-9._~-]'),
                   p_expires, v_kid,
-                  encode(public.hmac(jsonb_build_array(v_owner, v_id, p_field, v_v, p_expires, v_kid)::text,
+                  encode(extensions.hmac(jsonb_build_array(v_owner, v_id, p_field, v_v, p_expires, v_kid)::text,
                                      v_secret, 'sha256'), 'hex'));
 END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public, pg_temp;
@@ -331,11 +331,11 @@ DECLARE
 BEGIN
     SELECT k.secret_key INTO v_secret FROM common.signing_keys k WHERE k.key_id = kid;
     IF v_secret IS NOT NULL THEN
-        v_expected := encode(public.hmac(jsonb_build_array(entity, id, field, v, expires, kid)::text,
+        v_expected := encode(extensions.hmac(jsonb_build_array(entity, id, field, v, expires, kid)::text,
                                          v_secret, 'sha256'), 'hex');
     END IF;
     IF v_secret IS NULL OR expires IS NULL OR expires < v_now OR sig IS NULL
-       OR public.hmac(v_expected, v_secret, 'sha256') <> public.hmac(lower(sig), v_secret, 'sha256') THEN
+       OR extensions.hmac(v_expected, v_secret, 'sha256') <> extensions.hmac(lower(sig), v_secret, 'sha256') THEN
         RAISE EXCEPTION 'The download URL is expired or invalid'
             USING ERRCODE = '42501',
                   HINT = jsonb_build_object('code', '90110')::text;
@@ -343,15 +343,15 @@ BEGIN
 
     IF EXISTS (SELECT 1 FROM public.fields f
                 WHERE f.table_name = entity AND f.field_name = field AND f.format = 'file') THEN
-        SELECT e.id_column, public.dd_relation(e.table_name, e.id_type) INTO v_key, v_rel
+        SELECT e.id_column, common.dd_relation(e.table_name, e.id_type) INTO v_key, v_rel
           FROM public.entities e WHERE e.table_name = entity;
-        v_key_type := public.dd_key_type(entity);
+        v_key_type := common.dd_key_type(entity);
     END IF;
-    IF v_key_type IS NOT NULL AND public.dd_key_cast(id, v_key_type) IS NOT NULL
+    IF v_key_type IS NOT NULL AND common.dd_key_cast(id, v_key_type) IS NOT NULL
        AND to_regclass(format('public.%I', entity || '_blobs')) IS NOT NULL THEN
         EXECUTE format('SELECT r.%I FROM public.%I r WHERE r.%I = $1::%s', field, v_rel, v_key, v_key_type)
             INTO v_meta USING id;
-        IF NOT public.dd_file_is_empty(v_meta) THEN
+        IF NOT common.dd_file_is_empty(v_meta) THEN
             EXECUTE format('SELECT b.content FROM public.%I b WHERE b.record_id = $1::%s AND b.field_name = $2',
                            entity || '_blobs', v_key_type)
                 INTO v_content USING id, field;

@@ -9,7 +9,7 @@
  * both work. A multi-reference field has no column: it becomes its write column
  * <field>_set, an array of its target's key type.
  *
- * The type mapping mirrors public.format_to_data_type(), public.is_nullable()
+ * The type mapping mirrors common.format_to_data_type(), common.is_nullable()
  * and dd_id_column_ddl() from apps/_core/migrations/0160_dd_functions.sql, so
  * the generated schema matches the physical tables the catalog produces. A key
  * column is built from its entity's id_type. 64-bit integers use
@@ -107,7 +107,7 @@ function sanitizeSlug(s: string): string {
 }
 
 /**
- * Mirror of public.is_nullable(format), for the formats that have a column (a
+ * Mirror of common.is_nullable(format), for the formats that have a column (a
  * multi-reference has none; its write column is always nullable).
  */
 function isNullable(format: string): boolean {
@@ -115,7 +115,7 @@ function isNullable(format: string): boolean {
 }
 
 /**
- * Mirror of public.effective_enum_values(): the set a TEXT enum column can hold.
+ * Mirror of common.effective_enum_values(): the set a TEXT enum column can hold.
  * Only the value of a {value, label} entry is stored in the column.
  * Non-required enums also accept '' (the implicit empty default), so we add it
  * to keep the generated literal union in sync with the DB CHECK constraint.

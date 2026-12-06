@@ -25,8 +25,8 @@
 -- is skipped with a NOTICE on managed platforms (Neon, Supabase), where the
 -- installing role already is a non-superuser BYPASSRLS owner.
 --
--- Objects that belong to an extension (pgcrypto in public, pgmq when the real
--- extension is present) are left alone. Event triggers are not touched:
+-- Objects that belong to an extension (pgcrypto in extensions, pgmq when the
+-- real extension is present) are left alone. Event triggers are not touched:
 -- PostgreSQL requires their owner to be a superuser.
 --
 -- The number puts this file last, and the runners also run it after every pass
@@ -66,6 +66,12 @@ BEGIN
     LOOP
         EXECUTE format('GRANT USAGE, CREATE ON SCHEMA %I TO semantius_owner', r.nspname);
     END LOOP;
+
+    -- pgcrypto (0010_core.sql): the SECURITY DEFINER code that calls it runs as
+    -- semantius_owner from here on. Usage only: nothing of Semantius lives there.
+    IF to_regnamespace('extensions') IS NOT NULL THEN
+        GRANT USAGE ON SCHEMA extensions TO semantius_owner;
+    END IF;
 
     -- Relations: tables first (their owned sequences and row types follow),
     -- then standalone sequences, then views.
@@ -173,13 +179,13 @@ BEGIN
     LOOP
         v_marked := FALSE;
         IF r.marked THEN
-            v_marked := dd_generated_ddl_begin();
+            v_marked := common.dd_generated_ddl_begin();
         END IF;
         EXECUTE format('ALTER %s %s OWNER TO semantius_owner',
             CASE r.prokind WHEN 'p' THEN 'PROCEDURE' WHEN 'a' THEN 'AGGREGATE' ELSE 'FUNCTION' END,
             r.signature);
         IF v_marked THEN
-            PERFORM dd_generated_ddl_end(v_marked);
+            PERFORM common.dd_generated_ddl_end(v_marked);
         END IF;
     END LOOP;
 

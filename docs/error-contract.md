@@ -139,14 +139,14 @@ every P0 code but P0001, P0002 no_data_found included, answers 500.
 
 Every 42501 we raise for a client carries a `hint.code` from the 900xx or
 901xx block. One 42P01 we raise carries one, 90295, the missing file of `get_file_content` and `get_file`; the
-others do not: `get_schema`, `get_schemas` and `build_schema_for_table` raise
+others do not: `get_schema` and `build_schema_for_table` raise
 `Table "<name>" not found in entities` without a hint, and the 903xx block has
 no numbers. PostgreSQL raises the same two codes itself, for a row-level
 security refusal, a missing grant or a missing relation, and its errors carry
 no `hint.code` either. So the `hint.code` tells a 42501 of ours from
 PostgreSQL's, and a 42P01 of the file downloads from every other.
 
-The 404 is also the existence-hiding answer: `get_schema`, `get_schemas` and
+The 404 is also the existence-hiding answer: `get_schema` and
 `build_schema_for_table` answer 42P01 both for a table that does not exist and
 for one the caller may not see, with exactly the same error, `Table "<name>"
 not found in entities`, raised by the same statement, so no field of it, the
@@ -569,7 +569,7 @@ the JSON hint that fill their `${name}` placeholders.
 
 ### 903xx - schema and record RPCs
 
-Reserved. `get_schema`, `get_schemas` and `build_schema_for_table` answer
+Reserved. `get_schema` and `build_schema_for_table` answer
 42P01 both for a table that does not exist and for one the caller may not see,
 and carry no `hint.code`; `get_record_by_id` answers both with NULL. Those
 sites are deliberately left as they are, so the block has no rows.

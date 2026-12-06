@@ -107,7 +107,7 @@ The function is `LANGUAGE sql STABLE`, its body the one statement `SELECT
   something else changes only the caller's own query, with the caller's own
   rights. The compiled rule still names every function, and every type that is
   not an SQL keyword, with its schema (`pg_catalog.date_trunc`,
-  `pg_catalog.text`, `public.jsonlogic_to_sql_date_value`); an operator is
+  `pg_catalog.text`, `common.jsonlogic_to_sql_date_value`); an operator is
   looked up in `pg_catalog` first unless the caller's search_path lists it
   later. `0910_test_no_unsafe_functions.sql` exempts filter functions from the
   pinned search_path rule for these reasons.

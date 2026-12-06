@@ -99,7 +99,12 @@ async function generateDropallScript(databaseUrl: string): Promise<void> {
     scriptContent += "-- Execute with caution!\n\n";
     
     // Generate SQL for dropping all objects in dependency order
-    
+
+    // 0. Drop the event triggers whose functions this drops, and the
+    //    extensions installed in public
+    scriptContent += await generateDropEventTriggersSql(client);
+    scriptContent += await generateDropPublicExtensionsSql(client);
+
     // 1. Drop all views
     scriptContent += await generateDropViewsSql(client);
     
@@ -329,15 +334,107 @@ async function generateDropRemainingObjectsSql(client: Client): Promise<string> 
   return sql;
 }
 
-async function generateDropCustomSchemasSql(client: Client): Promise<string> {
-  const query = `
-    SELECT n.nspname as schema_name, u.usename as owner
+// The schemas this command drops whole: those the connected role owns, apart
+// from the system schemas, public (emptied object by object instead), and auth
+// and extensions, where a managed platform keeps objects of its own.
+const DROPPED_SCHEMAS_QUERY = `
+    SELECT n.oid, n.nspname AS schema_name, r.rolname AS owner
     FROM pg_namespace n
-    JOIN pg_user u ON n.nspowner = u.usesysid    
-    WHERE n.nspname NOT IN ('information_schema', 'pg_catalog', 'pg_toast', 'public', 'auth', 'extensions')    
-    AND u.usename = current_user
-    ORDER BY n.nspname;
+    JOIN pg_roles r ON r.oid = n.nspowner
+    WHERE n.nspname NOT IN ('information_schema', 'pg_catalog', 'pg_toast', 'public', 'auth', 'extensions')
+      AND r.rolname = current_user`;
+
+// An event trigger fires on every DROP below it, and its function sits in a
+// schema that goes last (common, audit), so it would keep running while the
+// tables it reads, such as _settings, are already gone, and fail the drop that
+// fired it. The uninstall recipe in extension/README.md drops them first for
+// the same reason. Only the event triggers whose function lives in public or
+// in a schema this command drops.
+const EVENT_TRIGGERS_QUERY = `
+    SELECT e.evtname AS event_trigger_name
+    FROM pg_event_trigger e
+    JOIN pg_proc p ON p.oid = e.evtfoid
+    WHERE p.pronamespace = 'public'::regnamespace
+       OR p.pronamespace IN (SELECT s.oid FROM (${DROPPED_SCHEMAS_QUERY}) s)
+    ORDER BY e.evtname;
   `;
+
+async function generateDropEventTriggersSql(client: Client): Promise<string> {
+  const result = await client.queryObject(EVENT_TRIGGERS_QUERY);
+  if (result.rows.length === 0) {
+    console.info("No event triggers found to drop");
+    return "-- No event triggers found to drop\n\n";
+  }
+  console.info(`Found ${result.rows.length} event trigger(s) to drop`);
+  let sql = "-- Drop the event triggers first: they fire on every drop below\n";
+  for (const row of result.rows) {
+    const { event_trigger_name } = row as { event_trigger_name: string };
+    sql += `DROP EVENT TRIGGER IF EXISTS "${event_trigger_name}";\n`;
+  }
+  return sql + "\n";
+}
+
+async function dropEventTriggers(client: Client): Promise<void> {
+  const result = await client.queryObject(EVENT_TRIGGERS_QUERY);
+  if (result.rows.length === 0) {
+    console.log("No event triggers found to drop");
+    return;
+  }
+  console.log(`Found ${result.rows.length} event trigger(s) to drop:`);
+  for (const row of result.rows) {
+    const { event_trigger_name } = row as { event_trigger_name: string };
+    try {
+      await client.queryObject(`DROP EVENT TRIGGER IF EXISTS "${event_trigger_name}"`);
+      console.log(`  Dropped event trigger: ${event_trigger_name}`);
+    } catch (error) {
+      console.error(`  Failed to drop event trigger ${event_trigger_name}:`, error instanceof Error ? error.message : String(error));
+    }
+  }
+}
+
+// An extension installed in public (an older install's pgcrypto) cannot be
+// emptied function by function: PostgreSQL refuses to drop a member of an
+// extension. It is part of public, which this command empties, so it goes as a
+// whole. 0010_core.sql installs pgcrypto in the schema extensions instead.
+const PUBLIC_EXTENSIONS_QUERY = `
+    SELECT extname FROM pg_extension
+    WHERE extnamespace = 'public'::regnamespace
+    ORDER BY extname;
+  `;
+
+async function generateDropPublicExtensionsSql(client: Client): Promise<string> {
+  const result = await client.queryObject(PUBLIC_EXTENSIONS_QUERY);
+  if (result.rows.length === 0) {
+    console.info("No extensions found in public");
+    return "-- No extensions found in public\n\n";
+  }
+  let sql = "-- Drop the extensions installed in public\n";
+  for (const row of result.rows) {
+    const { extname } = row as { extname: string };
+    sql += `DROP EXTENSION IF EXISTS "${extname}" CASCADE;\n`;
+  }
+  return sql + "\n";
+}
+
+async function dropPublicExtensions(client: Client): Promise<void> {
+  const result = await client.queryObject(PUBLIC_EXTENSIONS_QUERY);
+  if (result.rows.length === 0) {
+    console.log("No extensions found in public");
+    return;
+  }
+  for (const row of result.rows) {
+    const { extname } = row as { extname: string };
+    try {
+      await client.queryObject(`DROP EXTENSION IF EXISTS "${extname}" CASCADE`);
+      console.log(`  Dropped extension: ${extname}`);
+    } catch (error) {
+      console.error(`  Failed to drop extension ${extname}:`, error instanceof Error ? error.message : String(error));
+    }
+  }
+}
+
+async function generateDropCustomSchemasSql(client: Client): Promise<string> {
+  const query = `${DROPPED_SCHEMAS_QUERY} ORDER BY n.nspname;`;
   
   const result = await client.queryObject(query);
   
@@ -371,10 +468,10 @@ async function generateDropDevToolExtensionsSql(client: Client): Promise<string>
 
   console.info("Found developer tooling extension plpgsql_check to drop");
 
-  // RESTRICT is what distinguishes a development container's `extensions`
-  // schema, which holds nothing else and should go, from a managed platform's,
-  // which holds pgcrypto and friends and must survive. The DO block swallows
-  // the resulting error so one generated script runs against either.
+  // RESTRICT keeps the `extensions` schema whenever anything else is in it:
+  // pgcrypto, which 0010_core.sql installs there, and on a managed platform
+  // its own extensions too. The DO block swallows the resulting error so one
+  // generated script runs against either.
   return `-- Drop developer tooling installed by the coverage command
 DROP EXTENSION IF EXISTS plpgsql_check;
 DO $$
@@ -391,7 +488,12 @@ async function dropAllObjects(client: Client): Promise<void> {
   console.log("Discovering database objects in public schema...");
   
   // Drop all objects in dependency order to avoid foreign key constraints
-  
+
+  // 0. Drop the event triggers whose functions this drops, and the
+  //    extensions installed in public
+  await dropEventTriggers(client);
+  await dropPublicExtensions(client);
+
   // 1. Drop all views first (they depend on tables)
   await dropViews(client);
   
@@ -627,14 +729,7 @@ async function dropRemainingObjects(client: Client): Promise<void> {
 }
 
 async function dropCustomSchemas(client: Client): Promise<void> {
-  const query = `
-    SELECT n.nspname as schema_name, u.usename as owner
-    FROM pg_namespace n
-    JOIN pg_user u ON n.nspowner = u.usesysid    
-    WHERE n.nspname NOT IN ('information_schema', 'pg_catalog', 'pg_toast', 'public', 'auth', 'extensions')    
-    AND u.usename = current_user
-    ORDER BY n.nspname;
-  `;
+  const query = `${DROPPED_SCHEMAS_QUERY} ORDER BY n.nspname;`;
   
   const result = await client.queryObject(query);
   
@@ -679,11 +774,10 @@ async function dropDevToolExtensions(client: Client): Promise<void> {
   }
 
   // RESTRICT, never CASCADE: PostgreSQL refuses the drop while anything is
-  // still in the schema, and that refusal is the entire safety mechanism. A
-  // development container's `extensions` holds nothing once the profiler is
-  // gone, so it disappears and the database is left as it was before coverage
-  // ever ran. A managed platform's holds pgcrypto and friends, so the drop is
-  // refused and the schema survives untouched.
+  // still in the schema, and that refusal is the entire safety mechanism. It
+  // holds pgcrypto (0010_core.sql), and on a managed platform the platform's
+  // own extensions, so the drop is refused and the schema survives untouched;
+  // it goes only when the profiler was the last thing in it.
   try {
     await client.queryObject(`DROP SCHEMA IF EXISTS extensions RESTRICT`);
     console.log("  Dropped schema: extensions (it was empty)");

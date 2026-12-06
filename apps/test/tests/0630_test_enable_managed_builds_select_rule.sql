@@ -41,7 +41,7 @@ UPDATE entities SET managed = TRUE WHERE table_name = 'em_rule_test';
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc
             WHERE proname = 'select_rule_em_rule_test'
-              AND pronamespace = 'public'::regnamespace),
+              AND pronamespace = 'common'::regnamespace),
     'select_rule function built after managed F→T toggle');
 
 SELECT is(
@@ -83,7 +83,7 @@ SELECT ok(
     to_regclass('public.em_rule_test') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_proc
                 WHERE proname = 'select_rule_em_rule_test'
-                  AND pronamespace = 'public'::regnamespace),
+                  AND pronamespace = 'common'::regnamespace),
     'made unmanaged, the entity keeps its table and its select_rule function');
 
 DELETE FROM entities WHERE table_name = 'em_rule_test';
@@ -92,7 +92,7 @@ SELECT is(
     concat_ws(' ', to_regclass('public.em_rule_test') IS NOT NULL,
               (SELECT count(*) FROM pg_proc
                 WHERE proname = 'select_rule_em_rule_test'
-                  AND pronamespace = 'public'::regnamespace)),
+                  AND pronamespace = 'common'::regnamespace)),
     't 0',
     'deleted while unmanaged, the entity leaves its table but no select_rule function');
 

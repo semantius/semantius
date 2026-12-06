@@ -326,7 +326,7 @@ SELECT lives_ok($$INSERT INTO entities (table_name, singular_label, plural_label
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
-SELECT public.ensure_entities('{
+SELECT common.ensure_entities('{
     "version": 1,
     "entities": [{"entity": {
         "table_name": "tn_ens", "module_name": "_core", "singular": "tn_ens",

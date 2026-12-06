@@ -190,19 +190,19 @@ SELECT throws_ok(
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'compute_validate_rn_parents'
-            AND pronamespace = 'public'::regnamespace),
+            AND pronamespace = 'common'::regnamespace),
     'pre-rename: compute_validate_rn_parents function exists'
 );
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'select_rule_rn_parents'
-            AND pronamespace = 'public'::regnamespace),
+            AND pronamespace = 'common'::regnamespace),
     'pre-rename: select_rule_rn_parents function exists'
 );
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'compute_validate_rn_nephews'
-            AND pronamespace = 'public'::regnamespace),
+            AND pronamespace = 'common'::regnamespace),
     'pre-rename: compute_validate_rn_nephews function exists'
 );
 
@@ -371,7 +371,7 @@ SELECT is_empty(
     UNION ALL
     SELECT 'pg_proc: ' || p.proname
     FROM   pg_proc p
-    WHERE  p.pronamespace = 'public'::regnamespace
+    WHERE  p.pronamespace IN ('public'::regnamespace, 'common'::regnamespace)
       AND  p.proname LIKE '%rn\_parents%' ESCAPE '\'
     UNION ALL
     SELECT 'pg_indexes: ' || indexname
@@ -385,33 +385,33 @@ SELECT is_empty(
 -- 4h. compute_validate function renamed
 SELECT ok(
     NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'compute_validate_rn_parents'
-                AND pronamespace = 'public'::regnamespace),
+                AND pronamespace = 'common'::regnamespace),
     'post-rename: compute_validate_rn_parents function should NOT exist'
 );
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'compute_validate_rn_eltern'
-            AND pronamespace = 'public'::regnamespace),
+            AND pronamespace = 'common'::regnamespace),
     'post-rename: compute_validate_rn_eltern function should exist'
 );
 
 -- 4i. select_rule function renamed
 SELECT ok(
     NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'select_rule_rn_parents'
-                AND pronamespace = 'public'::regnamespace),
+                AND pronamespace = 'common'::regnamespace),
     'post-rename: select_rule_rn_parents function should NOT exist'
 );
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'select_rule_rn_eltern'
-            AND pronamespace = 'public'::regnamespace),
+            AND pronamespace = 'common'::regnamespace),
     'post-rename: select_rule_rn_eltern function should exist'
 );
 
 -- 4j. nephews compute_validate function rebuilt (set_record ref updated)
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'compute_validate_rn_nephews'
-            AND pronamespace = 'public'::regnamespace),
+            AND pronamespace = 'common'::regnamespace),
     'post-rename: compute_validate_rn_nephews function still exists'
 );
 
@@ -596,11 +596,11 @@ SELECT is(
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
-SELECT is(jl_rename_set_record_entity(NULL, 'rnl_target', 'rnl_ziel'), NULL,
+SELECT is(common.jl_rename_set_record_entity(NULL, 'rnl_target', 'rnl_ziel'), NULL,
     'set_record: no rule is rewritten to no rule');
 
 SELECT is(
-    jl_rename_set_record_entity(
+    common.jl_rename_set_record_entity(
         '[{"set_record":["t","rnl_target",1,{"var":"t.label"}]}, "rnl_target", {"var":"rnl_target"}]'::jsonb,
         'rnl_target', 'rnl_ziel'),
     '[{"set_record":["t","rnl_ziel",1,{"var":"t.label"}]}, "rnl_target", {"var":"rnl_target"}]'::jsonb,

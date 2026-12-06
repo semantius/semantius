@@ -5,7 +5,7 @@
 -- declarative document in the semantius-cli export format (version 1) with
 -- JSONC comments allowed. Every migration runner executes it as
 --
---   SELECT public.ensure_entities(public.jsonc_to_jsonb(<the file text, dollar-quoted>));
+--   SELECT common.ensure_entities(common.jsonc_to_jsonb(<the file text, dollar-quoted>));
 --
 -- (the dollar tag is JSONC_TAG in packages/core/src/migrate.ts), so the parsing and the diffing live here, once, and no runner needs a JSONC
 -- parser. A .jsonc file is repeatable: it runs again whenever its text
@@ -59,7 +59,7 @@
 -- because it is longer. The block-comment branch is written without a
 -- non-greedy quantifier on purpose - in PostgreSQL the first quantifier of a
 -- regex decides the greediness of the whole match.
-CREATE OR REPLACE FUNCTION public.jsonc_to_jsonb(jsonc TEXT)
+CREATE OR REPLACE FUNCTION common.jsonc_to_jsonb(jsonc TEXT)
 RETURNS JSONB
 LANGUAGE sql
 IMMUTABLE STRICT
@@ -97,10 +97,10 @@ AS $fn$
     SELECT coalesce(string_agg(piece, '' ORDER BY ord), '')::jsonb FROM pieces
 $fn$;
 
-COMMENT ON FUNCTION public.jsonc_to_jsonb(TEXT) IS
+COMMENT ON FUNCTION common.jsonc_to_jsonb(TEXT) IS
 'Parses JSONC (JSON with // and /* */ comments, trailing commas and a byte order mark) into jsonb. Comment markers and commas inside strings are left alone. Used by the migration runners to apply .jsonc entity definitions through ensure_entities().';
 
-REVOKE EXECUTE ON FUNCTION public.jsonc_to_jsonb(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.jsonc_to_jsonb(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- ensure_entities_insert_rows: new rows in one statement
@@ -111,7 +111,7 @@ REVOKE EXECUTE ON FUNCTION public.jsonc_to_jsonb(TEXT) FROM PUBLIC;
 -- columns. One statement rather than one per row matters for the fields
 -- table: the data dictionary coalesces its statement-level work (the search_vector
 -- rebuild) per statement, which decides where that column lands.
-CREATE OR REPLACE FUNCTION public.ensure_entities_insert_rows(p_table TEXT, p_rows JSONB)
+CREATE OR REPLACE FUNCTION common.ensure_entities_insert_rows(p_table TEXT, p_rows JSONB)
 RETURNS VOID
 LANGUAGE plpgsql
 SECURITY INVOKER
@@ -144,10 +144,10 @@ BEGIN
 END;
 $fn$;
 
-COMMENT ON FUNCTION public.ensure_entities_insert_rows(TEXT, JSONB) IS
+COMMENT ON FUNCTION common.ensure_entities_insert_rows(TEXT, JSONB) IS
 'Internal to ensure_entities(): inserts a JSON array of rows into a metadata table with one INSERT, in array order, a key a row omits taking the column default.';
 
-REVOKE EXECUTE ON FUNCTION public.ensure_entities_insert_rows(TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.ensure_entities_insert_rows(TEXT, JSONB) FROM PUBLIC;
 
 -- =====================================================
 -- ensure_entities_row: one metadata row
@@ -159,7 +159,7 @@ REVOKE EXECUTE ON FUNCTION public.ensure_entities_insert_rows(TEXT, JSONB) FROM 
 -- type), so "10" and 10 for an integer column are the same value. Columns in
 -- p_create_only and the key columns are never updated. Returns 'created',
 -- 'updated' or 'unchanged'.
-CREATE OR REPLACE FUNCTION public.ensure_entities_row(
+CREATE OR REPLACE FUNCTION common.ensure_entities_row(
     p_table       TEXT,
     p_key         JSONB,
     p_row         JSONB,
@@ -191,7 +191,7 @@ BEGIN
     SELECT array_agg(key ORDER BY key) INTO v_cols FROM jsonb_object_keys(p_row) AS key;
 
     IF v_current IS NULL THEN
-        PERFORM ensure_entities_insert_rows(p_table, jsonb_build_array(p_row));
+        PERFORM common.ensure_entities_insert_rows(p_table, jsonb_build_array(p_row));
         -- The data dictionary's field trigger lowers client_min_messages to WARNING
         -- for the rest of the transaction (SET LOCAL); restore the level the
         -- caller had when ensure_entities started, or this NOTICE is lost.
@@ -230,15 +230,15 @@ BEGIN
 END;
 $fn$;
 
-COMMENT ON FUNCTION public.ensure_entities_row(TEXT, JSONB, JSONB, TEXT[], TEXT) IS
+COMMENT ON FUNCTION common.ensure_entities_row(TEXT, JSONB, JSONB, TEXT[], TEXT) IS
 'Internal to ensure_entities(): inserts one metadata row, or updates only the columns that differ, never the key or create-only columns. Returns created, updated or unchanged.';
 
-REVOKE EXECUTE ON FUNCTION public.ensure_entities_row(TEXT, JSONB, JSONB, TEXT[], TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.ensure_entities_row(TEXT, JSONB, JSONB, TEXT[], TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- ensure_entities
 -- =====================================================
-CREATE OR REPLACE FUNCTION public.ensure_entities(definition JSONB)
+CREATE OR REPLACE FUNCTION common.ensure_entities(definition JSONB)
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY INVOKER
@@ -257,7 +257,7 @@ DECLARE
     -- rather than the one the permission_hierarchy section states.
     c_entity_ignored CONSTANT TEXT[] := ARRAY['searchable', 'is_child', 'plural', 'id',
         'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector']
-        || dd_multi_reference_write_columns('entities');
+        || common.dd_multi_reference_write_columns('entities');
     -- id_column and id_type are create-only because the key column is named
     -- and typed from them when the table is created (rules 90253 and 90233
     -- refuse a change), and id_refentity because
@@ -286,12 +286,12 @@ DECLARE
         'created_by', 'updated_by', 'search_vector'];
     -- Columns of permissions, so a permission row of the document may carry
     -- them, and dropped before the row is written, as the roles' are below.
-    c_permission_write_columns CONSTANT TEXT[] := dd_multi_reference_write_columns('permissions');
+    c_permission_write_columns CONSTANT TEXT[] := common.dd_multi_reference_write_columns('permissions');
     c_role_ignored CONSTANT TEXT[] := ARRAY['id', 'module_id', 'created_at', 'updated_at',
         'created_by', 'updated_by', 'search_vector'];
     -- Columns of roles, so a role row of the document may carry them, and
     -- dropped before the row is written, as the entities' are above.
-    c_role_write_columns CONSTANT TEXT[] := dd_multi_reference_write_columns('roles');
+    c_role_write_columns CONSTANT TEXT[] := common.dd_multi_reference_write_columns('roles');
     c_role_create_only CONSTANT TEXT[] := ARRAY['origin', 'slug'];
 
     v_entity_keys     TEXT[];
@@ -573,7 +573,7 @@ BEGIN
         v_label := 'module ' || (v_module ->> 'module_name');
         SELECT jsonb_object_agg(key, value) INTO v_row
           FROM jsonb_each(v_module) WHERE key <> ALL (c_module_deferred);
-        v_status := ensure_entities_row('modules',
+        v_status := common.ensure_entities_row('modules',
             jsonb_build_object('module_name', v_module -> 'module_name'),
             v_row, c_module_create_only, v_label);
         v_summary := v_summary || jsonb_build_object('module', v_status);
@@ -582,7 +582,7 @@ BEGIN
         v_summary := v_summary || jsonb_build_object('permissions',
             jsonb_build_object('created', '[]'::jsonb, 'updated', '[]'::jsonb));
         FOR v_item IN SELECT e FROM jsonb_array_elements(coalesce(definition -> 'permissions', '[]')) e LOOP
-            v_status := ensure_entities_row('permissions',
+            v_status := common.ensure_entities_row('permissions',
                 jsonb_build_object('permission_name', v_item -> 'permission_name'),
                 (v_item - c_permission_write_columns) || jsonb_build_object('module_id', v_module_id),
                 ARRAY['module_id'], 'permission ' || (v_item ->> 'permission_name'));
@@ -599,7 +599,7 @@ BEGIN
             IF NOT EXISTS (SELECT 1 FROM permission_hierarchy h
                             WHERE h.including_permission_name = v_item ->> 'including_permission_name'
                               AND h.included_permission_name = v_item ->> 'included_permission_name') THEN
-                PERFORM ensure_entities_row('permission_hierarchy',
+                PERFORM common.ensure_entities_row('permission_hierarchy',
                     v_item - 'origin', v_item, NULL,
                     format('permission hierarchy %s -> %s',
                            v_item ->> 'including_permission_name', v_item ->> 'included_permission_name'));
@@ -611,7 +611,7 @@ BEGIN
         v_summary := v_summary || jsonb_build_object('roles',
             jsonb_build_object('created', '[]'::jsonb, 'updated', '[]'::jsonb));
         FOR v_item IN SELECT e FROM jsonb_array_elements(coalesce(definition -> 'roles', '[]')) e LOOP
-            v_status := ensure_entities_row('roles',
+            v_status := common.ensure_entities_row('roles',
                 jsonb_build_object('slug', v_item -> 'slug'),
                 (v_item - c_role_write_columns) || jsonb_build_object('module_id', v_module_id),
                 c_role_create_only || ARRAY['module_id'], 'role ' || (v_item ->> 'slug'));
@@ -632,7 +632,7 @@ BEGIN
             IF NOT EXISTS (SELECT 1 FROM role_permissions rp
                             WHERE rp.role_id = v_role_id
                               AND rp.permission_name = v_item ->> 'permission_name') THEN
-                PERFORM ensure_entities_row('role_permissions',
+                PERFORM common.ensure_entities_row('role_permissions',
                     jsonb_build_object('role_id', v_role_id, 'permission_name', v_item -> 'permission_name'),
                     jsonb_build_object('role_id', v_role_id, 'permission_name', v_item -> 'permission_name'),
                     NULL, format('grant of %s to role %s', v_item ->> 'permission_name', v_item ->> 'role_slug'));
@@ -662,7 +662,7 @@ BEGIN
             END IF;
         END LOOP;
         IF v_row <> '{}'::jsonb THEN
-            v_status := ensure_entities_row('modules',
+            v_status := common.ensure_entities_row('modules',
                 jsonb_build_object('module_name', v_module -> 'module_name'),
                 v_row || jsonb_build_object('module_name', v_module -> 'module_name'),
                 NULL, v_label);
@@ -727,7 +727,7 @@ BEGIN
             v_row := v_row || jsonb_build_object('module_id', v_module_id);
         END IF;
 
-        v_status := ensure_entities_row('entities',
+        v_status := common.ensure_entities_row('entities',
             jsonb_build_object('table_name', v_table), v_row,
             c_entity_create_only, 'entity ' || v_table);
         IF v_status <> 'unchanged' THEN
@@ -806,24 +806,24 @@ BEGIN
             -- document names the same junction without its field and it still
             -- resolves to the stored value; anything else is compared as it is.
             IF v_field ->> 'format' = 'multi-reference' THEN
-                IF v_exists AND dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) = ''
+                IF v_exists AND common.dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) = ''
                    AND (SELECT f.reference_table FROM fields f
                          WHERE f.table_name = v_table AND f.field_name = v_field ->> 'field_name')
                        IS NOT DISTINCT FROM
                        (SELECT r.junction || ':' || r.named_field
-                          FROM dd_multi_reference_resolve(v_table, v_row ->> 'reference_table',
+                          FROM common.dd_multi_reference_resolve(v_table, v_row ->> 'reference_table',
                                                           v_field ->> 'field_name', FALSE) r) THEN
                     v_row := v_row - 'reference_table';
                 END IF;
             -- A new field is created with its entity; an existing one keeps
             -- its reference_table here, so a rerun compares it only once.
-            ELSIF dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) <> '' THEN
+            ELSIF common.dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) <> '' THEN
                 v_filtered := v_filtered || jsonb_build_array(jsonb_build_object(
                     'table_name', v_table, 'field_name', v_field ->> 'field_name',
                     'reference_table', v_row ->> 'reference_table'));
                 v_row := CASE WHEN v_exists THEN v_row - 'reference_table'
                               ELSE v_row || jsonb_build_object('reference_table',
-                                                               dd_reference_target(v_row ->> 'reference_table'))
+                                                               common.dd_reference_target(v_row ->> 'reference_table'))
                          END;
             END IF;
         END IF;
@@ -832,7 +832,7 @@ BEGIN
         -- field of another entity, before an existing field (to keep array
         -- order) and at the end.
         IF jsonb_array_length(v_batch) > 0 AND (v_last OR v_exists OR v_batch_table <> v_table) THEN
-            PERFORM ensure_entities_insert_rows('fields', v_batch);
+            PERFORM common.ensure_entities_insert_rows('fields', v_batch);
             PERFORM set_config('client_min_messages', current_setting('semantius.notice_level'), true);
             FOR v_b IN SELECT b FROM jsonb_array_elements(v_batch) b LOOP
                 RAISE NOTICE 'ensure_entities: created field %.%', v_batch_table, v_b ->> 'field_name';
@@ -856,17 +856,17 @@ BEGIN
             -- marker it saw, so neither is asking for a change.
             v_cur_ctype := (SELECT ctype FROM fields WHERE table_name = v_table AND field_name = v_field ->> 'field_name');
             IF v_row ? 'ctype'
-               AND (CASE WHEN dd_ctype_is_label(v_row ->> 'ctype') THEN 'label'
-                         WHEN dd_ctype_is_core(v_row ->> 'ctype') THEN v_row ->> 'ctype'
+               AND (CASE WHEN common.dd_ctype_is_label(v_row ->> 'ctype') THEN 'label'
+                         WHEN common.dd_ctype_is_core(v_row ->> 'ctype') THEN v_row ->> 'ctype'
                          ELSE '' END)
                    IS DISTINCT FROM
-                   (CASE WHEN dd_ctype_is_label(v_cur_ctype) THEN 'label'
-                         WHEN dd_ctype_is_core(v_cur_ctype) THEN v_cur_ctype
+                   (CASE WHEN common.dd_ctype_is_label(v_cur_ctype) THEN 'label'
+                         WHEN common.dd_ctype_is_core(v_cur_ctype) THEN v_cur_ctype
                          ELSE '' END) THEN
                 RAISE EXCEPTION 'ensure_entities: field %.%: ctype is set when a field is created and cannot change',
                     v_table, v_field ->> 'field_name' USING ERRCODE = '0A000';
             END IF;
-            v_status := ensure_entities_row('fields',
+            v_status := common.ensure_entities_row('fields',
                 jsonb_build_object('table_name', v_table, 'field_name', v_field -> 'field_name'),
                 v_row || jsonb_build_object('table_name', v_table),
                 c_field_create_only, format('field %s.%s', v_table, v_field ->> 'field_name'));
@@ -884,7 +884,7 @@ BEGIN
     -- as created only, and one already updated above only once.
     FOR v_item IN SELECT f FROM jsonb_array_elements(v_filtered) f LOOP
         v_name := (v_item ->> 'table_name') || '.' || (v_item ->> 'field_name');
-        v_status := ensure_entities_row('fields',
+        v_status := common.ensure_entities_row('fields',
             jsonb_build_object('table_name', v_item -> 'table_name', 'field_name', v_item -> 'field_name'),
             jsonb_build_object('reference_table', v_item -> 'reference_table'),
             c_field_create_only, format('field %s', v_name));
@@ -906,7 +906,7 @@ BEGIN
             || coalesce((SELECT jsonb_agg(to_jsonb(f.id) ORDER BY f.field_order, f.field_name)
                            FROM fields f
                           WHERE f.table_name = v_table
-                            AND NOT dd_ctype_is_core(f.ctype)
+                            AND NOT common.dd_ctype_is_core(f.ctype)
                             AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(v_entity -> 'fields') d
                                              WHERE d ->> 'field_name' = f.field_name)), '[]'::jsonb));
     END LOOP;
@@ -925,7 +925,7 @@ BEGIN
             v_row := v_row - 'label_parent';
         END IF;
         CONTINUE WHEN v_row IS NULL OR v_row = '{}'::jsonb;
-        v_status := ensure_entities_row('entities',
+        v_status := common.ensure_entities_row('entities',
             jsonb_build_object('table_name', v_table),
             v_row || jsonb_build_object('table_name', v_table),
             NULL, 'entity ' || v_table);
@@ -948,7 +948,7 @@ BEGIN
         IF NOT EXISTS (SELECT 1 FROM entity_attachables ea
                         WHERE ea.target = v_item ->> 'target'
                           AND ea.attachable = v_item ->> 'attachable') THEN
-            PERFORM ensure_entities_row('entity_attachables', v_item, v_item, NULL,
+            PERFORM common.ensure_entities_row('entity_attachables', v_item, v_item, NULL,
                 format('attachable %s on %s', v_item ->> 'attachable', v_item ->> 'target'));
             v_summary := jsonb_insert(v_summary, ARRAY['entity_attachables', 'created', '-1'],
                 to_jsonb((v_item ->> 'attachable') || ' on ' || (v_item ->> 'target')), true);
@@ -998,11 +998,11 @@ BEGIN
              WHERE NOT EXISTS (
                      SELECT 1 FROM fields f
                       WHERE f.table_name = p
-                        AND dd_is_fk_format(f.format)
-                        AND dd_reference_target(f.reference_table) <> p
-                        AND dd_reference_target(f.reference_table) = ANY (v_pending))
+                        AND common.dd_is_fk_format(f.format)
+                        AND common.dd_reference_target(f.reference_table) <> p
+                        AND common.dd_reference_target(f.reference_table) = ANY (v_pending))
                AND NOT EXISTS (
-                     SELECT 1 FROM dd_descendants(p) d
+                     SELECT 1 FROM common.dd_descendants(p) d
                        JOIN entities s ON s.table_name = d.table_name
                       WHERE s.id_type = 'is_a'
                         AND d.table_name = ANY (v_pending))
@@ -1011,7 +1011,7 @@ BEGIN
                       WHERE h.table_name = p
                         AND h.id_type = 'has_a'
                         AND (h.id_refentity = ANY (v_pending)
-                             OR EXISTS (SELECT 1 FROM dd_descendants(h.id_refentity) d
+                             OR EXISTS (SELECT 1 FROM common.dd_descendants(h.id_refentity) d
                                           JOIN entities s ON s.table_name = d.table_name
                                          WHERE s.id_type = 'is_a'
                                            AND d.table_name = ANY (v_pending))))
@@ -1047,7 +1047,7 @@ BEGIN
             END IF;
             SELECT string_agg(c, ', ') INTO v_unknown FROM unnest(v_cols) AS c
              WHERE c <> v_id_col
-               AND NOT EXISTS (SELECT 1 FROM dd_family_fields(v_table) f WHERE f.field_name = c);
+               AND NOT EXISTS (SELECT 1 FROM common.dd_family_fields(v_table) f WHERE f.field_name = c);
             IF v_unknown IS NOT NULL THEN
                 RAISE EXCEPTION 'ensure_entities: records of %: % has no field %', v_table, v_table, v_unknown
                     USING ERRCODE = '22023';
@@ -1056,10 +1056,10 @@ BEGIN
             -- The platform sets these; a value in the file is not written. The
             -- computed fields are those of every level of the record.
             SELECT array_agg(x) INTO v_skip FROM (
-                SELECT f.field_name AS x FROM dd_family_fields(v_table) f WHERE f.ctype = 'audit'
+                SELECT f.field_name AS x FROM common.dd_family_fields(v_table) f WHERE f.ctype = 'audit'
                 UNION
                 SELECT c ->> 'name'
-                  FROM dd_ancestors(v_table) a
+                  FROM common.dd_ancestors(v_table) a
                   JOIN entities e ON e.table_name = a.table_name
                  CROSS JOIN jsonb_array_elements(e.computed_fields) c
             ) s;
@@ -1112,7 +1112,7 @@ BEGIN
             -- counter, behind them: move it past the highest id, never lower,
             -- as public.fix_id_sequence does. Set as an identity is after
             -- handing out that id, so pg_sequence_last_value reports it.
-            PERFORM dd_id_sequence_sync(v_table, TRUE);
+            PERFORM common.dd_id_sequence_sync(v_table, TRUE);
             v_done := v_done || v_table;
         END LOOP;
     END;
@@ -1121,7 +1121,7 @@ BEGIN
 END;
 $fn$;
 
-COMMENT ON FUNCTION public.ensure_entities(JSONB) IS
+COMMENT ON FUNCTION common.ensure_entities(JSONB) IS
 'Applies a declarative entity definition (the semantius-cli export format, version 1): makes the listed module sections, entities, fields and records exist as described. Creates what is missing, updates only what differs, never deletes, never upserts metadata. Returns a summary of what it created and updated and which fields the definition does not list; raises one NOTICE per change. Run by the migration runners for every .jsonc migration file.';
 
-REVOKE EXECUTE ON FUNCTION public.ensure_entities(JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.ensure_entities(JSONB) FROM PUBLIC;

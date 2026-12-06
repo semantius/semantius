@@ -284,7 +284,7 @@ VALUES ('pnkx_ghost', 'pnkx_ghost', 'Ghost', 'Ghosts', 'unmanaged fixture',
 RESET ROLE;
 
 SELECT is(
-    field_data_type('reference', NULL, 'pnkx_ghost'),
+    common.field_data_type('reference', NULL, 'pnkx_ghost'),
     'BIGINT',
     'a reference to an entity with no physical table is typed from its id_type');
 
@@ -299,9 +299,9 @@ SELECT is(
        FROM fields f
       WHERE f.format IN ('reference', 'parent')
         AND COALESCE(f.reference_table, '') <> ''
-        AND (field_data_type(f.format, f."precision", f.reference_table) IN ('TEXT', 'UUID', 'COMMON.TYPEID', 'COMMON.TYPENUMBER'))
+        AND (common.field_data_type(f.format, f."precision", f.reference_table) IN ('TEXT', 'UUID', 'COMMON.TYPEID', 'COMMON.TYPENUMBER'))
             IS DISTINCT FROM
-            (field_json_type(f.format, f.reference_table)::text = '"string"')),
+            (common.field_json_type(f.format, f.reference_table)::text = '"string"')),
     '',
     'every reference is typed the same way by field_data_type and field_json_type');
 

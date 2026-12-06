@@ -373,7 +373,7 @@ SELECT is((SELECT public._label(s) FROM lb_staff s WHERE s.label = 'Bob'), 'Acme
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 ALTER TABLE lb_people RENAME TO lb_people_moved;
-SELECT lives_ok($$SELECT public.rebuild_entity_function_columns('lb_contacts')$$,
+SELECT lives_ok($$SELECT common.rebuild_entity_function_columns('lb_contacts')$$,
     'family labels: the label functions of an extension are rebuilt while its base table is missing');
 SELECT is((SELECT public._label(c) FROM lb_contacts c), 'Ada',
     'family labels: and its _label is the record''s own label');

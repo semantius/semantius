@@ -28,7 +28,7 @@ SELECT plan(63);
 
 SELECT is(rbac.user_id_or_null(), NULL, 'part 1 runs with no signed-in user, as a migration does');
 
-SELECT public.ensure_entities('{
+SELECT common.ensure_entities('{
     "version": 1,
     "entities": [
         {"entity": {"table_name": "bf_orders", "module_name": "_core", "singular_label": "BF Order", "plural_label": "BF Orders",
@@ -45,7 +45,7 @@ SELECT public.ensure_entities('{
                      {"id": 2, "label": "l2", "order_id": 1, "qty": 1, "price": 2.50}]}
     ]}'::jsonb);
 
-SELECT public.ensure_entities('{
+SELECT common.ensure_entities('{
     "version": 1,
     "entities": [
         {"entity": {"table_name": "bf_orders", "module_name": "_core", "singular_label": "BF Order", "plural_label": "BF Orders",
@@ -359,7 +359,7 @@ SELECT is((SELECT string_agg(rv, ' ' ORDER BY label) FROM cb_rsub), 'R-n R-', 'i
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
-SELECT lives_ok($$ SELECT public.computed_backfill('cb_no_such_entity') $$,
+SELECT lives_ok($$ SELECT common.computed_backfill('cb_no_such_entity') $$,
     'no entity: a pass over a name the data dictionary does not know does nothing and raises nothing');
 
 CREATE TABLE public.cb_hand (id bigserial PRIMARY KEY, label text NOT NULL DEFAULT '',

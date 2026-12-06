@@ -379,7 +379,7 @@ SELECT module_name, version FROM modules WHERE module_name LIKE 'MV Test Module%
 
 CREATE TRIGGER mv_probe_delete
     AFTER DELETE ON public.modules
-    FOR EACH ROW EXECUTE FUNCTION public.bump_module_version();
+    FOR EACH ROW EXECUTE FUNCTION common.bump_module_version();
 
 SELECT lives_ok(
     $$DELETE FROM modules WHERE module_name = 'MV Test Module 3'$$,

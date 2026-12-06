@@ -59,14 +59,14 @@ interface Override {
  * - against the wrong shape.
  */
 const OVERRIDES: Record<string, Override> = {
-  "public.raci_emit_trigger_fn": {
+  "common.raci_emit_trigger_fn": {
     relid: "public.user_bookmarks",
     reason:
       "no trigger binds it in a fresh install - bindings appear only when a " +
       "process gate sets emits_events. The body reads TG_OP, TG_TABLE_NAME " +
       "and to_jsonb(OLD), so any rowtype type-checks it.",
   },
-  "public.queue_build_record_json": {
+  "common.queue_build_record_json": {
     oldtable: "old_rows",
     reason:
       "the body reads both transition tables, but every trigger bound at " +

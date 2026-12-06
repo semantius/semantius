@@ -13,7 +13,7 @@
 -- Fires BEFORE UPDATE on entities when table_name changes.
 -- Renames the physical table and sets a transaction-local session variable
 -- so the cascaded update to fields.table_name is allowed by update_dd_field.
-CREATE OR REPLACE FUNCTION rename_dd_table()
+CREATE OR REPLACE FUNCTION common.rename_dd_table()
 RETURNS TRIGGER AS $$
 DECLARE
     v_suffix    TEXT;
@@ -22,8 +22,8 @@ DECLARE
     v_name      TEXT;
     -- The physical relation and the names derived from it: <entity>_ext for
     -- an is_a or has_a entity, whose view carries the entity name.
-    v_old_rel   TEXT := dd_relation(OLD.table_name, OLD.id_type);
-    v_new_rel   TEXT := dd_relation(NEW.table_name, NEW.id_type);
+    v_old_rel   TEXT := common.dd_relation(OLD.table_name, OLD.id_type);
+    v_new_rel   TEXT := common.dd_relation(NEW.table_name, NEW.id_type);
     v_derived   BOOLEAN := NEW.id_type IN ('is_a', 'has_a');
     v_trg_old   NAME;
     v_trg_new   NAME;
@@ -74,7 +74,7 @@ BEGIN
             -- foreign key and zz_blob_check) run first: they read the record
             -- under the names the catalog still holds, and PostgreSQL does not
             -- rename a table with trigger events pending.
-            PERFORM dd_file_blobs_check_now(OLD.table_name || '_blobs');
+            PERFORM common.dd_file_blobs_check_now(OLD.table_name || '_blobs');
 
             EXECUTE format('ALTER TABLE %I RENAME TO %I', v_old_rel, v_new_rel);
             RAISE NOTICE 'Renamed table "%" to "%"', v_old_rel, v_new_rel;
@@ -232,7 +232,7 @@ BEGIN
                 -- name can spell, with this field, the name the index of
                 -- another table carries (dd_index_name_free). The field is
                 -- what follows idx_<table>_ in the name.
-                PERFORM dd_index_name_free(NEW.table_name, v_new_rel,
+                PERFORM common.dd_index_name_free(NEW.table_name, v_new_rel,
                                            substring(v_old_name FROM length('idx_' || v_old_rel) + 2), v_new_name);
                 EXECUTE format('ALTER INDEX %I RENAME TO %I', v_old_name, v_new_name);
             END LOOP;
@@ -300,7 +300,7 @@ BEGIN
                 v_new_name := v_new_rel || substring(v_old_name FROM length(v_old_rel) + 1);
                 -- As for the reference indexes above; the field stands
                 -- between <table>_ and _unique.
-                PERFORM dd_index_name_free(
+                PERFORM common.dd_index_name_free(
                     NEW.table_name, v_new_rel,
                     substring(v_old_name FROM length(v_old_rel) + 2
                                          FOR length(v_old_name) - length(v_old_rel) - 1 - length('_unique')),
@@ -311,7 +311,7 @@ BEGIN
             -- Drop old compute_validate function (CASCADE drops its trigger too),
             -- and the rule function it wraps. The AFTER trigger
             -- manage_record_logic_trigger rebuilds both under the new name.
-            EXECUTE format('DROP FUNCTION IF EXISTS public.%I() CASCADE',
+            EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE',
                 'compute_validate_' || OLD.table_name);
             EXECUTE format('DROP FUNCTION IF EXISTS common.%I(text, jsonb, jsonb)',
                 'record_rules_' || OLD.table_name);
@@ -322,9 +322,9 @@ BEGIN
             -- row type on purpose: the physical table was renamed a few lines above,
             -- so the composite type already answers to the new relation name while
             -- the functions still carry the old name.
-            EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I, jsonb) CASCADE',
+            EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I, jsonb) CASCADE',
                 'select_rule_' || OLD.table_name, v_new_rel);
-            EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I) CASCADE',
+            EXECUTE format('DROP FUNCTION IF EXISTS common.%I(public.%I) CASCADE',
                 'select_rule_' || OLD.table_name, v_new_rel);
             -- The row move function names the table in its body. CASCADE drops
             -- the zz_row_move trigger that runs it; manage_select_rule_policy
@@ -369,7 +369,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rename_dd_table IS
+COMMENT ON FUNCTION common.rename_dd_table IS
 'BEFORE UPDATE trigger on entities: renames the physical table and ALL associated named
 objects when table_name changes: updated_at trigger, order column trigger, RLS policies, GIN search_vector
 index, id sequence, primary key constraint, FK constraints, FK indexes, check constraints,
@@ -386,7 +386,7 @@ CREATE OR REPLACE TRIGGER rename_table_trigger
     BEFORE UPDATE ON entities
     FOR EACH ROW
     WHEN (OLD.table_name IS DISTINCT FROM NEW.table_name)
-    EXECUTE FUNCTION rename_dd_table();
+    EXECUTE FUNCTION common.rename_dd_table();
 
 COMMENT ON TRIGGER rename_table_trigger ON entities IS
 'Renames the physical database table when entities.table_name is updated';
@@ -401,7 +401,7 @@ COMMENT ON TRIGGER rename_table_trigger ON entities IS
 -- The update cascades through update_dd_field() which drops and recreates the
 -- physical FK constraint to reference the renamed table.
 
-CREATE OR REPLACE FUNCTION rename_dd_reference_tables()
+CREATE OR REPLACE FUNCTION common.rename_dd_reference_tables()
 RETURNS TRIGGER AS $$
 BEGIN
     -- Update every field in any table that references the old entity name.
@@ -419,14 +419,14 @@ BEGIN
     PERFORM set_config('dd.reference_table_rename', OLD.table_name || ':' || NEW.table_name, TRUE);
     UPDATE fields
     SET reference_table = regexp_replace(reference_table, '^[^:]*', NEW.table_name)
-    WHERE dd_reference_target(reference_table) = OLD.table_name;
+    WHERE common.dd_reference_target(reference_table) = OLD.table_name;
     PERFORM set_config('dd.reference_table_rename', '', TRUE);
 
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rename_dd_reference_tables IS
+COMMENT ON FUNCTION common.rename_dd_reference_tables IS
 'AFTER UPDATE trigger on entities: when table_name changes, updates fields.reference_table
 in all fields across all tables that referenced the old name, keeping a :<field> filter.  Cascades through
 update_dd_field() to rebuild the physical FK constraint on the referencing table.
@@ -437,7 +437,7 @@ CREATE OR REPLACE TRIGGER rename_reference_tables_trigger
     AFTER UPDATE ON entities
     FOR EACH ROW
     WHEN (OLD.table_name IS DISTINCT FROM NEW.table_name)
-    EXECUTE FUNCTION rename_dd_reference_tables();
+    EXECUTE FUNCTION common.rename_dd_reference_tables();
 
 COMMENT ON TRIGGER rename_reference_tables_trigger ON entities IS
 'Updates fields.reference_table and rebuilds FK constraints when entities.table_name is renamed';
@@ -458,7 +458,7 @@ COMMENT ON TRIGGER rename_reference_tables_trigger ON entities IS
 -- array is a list of rules and an object with one key an operation whose
 -- arguments are rules; anything else is a value and comes back as it is. The
 -- name of a let and the name of a set_record are names, not rules.
-CREATE OR REPLACE FUNCTION jl_rename_set_record_entity(p_rule JSONB, p_old TEXT, p_new TEXT)
+CREATE OR REPLACE FUNCTION common.jl_rename_set_record_entity(p_rule JSONB, p_old TEXT, p_new TEXT)
 RETURNS JSONB AS $$
 DECLARE
     v_op    TEXT;
@@ -473,12 +473,12 @@ BEGIN
 
     IF jsonb_typeof(p_rule) = 'array' THEN
         FOR i IN 0 .. jsonb_array_length(p_rule) - 1 LOOP
-            v_out := v_out || jsonb_build_array(jl_rename_set_record_entity(p_rule -> i, p_old, p_new));
+            v_out := v_out || jsonb_build_array(common.jl_rename_set_record_entity(p_rule -> i, p_old, p_new));
         END LOOP;
         RETURN v_out;
     END IF;
 
-    IF NOT jl_is_operation(p_rule) THEN
+    IF NOT common.jl_is_operation(p_rule) THEN
         RETURN p_rule;
     END IF;
 
@@ -496,7 +496,7 @@ BEGIN
                 v_arg := to_jsonb(p_new);
             END IF;
         ELSIF NOT (i = 0 AND v_op IN ('let', 'set_record')) THEN
-            v_arg := jl_rename_set_record_entity(v_arg, p_old, p_new);
+            v_arg := common.jl_rename_set_record_entity(v_arg, p_old, p_new);
         END IF;
         v_out := v_out || jsonb_build_array(v_arg);
     END LOOP;
@@ -505,29 +505,29 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION jl_rename_set_record_entity(JSONB, TEXT, TEXT) IS
+COMMENT ON FUNCTION common.jl_rename_set_record_entity(JSONB, TEXT, TEXT) IS
 'A JsonLogic rule with p_new in place of p_old as the entity argument of every set_record in it, at any depth. Nothing else in the rule is changed: a text, a let name or a var equal to p_old stays.';
 
-REVOKE EXECUTE ON FUNCTION jl_rename_set_record_entity(JSONB, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.jl_rename_set_record_entity(JSONB, TEXT, TEXT) FROM PUBLIC;
 
 -- The list of rules of an entity, computed_fields or validation_rules, with
 -- the "jsonlogic" of every entry rewritten. An entry that is no object, or has
 -- no rule, stays as it is, and so does everything else in an entry.
-CREATE OR REPLACE FUNCTION jl_rename_set_record_entities(p_rules JSONB, p_old TEXT, p_new TEXT)
+CREATE OR REPLACE FUNCTION common.jl_rename_set_record_entities(p_rules JSONB, p_old TEXT, p_new TEXT)
 RETURNS JSONB AS $$
     SELECT COALESCE(jsonb_agg(
                CASE WHEN jsonb_typeof(t.item) = 'object' AND t.item ? 'jsonlogic'
                     THEN jsonb_set(t.item, '{jsonlogic}',
-                                   jl_rename_set_record_entity(t.item -> 'jsonlogic', p_old, p_new))
+                                   common.jl_rename_set_record_entity(t.item -> 'jsonlogic', p_old, p_new))
                     ELSE t.item END
                ORDER BY t.ord), '[]'::jsonb)
       FROM jsonb_array_elements(p_rules) WITH ORDINALITY AS t(item, ord);
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION jl_rename_set_record_entities(JSONB, TEXT, TEXT) IS
+COMMENT ON FUNCTION common.jl_rename_set_record_entities(JSONB, TEXT, TEXT) IS
 'A list of computed fields or validation rules with jl_rename_set_record_entity applied to the jsonlogic of every entry.';
 
-REVOKE EXECUTE ON FUNCTION jl_rename_set_record_entities(JSONB, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.jl_rename_set_record_entities(JSONB, TEXT, TEXT) FROM PUBLIC;
 
 -- The two helpers are new objects of this file, and on an upgrade the trigger
 -- function below already runs as semantius_owner, while they stay owned by
@@ -536,13 +536,13 @@ DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
         GRANT EXECUTE ON FUNCTION
-            jl_rename_set_record_entity(JSONB, TEXT, TEXT),
-            jl_rename_set_record_entities(JSONB, TEXT, TEXT)
+            common.jl_rename_set_record_entity(JSONB, TEXT, TEXT),
+            common.jl_rename_set_record_entities(JSONB, TEXT, TEXT)
         TO semantius_owner;
     END IF;
 END $$;
 
-CREATE OR REPLACE FUNCTION rename_dd_jsonlogic_refs()
+CREATE OR REPLACE FUNCTION common.rename_dd_jsonlogic_refs()
 RETURNS TRIGGER AS $$
 DECLARE
     -- The name as it stands in the text of a rule. It only narrows the rows
@@ -550,19 +550,19 @@ DECLARE
     v_old_quoted TEXT := to_jsonb(OLD.table_name)::text;
 BEGIN
     UPDATE entities
-    SET computed_fields = jl_rename_set_record_entities(computed_fields, OLD.table_name, NEW.table_name)
+    SET computed_fields = common.jl_rename_set_record_entities(computed_fields, OLD.table_name, NEW.table_name)
     WHERE jsonb_typeof(computed_fields) = 'array'
       AND position('set_record' IN computed_fields::text) > 0
       AND position(v_old_quoted IN computed_fields::text) > 0;
 
     UPDATE entities
-    SET validation_rules = jl_rename_set_record_entities(validation_rules, OLD.table_name, NEW.table_name)
+    SET validation_rules = common.jl_rename_set_record_entities(validation_rules, OLD.table_name, NEW.table_name)
     WHERE jsonb_typeof(validation_rules) = 'array'
       AND position('set_record' IN validation_rules::text) > 0
       AND position(v_old_quoted IN validation_rules::text) > 0;
 
     UPDATE entities
-    SET select_rule = jl_rename_set_record_entity(select_rule, OLD.table_name, NEW.table_name)
+    SET select_rule = common.jl_rename_set_record_entity(select_rule, OLD.table_name, NEW.table_name)
     WHERE position('set_record' IN select_rule::text) > 0
       AND position(v_old_quoted IN select_rule::text) > 0;
 
@@ -570,18 +570,18 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rename_dd_jsonlogic_refs IS
+COMMENT ON FUNCTION common.rename_dd_jsonlogic_refs IS
 'AFTER UPDATE trigger on entities: when table_name changes, gives every set_record that names the
 old table the new name, in the computed_fields, validation_rules and select_rule of ALL entities.
 Only the entity argument of a set_record is rewritten.';
 
-REVOKE EXECUTE ON FUNCTION rename_dd_jsonlogic_refs() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rename_dd_jsonlogic_refs() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER rename_jsonlogic_refs_trigger
     AFTER UPDATE ON entities
     FOR EACH ROW
     WHEN (OLD.table_name IS DISTINCT FROM NEW.table_name)
-    EXECUTE FUNCTION rename_dd_jsonlogic_refs();
+    EXECUTE FUNCTION common.rename_dd_jsonlogic_refs();
 
 COMMENT ON TRIGGER rename_jsonlogic_refs_trigger ON entities IS
 'Updates set_record entity name references in JsonLogic rules when entities.table_name is renamed';
@@ -605,7 +605,7 @@ COMMENT ON TRIGGER rename_jsonlogic_refs_trigger ON entities IS
 -- client could write; the lock it takes holds that table's writers back until
 -- the rename commits. A table with no reference to rewrite is not locked at
 -- all.
-CREATE OR REPLACE FUNCTION rename_dd_record_refs()
+CREATE OR REPLACE FUNCTION common.rename_dd_record_refs()
 RETURNS TRIGGER AS $$
 DECLARE
     v_undo  TEXT[];
@@ -614,10 +614,10 @@ DECLARE
     r       RECORD;
 BEGIN
     FOR r IN
-        SELECT e.table_name AS entity, dd_relation(e.table_name, e.id_type) AS rel,
+        SELECT e.table_name AS entity, common.dd_relation(e.table_name, e.id_type) AS rel,
                format('%1$I = %2$L || substr(%1$I, %3$s)', f.field_name, NEW.table_name,
                       length(OLD.table_name) + 1) AS set_clause,
-               format('%I LIKE %L', f.field_name, dd_ref_like(OLD.table_name)) AS match
+               format('%I LIKE %L', f.field_name, common.dd_ref_like(OLD.table_name)) AS match
           FROM fields f
           JOIN entities e ON e.table_name = f.table_name
          WHERE f.ctype = 'attached_to'
@@ -631,7 +631,7 @@ BEGIN
         EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I WHERE %s)', r.rel, r.match) INTO v_found;
         CONTINUE WHEN NOT v_found;
 
-        v_undo := dd_backfill_mute(r.entity, TRUE);
+        v_undo := common.dd_backfill_mute(r.entity, TRUE);
         EXECUTE format('UPDATE public.%I SET %s WHERE %s', r.rel, r.set_clause, r.match);
         FOREACH v_stmt IN ARRAY v_undo LOOP
             EXECUTE v_stmt;
@@ -641,16 +641,16 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rename_dd_record_refs() IS
+COMMENT ON FUNCTION common.rename_dd_record_refs() IS
 'AFTER UPDATE trigger on entities: when table_name changes, rewrites the stored record references into the entity - the attached_to columns of attachable entities and link tables, and user_bookmarks.entity_name - past the triggers of those tables, which it disables for the rewrite (dd_backfill_mute).';
 
-REVOKE EXECUTE ON FUNCTION rename_dd_record_refs() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rename_dd_record_refs() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER rename_record_refs_trigger
     AFTER UPDATE ON entities
     FOR EACH ROW
     WHEN (OLD.table_name IS DISTINCT FROM NEW.table_name)
-    EXECUTE FUNCTION rename_dd_record_refs();
+    EXECUTE FUNCTION common.rename_dd_record_refs();
 
 COMMENT ON TRIGGER rename_record_refs_trigger ON entities IS
 'Rewrites the stored record references into an entity when entities.table_name is renamed';
@@ -677,12 +677,12 @@ COMMENT ON TRIGGER rename_record_refs_trigger ON entities IS
 -- it (jl_row_keys: the field itself or a path below it, also behind $old), and
 -- a computed field names the one it writes. What is not found: a field read
 -- through the alias of a set_record in another entity's rule.
-CREATE OR REPLACE FUNCTION dd_rule_naming_field(p_table TEXT, p_field TEXT, OUT p_entity TEXT, OUT p_rule TEXT)
+CREATE OR REPLACE FUNCTION common.dd_rule_naming_field(p_table TEXT, p_field TEXT, OUT p_entity TEXT, OUT p_rule TEXT)
 AS $fn$
     WITH members AS (
         SELECT p_table AS table_name, 0 AS depth
         UNION ALL
-        SELECT d.table_name, d.depth FROM dd_descendants(p_table) d
+        SELECT d.table_name, d.depth FROM common.dd_descendants(p_table) d
     ),
     rules AS (
         SELECT m.depth, e.table_name, 1 AS kind, c.ord, format('computed_fields[%s]', c.ord - 1) AS rule,
@@ -713,7 +713,7 @@ AS $fn$
       FROM rules r
      WHERE r.writes = p_field
         OR EXISTS (SELECT 1
-                     FROM jl_row_keys(r.logic) AS k(key)
+                     FROM common.jl_row_keys(r.logic) AS k(key)
                     WHERE k.key = p_field
                        OR starts_with(k.key, p_field || '.')
                        OR k.key = '$old.' || p_field
@@ -722,10 +722,10 @@ AS $fn$
      LIMIT 1;
 $fn$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_rule_naming_field(TEXT, TEXT) IS
+COMMENT ON FUNCTION common.dd_rule_naming_field(TEXT, TEXT) IS
 'The first rule that names a field of an entity: the entity the rule belongs to and its place there (computed_fields[0], validation_rules[2], select_rule, <field>.input_type_rule). Looks at the entity and at every is_a or has_a entity below it. No row when no rule names the field.';
 
-REVOKE EXECUTE ON FUNCTION dd_rule_naming_field(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_rule_naming_field(TEXT, TEXT) FROM PUBLIC;
 
 -- New in this file and called by the definer trigger function below, which on
 -- an upgrade already runs as semantius_owner while this function stays owned
@@ -733,11 +733,11 @@ REVOKE EXECUTE ON FUNCTION dd_rule_naming_field(TEXT, TEXT) FROM PUBLIC;
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
-        GRANT EXECUTE ON FUNCTION dd_rule_naming_field(TEXT, TEXT) TO semantius_owner;
+        GRANT EXECUTE ON FUNCTION common.dd_rule_naming_field(TEXT, TEXT) TO semantius_owner;
     END IF;
 END $$;
 
-CREATE OR REPLACE FUNCTION validate_field_rename_and_format()
+CREATE OR REPLACE FUNCTION common.validate_field_rename_and_format()
 RETURNS TRIGGER AS $$
 DECLARE
     v_rule_entity TEXT;
@@ -761,7 +761,7 @@ BEGIN
     -- Resolve parent entity's managed flag, and the physical relation that
     -- holds the column: <entity>_ext for an is_a or has_a entity, whose view
     -- the family refresh rebuilds after the statement.
-    SELECT managed, dd_relation(table_name, id_type) INTO v_is_managed, v_rel
+    SELECT managed, common.dd_relation(table_name, id_type) INTO v_is_managed, v_rel
       FROM entities WHERE table_name = OLD.table_name;
 
     -- --------------------------------------------------
@@ -769,8 +769,8 @@ BEGIN
     -- --------------------------------------------------
     IF OLD.field_name IS DISTINCT FROM NEW.field_name THEN
         -- Core fields (dd_ctype_is_core) cannot be renamed, except the label column
-        IF dd_ctype_is_core(OLD.ctype) THEN
-            IF dd_ctype_is_label(OLD.ctype) THEN
+        IF common.dd_ctype_is_core(OLD.ctype) THEN
+            IF common.dd_ctype_is_label(OLD.ctype) THEN
                 -- Label column rename is allowed; update entities.label_column
                 -- to match. family_label_column_trigger (0160_dd_functions.sql)
                 -- carries it to the entities based on this one.
@@ -788,7 +788,7 @@ BEGIN
         END IF;
 
         SELECT n.p_entity, n.p_rule INTO v_rule_entity, v_rule_name
-          FROM dd_rule_naming_field(OLD.table_name, OLD.field_name) n;
+          FROM common.dd_rule_naming_field(OLD.table_name, OLD.field_name) n;
         IF v_rule_name IS NOT NULL THEN
             RAISE EXCEPTION 'Field ${field_name} cannot be renamed while ${rule} on ${table} names it'
                 USING ERRCODE = '90275',
@@ -798,7 +798,7 @@ BEGIN
 
         -- A filter field has no column; its function is generated again under
         -- the new name at the end of the statement (rebuild_entity_filter_functions).
-        IF v_is_managed AND dd_format_has_column(OLD.format) THEN
+        IF v_is_managed AND common.dd_format_has_column(OLD.format) THEN
             -- Every stored file's value names its field (common.file_blobs), so
             -- that a client asks get_file_url for a link with the value alone;
             -- a rename would leave the old name in each of them, which
@@ -861,7 +861,7 @@ BEGIN
                 SELECT 1 FROM pg_indexes
                 WHERE schemaname = 'public' AND tablename = v_rel AND indexname = v_old_idx
             ) THEN
-                PERFORM dd_index_name_free(NEW.table_name, v_rel, NEW.field_name, v_new_idx);
+                PERFORM common.dd_index_name_free(NEW.table_name, v_rel, NEW.field_name, v_new_idx);
                 EXECUTE format('ALTER INDEX %I RENAME TO %I', v_old_idx, v_new_idx);
                 RAISE NOTICE 'Renamed index "%" to "%"', v_old_idx, v_new_idx;
             END IF;
@@ -884,7 +884,7 @@ BEGIN
                 SELECT 1 FROM pg_indexes
                 WHERE schemaname = 'public' AND tablename = v_rel AND indexname = v_old_unique
             ) THEN
-                PERFORM dd_index_name_free(NEW.table_name, v_rel, NEW.field_name, v_new_unique);
+                PERFORM common.dd_index_name_free(NEW.table_name, v_rel, NEW.field_name, v_new_unique);
                 EXECUTE format('ALTER INDEX %I RENAME TO %I', v_old_unique, v_new_unique);
                 RAISE NOTICE 'Renamed unique index "%" to "%"', v_old_unique, v_new_unique;
             END IF;
@@ -917,7 +917,7 @@ BEGIN
     -- Unmanaged tables have no physical columns, so any format change is allowed.
     IF OLD.format IS DISTINCT FROM NEW.format AND v_is_managed THEN
         -- Core field formats cannot be changed (dd_ctype_is_core marks a core column; enforced here too)
-        IF dd_ctype_is_core(OLD.ctype) THEN
+        IF common.dd_ctype_is_core(OLD.ctype) THEN
             RAISE EXCEPTION 'Cannot change format of core system field ${field_name}'
                 USING ERRCODE = '90219',
                       HINT = jsonb_build_object('field_name', OLD.field_name)::text;
@@ -940,8 +940,8 @@ BEGIN
                           'new_format', NEW.format)::text;
         END IF;
 
-        v_old_type := field_data_type(OLD.format, OLD."precision", OLD.reference_table);
-        v_new_type := field_data_type(NEW.format, NEW."precision", NEW.reference_table);
+        v_old_type := common.field_data_type(OLD.format, OLD."precision", OLD.reference_table);
+        v_new_type := common.field_data_type(NEW.format, NEW."precision", NEW.reference_table);
 
         IF v_old_type <> v_new_type THEN
             RAISE EXCEPTION
@@ -962,7 +962,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION validate_field_rename_and_format IS
+COMMENT ON FUNCTION common.validate_field_rename_and_format IS
 'BEFORE UPDATE trigger on fields.
 Renames the physical column (and associated constraints/indexes) when field_name changes, and refuses the rename of a file field while files are stored in it (90299).
 Rejects format changes into or out of file (90290) and those that would alter the underlying PostgreSQL data type (90223).';
@@ -971,7 +971,7 @@ Rejects format changes into or out of file (90290) and those that would alter th
 CREATE OR REPLACE TRIGGER validate_field_rename_and_format_trigger
     BEFORE UPDATE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION validate_field_rename_and_format();
+    EXECUTE FUNCTION common.validate_field_rename_and_format();
 
 COMMENT ON TRIGGER validate_field_rename_and_format_trigger ON fields IS
 'Renames column and validates format compatibility on field updates';
@@ -994,34 +994,34 @@ COMMENT ON TRIGGER validate_field_rename_and_format_trigger ON fields IS
 -- whole value of a multi-reference (90289), so this rewrite is named in
 -- dd.reference_field_rename as <entity>:<old>:<new> for the one statement that
 -- writes it, as rename_dd_reference_tables names its own.
-CREATE OR REPLACE FUNCTION rename_dd_reference_filters()
+CREATE OR REPLACE FUNCTION common.rename_dd_reference_filters()
 RETURNS TRIGGER AS $$
 BEGIN
     PERFORM set_config('dd.reference_field_rename',
                        NEW.table_name || ':' || OLD.field_name || ':' || NEW.field_name, TRUE);
     UPDATE fields
        SET reference_table = regexp_replace(reference_table, ':.*$', ':' || NEW.field_name)
-     WHERE dd_reference_filter(reference_table) = OLD.field_name
-       AND dd_reference_target(reference_table) IN (
+     WHERE common.dd_reference_filter(reference_table) = OLD.field_name
+       AND common.dd_reference_target(reference_table) IN (
                SELECT NEW.table_name
                UNION ALL
-               SELECT d.table_name FROM dd_descendants(NEW.table_name) d);
+               SELECT d.table_name FROM common.dd_descendants(NEW.table_name) d);
     PERFORM set_config('dd.reference_field_rename', '', TRUE);
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rename_dd_reference_filters() IS
+COMMENT ON FUNCTION common.rename_dd_reference_filters() IS
 'AFTER UPDATE trigger on fields: when a field is renamed, rewrites the :<field> part of every reference_table that names it, a filter of the field''s entity or of an entity based on it, or the named field of a multi-reference reading through the field''s entity. The transaction-local setting dd.reference_field_rename names the rename for that one statement, the only change of a multi-reference''s field part update_dd_field accepts (90289).';
 
 CREATE OR REPLACE TRIGGER rename_reference_filters_trigger
     AFTER UPDATE OF field_name ON fields
     FOR EACH ROW
     WHEN (OLD.field_name IS DISTINCT FROM NEW.field_name)
-    EXECUTE FUNCTION rename_dd_reference_filters();
+    EXECUTE FUNCTION common.rename_dd_reference_filters();
 
 -- Revoke default PUBLIC execute on the new functions
-REVOKE EXECUTE ON FUNCTION rename_dd_table() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rename_dd_reference_tables() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rename_dd_reference_filters() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION validate_field_rename_and_format() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rename_dd_table() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rename_dd_reference_tables() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rename_dd_reference_filters() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.validate_field_rename_and_format() FROM PUBLIC;

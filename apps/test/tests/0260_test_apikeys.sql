@@ -71,7 +71,7 @@ SELECT ok(
 
 -- Test 6: seeded key validates correctly and returns user_id 1002
 SELECT ok(
-    (SELECT validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567') = 1002),
+    (SELECT common.validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567') = 1002),
     'validate_api_key should return 1002 for the seeded UAT key'
 );
 
@@ -83,7 +83,7 @@ SELECT ok(
 
 -- Test 6c: seeded key validates correctly and returns user_id 1003
 SELECT ok(
-    (SELECT validate_api_key('sk-seed001003-ad22cd340123456789abcdef01234567') = 1003),
+    (SELECT common.validate_api_key('sk-seed001003-ad22cd340123456789abcdef01234567') = 1003),
     'validate_api_key should return 1003 for the seeded UAT key'
 );
 
@@ -163,7 +163,7 @@ BEGIN
     RESET ROLE;
 
     -- Validate the key
-    v_user_id := validate_api_key(v_key);
+    v_user_id := common.validate_api_key(v_key);
 
     -- Store results for test assertions
     PERFORM set_config('test.generated_key', v_key, true);
@@ -179,19 +179,19 @@ SELECT ok(
 -- Test 12: validate_api_key returns NULL for invalid key
 RESET ROLE;
 SELECT ok(
-    (SELECT validate_api_key('uk-invalid-invalidinvalidinvalidinvalid') IS NULL),
+    (SELECT common.validate_api_key('uk-invalid-invalidinvalidinvalidinvalid') IS NULL),
     'validate_api_key should return NULL for an invalid key'
 );
 
 -- Test 13: validate_api_key returns NULL for empty string
 SELECT ok(
-    (SELECT validate_api_key('') IS NULL),
+    (SELECT common.validate_api_key('') IS NULL),
     'validate_api_key should return NULL for empty string'
 );
 
 -- Test 14: validate_api_key returns NULL for NULL input
 SELECT ok(
-    (SELECT validate_api_key(NULL) IS NULL),
+    (SELECT common.validate_api_key(NULL) IS NULL),
     'validate_api_key should return NULL for NULL input'
 );
 
@@ -210,7 +210,7 @@ SELECT ok(
 -- into another unknown-key-id case that pins nothing. Secrets are 32 hex
 -- characters, so a run of 'z' cannot collide with the real one.
 SELECT is(
-    validate_api_key(
+    common.validate_api_key(
         substring(current_setting('test.generated_key', true)
                   FROM 1 FOR length(current_setting('test.generated_key', true))
                               - position('-' IN reverse(current_setting('test.generated_key', true))))
@@ -222,13 +222,13 @@ SELECT is(
 
 -- Test 16: a key with no separator at all cannot be split into id and secret.
 SELECT is(
-    validate_api_key('nodashatall'), NULL,
+    common.validate_api_key('nodashatall'), NULL,
     'validate_api_key should reject a key containing no separator'
 );
 
 -- Test 17: a key whose id half is empty names no record to look up.
 SELECT is(
-    validate_api_key('-secretonly'), NULL,
+    common.validate_api_key('-secretonly'), NULL,
     'validate_api_key should reject a key with an empty key id'
 );
 
@@ -285,7 +285,7 @@ SELECT ok(
 -- request role is the refusal asserted below.
 DO $$
 BEGIN
-    PERFORM validate_api_key(current_setting('test.last_used_key', true));
+    PERFORM common.validate_api_key(current_setting('test.last_used_key', true));
 END $$;
 
 -- Test 17: last_used_at is updated after validation
@@ -308,7 +308,7 @@ SELECT authenticate_as('user3');
 
 -- Test 17b
 SELECT throws_ok(
-    $$SELECT validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567')$$,
+    $$SELECT common.validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567')$$,
     '42501',
     NULL,
     'validate_api_key should not be callable by the request role'
@@ -501,7 +501,7 @@ UPDATE _apikeys SET last_used_at = '2026-01-01 12:34:00+00' WHERE key_id = 'sk-s
 UPDATE users SET is_disabled = TRUE WHERE id = 1002;
 
 SELECT is(
-    validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567'), NULL,
+    common.validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567'), NULL,
     'validate_api_key returns NULL for the key of a disabled user'
 );
 
@@ -514,7 +514,7 @@ SELECT is(
 UPDATE users SET is_disabled = FALSE WHERE id = 1002;
 
 SELECT is(
-    validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567'), 1002::bigint,
+    common.validate_api_key('sk-seed001002-ab12cd340123456789abcdef01234567'), 1002::bigint,
     'the key validates again once the user is enabled'
 );
 

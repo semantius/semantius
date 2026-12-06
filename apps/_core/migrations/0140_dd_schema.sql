@@ -13,7 +13,7 @@
 -- and 0150_dd_bootstrap.once.sql inserts one (entity_attachables.attachable,
 -- entities:is_attachable) before 0160 runs: defined later, the bootstrap
 -- would fail with an unknown function.
-CREATE OR REPLACE FUNCTION dd_ancestors(p_table_name TEXT)
+CREATE OR REPLACE FUNCTION common.dd_ancestors(p_table_name TEXT)
 RETURNS TABLE (table_name TEXT, depth INTEGER) AS $$
     WITH RECURSIVE up(table_name, id_refentity, hops) AS (
         SELECT e.table_name, e.id_refentity, 0
@@ -30,14 +30,14 @@ RETURNS TABLE (table_name TEXT, depth INTEGER) AS $$
      ORDER BY 2;
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_ancestors(TEXT) IS
+COMMENT ON FUNCTION common.dd_ancestors(TEXT) IS
 'The chain of an entity: its root at depth 0, then each is_a/has_a level, the entity itself last. A plain entity returns itself alone. Empty for an unknown entity.';
 
 -- It reads nothing the request role cannot read itself, and
 -- enforce_table_searchable_consistency, which runs as the writer of the
 -- entities row, reaches it through dd_entity_searchable.
-REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION dd_ancestors(TEXT) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.dd_ancestors(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_ancestors(TEXT) TO semantius_user;
 
 -- =====================================================
 -- THE JUNCTION A MULTI-REFERENCE READS THROUGH
@@ -80,7 +80,7 @@ GRANT EXECUTE ON FUNCTION dd_ancestors(TEXT) TO semantius_user;
 -- before the field's own validator refuses it. Reading entities and fields as
 -- the definer's code that calls it: every caller is data dictionary code or
 -- get_schema, which runs as the owner.
-CREATE OR REPLACE FUNCTION dd_multi_reference_resolve(
+CREATE OR REPLACE FUNCTION common.dd_multi_reference_resolve(
     p_owner TEXT,
     p_reference_table TEXT,
     p_field_name TEXT DEFAULT NULL,
@@ -90,8 +90,8 @@ CREATE OR REPLACE FUNCTION dd_multi_reference_resolve(
     OUT back_field TEXT)
 AS $$
 DECLARE
-    v_junction TEXT := dd_reference_target(p_reference_table);
-    v_field    TEXT := dd_reference_filter(p_reference_table);
+    v_junction TEXT := common.dd_reference_target(p_reference_table);
+    v_field    TEXT := common.dd_reference_filter(p_reference_table);
     v_entity   entities%ROWTYPE;
     v_parents  TEXT[];
     v_targets  TEXT[];
@@ -112,7 +112,7 @@ BEGIN
 
     IF v_problem IS NULL THEN
         SELECT array_agg(f.field_name ORDER BY f.field_order, f.field_name),
-               array_agg(dd_reference_target(f.reference_table) ORDER BY f.field_order, f.field_name)
+               array_agg(common.dd_reference_target(f.reference_table) ORDER BY f.field_order, f.field_name)
           INTO v_parents, v_targets
           FROM fields f
          WHERE f.table_name = v_junction
@@ -172,10 +172,10 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) IS
+COMMENT ON FUNCTION common.dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) IS
 'Resolves the reference_table of a multi-reference field of entity p_owner, <junction> or <junction>:<field>: the junction, its parent field that holds the values (named_field) and its parent field that points back at the owner (back_field). Raises 91103 for a value that does not resolve, or with p_raise FALSE returns NULLs. With p_owner NULL it resolves a stored value alone, without a back field. dd_reference_lookup adds the target and its key type.';
 
-REVOKE EXECUTE ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) FROM PUBLIC;
 
 -- On an upgrade the data dictionary's definer code already runs as
 -- semantius_owner, while a function new in this file stays owned by the
@@ -184,7 +184,7 @@ REVOKE EXECUTE ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN)
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
-        GRANT EXECUTE ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) TO semantius_owner;
+        GRANT EXECUTE ON FUNCTION common.dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) TO semantius_owner;
     END IF;
 END $$;
 
@@ -193,11 +193,11 @@ END $$;
 -- SECURITY DEFINER because a locking read is subject to the UPDATE policy of
 -- entities: a writer allowed on fields but not on entities would get no row and
 -- therefore no lock.
-CREATE OR REPLACE FUNCTION validate_reference_table()
+CREATE OR REPLACE FUNCTION common.validate_reference_table()
 RETURNS TRIGGER AS $$
 DECLARE
-    v_target TEXT := dd_reference_target(NEW.reference_table);
-    v_filter TEXT := dd_reference_filter(NEW.reference_table);
+    v_target TEXT := common.dd_reference_target(NEW.reference_table);
+    v_filter TEXT := common.dd_reference_filter(NEW.reference_table);
     v_old    TEXT := CASE WHEN TG_OP = 'UPDATE' THEN OLD.reference_table END;
     v_mr     RECORD;
 BEGIN
@@ -227,7 +227,7 @@ BEGIN
     -- waits here instead and then sees the field; a delete that got here first
     -- makes this wait, and then finds no row. A change of the filter alone keeps
     -- the entity and takes no lock on it.
-    IF v_old IS NULL OR dd_reference_target(v_old) <> v_target THEN
+    IF v_old IS NULL OR common.dd_reference_target(v_old) <> v_target THEN
         PERFORM 1 FROM entities WHERE table_name = v_target FOR KEY SHARE;
         IF NOT FOUND THEN
             RAISE EXCEPTION 'Referenced table ${table} not found in entities'
@@ -249,7 +249,7 @@ BEGIN
     -- junction that breaks the resolution (91103), and cannot see a field
     -- write that has not committed.
     IF NEW.format = 'multi-reference' THEN
-        v_mr := dd_multi_reference_resolve(NEW.table_name, NEW.reference_table, NEW.field_name);
+        v_mr := common.dd_multi_reference_resolve(NEW.table_name, NEW.reference_table, NEW.field_name);
         NEW.reference_table := v_mr.junction || ':' || v_mr.named_field;
         IF NEW.reference_table IS NOT DISTINCT FROM v_old THEN
             RETURN NEW;
@@ -271,9 +271,9 @@ BEGIN
     -- exactly a delete and a rename. A filter that keeps its name is not
     -- checked again: an entity rename keeps it, and any other change of the
     -- entity is refused by 90289 in update_dd_field.
-    IF v_filter <> '' AND (v_old IS NULL OR dd_reference_filter(v_old) <> v_filter) THEN
+    IF v_filter <> '' AND (v_old IS NULL OR common.dd_reference_filter(v_old) <> v_filter) THEN
         PERFORM 1 FROM fields f
-         WHERE f.table_name IN (SELECT a.table_name FROM dd_ancestors(v_target) a)
+         WHERE f.table_name IN (SELECT a.table_name FROM common.dd_ancestors(v_target) a)
            AND f.field_name = v_filter
            AND f.format IN ('boolean', 'filter')
            FOR KEY SHARE;
@@ -288,13 +288,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION validate_reference_table IS
+COMMENT ON FUNCTION common.validate_reference_table IS
 'Trigger function that validates a reference_table being set: <table> or <table>:<field> (91100), an entity that exists (90212), and a filter that is a boolean or filter field of that entity''s record (91101). For a multi-reference the value names a junction, which dd_multi_reference_resolve resolves (91103); a value given without its field is stored with the field the resolution finds. It holds the entity''s row and the filter field''s row, or the junction''s named and back field, until the field commits, so a concurrent delete of either cannot miss the field. A reference that is not changing is not checked again. Enforced via trigger (not a CHECK) so it can run a subquery.';
 
 CREATE OR REPLACE TRIGGER validate_reference_table_trigger
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION validate_reference_table();
+    EXECUTE FUNCTION common.validate_reference_table();
 
 -- The four policies of each table are generated by create_entity_policies()
 -- in 0240_dd_bootstrap_complete.once.sql, from the entities rows registered in
@@ -321,7 +321,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON entities, fields, entity_attachables TO 
 -- Automatically sets plural to match table_name on INSERT/UPDATE
 -- This ensures plural always equals table_name and ignores user input
 
-CREATE OR REPLACE FUNCTION auto_set_plural()
+CREATE OR REPLACE FUNCTION common.auto_set_plural()
 RETURNS TRIGGER AS $$
 BEGIN
     -- Always set plural to table_name, ignoring any provided value
@@ -330,13 +330,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION auto_set_plural IS 
+COMMENT ON FUNCTION common.auto_set_plural IS 
 'Trigger function that automatically sets plural column to match table_name, ignoring user input';
 
 CREATE OR REPLACE TRIGGER auto_set_plural_trigger
     BEFORE INSERT OR UPDATE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION auto_set_plural();
+    EXECUTE FUNCTION common.auto_set_plural();
 
 COMMENT ON TRIGGER auto_set_plural_trigger ON entities IS
 'Automatically sets plural to match table_name on INSERT/UPDATE';
@@ -379,7 +379,7 @@ CREATE OR REPLACE TRIGGER a_stamp_audit
 -- inert during renames and metadata edits. Rejection raises 90213. SECURITY DEFINER +
 -- pinned search_path per house style.
 
-CREATE OR REPLACE FUNCTION enforce_catalog_aliases_append_only()
+CREATE OR REPLACE FUNCTION common.enforce_catalog_aliases_append_only()
 RETURNS TRIGGER
 SECURITY DEFINER
 SET search_path = public, pg_temp
@@ -393,17 +393,17 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION enforce_catalog_aliases_append_only IS
+COMMENT ON FUNCTION common.enforce_catalog_aliases_append_only IS
 'BEFORE UPDATE guard on entities: catalog_entity_aliases may only grow (new array must contain all prior elements via jsonb @>). Enforces the append-only cross-domain merge ledger.';
 
-REVOKE EXECUTE ON FUNCTION enforce_catalog_aliases_append_only() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.enforce_catalog_aliases_append_only() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER enforce_catalog_aliases_append_only_trigger
     BEFORE UPDATE ON entities
     FOR EACH ROW
     WHEN (OLD.catalog_entity_aliases IS DISTINCT FROM NEW.catalog_entity_aliases)
-    EXECUTE FUNCTION enforce_catalog_aliases_append_only();
+    EXECUTE FUNCTION common.enforce_catalog_aliases_append_only();
 
 -- Revoke default PUBLIC execute on trigger functions defined in this file
-REVOKE EXECUTE ON FUNCTION validate_reference_table() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION auto_set_plural() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.validate_reference_table() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.auto_set_plural() FROM PUBLIC;

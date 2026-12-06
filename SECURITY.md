@@ -254,6 +254,18 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   exempt, so an operator can still empty the set deliberately; the next
   principal to log in *for the first time* is then elected. A superuser
   without BYPASSRLS is not exempt.
+- **A function in `public` is API, and pgcrypto is not in `public`.** `public`
+  holds only the RPCs clients call and the computed columns the data
+  dictionary generates, pinned by `0965_test_rpc_surface.sql`. Every other
+  function lives in `common`, which PostgREST does not expose; a helper that a
+  policy, a trigger or a SECURITY INVOKER function needs keeps its grant to
+  `semantius_user` there. pgcrypto lives in the schema `extensions`, which no
+  request role may use. Its functions stay executable by `PUBLIC`, as
+  `CREATE EXTENSION` leaves them, because only their owner could change that,
+  and on a platform such as Neon that is the bootstrap superuser; the schema
+  is what keeps them out of reach. Where a platform grants request roles
+  `USAGE` on `extensions` itself (Supabase does), a client that runs SQL as
+  such a role can call pgcrypto directly; PostgREST still cannot.
 - **pgmq's functions are executable by the request role.** It holds no
   privilege on any pgmq table, so they refuse it with 42501 at the first table
   they read, the information functions (`list_queues`, `metrics`,
@@ -272,8 +284,8 @@ is wrong, say so, but they will not be treated as vulnerabilities.
     session mode handed to end users or a PostgreSQL 18 bearer session.
   - `common.is_a_part_missing` has the same reach. It tells whether a family
     record is missing a part.
-  - Over RPC, `raci_blocking_consultation_pending` stays revoked from the
-    request role.
+  - `common.raci_blocking_consultation_pending` stays revoked from the request
+    role.
 - **JsonLogic rules have no recursion or size limit.** A select rule or
   validation rule can be made arbitrarily expensive by the administrator who
   writes it. This is accepted as a residual denial of service by a trusted

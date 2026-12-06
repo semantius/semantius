@@ -57,7 +57,7 @@ AS $$
           JOIN pg_catalog.pg_type t ON t.oid = p.proargtypes[0]
           JOIN pg_catalog.pg_class c ON c.oid = t.typrelid AND c.relnamespace = 'public'::regnamespace
           JOIN public.entities e ON e.table_name = c.relname
-         CROSS JOIN LATERAL public.dd_family_fields(e.table_name) f
+         CROSS JOIN LATERAL common.dd_family_fields(e.table_name) f
          WHERE p.oid = p_oid
            AND p.pronamespace = 'public'::regnamespace
            AND p.pronargs = 1
@@ -69,13 +69,13 @@ AS $$
            AND p.proconfig IS NULL
            AND f.format = 'filter'
            AND f.field_name = p.proname
-           AND public.dd_dollar_quote(p.prosrc)
-               = public.dd_generated_body('rebuild_entity_filter_functions',
-                     public.dd_filter_function_sql(e.table_name, f.table_name, f.field_name, f.filter -> 'filter')))
+           AND common.dd_dollar_quote(p.prosrc)
+               = common.dd_generated_body('rebuild_entity_filter_functions',
+                     common.dd_filter_function_sql(e.table_name, f.table_name, f.field_name, f.filter -> 'filter')))
 $$;
 
 COMMENT ON FUNCTION pg_temp.is_generated_filter_function(OID) IS
-'TRUE for a function that is exactly the filter function rebuild_entity_filter_functions writes for a filter field of the entity whose row it takes.';
+'TRUE for a function that is exactly the filter function common.rebuild_entity_filter_functions writes for a filter field of the entity whose row it takes.';
 
 SELECT ok(
     pg_temp.is_generated_filter_function('public.is_active(public.users)'::regprocedure)

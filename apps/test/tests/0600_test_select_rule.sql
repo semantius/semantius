@@ -57,7 +57,7 @@ SELECT ok(
     EXISTS (
         SELECT 1 FROM pg_proc
         WHERE proname = 'select_rule_test_select_rule'
-          AND pronamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
+          AND pronamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'common')
     ),
     'select_rule function should be created for test_select_rule'
 );
@@ -361,32 +361,32 @@ SET LOCAL search_path TO public, pgtap;
 
 CREATE TABLE public.sr_stale (id int, label text);
 ALTER TABLE public.sr_stale ENABLE ROW LEVEL SECURITY;
-CREATE FUNCTION public.select_rule_sr_stale(p_row public.sr_stale, p_ctx jsonb) RETURNS boolean
+CREATE FUNCTION common.select_rule_sr_stale(p_row public.sr_stale, p_ctx jsonb) RETURNS boolean
     LANGUAGE sql AS $$ SELECT TRUE $$;
-CREATE FUNCTION public.select_rule_sr_stale(p_row public.sr_stale) RETURNS boolean
+CREATE FUNCTION common.select_rule_sr_stale(p_row public.sr_stale) RETURNS boolean
     LANGUAGE sql AS $$ SELECT TRUE $$;
 -- The builder runs as the data dictionary's owner, which drops only what it owns.
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'semantius_owner') THEN
         ALTER TABLE public.sr_stale OWNER TO semantius_owner;
-        ALTER FUNCTION public.select_rule_sr_stale(public.sr_stale, jsonb) OWNER TO semantius_owner;
-        ALTER FUNCTION public.select_rule_sr_stale(public.sr_stale) OWNER TO semantius_owner;
+        ALTER FUNCTION common.select_rule_sr_stale(public.sr_stale, jsonb) OWNER TO semantius_owner;
+        ALTER FUNCTION common.select_rule_sr_stale(public.sr_stale) OWNER TO semantius_owner;
     END IF;
 END $$;
-CREATE POLICY sr_stale_select_policy ON public.sr_stale FOR SELECT USING (public.select_rule_sr_stale(sr_stale.*));
+CREATE POLICY sr_stale_select_policy ON public.sr_stale FOR SELECT USING (common.select_rule_sr_stale(sr_stale.*));
 
 SELECT is(
-    (SELECT count(*)::int FROM pg_proc WHERE proname = 'select_rule_sr_stale' AND pronamespace = 'public'::regnamespace)::text
+    (SELECT count(*)::int FROM pg_proc WHERE proname = 'select_rule_sr_stale' AND pronamespace = 'common'::regnamespace)::text
     || '/' || (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'sr_stale')::text,
     '2/1',
     'no entity: the stale rule functions and the policy that calls them exist before the builder runs');
 
-SELECT lives_ok($$ SELECT public.build_select_rule_policy('sr_stale') $$,
+SELECT lives_ok($$ SELECT common.build_select_rule_policy('sr_stale') $$,
     'no entity: the builder accepts a name the data dictionary does not know');
 
 SELECT is(
-    (SELECT count(*)::int FROM pg_proc WHERE proname = 'select_rule_sr_stale' AND pronamespace = 'public'::regnamespace)::text
+    (SELECT count(*)::int FROM pg_proc WHERE proname = 'select_rule_sr_stale' AND pronamespace = 'common'::regnamespace)::text
     || '/' || (SELECT count(*)::int FROM pg_policies WHERE schemaname = 'public' AND tablename = 'sr_stale')::text,
     '0/0',
     'no entity: both overloads of the rule function and the policy that calls them are gone');
@@ -519,10 +519,10 @@ UPDATE entities SET select_rule = '{"unknown_op":[1,2]}'::jsonb WHERE table_name
 UPDATE entities SET select_rule = '{"==":[1,1],"x":2}'::jsonb WHERE table_name = 'sr_stored_two_keys';
 ALTER TABLE entities ENABLE TRIGGER USER;
 
-SELECT lives_ok($$ SELECT public.build_select_rule_policy('sr_stored_op') $$,
+SELECT lives_ok($$ SELECT common.build_select_rule_policy('sr_stored_op') $$,
     'stored rule: the builder installs a rule with an unknown operator as it stands');
 
-SELECT lives_ok($$ SELECT public.build_select_rule_policy('sr_stored_two_keys') $$,
+SELECT lives_ok($$ SELECT common.build_select_rule_policy('sr_stored_two_keys') $$,
     'stored rule: the builder installs a rule with two keys as it stands');
 
 -- What a reader gets from a table: the number of rows, or the SQLSTATE the
@@ -596,31 +596,31 @@ VALUES ('sr_no_ctx', 'assigned_to', 'Assigned To', 'reference', 20, 'users', 'cl
 SELECT authenticate_as('user1');
 
 SELECT is(
-    public.select_rule_sr_no_ctx(
+    common.select_rule_sr_no_ctx(
         jsonb_populate_record(NULL::public.sr_no_ctx, '{"id": 1, "assigned_to": 1001}'::jsonb), NULL::jsonb),
     FALSE,
     'no context: a row assigned to the caller does not pass the rule of a test entity');
 
 SELECT is(
-    public.select_rule_sr_no_ctx(
+    common.select_rule_sr_no_ctx(
         jsonb_populate_record(NULL::public.sr_no_ctx, '{"id": 2, "assigned_to": 1002}'::jsonb), NULL::jsonb),
     FALSE,
     'no context: a row assigned to somebody else does not pass it either');
 
 SELECT is(
-    public.select_rule_user_bookmarks(
+    common.select_rule_user_bookmarks(
         jsonb_populate_record(NULL::public.user_bookmarks, '{"id": 1, "user_id": 1001}'::jsonb), NULL::jsonb),
     FALSE,
     'no context: the caller''s own bookmark does not pass the rule of user_bookmarks');
 
 SELECT is(
-    public.select_rule_user_bookmarks(
+    common.select_rule_user_bookmarks(
         jsonb_populate_record(NULL::public.user_bookmarks, '{"id": 2, "user_id": 1002}'::jsonb), NULL::jsonb),
     FALSE,
     'no context: somebody else''s bookmark does not pass it either');
 
 SELECT is(
-    public.select_rule_modules(
+    common.select_rule_modules(
         jsonb_populate_record(NULL::public.modules, '{"id": 1, "view_permission": "public:read"}'::jsonb), NULL::jsonb),
     FALSE,
     'no context: a module whose view_permission everybody holds does not pass the rule of modules');
@@ -738,19 +738,19 @@ SELECT label, owner, helper, team, kind, stage FROM spar_mine;
 -- before, where the setting is the empty string, so only the text shows it.
 SELECT is(
     (SELECT qual FROM pg_policies WHERE schemaname = 'public' AND tablename = 'spar_mine' AND cmd = 'SELECT'),
-    '(((( SELECT jl_request_context() AS jl_request_context) IS NOT NULL) AND ('
-    '(owner = ((( SELECT jl_request_context() AS jl_request_context) ->> ''$user_id''::text))::bigint)'
-    ' OR (helper = ((( SELECT jl_request_context() AS jl_request_context) ->> ''$user_id''::text))::bigint)'
+    '(((( SELECT common.jl_request_context() AS jl_request_context) IS NOT NULL) AND ('
+    '(owner = ((( SELECT common.jl_request_context() AS jl_request_context) ->> ''$user_id''::text))::bigint)'
+    ' OR (helper = ((( SELECT common.jl_request_context() AS jl_request_context) ->> ''$user_id''::text))::bigint)'
     ' OR (team = ANY (( SELECT rbac.user_role_ids() AS user_role_ids)::bigint[]))'
     ' OR (NOT (kind IS DISTINCT FROM ''public''::text))'
     ' OR (stage IS DISTINCT FROM ''draft''::text)))'
     ' OR ((COALESCE(current_setting(''app.row_move''::text, true), ''''::text) <> ''''::text)'
-    ' AND select_rule_spar_mine(spar_mine.*, ( SELECT (jl_request_context() || jsonb_build_object(''$role_ids'', jl_role_ids()))))))',
+    ' AND common.select_rule_spar_mine(spar_mine.*, ( SELECT (common.jl_request_context() || jsonb_build_object(''$role_ids'', common.jl_role_ids()))))))',
     'mine terms: the SELECT policy checks the whole rule as SQL behind the request context, and calls the predicate only for the row being written, NULL-safe');
 
 SELECT is(
     (SELECT qual FROM pg_policies WHERE schemaname = 'public' AND tablename = 'spar_mine_i' AND cmd = 'SELECT'),
-    'select_rule_spar_mine_i(spar_mine_i.*, ( SELECT (jl_request_context() || jsonb_build_object(''$role_ids'', jl_role_ids()))))',
+    'common.select_rule_spar_mine_i(spar_mine_i.*, ( SELECT (common.jl_request_context() || jsonb_build_object(''$role_ids'', common.jl_role_ids()))))',
     'mine terms: a first term of another shape leaves the whole rule to the predicate');
 
 SELECT authenticate_as('user1');
@@ -793,7 +793,7 @@ BEGIN
     ALTER TABLE public.entities DISABLE TRIGGER USER;
     UPDATE public.entities SET select_rule = p_rule WHERE table_name = 'spar_shape';
     ALTER TABLE public.entities ENABLE TRIGGER USER;
-    PERFORM public.build_select_rule_policy('spar_shape');
+    PERFORM common.build_select_rule_policy('spar_shape');
     RETURN (SELECT qual ~ 'IS NOT NULL' FROM pg_policies
              WHERE schemaname = 'public' AND tablename = 'spar_shape' AND cmd = 'SELECT');
 END;

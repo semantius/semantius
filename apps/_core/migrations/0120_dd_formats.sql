@@ -11,7 +11,7 @@
 -- SemSchema's formats.json, verbatim. json, not jsonb: jsonb does not keep key
 -- order, and the key order is the order the fields.format enum offers.
 
-CREATE OR REPLACE FUNCTION dd_formats()
+CREATE OR REPLACE FUNCTION common.dd_formats()
 RETURNS json LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
 AS $f$ SELECT $formats${
   "text": {
@@ -326,10 +326,10 @@ AS $f$ SELECT $formats${
   }
 }$formats$::json $f$;
 
-COMMENT ON FUNCTION dd_formats() IS
+COMMENT ON FUNCTION common.dd_formats() IS
 'The field formats (SemSchema formats.json): format name -> {type, description}, in the order the fields.format enum offers them.';
 
-REVOKE EXECUTE ON FUNCTION dd_formats() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_formats() FROM PUBLIC;
 
 -- =====================================================
 -- REFERENCE FORMATS AND THE PARTS OF reference_table
@@ -346,13 +346,13 @@ REVOKE EXECUTE ON FUNCTION dd_formats() FROM PUBLIC;
 -- rows of a junction entity (dd_multi_reference_resolve, 0140_dd_schema.sql),
 -- so none of the column, the foreign key, the delete mode or the label
 -- companion applies to it.
-CREATE OR REPLACE FUNCTION dd_is_fk_format(p_format TEXT)
+CREATE OR REPLACE FUNCTION common.dd_is_fk_format(p_format TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE
 SET search_path = public, pg_temp
 AS $$ SELECT p_format IN ('reference', 'parent') $$;
 
-COMMENT ON FUNCTION dd_is_fk_format(TEXT) IS
+COMMENT ON FUNCTION common.dd_is_fk_format(TEXT) IS
 'TRUE when a field format denotes a foreign-key relationship (reference or parent): the field names its entity in reference_table and gets a foreign key and a <fk>_label companion.';
 
 -- reference_table holds <table> or <table>:<field>. On a reference or parent
@@ -363,28 +363,28 @@ COMMENT ON FUNCTION dd_is_fk_format(TEXT) IS
 -- The index on fields is built on dd_reference_target(reference_table): the
 -- pinned search_path keeps the call from being inlined, so a lookup finds the
 -- index only through this same call, never through split_part.
-CREATE OR REPLACE FUNCTION dd_reference_target(p_reference_table TEXT)
+CREATE OR REPLACE FUNCTION common.dd_reference_target(p_reference_table TEXT)
 RETURNS TEXT
 LANGUAGE sql IMMUTABLE
 SET search_path = public, pg_temp
 AS $$ SELECT split_part(p_reference_table, ':', 1) $$;
 
-COMMENT ON FUNCTION dd_reference_target(TEXT) IS
+COMMENT ON FUNCTION common.dd_reference_target(TEXT) IS
 'The entity a reference_table value names: the part before the colon of <table>:<field>, or the whole value. For a multi-reference, the junction.';
 
-CREATE OR REPLACE FUNCTION dd_reference_filter(p_reference_table TEXT)
+CREATE OR REPLACE FUNCTION common.dd_reference_filter(p_reference_table TEXT)
 RETURNS TEXT
 LANGUAGE sql IMMUTABLE
 SET search_path = public, pg_temp
 AS $$ SELECT split_part(p_reference_table, ':', 2) $$;
 
-COMMENT ON FUNCTION dd_reference_filter(TEXT) IS
+COMMENT ON FUNCTION common.dd_reference_filter(TEXT) IS
 'The field part of a reference_table value: the part after the colon of <table>:<field>, or '''' when there is none. For a reference or parent, the field its entity is filtered by; for a multi-reference, the parent field of the junction whose entity holds the values.';
 
 -- Pure predicates: off PUBLIC but available to the request role.
-REVOKE EXECUTE ON FUNCTION dd_is_fk_format(TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION dd_reference_target(TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION dd_reference_filter(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION dd_is_fk_format(TEXT) TO semantius_user;
-GRANT EXECUTE ON FUNCTION dd_reference_target(TEXT) TO semantius_user;
-GRANT EXECUTE ON FUNCTION dd_reference_filter(TEXT) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.dd_is_fk_format(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_reference_target(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_reference_filter(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_is_fk_format(TEXT) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.dd_reference_target(TEXT) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.dd_reference_filter(TEXT) TO semantius_user;

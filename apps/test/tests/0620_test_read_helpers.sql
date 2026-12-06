@@ -79,7 +79,7 @@ SELECT is(
 
 -- positive control: get_record_by_id returns the caller's OWN (visible) row — must stay green
 SELECT is(
-    (get_record_by_id('test_abac_read', (SELECT id FROM _abac_ids WHERE assigned_to = 1002)) ->> 'label'),
+    (get_record_by_id('test_abac_read', (SELECT id::text FROM _abac_ids WHERE assigned_to = 1002)) ->> 'label'),
     'owned-row',
     'positive control: get_record_by_id returns the caller''s own visible row'
 );
@@ -87,7 +87,7 @@ SELECT is(
 -- THE BYPASS: get_record_by_id must NOT return a row hidden by select_rule.
 -- RED on current main (returns 'hidden-row' because only view_permission is checked).
 SELECT is(
-    (get_record_by_id('test_abac_read', (SELECT id FROM _abac_ids WHERE assigned_to = 1001)) ->> 'label'),
+    (get_record_by_id('test_abac_read', (SELECT id::text FROM _abac_ids WHERE assigned_to = 1001)) ->> 'label'),
     NULL,
     'get_record_by_id must NOT return a select_rule-hidden row (canonical predicate, I1)'
 );
@@ -97,10 +97,10 @@ SELECT is(
 -- =====================================================
 -- The other read helpers that authorize on their own (docs/authorization.md D10, I8 and I5):
 --
---   1. build_schema_for_table is GRANTed to the request role and reachable as
---      /rpc/build_schema_for_table. It checks view_permission itself, raising undefined_table
---      when it is not held: without that check any public:read holder would read ANY table's
---      full schema (incl. select_rule logic) there, around get_schema's view_permission check.
+--   1. get_schema checks view_permission, raising undefined_table when it is not held, and so
+--      does common.build_schema_for_table, which builds the schema for it and the cube
+--      functions: without that check any public:read holder would read ANY table's full schema
+--      (incl. select_rule logic).
 --   2. has_consultation answers per caller, not per record: only participants of the governing
 --      process get an answer, non-participants fail closed (FALSE). Answered per record, any
 --      user could probe any record's consultation state via /rpc/has_consultation.
@@ -130,32 +130,32 @@ VALUES ('rh_public', 'rh_public', 'Public', 'Publics', 'public-read entity',
 
 -- admin (holds 'admin') can build the secret schema
 SELECT ok(
-    public.build_schema_for_table('rh_secret') IS NOT NULL,
-    'admin can build_schema_for_table on an admin-gated entity');
+    public.get_schema('rh_secret') IS NOT NULL,
+    'admin gets the schema of an admin-gated entity');
 
 -- =====================================================
--- build_schema_for_table self-gating as a non-admin (user1: public:read only)
+-- get_schema self-gating as a non-admin (user1: public:read only)
 -- =====================================================
 SELECT authenticate_as('user1');
 
 -- user1 lacks 'admin' → must be denied (undefined_table), NOT given schema
 SELECT throws_ok(
-    $$SELECT public.build_schema_for_table('rh_secret')$$,
+    $$SELECT public.get_schema('rh_secret')$$,
     '42P01',
     NULL,
-    'build_schema_for_table denies a no-permission table with undefined_table');
+    'get_schema denies a no-permission table with undefined_table');
 
 -- a non-existent table raises undefined_table as well
 SELECT throws_ok(
-    $$SELECT public.build_schema_for_table('rh_does_not_exist')$$,
+    $$SELECT public.get_schema('rh_does_not_exist')$$,
     '42P01',
     NULL,
-    'build_schema_for_table raises undefined_table for a missing table');
+    'get_schema raises undefined_table for a missing table');
 
 -- user1 DOES hold public:read → can build the public schema
 SELECT ok(
-    public.build_schema_for_table('rh_public') IS NOT NULL,
-    'build_schema_for_table still returns the schema for a table the caller may view');
+    public.get_schema('rh_public') IS NOT NULL,
+    'get_schema still returns the schema for a table the caller may view');
 
 -- =====================================================
 -- has_consultation caller-scope
@@ -269,8 +269,8 @@ VALUES ('rh_hot', 'heat', 'Heat', 'int32', 30);
 INSERT INTO rh_hot (label, region, score, heat) VALUES ('h1', 'north', 1, 90), ('h2', 'south', 2, 80);
 
 SELECT is(
-    (SELECT get_record_by_id('rh_hot', (SELECT id FROM rh_hot WHERE label = 'h1')) ->> 'region')
-    || ' ' || (SELECT get_record_by_id('rh_hot', (SELECT id FROM rh_hot WHERE label = 'h1')) ->> 'heat'),
+    (SELECT get_record_by_id('rh_hot', (SELECT id::text FROM rh_hot WHERE label = 'h1')) ->> 'region')
+    || ' ' || (SELECT get_record_by_id('rh_hot', (SELECT id::text FROM rh_hot WHERE label = 'h1')) ->> 'heat'),
     'north 90',
     'get_record_by_id: a three-level record comes back whole, root fields included');
 

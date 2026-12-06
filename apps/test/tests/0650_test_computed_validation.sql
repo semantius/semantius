@@ -50,7 +50,7 @@ VALUES ('cv_plain_test', 'cv_plain', 'Plain', 'Plain', 'Entity without rules',
 
 SELECT ok(
     NOT EXISTS (SELECT 1 FROM pg_proc
-                WHERE pronamespace = 'public'::regnamespace
+                WHERE pronamespace = 'common'::regnamespace
                   AND proname = 'compute_validate_cv_plain_test'),
     'No trigger function generated when both arrays are empty');
 
@@ -119,7 +119,7 @@ VALUES
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc
-            WHERE pronamespace = 'public'::regnamespace
+            WHERE pronamespace = 'common'::regnamespace
               AND proname = 'compute_validate_cv_features_test'),
     'Trigger function generated when arrays are non-empty');
 
@@ -732,7 +732,7 @@ UPDATE entities
  WHERE table_name = 'cv_stored_op_test';
 ALTER TABLE entities ENABLE TRIGGER USER;
 
-SELECT lives_ok($$SELECT public.build_record_logic_trigger('cv_stored_op_test')$$,
+SELECT lives_ok($$SELECT common.build_record_logic_trigger('cv_stored_op_test')$$,
     'stored rule: the builder installs a rule with an unknown operator as it stands');
 
 SELECT authenticate_as('user3');
@@ -857,7 +857,7 @@ UPDATE entities SET computed_fields = '[]'::jsonb, validation_rules = '[]'::json
 
 SELECT ok(
     NOT EXISTS (SELECT 1 FROM pg_proc
-                WHERE pronamespace = 'public'::regnamespace
+                WHERE pronamespace = 'common'::regnamespace
                   AND proname = 'compute_validate_cv_features_test'),
     'Trigger function dropped when both arrays cleared');
 
@@ -875,7 +875,7 @@ UPDATE entities
 
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc
-            WHERE pronamespace = 'public'::regnamespace
+            WHERE pronamespace = 'common'::regnamespace
               AND proname = 'compute_validate_cv_features_test'),
     'Trigger function recreated after re-adding computed_fields');
 
@@ -883,7 +883,7 @@ DELETE FROM entities WHERE table_name = 'cv_features_test';
 
 SELECT ok(
     NOT EXISTS (SELECT 1 FROM pg_proc
-                WHERE pronamespace = 'public'::regnamespace
+                WHERE pronamespace = 'common'::regnamespace
                   AND proname = 'compute_validate_cv_features_test'),
     'Trigger function dropped after entity deletion');
 
@@ -1018,7 +1018,7 @@ SELECT ok(
     EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.rl_accounts'::regclass AND tgname = 'compute_validate_trigger')
     AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.rl_premium_ext'::regclass AND tgname = 'compute_validate_trigger')
     AND (SELECT prosecdef FROM pg_proc WHERE oid = 'common.record_rules_rl_premium(text, jsonb, jsonb)'::regprocedure)
-    AND to_regprocedure('public.compute_validate_rl_premium()') IS NULL,
+    AND to_regprocedure('common.compute_validate_rl_premium()') IS NULL,
     'is_a rules: the root keeps its rule trigger; the subtype''s rules are a SECURITY DEFINER function and no trigger');
 
 -- =====================================================
@@ -1106,7 +1106,7 @@ SELECT ok(
     (SELECT computed_fields = '[]'::jsonb
         AND validation_rules = '[{"code": "99020", "message": "kept", "jsonlogic": {"==": [1, 1]}}]'::jsonb
        FROM entities WHERE table_name = 'cv_shape_probe')
-    AND to_regprocedure('public.compute_validate_cv_shape_probe()') IS NOT NULL,
+    AND to_regprocedure('common.compute_validate_cv_shape_probe()') IS NOT NULL,
     'the refused saves left the entity with the rules it had, and its trigger function in place');
 
 -- The same check on an insert: the new entity and its table are rolled back
@@ -1138,27 +1138,27 @@ RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
 SELECT is(
-    public.jl_error_hint('Check the argument types', '{"entity": "e", "field": "f"}'::jsonb)::jsonb,
+    common.jl_error_hint('Check the argument types', '{"entity": "e", "field": "f"}'::jsonb)::jsonb,
     '{"hint": "Check the argument types", "entity": "e", "field": "f"}'::jsonb,
     'a plain-text hint is kept under "hint" next to the added keys');
 
 SELECT is(
-    public.jl_error_hint('{oops', '{"entity": "e", "field": "f"}'::jsonb)::jsonb,
+    common.jl_error_hint('{oops', '{"entity": "e", "field": "f"}'::jsonb)::jsonb,
     '{"hint": "{oops", "entity": "e", "field": "f"}'::jsonb,
     'text that opens with a brace and is not JSON is kept as text too, and the cast failure raises nothing');
 
 SELECT is(
-    public.jl_error_hint('[1, 2]', '{"entity": "e", "field": "f"}'::jsonb)::jsonb,
+    common.jl_error_hint('[1, 2]', '{"entity": "e", "field": "f"}'::jsonb)::jsonb,
     '{"hint": "[1, 2]", "entity": "e", "field": "f"}'::jsonb,
     'JSON that is not an object is kept as text as well');
 
 SELECT is(
-    public.jl_error_hint('{"entity": "inner", "code": "90101"}', '{"entity": "outer", "rule": "r"}'::jsonb)::jsonb,
+    common.jl_error_hint('{"entity": "inner", "code": "90101"}', '{"entity": "outer", "rule": "r"}'::jsonb)::jsonb,
     '{"entity": "inner", "code": "90101", "rule": "r"}'::jsonb,
     'an object hint keeps its own keys and gains only the missing ones');
 
 SELECT is(
-    public.jl_error_hint(NULL, '{"entity": "e", "rule": "r"}'::jsonb)::jsonb,
+    common.jl_error_hint(NULL, '{"entity": "e", "rule": "r"}'::jsonb)::jsonb,
     '{"entity": "e", "rule": "r"}'::jsonb,
     'no hint at all gives just the added keys');
 
@@ -1170,7 +1170,7 @@ SELECT is(
 -- owner; the builder runs as the data dictionary's owner, which drops only what it
 -- owns.
 
-CREATE FUNCTION public.compute_validate_cv_stale() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+CREATE FUNCTION common.compute_validate_cv_stale() RETURNS TRIGGER LANGUAGE plpgsql AS $$
 BEGIN RETURN NEW; END;
 $$;
 CREATE FUNCTION common.record_rules_cv_stale(p_mode text, p_old jsonb, p_data jsonb) RETURNS jsonb
@@ -1178,21 +1178,21 @@ CREATE FUNCTION common.record_rules_cv_stale(p_mode text, p_old jsonb, p_data js
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'semantius_owner') THEN
-        ALTER FUNCTION public.compute_validate_cv_stale() OWNER TO semantius_owner;
+        ALTER FUNCTION common.compute_validate_cv_stale() OWNER TO semantius_owner;
         ALTER FUNCTION common.record_rules_cv_stale(text, jsonb, jsonb) OWNER TO semantius_owner;
     END IF;
 END $$;
 
 SELECT ok(
-    to_regprocedure('public.compute_validate_cv_stale()') IS NOT NULL
+    to_regprocedure('common.compute_validate_cv_stale()') IS NOT NULL
     AND to_regprocedure('common.record_rules_cv_stale(text, jsonb, jsonb)') IS NOT NULL,
     'no entity: the stale trigger function and rule function exist before the builder runs');
 
-SELECT lives_ok($$ SELECT public.build_record_logic_trigger('cv_stale') $$,
+SELECT lives_ok($$ SELECT common.build_record_logic_trigger('cv_stale') $$,
     'no entity: the builder accepts a name the data dictionary does not know');
 
 SELECT ok(
-    to_regprocedure('public.compute_validate_cv_stale()') IS NULL
+    to_regprocedure('common.compute_validate_cv_stale()') IS NULL
     AND to_regprocedure('common.record_rules_cv_stale(text, jsonb, jsonb)') IS NULL,
     'no entity: and drops both generated functions');
 

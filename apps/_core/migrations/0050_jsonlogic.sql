@@ -1,7 +1,7 @@
 -- Helper: JsonLogic truthy semantics
 -- false, null, 0, "" and empty arrays are falsy; everything else is truthy,
 -- an empty object included
-CREATE OR REPLACE FUNCTION jl_truthy(val jsonb) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION common.jl_truthy(val jsonb) RETURNS boolean AS $$
 BEGIN
     IF val IS NULL THEN RETURN false; END IF;
     CASE jsonb_typeof(val)
@@ -39,7 +39,7 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 --
 -- The EXCEPTION block costs a subtransaction, so it encloses the date casts
 -- alone, which only a date-shaped string reaches.
-CREATE OR REPLACE FUNCTION jl_try_number(val jsonb) RETURNS numeric AS $$
+CREATE OR REPLACE FUNCTION common.jl_try_number(val jsonb) RETURNS numeric AS $$
 DECLARE
     v_moment CONSTANT text := '^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}([.][0-9]+)?)?';
     txt_val text;
@@ -111,9 +111,9 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION jl_to_number(val jsonb) RETURNS numeric AS $$
+CREATE OR REPLACE FUNCTION common.jl_to_number(val jsonb) RETURNS numeric AS $$
 BEGIN
-    RETURN COALESCE(jl_try_number(val), 0::numeric);
+    RETURN COALESCE(common.jl_try_number(val), 0::numeric);
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
@@ -128,7 +128,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- A whole number is returned without a fraction (5, not 5.0). It stays a
 -- numeric: narrowing it to bigint would raise for a value beyond that range,
 -- and neither JSON nor JavaScript has such a limit.
-CREATE OR REPLACE FUNCTION jl_no_finite_result(p_op text) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_no_finite_result(p_op text) RETURNS jsonb AS $$
 BEGIN
     RAISE EXCEPTION '${operator} has no finite result'
         USING ERRCODE = '90920',
@@ -143,21 +143,21 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 -- result, so the operator raises as it does for a division by zero; reading
 -- the text as 0 would let a rule compute with a mistyped value as if nothing
 -- were wrong. An array or an object counts as 0.
-CREATE OR REPLACE FUNCTION jl_operand(p_op text, val jsonb) RETURNS numeric AS $$
+CREATE OR REPLACE FUNCTION common.jl_operand(p_op text, val jsonb) RETURNS numeric AS $$
 DECLARE
-    v_number numeric := jl_try_number(val);
+    v_number numeric := common.jl_try_number(val);
 BEGIN
     IF v_number IS NULL AND jsonb_typeof(val) = 'string' THEN
-        PERFORM jl_no_finite_result(p_op);
+        PERFORM common.jl_no_finite_result(p_op);
     END IF;
     RETURN COALESCE(v_number, 0::numeric);
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION jl_number_result(p_op text, p_value numeric) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_number_result(p_op text, p_value numeric) RETURNS jsonb AS $$
 BEGIN
     IF p_value IN ('Infinity'::numeric, '-Infinity'::numeric, 'NaN'::numeric) THEN
-        RETURN jl_no_finite_result(p_op);
+        RETURN common.jl_no_finite_result(p_op);
     END IF;
     IF p_value = trunc(p_value) THEN
         RETURN to_jsonb(trunc(p_value));
@@ -167,7 +167,7 @@ END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
 -- Helper: coerce jsonb value to text (for cat, substr, in-string)
-CREATE OR REPLACE FUNCTION jl_to_text(val jsonb) RETURNS text AS $$
+CREATE OR REPLACE FUNCTION common.jl_to_text(val jsonb) RETURNS text AS $$
 BEGIN
     IF val IS NULL THEN RETURN ''; END IF;
     CASE jsonb_typeof(val)
@@ -180,12 +180,12 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
 -- Helper: an array as the text JavaScript makes of it, Array.prototype.join:
 -- the elements joined by commas, null as nothing, a nested array the same way.
-CREATE OR REPLACE FUNCTION jl_array_text(a jsonb) RETURNS text AS $$
+CREATE OR REPLACE FUNCTION common.jl_array_text(a jsonb) RETURNS text AS $$
     SELECT COALESCE(string_agg(
                CASE jsonb_typeof(t.e)
                     WHEN 'null'   THEN ''
                     WHEN 'string' THEN t.e #>> '{}'
-                    WHEN 'array'  THEN jl_array_text(t.e)
+                    WHEN 'array'  THEN common.jl_array_text(t.e)
                     WHEN 'object' THEN '[object Object]'
                     ELSE t.e::text
                END, ',' ORDER BY t.ord), '')
@@ -194,7 +194,7 @@ $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- Helper: loose equality (==) mimicking JS type coercion
 -- Numbers are compared as numbers; if either side is a number and the other a string, coerce string to number.
-CREATE OR REPLACE FUNCTION jl_loose_eq(a jsonb, b jsonb) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION common.jl_loose_eq(a jsonb, b jsonb) RETURNS boolean AS $$
 DECLARE
     ta text; tb text;
 BEGIN
@@ -211,28 +211,28 @@ BEGIN
     -- and reading it as 0 would make "abc" == 0 true. JavaScript coerces it to
     -- NaN and answers false.
     IF (ta = 'number' AND tb = 'string') OR (ta = 'string' AND tb = 'number') THEN
-        RETURN jl_try_number(a) IS NOT NULL
-           AND jl_try_number(b) IS NOT NULL
-           AND jl_try_number(a) = jl_try_number(b);
+        RETURN common.jl_try_number(a) IS NOT NULL
+           AND common.jl_try_number(b) IS NOT NULL
+           AND common.jl_try_number(a) = common.jl_try_number(b);
     END IF;
     -- boolean vs other: coerce boolean to number then compare. Only a string
     -- side can fail to produce one; an array or object keeps the historical 0,
     -- and JavaScript's own answer for false == [] is true as well.
     IF ta = 'boolean' OR tb = 'boolean' THEN
-        IF (ta = 'string' AND jl_try_number(a) IS NULL)
-           OR (tb = 'string' AND jl_try_number(b) IS NULL) THEN
+        IF (ta = 'string' AND common.jl_try_number(a) IS NULL)
+           OR (tb = 'string' AND common.jl_try_number(b) IS NULL) THEN
             RETURN false;
         END IF;
-        RETURN jl_to_number(a) = jl_to_number(b);
+        RETURN common.jl_to_number(a) = common.jl_to_number(b);
     END IF;
     -- array vs number or string: JavaScript turns the array into text first,
     -- its elements joined by commas, and compares that. So [] is the empty
     -- string and equals 0, and [5] equals 5 and '5'.
     IF ta = 'array' AND tb IN ('number', 'string') THEN
-        RETURN jl_loose_eq(to_jsonb(jl_array_text(a)), b);
+        RETURN common.jl_loose_eq(to_jsonb(common.jl_array_text(a)), b);
     END IF;
     IF tb = 'array' AND ta IN ('number', 'string') THEN
-        RETURN jl_loose_eq(a, to_jsonb(jl_array_text(b)));
+        RETURN common.jl_loose_eq(a, to_jsonb(common.jl_array_text(b)));
     END IF;
     RETURN a = b;
 END;
@@ -252,13 +252,13 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- Null and the empty string both mean "no date": a nullable date column reads as
 -- null and a cleared form control sends "". Neither may fail a write, or a record
 -- that has no date yet could not be saved.
-CREATE OR REPLACE FUNCTION jl_date_is_blank(p_value jsonb) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_is_blank(p_value jsonb) RETURNS boolean AS $$
 BEGIN
     RETURN p_value IS NULL OR jsonb_typeof(p_value) = 'null' OR p_value = '""'::jsonb;
 END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION jl_date_is_date_only(p_value jsonb) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_is_date_only(p_value jsonb) RETURNS boolean AS $$
 BEGIN
     RETURN jsonb_typeof(p_value) = 'string'
        AND (p_value #>> '{}') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$';
@@ -276,14 +276,14 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 -- Fractions of a second are dropped on the way in rather than on the way out, so
 -- date_diff cannot disagree with what the same two values render as, and so the
 -- browser evaluator, whose clock stops at milliseconds, reaches the same answer.
-CREATE OR REPLACE FUNCTION jl_date_utc(p_op text, p_value jsonb) RETURNS timestamp AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_utc(p_op text, p_value jsonb) RETURNS timestamp AS $$
 DECLARE
     v_moment CONSTANT text := '^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?';
     v_text text;
 BEGIN
     IF jsonb_typeof(p_value) = 'string' THEN
         v_text := p_value #>> '{}';
-        IF jl_date_is_date_only(p_value) THEN
+        IF common.jl_date_is_date_only(p_value) THEN
             RETURN v_text::date::timestamp;
         END IF;
         -- No offset means UTC, so the session's zone must not be applied to it.
@@ -302,7 +302,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 -- The offset is written out rather than left to to_jsonb, which would render the
 -- session's zone, and the seconds carry no fraction, as jl_date_utc promises.
-CREATE OR REPLACE FUNCTION jl_date_render(p_moment timestamp, p_date_only boolean) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_render(p_moment timestamp, p_date_only boolean) RETURNS jsonb AS $$
 BEGIN
     IF p_date_only THEN
         RETURN to_jsonb(p_moment::date);
@@ -311,7 +311,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-CREATE OR REPLACE FUNCTION jl_date_bad_unit(p_op text, p_unit jsonb) RETURNS void AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_bad_unit(p_op text, p_unit jsonb) RETURNS void AS $$
 BEGIN
     RAISE EXCEPTION '${operator} cannot use ${unit} on this value'
         USING ERRCODE = '90916',
@@ -324,7 +324,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 --
 -- v_units is compared against the list in sem-schema's operators.ts by that
 -- package's backend sync test, which finds it by this declaration.
-CREATE OR REPLACE FUNCTION jl_date_unit(p_op text, p_unit jsonb, p_date_only boolean) RETURNS text AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_unit(p_op text, p_unit jsonb, p_date_only boolean) RETURNS text AS $$
 DECLARE
     v_units CONSTANT text[] := ARRAY['year','quarter','month','week','day','hour','minute','second'];
     v_unit text;
@@ -334,7 +334,7 @@ BEGIN
     END IF;
     IF v_unit IS NULL OR NOT (v_unit = ANY(v_units))
        OR (p_date_only AND v_unit IN ('hour', 'minute', 'second')) THEN
-        PERFORM jl_date_bad_unit(p_op, p_unit);
+        PERFORM common.jl_date_bad_unit(p_op, p_unit);
     END IF;
     RETURN v_unit;
 END;
@@ -346,24 +346,24 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- signs PostgreSQL's iso_8601 style emits, which is what a duration column holds
 -- in rule data. The interval cast alone would also take '1 day' and '@ 1 ago',
 -- which the browser evaluator would have to parse identically.
-CREATE OR REPLACE FUNCTION jl_date_add(p_date jsonb, p_amount jsonb, p_unit jsonb) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_add(p_date jsonb, p_amount jsonb, p_unit jsonb) RETURNS jsonb AS $$
 DECLARE
-    v_date_only boolean := jl_date_is_date_only(p_date);
+    v_date_only boolean := common.jl_date_is_date_only(p_date);
     v_moment timestamp;
     v_span interval;
     v_text text;
     v_number numeric;
     v_count int;
 BEGIN
-    IF jl_date_is_blank(p_date) OR jl_date_is_blank(p_amount) THEN
+    IF common.jl_date_is_blank(p_date) OR common.jl_date_is_blank(p_amount) THEN
         RETURN 'null'::jsonb;
     END IF;
-    v_moment := jl_date_utc('date_add', p_date);
+    v_moment := common.jl_date_utc('date_add', p_date);
     v_text := p_amount #>> '{}';
 
     IF p_unit IS NULL THEN
         IF jsonb_typeof(p_amount) = 'number' THEN
-            PERFORM jl_date_bad_unit('date_add', 'null'::jsonb);
+            PERFORM common.jl_date_bad_unit('date_add', 'null'::jsonb);
         END IF;
         IF jsonb_typeof(p_amount) <> 'string'
            OR v_text !~ '^P(-?[0-9]+Y)?(-?[0-9]+M)?(-?[0-9]+W)?(-?[0-9]+D)?(T(-?[0-9]+H)?(-?[0-9]+M)?(-?[0-9]+(\.[0-9]+)?S)?)?$'
@@ -374,12 +374,12 @@ BEGIN
         END IF;
         v_span := v_text::interval;
         IF v_date_only AND date_trunc('day', v_span) <> v_span THEN
-            PERFORM jl_date_bad_unit('date_add', p_amount);
+            PERFORM common.jl_date_bad_unit('date_add', p_amount);
         END IF;
-        RETURN jl_date_render(v_moment + v_span, v_date_only);
+        RETURN common.jl_date_render(v_moment + v_span, v_date_only);
     END IF;
 
-    v_text := jl_date_unit('date_add', p_unit, v_date_only);
+    v_text := common.jl_date_unit('date_add', p_unit, v_date_only);
     IF jsonb_typeof(p_amount) = 'number'
        OR (jsonb_typeof(p_amount) = 'string' AND (p_amount #>> '{}') ~ '^-?[0-9]+(\.0+)?$') THEN
         v_number := (p_amount #>> '{}')::numeric;
@@ -401,7 +401,7 @@ BEGIN
         WHEN 'minute'  THEN make_interval(mins   => v_count)
         ELSE                make_interval(secs   => v_count)
     END;
-    RETURN jl_date_render(v_moment + v_span, v_date_only);
+    RETURN common.jl_date_render(v_moment + v_span, v_date_only);
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
@@ -409,19 +409,19 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- the argument order of "-". Calendar units go through age(), so a month has
 -- elapsed only when the day of the month has been reached again: Jan 31 to Feb 28
 -- is 0 months even though adding a month to Jan 31 lands on Feb 28.
-CREATE OR REPLACE FUNCTION jl_date_diff(p_end jsonb, p_start jsonb, p_unit jsonb) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_diff(p_end jsonb, p_start jsonb, p_unit jsonb) RETURNS jsonb AS $$
 DECLARE
     v_unit text;
     v_end timestamp;
     v_start timestamp;
     v_age interval;
 BEGIN
-    IF jl_date_is_blank(p_end) OR jl_date_is_blank(p_start) THEN
+    IF common.jl_date_is_blank(p_end) OR common.jl_date_is_blank(p_start) THEN
         RETURN 'null'::jsonb;
     END IF;
-    v_unit := jl_date_unit('date_diff', p_unit, false);
-    v_end := jl_date_utc('date_diff', p_end);
-    v_start := jl_date_utc('date_diff', p_start);
+    v_unit := common.jl_date_unit('date_diff', p_unit, false);
+    v_end := common.jl_date_utc('date_diff', p_end);
+    v_start := common.jl_date_utc('date_diff', p_start);
 
     IF v_unit IN ('year', 'quarter', 'month') THEN
         v_age := age(v_end, v_start);
@@ -439,22 +439,22 @@ END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 -- {"date_part":[date, part]}. v_parts is checked by the same sync test as v_units.
-CREATE OR REPLACE FUNCTION jl_date_part(p_date jsonb, p_part jsonb) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_part(p_date jsonb, p_part jsonb) RETURNS jsonb AS $$
 DECLARE
     v_parts CONSTANT text[] := ARRAY['year','iso_year','quarter','month','week','day','weekday','day_of_year','hour','minute','second','epoch'];
     v_part text;
     v_moment timestamp;
 BEGIN
-    IF jl_date_is_blank(p_date) THEN
+    IF common.jl_date_is_blank(p_date) THEN
         RETURN 'null'::jsonb;
     END IF;
-    v_moment := jl_date_utc('date_part', p_date);
+    v_moment := common.jl_date_utc('date_part', p_date);
     IF jsonb_typeof(p_part) = 'string' THEN
         v_part := p_part #>> '{}';
     END IF;
     IF v_part IS NULL OR NOT (v_part = ANY(v_parts))
-       OR (jl_date_is_date_only(p_date) AND v_part IN ('hour', 'minute', 'second')) THEN
-        PERFORM jl_date_bad_unit('date_part', p_part);
+       OR (common.jl_date_is_date_only(p_date) AND v_part IN ('hour', 'minute', 'second')) THEN
+        PERFORM common.jl_date_bad_unit('date_part', p_part);
     END IF;
     RETURN to_jsonb((CASE v_part
         WHEN 'year'        THEN extract(year    FROM v_moment)
@@ -474,31 +474,31 @@ END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 -- {"date_trunc":[date, unit]}: the start of the period; a week starts on Monday.
-CREATE OR REPLACE FUNCTION jl_date_trunc(p_date jsonb, p_unit jsonb) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_trunc(p_date jsonb, p_unit jsonb) RETURNS jsonb AS $$
 DECLARE
-    v_date_only boolean := jl_date_is_date_only(p_date);
+    v_date_only boolean := common.jl_date_is_date_only(p_date);
     v_moment timestamp;
 BEGIN
-    IF jl_date_is_blank(p_date) THEN
+    IF common.jl_date_is_blank(p_date) THEN
         RETURN 'null'::jsonb;
     END IF;
-    v_moment := jl_date_utc('date_trunc', p_date);
-    RETURN jl_date_render(date_trunc(jl_date_unit('date_trunc', p_unit, v_date_only), v_moment), v_date_only);
+    v_moment := common.jl_date_utc('date_trunc', p_date);
+    RETURN common.jl_date_render(date_trunc(common.jl_date_unit('date_trunc', p_unit, v_date_only), v_moment), v_date_only);
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 -- {"to_date":[value]}. A number is read as UTC because that exactly reverses the
 -- epoch conversion in jl_try_number, which is what lets the epoch integers that
 -- date arithmetic, max and min produce become dates again.
-CREATE OR REPLACE FUNCTION jl_to_date(p_value jsonb) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_to_date(p_value jsonb) RETURNS jsonb AS $$
 BEGIN
-    IF jl_date_is_blank(p_value) THEN
+    IF common.jl_date_is_blank(p_value) THEN
         RETURN 'null'::jsonb;
     END IF;
     IF jsonb_typeof(p_value) = 'number' THEN
         RETURN to_jsonb((to_timestamp((p_value #>> '{}')::double precision) AT TIME ZONE 'UTC')::date);
     END IF;
-    RETURN to_jsonb(jl_date_utc('to_date', p_value)::date);
+    RETURN to_jsonb(common.jl_date_utc('to_date', p_value)::date);
 END;
 $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
@@ -514,7 +514,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 --
 -- The list is longest-first so that a token is never read as a shorter one, and
 -- v_tokens is checked by the same sync test as v_units.
-CREATE OR REPLACE FUNCTION jl_date_format(p_date jsonb, p_pattern jsonb) RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_format(p_date jsonb, p_pattern jsonb) RETURNS jsonb AS $$
 DECLARE
     v_tokens CONSTANT text[] := ARRAY['YYYY','Month','HH24','Mon','Day','YY','MM','DD','Dy','MI','SS','Q'];
     v_token_re CONSTANT text := array_to_string(v_tokens, '|') || '|[ /.:,-]';
@@ -523,15 +523,15 @@ DECLARE
     v_match text[];
     v_out text := '';
 BEGIN
-    IF jl_date_is_blank(p_date) THEN
+    IF common.jl_date_is_blank(p_date) THEN
         RETURN 'null'::jsonb;
     END IF;
-    v_moment := jl_date_utc('date_format', p_date);
+    v_moment := common.jl_date_utc('date_format', p_date);
     IF jsonb_typeof(p_pattern) = 'string' THEN
         v_pattern := p_pattern #>> '{}';
     END IF;
     IF v_pattern IS NULL OR v_pattern !~ ('^(' || v_token_re || ')+$')
-       OR (jl_date_is_date_only(p_date) AND v_pattern ~ '(HH24|MI|SS)') THEN
+       OR (common.jl_date_is_date_only(p_date) AND v_pattern ~ '(HH24|MI|SS)') THEN
         RAISE EXCEPTION '${operator} cannot use the pattern ${pattern}'
             USING ERRCODE = '90917',
                   HINT = jsonb_build_object('operator', 'date_format', 'pattern', p_pattern)::text;
@@ -665,7 +665,7 @@ BEGIN
     IF op = 'if' OR op = '?:' THEN
         pos := 0;
         WHILE pos < arr_len - 1 LOOP
-            IF jl_truthy(evaluate_json_logic(vals -> pos, data)) THEN
+            IF common.jl_truthy(evaluate_json_logic(vals -> pos, data)) THEN
                 RETURN evaluate_json_logic(vals -> (pos + 1), data);
             END IF;
             pos := pos + 2;
@@ -682,7 +682,7 @@ BEGIN
         current_val := 'null'::jsonb;
         FOR i IN 0 .. arr_len - 1 LOOP
             current_val := evaluate_json_logic(vals -> i, data);
-            IF NOT jl_truthy(current_val) THEN
+            IF NOT common.jl_truthy(current_val) THEN
                 RETURN current_val;
             END IF;
         END LOOP;
@@ -694,7 +694,7 @@ BEGIN
         current_val := 'null'::jsonb;
         FOR i IN 0 .. arr_len - 1 LOOP
             current_val := evaluate_json_logic(vals -> i, data);
-            IF jl_truthy(current_val) THEN
+            IF common.jl_truthy(current_val) THEN
                 RETURN current_val;
             END IF;
         END LOOP;
@@ -710,7 +710,7 @@ BEGIN
         END IF;
         result := '[]'::jsonb;
         FOR i IN 0 .. jsonb_array_length(scoped_data) - 1 LOOP
-            IF jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
+            IF common.jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
                 result := result || jsonb_build_array(scoped_data -> i);
             END IF;
         END LOOP;
@@ -761,7 +761,7 @@ BEGIN
             RETURN 'false'::jsonb;
         END IF;
         FOR i IN 0 .. jsonb_array_length(scoped_data) - 1 LOOP
-            IF NOT jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
+            IF NOT common.jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
                 RETURN 'false'::jsonb;
             END IF;
         END LOOP;
@@ -776,7 +776,7 @@ BEGIN
             RETURN 'true'::jsonb;
         END IF;
         FOR i IN 0 .. jsonb_array_length(scoped_data) - 1 LOOP
-            IF jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
+            IF common.jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
                 RETURN 'false'::jsonb;
             END IF;
         END LOOP;
@@ -791,7 +791,7 @@ BEGIN
             RETURN 'false'::jsonb;
         END IF;
         FOR i IN 0 .. jsonb_array_length(scoped_data) - 1 LOOP
-            IF jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
+            IF common.jl_truthy(evaluate_json_logic(scoped_logic, scoped_data -> i)) THEN
                 RETURN 'true'::jsonb;
             END IF;
         END LOOP;
@@ -866,7 +866,7 @@ BEGIN
         IF a IS NULL OR jsonb_typeof(a) = 'null' OR (jsonb_typeof(a) = 'string' AND a #>> '{}' = '') THEN
             RETURN data;
         END IF;
-        var_key := jl_to_text(a);
+        var_key := common.jl_to_text(a);
         sub_props := string_to_array(var_key, '.');
         nav := data;
         FOR i IN 1 .. array_length(sub_props, 1) LOOP
@@ -918,7 +918,7 @@ BEGIN
     -- ===================== missing_some =====================
     IF op = 'missing_some' THEN
         -- a = need_count, b = array of keys
-        num_a := jl_to_number(a);
+        num_a := common.jl_to_number(a);
         -- Compute missing using the missing operator
         missing_arr := evaluate_json_logic(jsonb_build_object('missing', b), data);
         IF jsonb_array_length(b) - jsonb_array_length(missing_arr) >= num_a THEN
@@ -930,7 +930,7 @@ BEGIN
 
     -- ===================== == =====================
     IF op = '==' THEN
-        RETURN to_jsonb(jl_loose_eq(a, b));
+        RETURN to_jsonb(common.jl_loose_eq(a, b));
     END IF;
 
     -- ===================== === =====================
@@ -945,7 +945,7 @@ BEGIN
 
     -- ===================== != =====================
     IF op = '!=' THEN
-        RETURN to_jsonb(NOT jl_loose_eq(a, b));
+        RETURN to_jsonb(NOT common.jl_loose_eq(a, b));
     END IF;
 
     -- ===================== !== =====================
@@ -957,12 +957,12 @@ BEGIN
 
     -- ===================== ! =====================
     IF op = '!' THEN
-        RETURN to_jsonb(NOT jl_truthy(a));
+        RETURN to_jsonb(NOT common.jl_truthy(a));
     END IF;
 
     -- ===================== !! =====================
     IF op = '!!' THEN
-        RETURN to_jsonb(jl_truthy(a));
+        RETURN to_jsonb(common.jl_truthy(a));
     END IF;
 
     -- ===================== > >= < <= =====================
@@ -985,8 +985,8 @@ BEGIN
                            WHEN txt_a COLLATE "C" > txt_b THEN 1
                            ELSE 0 END;
         ELSE
-            num_a := CASE WHEN jsonb_typeof(a) = 'string' THEN jl_try_number(a) ELSE jl_to_number(a) END;
-            num_b := CASE WHEN jsonb_typeof(b) = 'string' THEN jl_try_number(b) ELSE jl_to_number(b) END;
+            num_a := CASE WHEN jsonb_typeof(a) = 'string' THEN common.jl_try_number(a) ELSE common.jl_to_number(a) END;
+            num_b := CASE WHEN jsonb_typeof(b) = 'string' THEN common.jl_try_number(b) ELSE common.jl_to_number(b) END;
             IF num_a IS NULL OR num_b IS NULL THEN RETURN 'false'::jsonb; END IF;
             cmp_ab := CASE WHEN num_a < num_b THEN -1
                            WHEN num_a > num_b THEN 1
@@ -1004,8 +1004,8 @@ BEGIN
                            WHEN txt_a COLLATE "C" > txt_b THEN 1
                            ELSE 0 END;
         ELSE
-            num_b := CASE WHEN jsonb_typeof(b) = 'string' THEN jl_try_number(b) ELSE jl_to_number(b) END;
-            num_c := CASE WHEN jsonb_typeof(c) = 'string' THEN jl_try_number(c) ELSE jl_to_number(c) END;
+            num_b := CASE WHEN jsonb_typeof(b) = 'string' THEN common.jl_try_number(b) ELSE common.jl_to_number(b) END;
+            num_c := CASE WHEN jsonb_typeof(c) = 'string' THEN common.jl_try_number(c) ELSE common.jl_to_number(c) END;
             IF num_b IS NULL OR num_c IS NULL THEN RETURN 'false'::jsonb; END IF;
             cmp_bc := CASE WHEN num_b < num_c THEN -1
                            WHEN num_b > num_c THEN 1
@@ -1018,65 +1018,65 @@ BEGIN
     -- ===================== % =====================
     -- A zero divisor is an error of the evaluator's own (jl_number_result).
     IF op = '%' THEN
-        num_b := jl_operand(op, b);
-        IF num_b = 0 THEN RETURN jl_no_finite_result(op); END IF;
-        RETURN jl_number_result(op, jl_operand(op, a) % num_b);
+        num_b := common.jl_operand(op, b);
+        IF num_b = 0 THEN RETURN common.jl_no_finite_result(op); END IF;
+        RETURN common.jl_number_result(op, common.jl_operand(op, a) % num_b);
     END IF;
 
     -- ===================== + =====================
     IF op = '+' THEN
         num_a := 0;
         FOR i IN 0 .. arr_len - 1 LOOP
-            num_a := num_a + jl_operand(op, vals -> i);
+            num_a := num_a + common.jl_operand(op, vals -> i);
         END LOOP;
-        RETURN jl_number_result(op, num_a);
+        RETURN common.jl_number_result(op, num_a);
     END IF;
 
     -- ===================== * =====================
     IF op = '*' THEN
-        num_a := jl_operand(op, vals -> 0);
+        num_a := common.jl_operand(op, vals -> 0);
         FOR i IN 1 .. arr_len - 1 LOOP
-            num_a := num_a * jl_operand(op, vals -> i);
+            num_a := num_a * common.jl_operand(op, vals -> i);
         END LOOP;
-        RETURN jl_number_result(op, num_a);
+        RETURN common.jl_number_result(op, num_a);
     END IF;
 
     -- ===================== - =====================
     IF op = '-' THEN
         IF arr_len = 1 THEN
-            num_a := -jl_operand(op, a);
+            num_a := -common.jl_operand(op, a);
         ELSE
-            num_a := jl_operand(op, a) - jl_operand(op, b);
+            num_a := common.jl_operand(op, a) - common.jl_operand(op, b);
         END IF;
-        RETURN jl_number_result(op, num_a);
+        RETURN common.jl_number_result(op, num_a);
     END IF;
 
     -- ===================== / =====================
     IF op = '/' THEN
-        num_a := jl_operand(op, a);
-        num_b := jl_operand(op, b);
-        IF num_b = 0 THEN RETURN jl_no_finite_result(op); END IF;
-        RETURN jl_number_result(op, num_a / num_b);
+        num_a := common.jl_operand(op, a);
+        num_b := common.jl_operand(op, b);
+        IF num_b = 0 THEN RETURN common.jl_no_finite_result(op); END IF;
+        RETURN common.jl_number_result(op, num_a / num_b);
     END IF;
 
     -- ===================== max =====================
     IF op = 'max' THEN
-        num_a := jl_operand(op, vals -> 0);
+        num_a := common.jl_operand(op, vals -> 0);
         FOR i IN 1 .. arr_len - 1 LOOP
-            num_b := jl_operand(op, vals -> i);
+            num_b := common.jl_operand(op, vals -> i);
             IF num_b > num_a THEN num_a := num_b; END IF;
         END LOOP;
-        RETURN jl_number_result(op, num_a);
+        RETURN common.jl_number_result(op, num_a);
     END IF;
 
     -- ===================== min =====================
     IF op = 'min' THEN
-        num_a := jl_operand(op, vals -> 0);
+        num_a := common.jl_operand(op, vals -> 0);
         FOR i IN 1 .. arr_len - 1 LOOP
-            num_b := jl_operand(op, vals -> i);
+            num_b := common.jl_operand(op, vals -> i);
             IF num_b < num_a THEN num_a := num_b; END IF;
         END LOOP;
-        RETURN jl_number_result(op, num_a);
+        RETURN common.jl_number_result(op, num_a);
     END IF;
 
     -- ===================== in =====================
@@ -1095,8 +1095,8 @@ BEGIN
             -- null as text is 'null'. jl_to_text reads null as the empty text,
             -- which every string contains, so a null or missing needle would be
             -- found everywhere.
-            txt_a := CASE WHEN jsonb_typeof(a) = 'null' THEN 'null' ELSE jl_to_text(a) END;
-            txt_b := jl_to_text(b);
+            txt_a := CASE WHEN jsonb_typeof(a) = 'null' THEN 'null' ELSE common.jl_to_text(a) END;
+            txt_b := common.jl_to_text(b);
             RETURN to_jsonb(position(txt_a in txt_b) > 0);
         ELSE
             RETURN 'false'::jsonb;
@@ -1107,22 +1107,22 @@ BEGIN
     IF op = 'cat' THEN
         txt_a := '';
         FOR i IN 0 .. arr_len - 1 LOOP
-            txt_a := txt_a || jl_to_text(vals -> i);
+            txt_a := txt_a || common.jl_to_text(vals -> i);
         END LOOP;
         RETURN to_jsonb(txt_a);
     END IF;
 
     -- ===================== substr =====================
     IF op = 'substr' THEN
-        src := jl_to_text(a);
-        start_pos := jl_to_number(b)::int;
+        src := common.jl_to_text(a);
+        start_pos := common.jl_to_number(b)::int;
         -- Handle negative start: count from end
         IF start_pos < 0 THEN
             start_pos := length(src) + start_pos;
             IF start_pos < 0 THEN start_pos := 0; END IF;
         END IF;
         IF arr_len >= 3 THEN
-            end_len := jl_to_number(c)::int;
+            end_len := common.jl_to_number(c)::int;
             IF end_len < 0 THEN
                 -- Negative length: from start_pos, take chars until end_len from end
                 -- A length that reaches back past the start leaves nothing.
@@ -1163,7 +1163,7 @@ BEGIN
     -- Calls rbac.has_permission with the given permission name.
     -- Returns true when the user has the permission; false otherwise.
     IF op = 'has_permission' THEN
-        IF rbac.has_permission(jl_to_text(a)) THEN
+        IF rbac.has_permission(common.jl_to_text(a)) THEN
             RETURN 'true'::jsonb;
         ELSE
             RETURN 'false'::jsonb;
@@ -1174,7 +1174,7 @@ BEGIN
     -- Calls rbac.require_permission with the given permission name.
     -- Returns true when the user has the permission; throws an error otherwise.
     IF op = 'require_permission' THEN
-        PERFORM rbac.require_permission(jl_to_text(a));
+        PERFORM rbac.require_permission(common.jl_to_text(a));
         RETURN 'true'::jsonb;
     END IF;
 
@@ -1188,7 +1188,7 @@ BEGIN
     -- When $old is missing or null in data, always returns true (new record).
     -- When $old is present, compares $old.<field> with current <field>.
     IF op = 'value_changed' THEN
-        var_key := jl_to_text(a);
+        var_key := common.jl_to_text(a);
         nav := data -> '$old';
         -- If $old is absent or null, treat as new record => always changed
         IF nav IS NULL OR jsonb_typeof(nav) = 'null' THEN
@@ -1238,8 +1238,8 @@ BEGIN
            OR jsonb_typeof(a) = 'null' OR jsonb_typeof(b) = 'null' THEN
             RETURN 'false'::jsonb;
         END IF;
-        txt_a := jl_to_text(a);
-        txt_b := jl_to_text(b);
+        txt_a := common.jl_to_text(a);
+        txt_b := common.jl_to_text(b);
         RETURN to_jsonb(regexp_match(txt_a, txt_b) IS NOT NULL);
     END IF;
 
@@ -1261,7 +1261,7 @@ BEGIN
     -- a number arriving as "3" would neither pluralize nor localize.
     IF op = 'throw_error' THEN
         err_code := CASE WHEN b IS NULL OR jsonb_typeof(b) = 'null'
-                         THEN '99000' ELSE jl_to_text(b) END;
+                         THEN '99000' ELSE common.jl_to_text(b) END;
         IF err_code !~ '^99[0-9]{3}$' THEN
             RAISE EXCEPTION 'throw_error code must be a class 99 number, not ${code_given}'
                 USING ERRCODE = '90911',
@@ -1277,7 +1277,7 @@ BEGIN
             FOR i IN 0 .. jsonb_array_length(c) / 2 - 1 LOOP
                 err_name  := c ->> (i * 2);
                 err_value := c -> (i * 2 + 1);
-                IF err_name = ANY(jl_reserved_error_parameters()) THEN
+                IF err_name = ANY(common.jl_reserved_error_parameters()) THEN
                     RAISE EXCEPTION 'throw_error parameter ${name} uses a reserved name'
                         USING ERRCODE = '90912',
                               HINT = jsonb_build_object('name', err_name)::text;
@@ -1292,7 +1292,7 @@ BEGIN
             END LOOP;
         END IF;
 
-        RAISE EXCEPTION '%', jl_to_text(a)
+        RAISE EXCEPTION '%', common.jl_to_text(a)
             USING ERRCODE = err_code, HINT = err_hint::text;
     END IF;
 
@@ -1301,7 +1301,7 @@ BEGIN
     -- RACI letter for the process governing (entity, to_state).
     -- Usage: {"is_raci_actor": ["table_name", "state", "accountable"]}
     IF op = 'is_raci_actor' THEN
-        IF is_raci_actor(jl_to_text(a), jl_to_text(b), jl_to_text(c)) THEN
+        IF is_raci_actor(common.jl_to_text(a), common.jl_to_text(b), common.jl_to_text(c)) THEN
             RETURN 'true'::jsonb;
         ELSE
             RETURN 'false'::jsonb;
@@ -1313,7 +1313,7 @@ BEGIN
     -- the record under (entity, to_state). Backs C-block gates.
     -- Usage: {"has_consultation": ["table_name", "state", {"var":"id"}]}
     IF op = 'has_consultation' THEN
-        IF has_consultation(jl_to_text(a), jl_to_text(b), jl_to_text(c)) THEN
+        IF has_consultation(common.jl_to_text(a), common.jl_to_text(b), common.jl_to_text(c)) THEN
             RETURN 'true'::jsonb;
         ELSE
             RETURN 'false'::jsonb;
@@ -1324,12 +1324,12 @@ BEGIN
     -- The work is in the jl_date_* helpers. Each operator keeps a comparison of
     -- its own here, because the operator table in sem-schema is checked against
     -- this function by searching for that exact form.
-    IF op = 'date_add' THEN RETURN jl_date_add(a, b, c); END IF;
-    IF op = 'date_diff' THEN RETURN jl_date_diff(a, b, c); END IF;
-    IF op = 'date_part' THEN RETURN jl_date_part(a, b); END IF;
-    IF op = 'date_trunc' THEN RETURN jl_date_trunc(a, b); END IF;
-    IF op = 'to_date' THEN RETURN jl_to_date(a); END IF;
-    IF op = 'date_format' THEN RETURN jl_date_format(a, b); END IF;
+    IF op = 'date_add' THEN RETURN common.jl_date_add(a, b, c); END IF;
+    IF op = 'date_diff' THEN RETURN common.jl_date_diff(a, b, c); END IF;
+    IF op = 'date_part' THEN RETURN common.jl_date_part(a, b); END IF;
+    IF op = 'date_trunc' THEN RETURN common.jl_date_trunc(a, b); END IF;
+    IF op = 'to_date' THEN RETURN common.jl_to_date(a); END IF;
+    IF op = 'date_format' THEN RETURN common.jl_date_format(a, b); END IF;
 
     -- Unknown operator
     RAISE EXCEPTION 'Unrecognized operation: ${op}'
@@ -1351,7 +1351,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- a second time, because that dispatch is a run of IF statements and cannot be
 -- asked what it knows. 0110_test_jsonlogic_ext.sql compares the two, so an
 -- operator added to one and not to the other fails the suite.
-CREATE OR REPLACE FUNCTION jl_operators() RETURNS text[] AS $$
+CREATE OR REPLACE FUNCTION common.jl_operators() RETURNS text[] AS $$
     SELECT ARRAY[
         'if', '?:', 'and', 'or', 'filter', 'map', 'reduce', 'all', 'none', 'some',
         'let', 'set_record',
@@ -1368,7 +1368,7 @@ $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- An object with exactly one key is an operation; everything else is a value.
 -- The same test evaluate_json_logic makes before it dispatches.
-CREATE OR REPLACE FUNCTION jl_is_operation(p_rule jsonb) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION common.jl_is_operation(p_rule jsonb) RETURNS boolean AS $$
 DECLARE
     v_op text;
 BEGIN
@@ -1388,7 +1388,7 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 -- variable name of `let`, and the variable name and the entity of
 -- `set_record`. A name that happens to look like an operation would otherwise
 -- be refused although it is never evaluated.
-CREATE OR REPLACE FUNCTION jl_unknown_operator(p_rule jsonb) RETURNS text AS $$
+CREATE OR REPLACE FUNCTION common.jl_unknown_operator(p_rule jsonb) RETURNS text AS $$
 DECLARE
     v_op    text;
     v_args  jsonb;
@@ -1400,7 +1400,7 @@ BEGIN
 
     IF jsonb_typeof(p_rule) = 'array' THEN
         FOR i IN 0 .. jsonb_array_length(p_rule) - 1 LOOP
-            v_found := jl_unknown_operator(p_rule -> i);
+            v_found := common.jl_unknown_operator(p_rule -> i);
             IF v_found IS NOT NULL THEN
                 RETURN v_found;
             END IF;
@@ -1408,12 +1408,12 @@ BEGIN
         RETURN NULL;
     END IF;
 
-    IF NOT jl_is_operation(p_rule) THEN
+    IF NOT common.jl_is_operation(p_rule) THEN
         RETURN NULL;
     END IF;
 
     v_op := jsonb_path_query_first(p_rule, '$.keyvalue().key') #>> '{}';
-    IF NOT (v_op = ANY(jl_operators())) THEN
+    IF NOT (v_op = ANY(common.jl_operators())) THEN
         RETURN v_op;
     END IF;
 
@@ -1424,7 +1424,7 @@ BEGIN
 
     FOR i IN (CASE v_op WHEN 'let' THEN 1 WHEN 'set_record' THEN 2 ELSE 0 END)
              .. jsonb_array_length(v_args) - 1 LOOP
-        v_found := jl_unknown_operator(v_args -> i);
+        v_found := common.jl_unknown_operator(v_args -> i);
         IF v_found IS NOT NULL THEN
             RETURN v_found;
         END IF;
@@ -1458,7 +1458,7 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 -- upper bound. >= has no three-argument "between" form as < and <= do, so
 -- {">=": [x, lo, hi]} silently drops hi. The keys are exactly jl_operators(),
 -- which 0110_test_jsonlogic_ext.sql checks.
-CREATE OR REPLACE FUNCTION jl_operator_arity() RETURNS jsonb AS $$
+CREATE OR REPLACE FUNCTION common.jl_operator_arity() RETURNS jsonb AS $$
     SELECT '{
         "if": [1, null], "?:": [1, null], "and": [1, null], "or": [1, null],
         "filter": [2, 2], "map": [2, 2], "reduce": [2, 3], "all": [2, 2], "none": [2, 2], "some": [2, 2],
@@ -1478,7 +1478,7 @@ $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- The $ names build_record_logic_trigger gives the rules of an entity. Any
 -- other $ name reads null.
-CREATE OR REPLACE FUNCTION jl_reserved_variables() RETURNS text[] AS $$
+CREATE OR REPLACE FUNCTION common.jl_reserved_variables() RETURNS text[] AS $$
     SELECT ARRAY['$today', '$now', '$user_id', '$role_ids', '$old', '$mode'];
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
@@ -1487,38 +1487,38 @@ $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 -- key that is already there, so a parameter of one of those names would win
 -- over the trigger that knows where the error happened. hint and code are the
 -- contract's other two reserved keys.
-CREATE OR REPLACE FUNCTION jl_reserved_error_parameters() RETURNS text[] AS $$
+CREATE OR REPLACE FUNCTION common.jl_reserved_error_parameters() RETURNS text[] AS $$
     SELECT ARRAY['hint', 'code', 'entity', 'rule', 'field'];
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- The letters is_raci_actor compares with raci_assignments.raci. A letter no
 -- assignment can hold makes the operator false for everyone, without an
 -- error. 0110_test_jsonlogic_ext.sql compares the list with that field's enum.
-CREATE OR REPLACE FUNCTION jl_raci_letters() RETURNS text[] AS $$
+CREATE OR REPLACE FUNCTION common.jl_raci_letters() RETURNS text[] AS $$
     SELECT ARRAY['responsible', 'accountable', 'consulted', 'informed'];
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- One more segment of a JSON pointer (RFC 6901), the form in which the app's
 -- checker names a place in a rule: ~ is written ~0 and / is written ~1, so the
 -- operator / is the segment ~1.
-CREATE OR REPLACE FUNCTION jl_pointer(p_path text, p_segment text) RETURNS text AS $$
+CREATE OR REPLACE FUNCTION common.jl_pointer(p_path text, p_segment text) RETURNS text AS $$
     SELECT p_path || '/' || replace(replace(p_segment, '~', '~0'), '/', '~1');
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- The place of an operation's argument. An argument that is not an array is
 -- the only one, {"var": "a"} standing for {"var": ["a"]}, so it has no index of
 -- its own and its place is the operation's.
-CREATE OR REPLACE FUNCTION jl_argument_path(p_operation_path text, p_raw jsonb, p_index int) RETURNS text AS $$
+CREATE OR REPLACE FUNCTION common.jl_argument_path(p_operation_path text, p_raw jsonb, p_index int) RETURNS text AS $$
     SELECT CASE WHEN jsonb_typeof(p_raw) = 'array'
-                THEN jl_pointer(p_operation_path, p_index::text)
+                THEN common.jl_pointer(p_operation_path, p_index::text)
                 ELSE p_operation_path END;
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 -- An argument that is there and is no operation. Only such an argument can be
 -- checked: what an operation yields is known when it runs.
-CREATE OR REPLACE FUNCTION jl_is_literal(p_value jsonb) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION common.jl_is_literal(p_value jsonb) RETURNS boolean AS $$
 BEGIN
-    RETURN p_value IS NOT NULL AND NOT jl_is_operation(p_value);
+    RETURN p_value IS NOT NULL AND NOT common.jl_is_operation(p_value);
 END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
@@ -1529,15 +1529,15 @@ $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 -- amount says no. Any other error, such as a duration too long for an
 -- interval, is no more visible to the app's checker than to this one, and is
 -- left to the evaluator.
-CREATE OR REPLACE FUNCTION jl_date_literal_ok(p_kind text, p_value jsonb) RETURNS boolean AS $$
+CREATE OR REPLACE FUNCTION common.jl_date_literal_ok(p_kind text, p_value jsonb) RETURNS boolean AS $$
 DECLARE
     v_moment CONSTANT jsonb := '"2000-01-01T00:00:00"';
 BEGIN
     CASE p_kind
-        WHEN 'unit'    THEN PERFORM jl_date_unit('date_trunc', p_value, false);
-        WHEN 'part'    THEN PERFORM jl_date_part(v_moment, p_value);
-        WHEN 'pattern' THEN PERFORM jl_date_format(v_moment, p_value);
-        ELSE                PERFORM jl_date_add(v_moment, p_value, NULL);
+        WHEN 'unit'    THEN PERFORM common.jl_date_unit('date_trunc', p_value, false);
+        WHEN 'part'    THEN PERFORM common.jl_date_part(v_moment, p_value);
+        WHEN 'pattern' THEN PERFORM common.jl_date_format(v_moment, p_value);
+        ELSE                PERFORM common.jl_date_add(v_moment, p_value, NULL);
     END CASE;
     RETURN TRUE;
 EXCEPTION
@@ -1571,7 +1571,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- operator and p_outside those names. Any other name there is a key of the
 -- element. Their first argument, and the initial value of reduce, are
 -- evaluated against the data outside.
-CREATE OR REPLACE FUNCTION jl_rule_problem(
+CREATE OR REPLACE FUNCTION common.jl_rule_problem(
     p_rule jsonb,
     p_path text DEFAULT '',
     p_bound text[] DEFAULT '{}',
@@ -1603,7 +1603,7 @@ BEGIN
 
     IF jsonb_typeof(p_rule) = 'array' THEN
         FOR i IN 0 .. jsonb_array_length(p_rule) - 1 LOOP
-            v_found := jl_rule_problem(p_rule -> i, jl_pointer(p_path, i::text), p_bound, p_outside, p_array_op);
+            v_found := common.jl_rule_problem(p_rule -> i, common.jl_pointer(p_path, i::text), p_bound, p_outside, p_array_op);
             IF v_found IS NOT NULL THEN
                 RETURN v_found;
             END IF;
@@ -1616,22 +1616,22 @@ BEGIN
     END IF;
 
     -- What is inside such an object is never evaluated, so it is not looked at.
-    IF NOT jl_is_operation(p_rule) THEN
+    IF NOT common.jl_is_operation(p_rule) THEN
         RETURN jsonb_build_object('code', '90923', 'path', p_path,
             'key_count', (SELECT count(*)::int FROM jsonb_object_keys(p_rule)));
     END IF;
 
     v_op := jsonb_path_query_first(p_rule, '$.keyvalue().key') #>> '{}';
-    IF NOT (v_op = ANY(jl_operators())) THEN
+    IF NOT (v_op = ANY(common.jl_operators())) THEN
         RETURN jsonb_build_object('code', '90909', 'path', p_path, 'op', v_op);
     END IF;
 
     v_raw := p_rule -> v_op;
     v_args := CASE WHEN jsonb_typeof(v_raw) = 'array' THEN v_raw ELSE jsonb_build_array(v_raw) END;
     v_n := jsonb_array_length(v_args);
-    v_op_path := jl_pointer(p_path, v_op);
+    v_op_path := common.jl_pointer(p_path, v_op);
 
-    v_arity := jl_operator_arity() -> v_op;
+    v_arity := common.jl_operator_arity() -> v_op;
     IF v_n < (v_arity ->> 0)::int OR v_n > COALESCE((v_arity ->> 1)::int, v_n) THEN
         RETURN jsonb_build_object('code', '90921', 'path', v_op_path, 'op', v_op, 'count', v_n,
             'min', v_arity -> 0, 'max', v_arity -> 1);
@@ -1644,13 +1644,13 @@ BEGIN
     -- PL/pgSQL ends the condition at the first THEN outside them.
     IF v_op = 'var' THEN
         v_arg := v_args -> 0;
-        IF jl_is_literal(v_arg) AND jsonb_typeof(v_arg) NOT IN ('string', 'number', 'null') THEN
+        IF common.jl_is_literal(v_arg) AND jsonb_typeof(v_arg) NOT IN ('string', 'number', 'null') THEN
             v_at := 0; v_expected := 'var_path';
         END IF;
     ELSIF v_op = 'missing_some' THEN
-        IF jl_is_literal(v_args -> 0) AND jsonb_typeof(v_args -> 0) <> 'number' THEN
+        IF common.jl_is_literal(v_args -> 0) AND jsonb_typeof(v_args -> 0) <> 'number' THEN
             v_at := 0; v_expected := 'number';
-        ELSIF jl_is_literal(v_args -> 1) AND jsonb_typeof(v_args -> 1) <> 'array' THEN
+        ELSIF common.jl_is_literal(v_args -> 1) AND jsonb_typeof(v_args -> 1) <> 'array' THEN
             v_at := 1; v_expected := 'array';
         END IF;
     ELSIF v_op IN ('let', 'set_record') THEN
@@ -1662,34 +1662,34 @@ BEGIN
         END LOOP;
     ELSIF v_op IN ('has_permission', 'require_permission', 'value_changed') THEN
         v_arg := v_args -> 0;
-        IF jl_is_literal(v_arg) AND (jsonb_typeof(v_arg) <> 'string' OR v_arg = '""'::jsonb) THEN
+        IF common.jl_is_literal(v_arg) AND (jsonb_typeof(v_arg) <> 'string' OR v_arg = '""'::jsonb) THEN
             v_at := 0;
             v_expected := CASE v_op WHEN 'value_changed' THEN 'field' ELSE 'permission' END;
         END IF;
     ELSIF v_op = 'is_match' THEN
-        IF jl_is_literal(v_args -> 1) AND jsonb_typeof(v_args -> 1) <> 'string' THEN
+        IF common.jl_is_literal(v_args -> 1) AND jsonb_typeof(v_args -> 1) <> 'string' THEN
             v_at := 1; v_expected := 'string';
         END IF;
     ELSIF v_op IN ('is_raci_actor', 'has_consultation') THEN
-        IF jl_is_literal(v_args -> 0) AND (jsonb_typeof(v_args -> 0) <> 'string' OR v_args -> 0 = '""'::jsonb) THEN
+        IF common.jl_is_literal(v_args -> 0) AND (jsonb_typeof(v_args -> 0) <> 'string' OR v_args -> 0 = '""'::jsonb) THEN
             v_at := 0; v_expected := 'entity';
-        ELSIF jl_is_literal(v_args -> 1) AND jsonb_typeof(v_args -> 1) <> 'string' THEN
+        ELSIF common.jl_is_literal(v_args -> 1) AND jsonb_typeof(v_args -> 1) <> 'string' THEN
             v_at := 1; v_expected := 'string';
-        ELSIF v_op = 'is_raci_actor' AND jl_is_literal(v_args -> 2)
+        ELSIF v_op = 'is_raci_actor' AND common.jl_is_literal(v_args -> 2)
               AND NOT (CASE WHEN jsonb_typeof(v_args -> 2) = 'string'
-                            THEN (v_args ->> 2) = ANY(jl_raci_letters()) ELSE FALSE END) THEN
+                            THEN (v_args ->> 2) = ANY(common.jl_raci_letters()) ELSE FALSE END) THEN
             v_at := 2; v_expected := 'raci_letter';
         END IF;
     ELSIF v_op = 'throw_error' THEN
         v_arg := v_args -> 1;
-        IF jl_is_literal(v_arg) AND NOT (CASE jsonb_typeof(v_arg)
+        IF common.jl_is_literal(v_arg) AND NOT (CASE jsonb_typeof(v_arg)
                 WHEN 'null'   THEN TRUE
                 WHEN 'string' THEN (v_arg #>> '{}') ~ '^99[0-9]{3}$'
                 WHEN 'number' THEN (v_arg #>> '{}')::numeric BETWEEN 99000 AND 99999
                                    AND (v_arg #>> '{}')::numeric = trunc((v_arg #>> '{}')::numeric)
                 ELSE FALSE END) THEN
             v_at := 1; v_expected := 'error_code';
-        ELSIF jl_is_literal(v_args -> 2) THEN
+        ELSIF common.jl_is_literal(v_args -> 2) THEN
             -- The checks throw_error makes when it raises: 90914, 90912, 90913.
             v_params := v_args -> 2;
             IF jsonb_typeof(v_params) <> 'array' THEN
@@ -1700,14 +1700,14 @@ BEGIN
                 FOR i IN 0 .. jsonb_array_length(v_params) - 1 BY 2 LOOP
                     v_arg := v_params -> i;
                     IF (CASE WHEN jsonb_typeof(v_arg) = 'string'
-                             THEN (v_arg #>> '{}') = ANY(jl_reserved_error_parameters())
-                             ELSE NOT jl_is_operation(v_arg) END) THEN
-                        v_at_path := jl_pointer(jl_argument_path(v_op_path, v_raw, 2), i::text);
+                             THEN (v_arg #>> '{}') = ANY(common.jl_reserved_error_parameters())
+                             ELSE NOT common.jl_is_operation(v_arg) END) THEN
+                        v_at_path := common.jl_pointer(common.jl_argument_path(v_op_path, v_raw, 2), i::text);
                         v_expected := 'parameter_name';
                         EXIT;
                     END IF;
                     IF jsonb_typeof(v_params -> (i + 1)) = 'array' THEN
-                        v_at_path := jl_pointer(jl_argument_path(v_op_path, v_raw, 2), (i + 1)::text);
+                        v_at_path := common.jl_pointer(common.jl_argument_path(v_op_path, v_raw, 2), (i + 1)::text);
                         v_expected := 'parameter_value';
                         EXIT;
                     END IF;
@@ -1717,30 +1717,30 @@ BEGIN
     ELSIF v_op = 'date_add' THEN
         -- Two arguments are a date and a duration, three a date, an amount and a unit.
         IF v_n = 2 THEN
-            IF jl_is_literal(v_args -> 1) AND NOT jl_date_literal_ok('duration', v_args -> 1) THEN
+            IF common.jl_is_literal(v_args -> 1) AND NOT common.jl_date_literal_ok('duration', v_args -> 1) THEN
                 v_at := 1; v_expected := 'duration';
             END IF;
-        ELSIF jl_is_literal(v_args -> 2) AND NOT jl_date_literal_ok('unit', v_args -> 2) THEN
+        ELSIF common.jl_is_literal(v_args -> 2) AND NOT common.jl_date_literal_ok('unit', v_args -> 2) THEN
             v_at := 2; v_expected := 'date_unit';
         END IF;
     ELSIF v_op IN ('date_diff', 'date_trunc') THEN
         v_at := CASE v_op WHEN 'date_diff' THEN 2 ELSE 1 END;
-        IF jl_is_literal(v_args -> v_at) AND NOT jl_date_literal_ok('unit', v_args -> v_at) THEN
+        IF common.jl_is_literal(v_args -> v_at) AND NOT common.jl_date_literal_ok('unit', v_args -> v_at) THEN
             v_expected := 'date_unit';
         END IF;
     ELSIF v_op = 'date_part' THEN
-        IF jl_is_literal(v_args -> 1) AND NOT jl_date_literal_ok('part', v_args -> 1) THEN
+        IF common.jl_is_literal(v_args -> 1) AND NOT common.jl_date_literal_ok('part', v_args -> 1) THEN
             v_at := 1; v_expected := 'date_part';
         END IF;
     ELSIF v_op = 'date_format' THEN
-        IF jl_is_literal(v_args -> 1) AND NOT jl_date_literal_ok('pattern', v_args -> 1) THEN
+        IF common.jl_is_literal(v_args -> 1) AND NOT common.jl_date_literal_ok('pattern', v_args -> 1) THEN
             v_at := 1; v_expected := 'date_pattern';
         END IF;
     END IF;
 
     IF v_expected IS NOT NULL THEN
         RETURN jsonb_build_object('code', '90922',
-            'path', COALESCE(v_at_path, jl_argument_path(v_op_path, v_raw, v_at)),
+            'path', COALESCE(v_at_path, common.jl_argument_path(v_op_path, v_raw, v_at)),
             'op', v_op, 'expected', v_expected);
     END IF;
 
@@ -1754,12 +1754,12 @@ BEGIN
                 ELSIF v_root = ANY(p_outside) THEN
                     v_reason := 'bound_outside';
                 END IF;
-            ELSIF starts_with(v_root, '$') AND NOT (v_root = ANY(jl_reserved_variables())) THEN
+            ELSIF starts_with(v_root, '$') AND NOT (v_root = ANY(common.jl_reserved_variables())) THEN
                 v_reason := 'unknown';
             END IF;
         END IF;
         IF v_reason IS NOT NULL THEN
-            RETURN jsonb_build_object('code', '90924', 'path', jl_argument_path(v_op_path, v_raw, 0),
+            RETURN jsonb_build_object('code', '90924', 'path', common.jl_argument_path(v_op_path, v_raw, 0),
                 'variable', v_root, 'reason', v_reason, 'op', COALESCE(p_array_op, ''));
         END IF;
     END IF;
@@ -1778,7 +1778,7 @@ BEGIN
             v_bound := '{}';
             v_array_op := v_op;
         END IF;
-        v_found := jl_rule_problem(v_args -> i, jl_argument_path(v_op_path, v_raw, i), v_bound, v_outside, v_array_op);
+        v_found := common.jl_rule_problem(v_args -> i, common.jl_argument_path(v_op_path, v_raw, i), v_bound, v_outside, v_array_op);
         IF v_found IS NOT NULL THEN
             RETURN v_found;
         END IF;
@@ -1799,7 +1799,7 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 -- left out. And the second argument of filter, map, all, none and some, and
 -- of reduce, is evaluated on an element of the list, not on the data: a key
 -- read there is a key of the element.
-CREATE OR REPLACE FUNCTION jl_row_keys(p_rule jsonb, p_bound text[] DEFAULT '{}') RETURNS SETOF text AS $$
+CREATE OR REPLACE FUNCTION common.jl_row_keys(p_rule jsonb, p_bound text[] DEFAULT '{}') RETURNS SETOF text AS $$
 DECLARE
     v_op   text;
     v_args jsonb;
@@ -1813,12 +1813,12 @@ BEGIN
 
     IF jsonb_typeof(p_rule) = 'array' THEN
         FOR i IN 0 .. jsonb_array_length(p_rule) - 1 LOOP
-            RETURN QUERY SELECT jl_row_keys(p_rule -> i, p_bound);
+            RETURN QUERY SELECT common.jl_row_keys(p_rule -> i, p_bound);
         END LOOP;
         RETURN;
     END IF;
 
-    IF NOT jl_is_operation(p_rule) THEN
+    IF NOT common.jl_is_operation(p_rule) THEN
         RETURN;
     END IF;
 
@@ -1850,7 +1850,7 @@ BEGIN
                 END IF;
             ELSE
                 RETURN NEXT NULL;
-                RETURN QUERY SELECT jl_row_keys(v_key, p_bound);
+                RETURN QUERY SELECT common.jl_row_keys(v_key, p_bound);
             END IF;
         END LOOP;
 
@@ -1858,185 +1858,185 @@ BEGIN
             RETURN NEXT '$old';
         ELSIF v_op = 'var' THEN
             -- The default of a var is a rule.
-            RETURN QUERY SELECT jl_row_keys(v_args -> 1, p_bound);
+            RETURN QUERY SELECT common.jl_row_keys(v_args -> 1, p_bound);
         ELSIF v_op = 'missing_some' THEN
-            RETURN QUERY SELECT jl_row_keys(v_args -> 0, p_bound);
+            RETURN QUERY SELECT common.jl_row_keys(v_args -> 0, p_bound);
         END IF;
         RETURN;
     END IF;
 
     IF v_op = 'let' THEN
-        RETURN QUERY SELECT jl_row_keys(v_args -> 1, p_bound);
-        RETURN QUERY SELECT jl_row_keys(v_args -> 2, p_bound || (v_args ->> 0));
+        RETURN QUERY SELECT common.jl_row_keys(v_args -> 1, p_bound);
+        RETURN QUERY SELECT common.jl_row_keys(v_args -> 2, p_bound || (v_args ->> 0));
         RETURN;
     END IF;
 
     IF v_op = 'set_record' THEN
-        RETURN QUERY SELECT jl_row_keys(v_args -> 2, p_bound);
-        RETURN QUERY SELECT jl_row_keys(v_args -> 3, p_bound || (v_args ->> 0));
+        RETURN QUERY SELECT common.jl_row_keys(v_args -> 2, p_bound);
+        RETURN QUERY SELECT common.jl_row_keys(v_args -> 3, p_bound || (v_args ->> 0));
         RETURN;
     END IF;
 
     IF v_op IN ('filter', 'map', 'all', 'none', 'some', 'reduce') THEN
-        RETURN QUERY SELECT jl_row_keys(v_args -> 0, p_bound);
+        RETURN QUERY SELECT common.jl_row_keys(v_args -> 0, p_bound);
         IF v_op = 'reduce' THEN
-            RETURN QUERY SELECT jl_row_keys(v_args -> 2, p_bound);
+            RETURN QUERY SELECT common.jl_row_keys(v_args -> 2, p_bound);
         END IF;
         RETURN;
     END IF;
 
     FOR i IN 0 .. jsonb_array_length(v_args) - 1 LOOP
-        RETURN QUERY SELECT jl_row_keys(v_args -> i, p_bound);
+        RETURN QUERY SELECT common.jl_row_keys(v_args -> i, p_bound);
     END LOOP;
 END;
 $$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION jl_row_keys(jsonb, text[]) IS
+COMMENT ON FUNCTION common.jl_row_keys(jsonb, text[]) IS
 'The keys a JsonLogic rule reads from its data: those of var, missing, missing_some and value_changed, wherever the evaluator would evaluate them on the data itself. NULL for a key that is computed or empty, which can read anything; $old for a value_changed. p_bound holds the names bound by an enclosing let or set_record.';
 
-COMMENT ON FUNCTION jl_truthy(jsonb) IS
+COMMENT ON FUNCTION common.jl_truthy(jsonb) IS
 'JsonLogic truthiness of a JSONB value: false for null, false, 0, "" and an empty array; true otherwise, an empty object included.';
-COMMENT ON FUNCTION jl_try_number(jsonb) IS
+COMMENT ON FUNCTION common.jl_try_number(jsonb) IS
 'Numeric value of a JSONB value under JsonLogic/JavaScript rules, or NULL where there is none - JavaScript''s NaN. A string counts when JavaScript''s Number() reads it, or when it is an ISO 8601 date or date-time, whose number is its epoch seconds in UTC. Used by jl_loose_eq and the ordering operators, which must not read a non-numeric string as 0.';
-COMMENT ON FUNCTION jl_to_number(jsonb) IS
+COMMENT ON FUNCTION common.jl_to_number(jsonb) IS
 'Coerces a JSONB value to numeric using JsonLogic/JavaScript rules (used by the arithmetic operators). Reads anything without a numeric value as 0.';
-COMMENT ON FUNCTION jl_operand(text, jsonb) IS
+COMMENT ON FUNCTION common.jl_operand(text, jsonb) IS
 'The number an arithmetic operator computes with: jl_try_number of the value, 0 for null, the empty string, an array and an object, and error 90920 for text that carries no number.';
-COMMENT ON FUNCTION jl_array_text(jsonb) IS
+COMMENT ON FUNCTION common.jl_array_text(jsonb) IS
 'A JSON array as the text JavaScript makes of it: its elements joined by commas, null as nothing. Used by jl_loose_eq to compare an array with a number or a string.';
-COMMENT ON FUNCTION jl_no_finite_result(text) IS
+COMMENT ON FUNCTION common.jl_no_finite_result(text) IS
 'Raises 90920 for an arithmetic operator whose result is not a finite number: a zero divisor, or a result of Infinity or NaN.';
-COMMENT ON FUNCTION jl_number_result(text, numeric) IS
+COMMENT ON FUNCTION common.jl_number_result(text, numeric) IS
 'The JSON number an arithmetic operator returns: a whole number without a fraction, whatever its size. Raises 90920 for Infinity and NaN.';
-COMMENT ON FUNCTION jl_to_text(jsonb) IS
+COMMENT ON FUNCTION common.jl_to_text(jsonb) IS
 'Coerces a JSONB value to text using JsonLogic/JavaScript rules (used by string operators and loose comparisons).';
-COMMENT ON FUNCTION jl_loose_eq(jsonb, jsonb) IS
+COMMENT ON FUNCTION common.jl_loose_eq(jsonb, jsonb) IS
 'JsonLogic loose equality (==): compares two JSONB values with JavaScript-style type coercion.';
-COMMENT ON FUNCTION jl_date_is_blank(jsonb) IS
+COMMENT ON FUNCTION common.jl_date_is_blank(jsonb) IS
 'True when a JSONB value means no date: SQL NULL, JSON null or the empty string.';
-COMMENT ON FUNCTION jl_date_is_date_only(jsonb) IS
+COMMENT ON FUNCTION common.jl_date_is_date_only(jsonb) IS
 'True when a JSONB value is a date with no time of day (YYYY-MM-DD).';
-COMMENT ON FUNCTION jl_date_utc(text, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_utc(text, jsonb) IS
 'The UTC timestamp, in whole seconds, of an ISO 8601 date or date-time. Raises 90915 for anything else.';
-COMMENT ON FUNCTION jl_date_render(timestamp, boolean) IS
+COMMENT ON FUNCTION common.jl_date_render(timestamp, boolean) IS
 'Renders a UTC timestamp as a JSON date, or as a date-time with an explicit +00:00 offset.';
-COMMENT ON FUNCTION jl_date_bad_unit(text, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_bad_unit(text, jsonb) IS
 'Raises 90916 for a date unit or part an operator cannot use on its value.';
-COMMENT ON FUNCTION jl_date_unit(text, jsonb, boolean) IS
+COMMENT ON FUNCTION common.jl_date_unit(text, jsonb, boolean) IS
 'Returns a date unit as text after checking it is known and usable on the value. Raises 90916 otherwise.';
-COMMENT ON FUNCTION jl_date_add(jsonb, jsonb, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_add(jsonb, jsonb, jsonb) IS
 'JsonLogic date_add: adds a whole amount of a unit, or an ISO 8601 duration, to a date in UTC.';
-COMMENT ON FUNCTION jl_date_diff(jsonb, jsonb, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_diff(jsonb, jsonb, jsonb) IS
 'JsonLogic date_diff: whole elapsed units between two dates in UTC, truncated toward zero.';
-COMMENT ON FUNCTION jl_date_part(jsonb, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_part(jsonb, jsonb) IS
 'JsonLogic date_part: one integer field of a date in UTC.';
-COMMENT ON FUNCTION jl_date_trunc(jsonb, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_trunc(jsonb, jsonb) IS
 'JsonLogic date_trunc: the start of the period containing a date in UTC.';
-COMMENT ON FUNCTION jl_to_date(jsonb) IS
+COMMENT ON FUNCTION common.jl_to_date(jsonb) IS
 'JsonLogic to_date: the UTC date of a date, date-time or epoch number.';
-COMMENT ON FUNCTION jl_date_format(jsonb, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_format(jsonb, jsonb) IS
 'JsonLogic date_format: renders a date in UTC through a fixed token list. Raises 90917 for any other pattern.';
-COMMENT ON FUNCTION jl_operators() IS
+COMMENT ON FUNCTION common.jl_operators() IS
 'The operators evaluate_json_logic implements, as a list a rule can be checked against without being run.';
-COMMENT ON FUNCTION jl_is_operation(jsonb) IS
+COMMENT ON FUNCTION common.jl_is_operation(jsonb) IS
 'True when a JSONB value is a JsonLogic operation: an object with exactly one key. Everything else is a value to the evaluator.';
-COMMENT ON FUNCTION jl_unknown_operator(jsonb) IS
+COMMENT ON FUNCTION common.jl_unknown_operator(jsonb) IS
 'The first operator in a JsonLogic rule that evaluate_json_logic does not implement, or NULL when it knows them all. Walks every argument the evaluator would evaluate, and none it would not.';
-COMMENT ON FUNCTION jl_operator_arity() IS
+COMMENT ON FUNCTION common.jl_operator_arity() IS
 'The number of arguments each JsonLogic operator takes, as {"op": [min, max]}, max null when there is no upper bound.';
-COMMENT ON FUNCTION jl_reserved_variables() IS
+COMMENT ON FUNCTION common.jl_reserved_variables() IS
 'The $ variables the rules of an entity are given: $today, $now, $user_id, $role_ids, $old and $mode.';
-COMMENT ON FUNCTION jl_reserved_error_parameters() IS
+COMMENT ON FUNCTION common.jl_reserved_error_parameters() IS
 'The parameter names throw_error refuses (90912), because the error hint reserves them.';
-COMMENT ON FUNCTION jl_raci_letters() IS
+COMMENT ON FUNCTION common.jl_raci_letters() IS
 'The RACI letters is_raci_actor accepts, the values of raci_assignments.raci.';
-COMMENT ON FUNCTION jl_pointer(text, text) IS
+COMMENT ON FUNCTION common.jl_pointer(text, text) IS
 'Appends one segment to a JSON pointer (RFC 6901), escaping ~ as ~0 and / as ~1.';
-COMMENT ON FUNCTION jl_argument_path(text, jsonb, int) IS
+COMMENT ON FUNCTION common.jl_argument_path(text, jsonb, int) IS
 'The JSON pointer of argument p_index of the operation at p_operation_path: the operation''s own pointer when its argument is not an array.';
-COMMENT ON FUNCTION jl_is_literal(jsonb) IS
+COMMENT ON FUNCTION common.jl_is_literal(jsonb) IS
 'True when a JSONB value is present and is no JsonLogic operation, so its value is known before the rule runs.';
-COMMENT ON FUNCTION jl_date_literal_ok(text, jsonb) IS
+COMMENT ON FUNCTION common.jl_date_literal_ok(text, jsonb) IS
 'Whether a literal is a unit, part, pattern or duration (p_kind) the date operators accept, answered by the operators'' own checks.';
-COMMENT ON FUNCTION jl_rule_problem(jsonb, text, text[], text[], text) IS
+COMMENT ON FUNCTION common.jl_rule_problem(jsonb, text, text[], text[], text) IS
 'The first mistake in a JsonLogic rule that the evaluator would not report, as {"code", "path", ...parameters}, or NULL: an unknown operator (90909), an argument count (90921), a literal argument (90922), an object with several keys (90923), a variable with no value (90924). Call it with the rule alone; the other parameters carry the walk.';
 COMMENT ON FUNCTION evaluate_json_logic(jsonb, jsonb) IS
 'Evaluates a JsonLogic rule against a data object and returns the JSONB result. Core engine for computed fields, validation rules and select rules.';
 
 -- Revoke public execute on all jsonlogic functions
-REVOKE EXECUTE ON FUNCTION jl_truthy(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_try_number(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_to_number(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_no_finite_result(text) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_operand(text, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_array_text(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_number_result(text, numeric) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_to_text(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_loose_eq(jsonb, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_is_blank(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_is_date_only(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_utc(text, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_render(timestamp, boolean) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_bad_unit(text, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_unit(text, jsonb, boolean) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_add(jsonb, jsonb, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_diff(jsonb, jsonb, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_part(jsonb, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_trunc(jsonb, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_to_date(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_format(jsonb, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_truthy(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_try_number(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_to_number(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_no_finite_result(text) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_operand(text, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_array_text(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_number_result(text, numeric) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_to_text(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_loose_eq(jsonb, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_is_blank(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_is_date_only(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_utc(text, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_render(timestamp, boolean) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_bad_unit(text, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_unit(text, jsonb, boolean) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_add(jsonb, jsonb, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_diff(jsonb, jsonb, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_part(jsonb, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_trunc(jsonb, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_to_date(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_format(jsonb, jsonb) FROM public;
 REVOKE EXECUTE ON FUNCTION evaluate_json_logic(jsonb, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_operators() FROM public;
-REVOKE EXECUTE ON FUNCTION jl_is_operation(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_unknown_operator(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_row_keys(jsonb, text[]) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_operator_arity() FROM public;
-REVOKE EXECUTE ON FUNCTION jl_reserved_variables() FROM public;
-REVOKE EXECUTE ON FUNCTION jl_reserved_error_parameters() FROM public;
-REVOKE EXECUTE ON FUNCTION jl_raci_letters() FROM public;
-REVOKE EXECUTE ON FUNCTION jl_pointer(text, text) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_argument_path(text, jsonb, int) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_is_literal(jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_date_literal_ok(text, jsonb) FROM public;
-REVOKE EXECUTE ON FUNCTION jl_rule_problem(jsonb, text, text[], text[], text) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_operators() FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_is_operation(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_unknown_operator(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_row_keys(jsonb, text[]) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_operator_arity() FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_reserved_variables() FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_reserved_error_parameters() FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_raci_letters() FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_pointer(text, text) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_argument_path(text, jsonb, int) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_is_literal(jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_date_literal_ok(text, jsonb) FROM public;
+REVOKE EXECUTE ON FUNCTION common.jl_rule_problem(jsonb, text, text[], text[], text) FROM public;
 
 -- Grant execute to semantius_user for jsonlogic functions
 -- Required for require_permission and value_changed operators which need an authenticated user context
-GRANT EXECUTE ON FUNCTION jl_truthy(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_try_number(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_to_number(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_no_finite_result(text) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_operand(text, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_array_text(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_number_result(text, numeric) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_to_text(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_loose_eq(jsonb, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_is_blank(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_is_date_only(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_utc(text, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_render(timestamp, boolean) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_bad_unit(text, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_unit(text, jsonb, boolean) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_add(jsonb, jsonb, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_diff(jsonb, jsonb, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_part(jsonb, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_trunc(jsonb, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_to_date(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_format(jsonb, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_truthy(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_try_number(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_to_number(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_no_finite_result(text) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_operand(text, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_array_text(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_number_result(text, numeric) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_to_text(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_loose_eq(jsonb, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_is_blank(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_is_date_only(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_utc(text, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_render(timestamp, boolean) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_bad_unit(text, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_unit(text, jsonb, boolean) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_add(jsonb, jsonb, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_diff(jsonb, jsonb, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_part(jsonb, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_trunc(jsonb, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_to_date(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_format(jsonb, jsonb) TO semantius_user;
 GRANT EXECUTE ON FUNCTION evaluate_json_logic(jsonb, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_reserved_error_parameters() TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_reserved_error_parameters() TO semantius_user;
 -- The check of an entity's rules runs as whoever saves the entity.
-GRANT EXECUTE ON FUNCTION jl_operators() TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_is_operation(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_unknown_operator(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_operator_arity() TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_reserved_variables() TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_raci_letters() TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_pointer(text, text) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_argument_path(text, jsonb, int) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_is_literal(jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_date_literal_ok(text, jsonb) TO semantius_user;
-GRANT EXECUTE ON FUNCTION jl_rule_problem(jsonb, text, text[], text[], text) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_operators() TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_is_operation(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_unknown_operator(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_operator_arity() TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_reserved_variables() TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_raci_letters() TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_pointer(text, text) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_argument_path(text, jsonb, int) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_is_literal(jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_date_literal_ok(text, jsonb) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.jl_rule_problem(jsonb, text, text[], text[], text) TO semantius_user;
 
 -- On an upgrade the data dictionary's definer code already runs as semantius_owner,
 -- while a function new in this file stays owned by the installer until
@@ -2048,23 +2048,23 @@ DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
         GRANT EXECUTE ON FUNCTION
-            jl_no_finite_result(text),
-            jl_number_result(text, numeric),
-            jl_operand(text, jsonb),
-            jl_array_text(jsonb),
-            jl_operators(),
-            jl_is_operation(jsonb),
-            jl_unknown_operator(jsonb),
-            jl_row_keys(jsonb, text[]),
-            jl_operator_arity(),
-            jl_reserved_variables(),
-            jl_reserved_error_parameters(),
-            jl_raci_letters(),
-            jl_pointer(text, text),
-            jl_argument_path(text, jsonb, int),
-            jl_is_literal(jsonb),
-            jl_date_literal_ok(text, jsonb),
-            jl_rule_problem(jsonb, text, text[], text[], text)
+            common.jl_no_finite_result(text),
+            common.jl_number_result(text, numeric),
+            common.jl_operand(text, jsonb),
+            common.jl_array_text(jsonb),
+            common.jl_operators(),
+            common.jl_is_operation(jsonb),
+            common.jl_unknown_operator(jsonb),
+            common.jl_row_keys(jsonb, text[]),
+            common.jl_operator_arity(),
+            common.jl_reserved_variables(),
+            common.jl_reserved_error_parameters(),
+            common.jl_raci_letters(),
+            common.jl_pointer(text, text),
+            common.jl_argument_path(text, jsonb, int),
+            common.jl_is_literal(jsonb),
+            common.jl_date_literal_ok(text, jsonb),
+            common.jl_rule_problem(jsonb, text, text[], text[], text)
         TO semantius_owner;
     END IF;
 END $$;

@@ -224,7 +224,7 @@ echo "$out" | grep -q "\"applied\": $n_cleared," && ok "a forced re-run applies 
   || bad "forced re-run of $n_cleared files: $out"
 check "  and leaves the schema unchanged" "$schema_before" "$(life1_schema)"
 check "  and leaves entities, fields and module versions unchanged" "$meta_before" "$(psqlq life1 "$LIFE1_META_SQL")"
-check "pgcrypto is in public" "public" "$(psqlq life1 "SELECT extnamespace::regnamespace::text FROM pg_extension WHERE extname='pgcrypto'")"
+check "pgcrypto is in extensions" "extensions" "$(psqlq life1 "SELECT extnamespace::regnamespace::text FROM pg_extension WHERE extname='pgcrypto'")"
 check "extconfig is NULL (no dump registry)" "t" "$(psqlq life1 "SELECT extconfig IS NULL FROM pg_extension WHERE extname='pg_semantius'")"
 check "members: no relations" "0" "$(psqlq life1 "SELECT count(*) FROM pg_depend d JOIN pg_extension e ON e.oid=d.refobjid WHERE d.refclassid='pg_extension'::regclass AND d.deptype='e' AND e.extname='pg_semantius' AND d.classid='pg_class'::regclass")"
 check "core relations are non-members" "0" "$(psqlq life1 "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_depend d ON d.objid=c.oid AND d.deptype='e' AND d.refclassid='pg_extension'::regclass WHERE n.nspname IN ('public','common','rbac','audit','pgmq')")"
@@ -920,7 +920,7 @@ SQL
 check "no event triggers left" "0" "$(psqlq life2t "SELECT count(*) FROM pg_event_trigger")"
 check "no default ACL is left" "" \
   "$(psqlq life2t "SELECT coalesce(string_agg(defaclrole::regrole::text||'|'||defaclnamespace::regnamespace::text||'|'||defaclobjtype::text||'|'||defaclacl::text, ','), '') FROM pg_default_acl")"
-check "only public remains"    "public" \
+check "only public and pgcrypto's extensions remain" "extensions,public" \
   "$(psqlq life2t "SELECT string_agg(nspname, ',' ORDER BY nspname) FROM pg_namespace WHERE nspname NOT LIKE 'pg_%' AND nspname <> 'information_schema'")"
 check "only plpgsql remains installed" "plpgsql" \
   "$(psqlq life2t "SELECT string_agg(extname, ',' ORDER BY extname) FROM pg_extension WHERE extname <> 'pgcrypto'")"
@@ -956,15 +956,15 @@ step "[6] Schema pinning"
 # The core functions run with search_path = public and name public. objects.
 # The control file says schema = public, so PostgreSQL refuses SCHEMA other.
 # The core objects land in public whatever the installer's search_path because
-# migrate() pins search_path = public itself, and 0010_core.sql creates
-# pgcrypto there under it.
+# migrate() pins search_path = public itself, and 0010_core.sql names the
+# schema extensions when it creates pgcrypto.
 newdb life6
 psqlrun life6 "ALTER DATABASE life6 SET search_path = other, public" >/dev/null
 psqlrun life6 "CREATE SCHEMA other" >/dev/null
 psqlrun life6 "CREATE EXTENSION pg_semantius" >/dev/null \
   && ok "installs with a non-public default search_path" || bad "install with other search_path failed"
 psqlq life6 "CALL semantius.migrate()" >/dev/null
-check "pgcrypto still landed in public" "public" \
+check "pgcrypto still landed in extensions" "extensions" \
   "$(psqlq life6 "SELECT extnamespace::regnamespace::text FROM pg_extension WHERE extname='pgcrypto'")"
 newdb life6b
 # The target schema must exist, or PostgreSQL reports THAT first and the
@@ -1024,7 +1024,7 @@ psqlrun life7b "CREATE SCHEMA crypt_elsewhere" >/dev/null
 psqlrun life7b "CREATE EXTENSION pgcrypto SCHEMA crypt_elsewhere" >/dev/null
 psqlrun life7b "CREATE EXTENSION pg_semantius" >/dev/null
 err=$(psqlq life7b "CALL semantius.migrate()")
-echo "$err" | grep -q "pgcrypto must be installed in schema public" \
+echo "$err" | grep -q "pgcrypto must be installed in schema extensions" \
   && ok "a misplaced pgcrypto is refused with a hint" || bad "pgcrypto refusal: $err"
 
 newdb life7c

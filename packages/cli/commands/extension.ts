@@ -944,13 +944,10 @@ function buildControlFile(
   ];
 
   // Deliberately NO `requires`. `CREATE EXTENSION ... CASCADE` would install
-  // pgcrypto into the CALLER's default creation schema, and 0280_apikeys.sql
-  // calls gen_random_bytes/crypt/gen_salt unqualified under
-  // `search_path = public`, so API keys would break whenever that schema is
-  // not `public`.
-  // 0010_core.sql creates pgcrypto
-  // itself, from inside migrate(), under the pinned search_path; META keeps it
-  // as a runtime prereq and migrate()'s pre-flight refuses a misplaced one.
+  // pgcrypto into the CALLER's default creation schema, and the Semantius
+  // functions call it as extensions.<function>. 0010_core.sql creates it
+  // itself, in that schema, and refuses one installed anywhere else; META
+  // keeps it as a runtime prereq.
   void requires;
 
   return lines.join("\n") + "\n";
@@ -985,7 +982,7 @@ function buildMetaJson(
 ): string {
   // pgcrypto is a RUNTIME prerequisite but deliberately not a control-file
   // `requires`: CASCADE would install it into the caller's default creation
-  // schema. migrate() creates it in `public` itself.
+  // schema. migrate() creates it in `extensions` itself.
   const prereqRequires: Record<string, string> = {
     PostgreSQL: "18.0.0",
     pgcrypto: "0",
@@ -1107,9 +1104,11 @@ core schema - tables, functions, triggers, policies and seed rows - as
 what makes a plain backup, a single-pass restore and a harmless
 \`DROP EXTENSION\` possible.
 
-\`pgcrypto\` is a runtime prerequisite. \`${S}.migrate()\` creates it in
-\`public\`, where the API-key code needs it; if it is already installed in
-another schema the install refuses with a hint.
+\`pgcrypto\` is a runtime prerequisite. \`${S}.migrate()\` creates it in the
+schema \`extensions\`, which PostgREST does not expose and no request role may
+use, so its functions are no RPCs; if it is already installed in another schema
+the install refuses with a hint. Other code in the database that calls pgcrypto
+without a schema needs \`extensions\` on its search_path.
 
 ## Upgrade
 
@@ -1266,7 +1265,7 @@ DROP ROLE semantius_user, authenticated, semantius_authenticator, semantius_anon
 \`\`\`
 
 The event triggers go first because they fire on every drop below them. The
-recipe leaves \`pgcrypto\` installed and keeps the \`timezone\` and
+recipe leaves \`pgcrypto\` installed, in the schema \`extensions\`, and keeps the \`timezone\` and
 \`intervalstyle\` settings \`migrate()\` gave the database.
 
 ## Roles
@@ -1344,7 +1343,7 @@ be given it. An app tier that sets the per-claim GUCs instead of
 | 42501 | \`${S}.migrate() must be run by a superuser (current_user is ...)\` |
 | 55000 | \`${name} requires a UTF8 database\` |
 | 55000 | \`the pgmq extension is installed; ${name} vendors its own pgmq schema\` |
-| 55000 | \`pgcrypto must be installed in schema public\` |
+| 55000 | \`pgcrypto must be installed in schema extensions, not in <schema>\` |
 | 55000 | \`existing role <role> has unexpected attributes\` |
 | 55000 | \`existing role semantius_owner already has members\` |
 | 55000 | \`${S}.migrate() cannot run inside a CREATE/ALTER EXTENSION script\` |
@@ -1782,14 +1781,6 @@ BEGIN
             HINT = 'DROP EXTENSION pgmq, or install into a different database';
   END IF;
 
-  IF EXISTS (SELECT 1 FROM pg_extension e
-               JOIN pg_namespace n ON n.oid = e.extnamespace
-              WHERE e.extname = 'pgcrypto' AND n.nspname <> 'public') THEN
-    RAISE EXCEPTION 'pgcrypto must be installed in schema public'
-      USING ERRCODE = '55000',
-            HINT = 'ALTER EXTENSION pgcrypto SET SCHEMA public';
-  END IF;
-
   -- Refuse to run inside an extension script: everything created below would
   -- become a member of whatever extension is being created, which is exactly
   -- what this design exists to avoid.
@@ -1866,7 +1857,7 @@ ${steps}
     PERFORM pg_catalog.set_config('check_function_bodies', 'on', true);
     PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
     BEGIN
-      SELECT c.p_table INTO v_check_next FROM public.dd_install_missing_checks(v_check_table) c;
+      SELECT c.p_table INTO v_check_next FROM common.dd_install_missing_checks(v_check_table) c;
     EXCEPTION WHEN OTHERS THEN
       PERFORM pg_catalog.pg_advisory_unlock(pg_catalog.hashtext('migrate'));
       RAISE;

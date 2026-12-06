@@ -37,19 +37,19 @@ SELECT set_config('cu.user3', (SELECT id::text FROM users WHERE external_id = 'u
 -- =====================================================
 SELECT is(rbac.user_id_or_null(), NULL, 'the file starts with no signed-in user, as a migration runs');
 
-SELECT ok(dd_is_current_user_default('reference', 'users', 'CURRENT_USER'),
+SELECT ok(common.dd_is_current_user_default('reference', 'users', 'CURRENT_USER'),
     'CURRENT_USER on a reference to users is the current-user default');
-SELECT ok(dd_is_current_user_default('parent', 'users', ' $User_Id '),
+SELECT ok(common.dd_is_current_user_default('parent', 'users', ' $User_Id '),
     'so is $user_id on a parent to users, in any case and with spaces around it');
-SELECT ok(NOT dd_is_current_user_default('reference', 'roles', 'CURRENT_USER'),
+SELECT ok(NOT common.dd_is_current_user_default('reference', 'roles', 'CURRENT_USER'),
     'a reference to another entity is not');
-SELECT ok(NOT dd_is_current_user_default('int64', '', 'CURRENT_USER'),
+SELECT ok(NOT common.dd_is_current_user_default('int64', '', 'CURRENT_USER'),
     'nor a field that is not a reference');
-SELECT ok(NOT dd_is_current_user_default('reference', 'users', NULL),
+SELECT ok(NOT common.dd_is_current_user_default('reference', 'users', NULL),
     'nor a reference without a default');
-SELECT is(dd_column_default('reference', 'current_user', 'default', NULL, 'BIGINT', 'users'), 'rbac.user_id_or_null()',
+SELECT is(common.dd_column_default('reference', 'current_user', 'default', NULL, 'BIGINT', 'users'), 'rbac.user_id_or_null()',
     'the column default of the current-user default is rbac.user_id_or_null()');
-SELECT is(dd_column_default('text', 'CURRENT_USER', 'default', NULL, 'TEXT'), 'CURRENT_USER',
+SELECT is(common.dd_column_default('text', 'CURRENT_USER', 'default', NULL, 'TEXT'), 'CURRENT_USER',
     'a text field keeps PostgreSQL''s CURRENT_USER');
 
 -- =====================================================

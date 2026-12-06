@@ -16,7 +16,7 @@
 --   'city'            -> 'City'
 --   'address_line_1'  -> 'Address Line 1'
 -- Collapses runs of underscores and trims leading/trailing ones.
-CREATE OR REPLACE FUNCTION public.snake_to_label(p_input TEXT)
+CREATE OR REPLACE FUNCTION common.snake_to_label(p_input TEXT)
 RETURNS TEXT
 LANGUAGE sql
 IMMUTABLE
@@ -25,11 +25,11 @@ AS $$
     SELECT initcap(trim(regexp_replace(coalesce(p_input, ''), '_+', ' ', 'g')));
 $$;
 
-COMMENT ON FUNCTION public.snake_to_label(TEXT) IS
+COMMENT ON FUNCTION common.snake_to_label(TEXT) IS
 'Converts a snake_case identifier to a Title Case label (e.g. tenant_name -> Tenant Name).';
 
-REVOKE EXECUTE ON FUNCTION public.snake_to_label(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.snake_to_label(TEXT) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.snake_to_label(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.snake_to_label(TEXT) TO semantius_user;
 
 -- =====================================================
 -- FUNCTION: dd_label_field_title
@@ -40,7 +40,7 @@ GRANT EXECUTE ON FUNCTION public.snake_to_label(TEXT) TO semantius_user;
 -- _number, _no, _id or _code keeps the entity name, because "Number" or "Id"
 -- alone says nothing. The plural forms are tried too: singular is derived
 -- naively (addresses gives addresse) or supplied as free text.
-CREATE OR REPLACE FUNCTION public.dd_label_field_title(
+CREATE OR REPLACE FUNCTION common.dd_label_field_title(
     p_label_column TEXT,
     p_singular     TEXT,
     p_table_name   TEXT
@@ -65,19 +65,19 @@ BEGIN
          LIMIT 1;
     END IF;
 
-    RETURN public.snake_to_label(
+    RETURN common.snake_to_label(
         CASE WHEN v_prefix IS NULL THEN p_label_column
              ELSE substr(p_label_column, length(v_prefix) + 2)
         END);
 END;
 $$;
 
-COMMENT ON FUNCTION public.dd_label_field_title(TEXT, TEXT, TEXT) IS
+COMMENT ON FUNCTION common.dd_label_field_title(TEXT, TEXT, TEXT) IS
 'Default title of an entity''s label field: label_column in words without a leading entity singular or plural (company_name on companies -> Name), except for a column ending in _number, _no, _id or _code (offer_number -> Offer Number).';
 
-REVOKE EXECUTE ON FUNCTION public.dd_label_field_title(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_label_field_title(TEXT, TEXT, TEXT) FROM PUBLIC;
 -- set_entity_defaults runs as the caller.
-GRANT EXECUTE ON FUNCTION public.dd_label_field_title(TEXT, TEXT, TEXT) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.dd_label_field_title(TEXT, TEXT, TEXT) TO semantius_user;
 
 -- =====================================================
 -- TRIGGER FUNCTION: set_entity_defaults
@@ -85,7 +85,7 @@ GRANT EXECUTE ON FUNCTION public.dd_label_field_title(TEXT, TEXT, TEXT) TO seman
 -- BEFORE INSERT, so create_dd_table (AFTER INSERT) creates the label field
 -- with its final title and no second entities UPDATE is needed.
 
-CREATE OR REPLACE FUNCTION public.set_entity_defaults()
+CREATE OR REPLACE FUNCTION common.set_entity_defaults()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SET search_path = public, pg_temp
@@ -105,7 +105,7 @@ BEGIN
         END IF;
 
         IF NEW.singular_label IS NULL OR NEW.singular_label = '' THEN
-            NEW.singular_label := public.snake_to_label(NEW.singular);
+            NEW.singular_label := common.snake_to_label(NEW.singular);
         END IF;
     END IF;
 
@@ -131,7 +131,7 @@ BEGIN
     END IF;
 
     IF NEW.label_column_label IS NULL OR NEW.label_column_label = '' THEN
-        NEW.label_column_label := public.dd_label_field_title(
+        NEW.label_column_label := common.dd_label_field_title(
             NEW.label_column, NEW.singular, NEW.table_name);
     END IF;
 
@@ -139,16 +139,16 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.set_entity_defaults() IS
+COMMENT ON FUNCTION common.set_entity_defaults() IS
 'Trigger function that fills singular (de-pluralized table_name) and singular_label (snake_to_label of singular) on insert when left blank, and label_column_label (dd_label_field_title) on insert or update when left blank. A changed label_column takes the title of the field it now names.';
 
-REVOKE EXECUTE ON FUNCTION public.set_entity_defaults() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.set_entity_defaults() FROM PUBLIC;
 
 DROP TRIGGER IF EXISTS set_entity_defaults_trigger ON entities;
 CREATE OR REPLACE TRIGGER set_entity_defaults_trigger
     BEFORE INSERT OR UPDATE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION public.set_entity_defaults();
+    EXECUTE FUNCTION common.set_entity_defaults();
 
 COMMENT ON TRIGGER set_entity_defaults_trigger ON entities IS
 'Fills singular, singular_label and label_column_label when the caller leaves them blank.';
@@ -170,7 +170,7 @@ COMMENT ON TRIGGER set_entity_defaults_trigger ON entities IS
 --
 -- The entity is read as the caller. A caller who may write the field but not
 -- see its entity gets the plain snake_to_label title, which is still a title.
-CREATE OR REPLACE FUNCTION public.set_field_defaults()
+CREATE OR REPLACE FUNCTION common.set_field_defaults()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SET search_path = public, pg_temp
@@ -178,27 +178,27 @@ AS $$
 DECLARE
     v_title TEXT;
 BEGIN
-    SELECT public.dd_label_field_title(NEW.field_name, e.singular, e.table_name)
+    SELECT common.dd_label_field_title(NEW.field_name, e.singular, e.table_name)
       INTO v_title
       FROM entities e
      WHERE e.table_name = NEW.table_name
        AND e.label_column = NEW.field_name;
 
-    NEW.title := coalesce(v_title, public.snake_to_label(NEW.field_name));
+    NEW.title := coalesce(v_title, common.snake_to_label(NEW.field_name));
     RETURN NEW;
 END;
 $$;
 
-COMMENT ON FUNCTION public.set_field_defaults() IS
+COMMENT ON FUNCTION common.set_field_defaults() IS
 'Trigger function that fills an empty fields.title on insert or update: dd_label_field_title for the entity''s label field, snake_to_label(field_name) for any other.';
 
-REVOKE EXECUTE ON FUNCTION public.set_field_defaults() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.set_field_defaults() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER set_field_defaults_trigger
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
     WHEN (NEW.title IS NULL OR NEW.title = '')
-    EXECUTE FUNCTION public.set_field_defaults();
+    EXECUTE FUNCTION common.set_field_defaults();
 
 COMMENT ON TRIGGER set_field_defaults_trigger ON fields IS
 'Fills the title of a field when the caller leaves it empty.';
@@ -229,7 +229,7 @@ COMMENT ON TRIGGER set_field_defaults_trigger ON fields IS
 -- search_vector, a full table rewrite under ACCESS EXCLUSIVE
 -- (update_search_vector_column). A text field added to a large table that
 -- does not need search states searchable false.
-CREATE OR REPLACE FUNCTION public.set_field_searchable_default()
+CREATE OR REPLACE FUNCTION common.set_field_searchable_default()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SET search_path = public, pg_temp
@@ -242,16 +242,16 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.set_field_searchable_default() IS
+COMMENT ON FUNCTION common.set_field_searchable_default() IS
 'Trigger function that fills fields.searchable on insert when the caller leaves it out: TRUE for a text or multiline field that is not a rollup, FALSE for any other.';
 
-REVOKE EXECUTE ON FUNCTION public.set_field_searchable_default() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.set_field_searchable_default() FROM PUBLIC;
 
 CREATE OR REPLACE TRIGGER set_field_searchable_default_trigger
     BEFORE INSERT ON fields
     FOR EACH ROW
     WHEN (NEW.searchable IS NULL)
-    EXECUTE FUNCTION public.set_field_searchable_default();
+    EXECUTE FUNCTION common.set_field_searchable_default();
 
 COMMENT ON TRIGGER set_field_searchable_default_trigger ON fields IS
 'Fills searchable when the caller leaves it out: TRUE for a text or multiline field, FALSE otherwise.';

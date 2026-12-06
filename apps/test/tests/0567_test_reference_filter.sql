@@ -37,8 +37,8 @@ $$ LANGUAGE plpgsql;
 -- PART 1: the helpers and the index
 -- =====================================================
 SELECT is(
-    concat_ws('|', dd_reference_target('users:is_active_user'), dd_reference_filter('users:is_active_user'),
-                   dd_reference_target('users'), dd_reference_filter('users')),
+    concat_ws('|', common.dd_reference_target('users:is_active_user'), common.dd_reference_filter('users:is_active_user'),
+                   common.dd_reference_target('users'), common.dd_reference_filter('users')),
     'users|is_active_user|users|',
     'dd_reference_target and dd_reference_filter split <table>:<field>');
 
@@ -46,9 +46,9 @@ SELECT is(
 -- to be built on the call itself for a lookup by the call to find it.
 SET LOCAL enable_seqscan = off;
 SELECT matches(
-    pg_temp.rf_plan($$SELECT 1 FROM fields WHERE dd_reference_target(reference_table) = 'users'$$),
+    pg_temp.rf_plan($$SELECT 1 FROM fields WHERE common.dd_reference_target(reference_table) = 'users'$$),
     'idx_fields_reference_table',
-    'a lookup by dd_reference_target(reference_table) uses idx_fields_reference_table');
+    'a lookup by common.dd_reference_target(reference_table) uses idx_fields_reference_table');
 RESET enable_seqscan;
 
 -- =====================================================
@@ -190,7 +190,7 @@ SELECT is(
     'but it names a junction, not the entity of its values, with or without a field (91103)');
 
 SELECT ok(
-    NOT dd_is_fk_format('multi-reference') AND dd_is_fk_format('reference') AND dd_is_fk_format('parent'),
+    NOT common.dd_is_fk_format('multi-reference') AND common.dd_is_fk_format('reference') AND common.dd_is_fk_format('parent'),
     'and it is no foreign-key format: no column, no foreign key, no <fk>_label');
 
 -- =====================================================
@@ -200,7 +200,7 @@ SELECT lives_ok($$UPDATE entities SET table_name = 'rf_squads' WHERE table_name 
     'an entity that filtered references name may be renamed');
 SELECT is(
     (SELECT string_agg(table_name || '.' || field_name || '=' || reference_table, ', ' ORDER BY table_name, field_name)
-       FROM fields WHERE dd_reference_target(reference_table) = 'rf_squads'),
+       FROM fields WHERE common.dd_reference_target(reference_table) = 'rf_squads'),
     'rf_squads.parent_team_id=rf_squads:is_open, rf_tasks.team_id=rf_squads:is_big',
     'and the rename rewrites the entity and keeps the filter, on a self-reference too');
 
@@ -276,9 +276,9 @@ SELECT is(
     'an entity that a filtered reference names cannot be deleted (90260)');
 
 SELECT is(
-    (SELECT string_agg(c ->> 'id', ', ') FROM json_array_elements(get_schema_children('rf_tasks')::json) AS c),
+    (SELECT string_agg(c ->> 'id', ', ') FROM json_array_elements(public.get_schema('rf_tasks') -> 'children') AS c),
     'rf_notes.task_id',
-    'get_schema_children finds a parent field with a filter');
+    'get_schema lists a parent field with a filter among the children');
 
 INSERT INTO rf_person (label, is_key) VALUES ('Pat', FALSE);
 SELECT lives_ok(
@@ -316,7 +316,7 @@ SELECT is(
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
-SELECT is(dd_attach_assignees('rf_tasks'), '{"agent_id": "users"}'::jsonb,
+SELECT is(common.dd_attach_assignees('rf_tasks'), '{"agent_id": "users"}'::jsonb,
     'the assignee field names the entity alone');
 
 -- The reference comes first; the boolean and the filter field it names come
@@ -342,7 +342,7 @@ CREATE TEMP TABLE rf_doc ON COMMIT DROP AS SELECT '{
     ]}'::jsonb AS doc;
 CREATE TEMP TABLE rf_run (r JSONB) ON COMMIT DROP;
 
-SELECT lives_ok($$INSERT INTO rf_run SELECT public.ensure_entities(doc) FROM rf_doc$$,
+SELECT lives_ok($$INSERT INTO rf_run SELECT common.ensure_entities(doc) FROM rf_doc$$,
     'ensure_entities: references filtered by a boolean and a filter field of an entity later in the document apply');
 SELECT is(
     (SELECT string_agg(field_name || '=' || reference_table, ', ' ORDER BY field_name)
@@ -351,7 +351,7 @@ SELECT is(
     'and the fields carry their filters');
 SELECT is((SELECT r -> 'fields' -> 'updated' FROM rf_run), '[]'::jsonb,
     'and they are reported as created only');
-SELECT is((SELECT public.ensure_entities(doc) -> 'fields' FROM rf_doc), '{"created": [], "updated": []}'::jsonb,
+SELECT is((SELECT common.ensure_entities(doc) -> 'fields' FROM rf_doc), '{"created": [], "updated": []}'::jsonb,
     'and applied again, the document changes no field');
 
 SELECT * FROM finish();

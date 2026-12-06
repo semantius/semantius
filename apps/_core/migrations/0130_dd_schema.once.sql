@@ -329,7 +329,7 @@ CREATE INDEX idx_fields_is_pk ON fields(is_pk) WHERE is_pk = TRUE;
 -- every lookup by entity reads it. Not partial: a lookup by the table part
 -- does not imply reference_table != '', so a partial index would never be
 -- chosen for it.
-CREATE INDEX idx_fields_reference_table ON fields(dd_reference_target(reference_table));
+CREATE INDEX idx_fields_reference_table ON fields(common.dd_reference_target(reference_table));
 CREATE INDEX idx_fields_updated_by ON fields(updated_by);
 CREATE INDEX idx_fields_created_by ON fields(created_by);
 

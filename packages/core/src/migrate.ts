@@ -98,7 +98,7 @@ export function isOnce(fileName: string): boolean {
   return /\.once\.(sql|jsonc)$/.test(fileName);
 }
 
-/** `.jsonc`: an entity definition, applied through public.ensure_entities(). */
+/** `.jsonc`: an entity definition, applied through common.ensure_entities(). */
 export function isJsonc(fileName: string): boolean {
   return fileName.endsWith(".jsonc");
 }
@@ -158,7 +158,7 @@ export function orderMigrationNames(app: string, names: string[]): string[] {
 
 /**
  * The statement a `.jsonc` file runs as. The raw file text is passed to
- * PostgreSQL untouched and parsed there (public.jsonc_to_jsonb), so no runner
+ * PostgreSQL untouched and parsed there (common.jsonc_to_jsonb), so no runner
  * needs a JSONC parser and every runner produces the same call.
  */
 export function wrapJsonc(text: string): string {
@@ -167,7 +167,7 @@ export function wrapJsonc(text: string): string {
       `A .jsonc migration may not contain the text ${JSONC_TAG}: it quotes the file.`,
     );
   }
-  return `SELECT public.ensure_entities(public.jsonc_to_jsonb(${JSONC_TAG}${text}${JSONC_TAG}));\n`;
+  return `SELECT common.ensure_entities(common.jsonc_to_jsonb(${JSONC_TAG}${text}${JSONC_TAG}));\n`;
 }
 
 /** The SQL a migration file executes: the file itself, or the wrapped `.jsonc`. */
@@ -677,14 +677,14 @@ export interface AppMigrations {
  */
 async function installMissingChecks(client: DatabaseClient): Promise<void> {
   const present = await client.queryObject(
-    `SELECT to_regprocedure('public.dd_install_missing_checks(text)') IS NOT NULL AS present`,
+    `SELECT to_regprocedure('common.dd_install_missing_checks(text)') IS NOT NULL AS present`,
   );
   if (!(present.rows[0] as { present: boolean }).present) return;
 
   let after: string | null = null;
   while (true) {
     const res = await client.queryObject(
-      `SELECT p_table, p_skipped FROM public.dd_install_missing_checks($1)`,
+      `SELECT p_table, p_skipped FROM common.dd_install_missing_checks($1)`,
       [after],
     );
     const row = res.rows[0] as {

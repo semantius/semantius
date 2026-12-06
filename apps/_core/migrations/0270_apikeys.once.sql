@@ -59,7 +59,7 @@ GRANT USAGE, SELECT ON SEQUENCE _apikeys_id_seq TO semantius_user;
 -- A new row gets a random secret, never an empty one.
 CREATE TABLE common.signing_keys (
     key_id     INTEGER PRIMARY KEY,
-    secret_key TEXT NOT NULL DEFAULT encode(public.gen_random_bytes(32), 'hex'),
+    secret_key TEXT NOT NULL DEFAULT encode(extensions.gen_random_bytes(32), 'hex'),
     is_active  BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

@@ -45,17 +45,17 @@
 -- =====================================================
 -- The messages keep their ${placeholders}: a client fills them from the JSON
 -- hint, as docs/error-contract.md describes for every code.
-CREATE OR REPLACE FUNCTION rollup_refuse(p_code TEXT, p_message TEXT, p_hint JSONB)
+CREATE OR REPLACE FUNCTION common.rollup_refuse(p_code TEXT, p_message TEXT, p_hint JSONB)
 RETURNS VOID AS $fn$
 BEGIN
     RAISE EXCEPTION USING ERRCODE = p_code, MESSAGE = p_message, HINT = p_hint::text;
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_refuse(TEXT, TEXT, JSONB) IS
+COMMENT ON FUNCTION common.rollup_refuse(TEXT, TEXT, JSONB) IS
 'Raises a rollup error of the given code with the error contract''s message template and a JSON hint.';
 
-REVOKE EXECUTE ON FUNCTION rollup_refuse(TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_refuse(TEXT, TEXT, JSONB) FROM PUBLIC;
 
 -- =====================================================
 -- Names of the generated objects
@@ -64,7 +64,7 @@ REVOKE EXECUTE ON FUNCTION rollup_refuse(TEXT, TEXT, JSONB) FROM PUBLIC;
 -- same 63 bytes would be one function replacing the other without a word. A
 -- name that would not fit with its longest suffix (_ins, 4 bytes) is shortened
 -- and given 8 characters of the md5 of what it names instead.
-CREATE OR REPLACE FUNCTION rollup_object_name(p_child TEXT, p_link TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_object_name(p_child TEXT, p_link TEXT)
 RETURNS TEXT
 LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
 AS $fn$
@@ -74,10 +74,10 @@ AS $fn$
            END
 $fn$;
 
-COMMENT ON FUNCTION rollup_object_name(TEXT, TEXT) IS
+COMMENT ON FUNCTION common.rollup_object_name(TEXT, TEXT) IS
 'Name of the maintenance function common.rollup_<child>_<link> and the stem of its four triggers; shortened with an md5 tail when the full name would not fit an identifier.';
 
-CREATE OR REPLACE FUNCTION rollup_guard_name(p_parent TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_guard_name(p_parent TEXT)
 RETURNS TEXT
 LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
 AS $fn$
@@ -87,11 +87,11 @@ AS $fn$
            END
 $fn$;
 
-COMMENT ON FUNCTION rollup_guard_name(TEXT) IS
+COMMENT ON FUNCTION common.rollup_guard_name(TEXT) IS
 'Name of the guard function common.rollup_guard_<parent> behind the a_rollup_guard trigger; shortened with an md5 tail when the full name would not fit an identifier.';
 
-REVOKE EXECUTE ON FUNCTION rollup_object_name(TEXT, TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION rollup_guard_name(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_object_name(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_guard_name(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- The definition, resolved and validated
@@ -125,7 +125,7 @@ REVOKE EXECUTE ON FUNCTION rollup_guard_name(TEXT) FROM PUBLIC;
 -- while an UPDATE validates its new version (zz_validate_rollup_field): the
 -- update may rename the field. NULL when p_field is the stored row itself, or
 -- a new field.
-CREATE OR REPLACE FUNCTION rollup_definition(p_field fields, p_old_table TEXT DEFAULT NULL, p_old_field TEXT DEFAULT NULL)
+CREATE OR REPLACE FUNCTION common.rollup_definition(p_field fields, p_old_table TEXT DEFAULT NULL, p_old_field TEXT DEFAULT NULL)
 RETURNS JSONB AS $fn$
 DECLARE
     c_numeric  CONSTANT TEXT[] := ARRAY['number', 'integer', 'int32', 'int64', 'float', 'double', 'rating'];
@@ -172,45 +172,45 @@ BEGIN
       FROM jsonb_object_keys(v_def) k
      WHERE k NOT IN ('link_field', 'function', 'value_field', 'filter', 'include_hidden_rows');
     IF v_bad IS NOT NULL THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'unknown key ' || v_bad));
     END IF;
     IF jsonb_typeof(v_def -> 'link_field') IS DISTINCT FROM 'string' THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'link_field must be a string <entity>.<field>'));
     END IF;
     IF jsonb_typeof(v_def -> 'function') IS DISTINCT FROM 'string' THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'function must be a string'));
     END IF;
     IF v_def ? 'value_field' AND jsonb_typeof(v_def -> 'value_field') <> 'string' THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'value_field must be a string'));
     END IF;
     IF v_def ? 'filter' AND jsonb_typeof(v_def -> 'filter') NOT IN ('object', 'boolean') THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'filter must be a JsonLogic object or a boolean'));
     END IF;
     IF v_def ? 'include_hidden_rows' AND jsonb_typeof(v_def -> 'include_hidden_rows') <> 'boolean' THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'include_hidden_rows must be a boolean'));
     END IF;
     IF p_field.is_pk THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'the key of an entity cannot be a rollup'));
     END IF;
-    IF dd_ctype_is_core(p_field.ctype) THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+    IF common.dd_ctype_is_core(p_field.ctype) THEN
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'a core field (ctype ' || p_field.ctype || ') cannot be a rollup'));
     END IF;
     -- One derivation per field: a computed rule would run after the guard and
     -- overwrite the aggregate (the other direction is 90907).
     IF p_field.ctype = 'computed' THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'a computed field cannot be a rollup'));
     END IF;
-    IF dd_is_fk_format(p_field.format) THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+    IF common.dd_is_fk_format(p_field.format) THEN
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
                               v_ctx || jsonb_build_object('problem', 'a reference or parent field cannot be a rollup'));
     END IF;
 
@@ -224,9 +224,9 @@ BEGIN
         SELECT * INTO v_lf FROM fields
          WHERE table_name = split_part(v_link, '.', 1) AND field_name = split_part(v_link, '.', 2);
     END IF;
-    IF v_lf.field_name IS NULL OR NOT dd_is_fk_format(v_lf.format)
-       OR dd_reference_target(v_lf.reference_table) <> p_field.table_name THEN
-        PERFORM rollup_refuse('90262',
+    IF v_lf.field_name IS NULL OR NOT common.dd_is_fk_format(v_lf.format)
+       OR common.dd_reference_target(v_lf.reference_table) <> p_field.table_name THEN
+        PERFORM common.rollup_refuse('90262',
             'Rollup ${field_name} on ${table}: link_field ${link_field} must name a reference or parent field of another entity that points at ${table}',
             v_ctx || jsonb_build_object('link_field', v_link));
     END IF;
@@ -235,14 +235,14 @@ BEGIN
     -- An is_a or has_a entity is a view over several tables, and a record of
     -- one is written to several tables: neither side of a rollup can be one.
     IF v_child.id_type IN ('is_a', 'has_a') THEN
-        PERFORM rollup_refuse('90249', '${feature} is not available for ${id_type} entity ${table}',
+        PERFORM common.rollup_refuse('90249', '${feature} is not available for ${id_type} entity ${table}',
             jsonb_build_object('feature', 'rollup', 'id_type', v_child.id_type, 'table', v_child.table_name));
     END IF;
     IF v_parent.id_type IN ('is_a', 'has_a') THEN
-        PERFORM rollup_refuse('90249', '${feature} is not available for ${id_type} entity ${table}',
+        PERFORM common.rollup_refuse('90249', '${feature} is not available for ${id_type} entity ${table}',
             jsonb_build_object('feature', 'rollup', 'id_type', v_parent.id_type, 'table', v_parent.table_name));
     END IF;
-    v_child_rel  := dd_relation(v_child.table_name, v_child.id_type);
+    v_child_rel  := common.dd_relation(v_child.table_name, v_child.id_type);
 
     -- The maintenance function of a link is common.rollup_<child>_<link> and
     -- the guard of a parent common.rollup_guard_<parent>. A child entity named
@@ -251,13 +251,13 @@ BEGIN
     -- definition whose function would take the name of a guard, or whose
     -- parent's guard would take the name of a function, is refused.
     IF EXISTS (SELECT 1 FROM entities e
-                WHERE rollup_guard_name(e.table_name) = rollup_object_name(v_lf.table_name, v_lf.field_name))
+                WHERE common.rollup_guard_name(e.table_name) = common.rollup_object_name(v_lf.table_name, v_lf.field_name))
        OR EXISTS (SELECT 1 FROM fields f
                    WHERE f.rollup <> '{}'::jsonb
-                     AND rollup_object_name(split_part(f.rollup ->> 'link_field', '.', 1),
+                     AND common.rollup_object_name(split_part(f.rollup ->> 'link_field', '.', 1),
                                             split_part(f.rollup ->> 'link_field', '.', 2))
-                         = rollup_guard_name(p_field.table_name)) THEN
-        PERFORM rollup_refuse('90280',
+                         = common.rollup_guard_name(p_field.table_name)) THEN
+        PERFORM common.rollup_refuse('90280',
             'Rollup ${field_name} on ${table}: the function of link_field ${link_field} and the guard of a rollup parent would carry one name',
             v_ctx || jsonb_build_object('link_field', v_link));
     END IF;
@@ -274,7 +274,7 @@ BEGIN
     -- while an update changes the field's link, that row still names the old
     -- one, and it is found by its old key, since the same update may rename the
     -- field.
-    v_name := rollup_object_name(v_lf.table_name, v_lf.field_name);
+    v_name := common.rollup_object_name(v_lf.table_name, v_lf.field_name);
     SELECT f.table_name || '.' || f.field_name INTO v_used_by
       FROM fields f
      WHERE f.rollup <> '{}'::jsonb
@@ -283,20 +283,20 @@ BEGIN
            (COALESCE(p_old_table, p_field.table_name), COALESCE(p_old_field, p_field.field_name))
        AND (split_part(f.rollup ->> 'link_field', '.', 1), split_part(f.rollup ->> 'link_field', '.', 2))
            IS DISTINCT FROM (v_lf.table_name, v_lf.field_name)
-       AND rollup_object_name(split_part(f.rollup ->> 'link_field', '.', 1),
+       AND common.rollup_object_name(split_part(f.rollup ->> 'link_field', '.', 1),
                               split_part(f.rollup ->> 'link_field', '.', 2)) = v_name
      ORDER BY f.table_name, f.field_name
      LIMIT 1;
     IF v_used_by IS NOT NULL THEN
-        PERFORM rollup_refuse('90281',
+        PERFORM common.rollup_refuse('90281',
             'Rollup ${field_name} on ${table}: the function name ${name} is already used by ${used_by}',
             v_ctx || jsonb_build_object('name', v_name, 'used_by', v_used_by,
                                         'hint', 'Rename the child entity or the link field.'));
     END IF;
-    v_parent_rel := dd_relation(v_parent.table_name, v_parent.id_type);
+    v_parent_rel := common.dd_relation(v_parent.table_name, v_parent.id_type);
 
     IF v_function NOT IN ('sum', 'min', 'max', 'avg', 'count') THEN
-        PERFORM rollup_refuse('90263', 'Rollup ${field_name} on ${table}: function ${function} is not one of sum, min, max, avg, count',
+        PERFORM common.rollup_refuse('90263', 'Rollup ${field_name} on ${table}: function ${function} is not one of sum, min, max, avg, count',
             v_ctx || jsonb_build_object('function', v_function));
     END IF;
 
@@ -306,7 +306,7 @@ BEGIN
     -- nothing a rollup column could hold comes out of them.
     IF v_function = 'count' THEN
         IF v_value <> '' THEN
-            PERFORM rollup_refuse('90264',
+            PERFORM common.rollup_refuse('90264',
                 'Rollup ${field_name} on ${table}: value_field ${value_field} must name a field of ${link_table} that ${function} can aggregate',
                 v_ctx || jsonb_build_object('value_field', v_value, 'link_table', v_lf.table_name, 'function', v_function,
                                             'problem', 'count takes no value_field'));
@@ -324,9 +324,9 @@ BEGIN
         v_ok := v_vf.field_name IS NOT NULL
                 AND (v_vf.format = ANY (c_numeric)
                      OR (v_function IN ('min', 'max')
-                         AND (format_to_data_type(v_vf.format) = 'TEXT' OR v_vf.format IN ('date', 'date-time'))));
+                         AND (common.format_to_data_type(v_vf.format) = 'TEXT' OR v_vf.format IN ('date', 'date-time'))));
         IF NOT v_ok THEN
-            PERFORM rollup_refuse('90264',
+            PERFORM common.rollup_refuse('90264',
                 'Rollup ${field_name} on ${table}: value_field ${value_field} must name a field of ${link_table} that ${function} can aggregate',
                 v_ctx || jsonb_build_object('value_field', v_value, 'link_table', v_lf.table_name, 'function', v_function,
                                             'problem', CASE WHEN v_value = '' THEN 'value_field is required'
@@ -355,11 +355,11 @@ BEGIN
             v_ok := p_field.format IN ('number', 'float', 'double');
             v_expected := 'number';
         ELSE
-            v_ok := field_data_type(p_field.format, v_precision, '') = field_data_type(v_vf.format, v_vf."precision", '');
+            v_ok := common.field_data_type(p_field.format, v_precision, '') = common.field_data_type(v_vf.format, v_vf."precision", '');
             v_expected := v_vf.format;
     END CASE;
     IF NOT v_ok THEN
-        PERFORM rollup_refuse('90268',
+        PERFORM common.rollup_refuse('90268',
             'Rollup ${field_name} on ${table}: format ${format} does not fit ${function}; use ${expected_format}',
             v_ctx || jsonb_build_object('format', p_field.format, 'function', v_function,
                                         'expected_format', v_expected, 'value_field', v_value));
@@ -373,7 +373,7 @@ BEGIN
         v_chain     := p_field.table_name || '.' || p_field.field_name;
         LOOP
             IF (v_cur_table, v_cur_field) = (p_field.table_name, p_field.field_name) OR v_steps > 32 THEN
-                PERFORM rollup_refuse('90267', 'Rollup ${field_name} on ${table} depends on itself through ${chain}',
+                PERFORM common.rollup_refuse('90267', 'Rollup ${field_name} on ${table} depends on itself through ${chain}',
                     v_ctx || jsonb_build_object('chain', v_chain || ' -> ' || v_cur_table || '.' || v_cur_field));
             END IF;
             SELECT * INTO v_next FROM fields
@@ -394,7 +394,7 @@ BEGIN
     -- it takes the administrator's explicit yes in the definition.
     v_hidden := v_child.select_rule <> '{}'::jsonb OR v_child.view_permission <> v_parent.view_permission;
     IF v_hidden AND COALESCE((v_def ->> 'include_hidden_rows')::boolean, FALSE) IS NOT TRUE THEN
-        PERFORM rollup_refuse('90269',
+        PERFORM common.rollup_refuse('90269',
             'Rollup ${field_name} on ${table} aggregates rows of ${link_table} that readers of ${table} may not see; set include_hidden_rows to accept that',
             v_ctx || jsonb_build_object('link_table', v_child.table_name));
     END IF;
@@ -403,7 +403,7 @@ BEGIN
     -- validates a new field, and from the AFTER trigger of one row of a
     -- multi-row INSERT while the later rows' columns are still to come. The
     -- builders leave such a rollup out until its own row's trigger fires.
-    v_ddl_type := field_data_type(p_field.format, v_precision, '');
+    v_ddl_type := common.field_data_type(p_field.format, v_precision, '');
     SELECT pg_catalog.format_type(a.atttypid, a.atttypmod) INTO v_col_type
       FROM pg_catalog.pg_attribute a
      WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', v_parent_rel))
@@ -411,7 +411,7 @@ BEGIN
        AND a.attnum > 0
        AND NOT a.attisdropped;
     v_cast_type := COALESCE(v_col_type, v_ddl_type);
-    v_empty := dd_column_default(p_field.format, '', p_field.input_type, p_field.enum_values, v_ddl_type);
+    v_empty := common.dd_column_default(p_field.format, '', p_field.input_type, p_field.enum_values, v_ddl_type);
 
     -- The filter is compiled against the child's columns as they stand, so only
     -- once the field's own column exists. In a multi-row INSERT of fields every
@@ -429,13 +429,13 @@ BEGIN
     IF v_child.managed AND pg_catalog.to_regclass(format('public.%I', v_child_rel)) IS NOT NULL
        AND (v_col_type IS NOT NULL OR NOT v_parent.managed) THEN
         BEGIN
-            v_filter_sql := jsonlogic_to_sql_condition(v_filter, v_child_rel, 'c', v_ctx);
+            v_filter_sql := common.jsonlogic_to_sql_condition(v_filter, v_child_rel, 'c', v_ctx);
         EXCEPTION
             WHEN SQLSTATE '90927' THEN
                 GET STACKED DIAGNOSTICS v_hint = PG_EXCEPTION_HINT;
-                PERFORM rollup_refuse('90265',
+                PERFORM common.rollup_refuse('90265',
                     'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
-                    jl_error_hint(v_hint, v_ctx)::jsonb);
+                    common.jl_error_hint(v_hint, v_ctx)::jsonb);
         END;
     END IF;
 
@@ -463,29 +463,29 @@ BEGIN
 END;
 $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_definition(fields, TEXT, TEXT) IS
+COMMENT ON FUNCTION common.rollup_definition(fields, TEXT, TEXT) IS
 'Validates a field''s rollup definition (90261-90269, 90249, 90280, 90281) and resolves it: child and parent relations, link and value columns, function, result type, empty value, copied precision and the compiled filter. NULL for a field without a definition. The one authority for both the fields trigger and the builders. p_old_table and p_old_field name the stored row an UPDATE replaces, which the 90281 check leaves out.';
 
-REVOKE EXECUTE ON FUNCTION rollup_definition(fields, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_definition(fields, TEXT, TEXT) FROM PUBLIC;
 
 -- The builders run after validation, and during a cascade that is deleting
 -- the child or its fields a definition may no longer resolve. That is not an
 -- error to raise from a rebuild: the rollup is on its way out or being
 -- re-validated elsewhere, so the builders leave it out.
-CREATE OR REPLACE FUNCTION rollup_definition_or_null(p_field fields)
+CREATE OR REPLACE FUNCTION common.rollup_definition_or_null(p_field fields)
 RETURNS JSONB AS $fn$
 BEGIN
-    RETURN rollup_definition(p_field);
+    RETURN common.rollup_definition(p_field);
 EXCEPTION
     WHEN SQLSTATE '90000' THEN
         RETURN NULL;
 END;
 $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_definition_or_null(fields) IS
+COMMENT ON FUNCTION common.rollup_definition_or_null(fields) IS
 'rollup_definition for the builders: NULL instead of a rollup error, for a definition that no longer resolves while a cascade removes what it names.';
 
-REVOKE EXECUTE ON FUNCTION rollup_definition_or_null(fields) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_definition_or_null(fields) FROM PUBLIC;
 
 -- =====================================================
 -- The aggregate expression
@@ -493,7 +493,7 @@ REVOKE EXECUTE ON FUNCTION rollup_definition_or_null(fields) FROM PUBLIC;
 -- One expression for the three places that compute a value: the maintenance
 -- function, the guard and the backfill. p_key_expr is the SQL that yields the
 -- parent key (k.key, NEW.id, p2.id).
-CREATE OR REPLACE FUNCTION rollup_value_sql(p_def JSONB, p_key_expr TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_value_sql(p_def JSONB, p_key_expr TEXT)
 RETURNS TEXT AS $fn$
 DECLARE
     v_value TEXT;
@@ -522,29 +522,27 @@ BEGIN
 END;
 $fn$ LANGUAGE plpgsql IMMUTABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_value_sql(JSONB, TEXT) IS
+COMMENT ON FUNCTION common.rollup_value_sql(JSONB, TEXT) IS
 'The SQL expression that computes a rollup''s value for the parent key p_key_expr yields: the aggregate over the child records with the compiled filter, the empty value for no records, cast to the parent column''s type.';
 
-REVOKE EXECUTE ON FUNCTION rollup_value_sql(JSONB, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_value_sql(JSONB, TEXT) FROM PUBLIC;
 
 -- The body goes through dd_generated_body (0160_dd_functions.sql), like
 -- every generated body: a filter literal cannot end it early inside the
 -- EXECUTE that creates the function, and it names the generator that built it.
-DROP FUNCTION IF EXISTS rollup_create_function(TEXT, TEXT);
-
-CREATE OR REPLACE FUNCTION rollup_create_function(p_name TEXT, p_generator TEXT, p_body TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_create_function(p_name TEXT, p_generator TEXT, p_body TEXT)
 RETURNS VOID AS $fn$
 BEGIN
     EXECUTE format('CREATE FUNCTION common.%I() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS %s',
-                   p_name, dd_generated_body(p_generator, p_body));
+                   p_name, common.dd_generated_body(p_generator, p_body));
     EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', p_name);
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_create_function(TEXT, TEXT, TEXT) IS
+COMMENT ON FUNCTION common.rollup_create_function(TEXT, TEXT, TEXT) IS
 'Creates a generated SECURITY DEFINER trigger function in common from its PL/pgSQL body, wrapped by dd_generated_body so no literal in it can end the body early and the body names the generator that built it.';
 
-REVOKE EXECUTE ON FUNCTION rollup_create_function(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_create_function(TEXT, TEXT, TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- The maintenance function and its triggers on the child
@@ -575,10 +573,10 @@ REVOKE EXECUTE ON FUNCTION rollup_create_function(TEXT, TEXT, TEXT) FROM PUBLIC;
 -- cannot be skipped when a total looks unchanged: a writer inserting 3 under a max
 -- of 10 sees no change while another deletes the 10 without seeing the 3.
 -- pgdocker/pg-rollup-race.sh pins this, since the pgTAP suite runs in one session.
-CREATE OR REPLACE FUNCTION rollup_build_link(p_child TEXT, p_link TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_build_link(p_child TEXT, p_link TEXT)
 RETURNS VOID AS $fn$
 DECLARE
-    v_fn      TEXT := rollup_object_name(p_child, p_link);
+    v_fn      TEXT := common.rollup_object_name(p_child, p_link);
     v_f       fields%ROWTYPE;
     v_def     JSONB;
     v_defs    JSONB[] := ARRAY[]::JSONB[];
@@ -606,7 +604,7 @@ BEGIN
            AND f.rollup ->> 'link_field' = p_child || '.' || p_link
          ORDER BY f.field_order, f.field_name
     LOOP
-        v_def := rollup_definition_or_null(v_f);
+        v_def := common.rollup_definition_or_null(v_f);
         CONTINUE WHEN v_def IS NULL
                    OR NOT (v_def ->> 'child_managed')::boolean  OR NOT (v_def ->> 'child_exists')::boolean
                    OR NOT (v_def ->> 'parent_managed')::boolean OR NOT (v_def ->> 'parent_exists')::boolean
@@ -621,7 +619,7 @@ BEGIN
     v_parent := v_defs[1] ->> 'parent_rel';
     v_key    := v_defs[1] ->> 'parent_key';
     SELECT string_agg(format('%I = s.%I', d ->> 'column', d ->> 'column'), ', ' ORDER BY i),
-           string_agg(format('%s AS %I', rollup_value_sql(d, 'k.key'), d ->> 'column'), ', ' ORDER BY i),
+           string_agg(format('%s AS %I', common.rollup_value_sql(d, 'k.key'), d ->> 'column'), ', ' ORDER BY i),
            string_agg(d ->> 'column', ', ' ORDER BY i),
            '(' || string_agg(format('p.%I', d ->> 'column'), ', ' ORDER BY i) || ')',
            '(' || string_agg(format('s.%I', d ->> 'column'), ', ' ORDER BY i) || ')'
@@ -643,7 +641,7 @@ BEGIN
     -- self-referencing table (a tree) it fires this very function. An empty
     -- transition table therefore returns at once: that is what ends the climb
     -- at the root, and what keeps a no-op from running forever.
-    PERFORM rollup_create_function(v_fn, 'rollup_build_link', format($B$
+    PERFORM common.rollup_create_function(v_fn, 'rollup_build_link', format($B$
 BEGIN
     IF TG_OP = 'INSERT' THEN
         IF NOT EXISTS (SELECT 1 FROM new_rows) THEN RETURN NULL; END IF;
@@ -682,10 +680,10 @@ $B$, v_lock_head || v_ins || v_lock_tail, v_head || v_ins || v_tail,
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_build_link(TEXT, TEXT) IS
+COMMENT ON FUNCTION common.rollup_build_link(TEXT, TEXT) IS
 'Drops and, when any rollup still aggregates through the link field p_child.p_link between managed tables, regenerates common.rollup_<child>_<link>() and its four statement-level triggers on the child table.';
 
-REVOKE EXECUTE ON FUNCTION rollup_build_link(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_build_link(TEXT, TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- The guard and the side effects on the parent
@@ -708,10 +706,10 @@ REVOKE EXECUTE ON FUNCTION rollup_build_link(TEXT, TEXT) FROM PUBLIC;
 -- With arguments, update_updated_at_column also stops bumping on a write that
 -- changed nothing, which is the behavior its comment describes for tables that
 -- opt in.
-CREATE OR REPLACE FUNCTION rollup_build_guard(p_parent TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_build_guard(p_parent TEXT)
 RETURNS VOID AS $fn$
 DECLARE
-    v_fn    TEXT := rollup_guard_name(p_parent);
+    v_fn    TEXT := common.rollup_guard_name(p_parent);
     v_e     entities%ROWTYPE;
     v_rel   TEXT;
     v_f     fields%ROWTYPE;
@@ -728,7 +726,7 @@ BEGIN
     IF NOT FOUND OR NOT v_e.managed THEN
         RETURN;
     END IF;
-    v_rel := dd_relation(v_e.table_name, v_e.id_type);
+    v_rel := common.dd_relation(v_e.table_name, v_e.id_type);
     IF pg_catalog.to_regclass(format('public.%I', v_rel)) IS NULL THEN
         RETURN;
     END IF;
@@ -738,7 +736,7 @@ BEGIN
          WHERE f.table_name = p_parent AND f.rollup <> '{}'::jsonb
          ORDER BY f.field_order, f.field_name
     LOOP
-        v_def := rollup_definition_or_null(v_f);
+        v_def := common.rollup_definition_or_null(v_f);
         CONTINUE WHEN v_def IS NULL
                    OR NOT (v_def ->> 'child_managed')::boolean OR NOT (v_def ->> 'child_exists')::boolean
                    OR NOT (v_def ->> 'column_exists')::boolean;
@@ -748,12 +746,12 @@ BEGIN
     IF cardinality(v_defs) > 0 THEN
         SELECT string_agg(format('        NEW.%I := %s;', d ->> 'column', COALESCE(d ->> 'empty_value', 'NULL')), E'\n' ORDER BY i),
                string_agg(format('        IF NEW.%1$I IS DISTINCT FROM OLD.%1$I THEN NEW.%1$I := %2$s; END IF;',
-                                 d ->> 'column', rollup_value_sql(d, format('NEW.%I', v_e.id_column))), E'\n' ORDER BY i),
+                                 d ->> 'column', common.rollup_value_sql(d, format('NEW.%I', v_e.id_column))), E'\n' ORDER BY i),
                string_agg(d ->> 'column', ', ' ORDER BY i)
           INTO v_ins, v_upd, v_cols
           FROM unnest(v_defs) WITH ORDINALITY AS t(d, i);
 
-        PERFORM rollup_create_function(v_fn, 'rollup_build_guard', format($B$
+        PERFORM common.rollup_create_function(v_fn, 'rollup_build_guard', format($B$
 BEGIN
     IF TG_OP = 'INSERT' THEN
 %s
@@ -769,7 +767,7 @@ $B$, v_ins, v_upd));
                        v_rel, v_fn);
     END IF;
 
-    SELECT string_agg(quote_literal(c), ', ') INTO v_args FROM unnest(dd_audit_ignored_columns(p_parent)) AS c;
+    SELECT string_agg(quote_literal(c), ', ') INTO v_args FROM unnest(common.dd_audit_ignored_columns(p_parent)) AS c;
     EXECUTE format('DROP TRIGGER IF EXISTS %I ON public.%I', 'update_' || v_rel || '_updated_at', v_rel);
     EXECUTE format('CREATE TRIGGER %I BEFORE UPDATE ON public.%I FOR EACH ROW EXECUTE FUNCTION common.update_updated_at_column(%s)',
                    'update_' || v_rel || '_updated_at', v_rel, COALESCE(v_args, ''));
@@ -777,15 +775,15 @@ $B$, v_ins, v_upd));
         -- enable_tracking creates only the triggers that are missing, so
         -- dropping the UPDATE trigger first replaces exactly that one.
         EXECUTE format('DROP TRIGGER IF EXISTS audit_i_u_d ON public.%I', v_rel);
-        PERFORM audit.enable_tracking(format('public.%I', v_rel)::regclass, dd_audit_ignored_columns(p_parent));
+        PERFORM audit.enable_tracking(format('public.%I', v_rel)::regclass, common.dd_audit_ignored_columns(p_parent));
     END IF;
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_build_guard(TEXT) IS
+COMMENT ON FUNCTION common.rollup_build_guard(TEXT) IS
 'Drops and, when the managed entity has rollup columns over existing child tables, regenerates common.rollup_guard_<parent>() with its a_rollup_guard trigger; in every case re-creates the entity''s updated_at trigger and audit UPDATE trigger with the rollup columns as ignored columns.';
 
-REVOKE EXECUTE ON FUNCTION rollup_build_guard(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_build_guard(TEXT) FROM PUBLIC;
 
 -- =====================================================
 -- Backfill
@@ -797,7 +795,7 @@ REVOKE EXECUTE ON FUNCTION rollup_build_guard(TEXT) FROM PUBLIC;
 -- over it is not, and queue mappings look at no column at all, so the pass is
 -- muted (dd_backfill_mute); the EXISTS keeps a pass with nothing to write from
 -- taking its lock.
-CREATE OR REPLACE FUNCTION rollup_backfill(p_table TEXT, p_field TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_backfill(p_table TEXT, p_field TEXT)
 RETURNS VOID AS $fn$
 DECLARE
     v_f     fields%ROWTYPE;
@@ -811,21 +809,21 @@ BEGIN
     IF NOT FOUND THEN
         RETURN;
     END IF;
-    v_def := rollup_definition_or_null(v_f);
+    v_def := common.rollup_definition_or_null(v_f);
     IF v_def IS NULL
        OR NOT (v_def ->> 'child_managed')::boolean  OR NOT (v_def ->> 'child_exists')::boolean
        OR NOT (v_def ->> 'parent_managed')::boolean OR NOT (v_def ->> 'parent_exists')::boolean
        OR NOT (v_def ->> 'column_exists')::boolean THEN
         RETURN;
     END IF;
-    v_value := rollup_value_sql(v_def, format('p2.%I', v_def ->> 'parent_key'));
+    v_value := common.rollup_value_sql(v_def, format('p2.%I', v_def ->> 'parent_key'));
     EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%1$I p2 WHERE p2.%2$I IS DISTINCT FROM %3$s)',
                    v_def ->> 'parent_rel', p_field, v_value)
        INTO v_moved;
     IF NOT v_moved THEN
         RETURN;
     END IF;
-    v_undo := dd_backfill_mute(p_table);
+    v_undo := common.dd_backfill_mute(p_table);
     EXECUTE format('UPDATE public.%1$I p SET %2$I = s.v FROM (SELECT p2.%3$I AS k, %4$s AS v FROM public.%1$I p2) s WHERE p.%3$I = s.k AND p.%2$I IS DISTINCT FROM s.v',
                    v_def ->> 'parent_rel', p_field, v_def ->> 'parent_key', v_value);
     FOREACH v_stmt IN ARRAY v_undo LOOP
@@ -834,10 +832,10 @@ BEGIN
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_backfill(TEXT, TEXT) IS
+COMMENT ON FUNCTION common.rollup_backfill(TEXT, TEXT) IS
 'Recomputes one rollup column for every parent record whose stored value differs from the aggregate. Run when a rollup is created or its definition changes.';
 
-REVOKE EXECUTE ON FUNCTION rollup_backfill(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_backfill(TEXT, TEXT) FROM PUBLIC;
 
 -- Everything a rollup field needs after a change of its own row.
 --
@@ -848,10 +846,10 @@ REVOKE EXECUTE ON FUNCTION rollup_backfill(TEXT, TEXT) FROM PUBLIC;
 -- takes once its filter is compiled: the fields trigger compiles the filter of
 -- a new field only after its own column exists (rollup_definition), and
 -- rollup_definition is STABLE, where PL/pgSQL refuses EXPLAIN.
-CREATE OR REPLACE FUNCTION rollup_sync_field(p_field fields, p_backfill BOOLEAN)
+CREATE OR REPLACE FUNCTION common.rollup_sync_field(p_field fields, p_backfill BOOLEAN)
 RETURNS VOID AS $fn$
 DECLARE
-    v_def JSONB := rollup_definition(p_field);
+    v_def JSONB := common.rollup_definition(p_field);
     v_err TEXT;
 BEGIN
     IF v_def IS NULL THEN
@@ -863,22 +861,22 @@ BEGIN
         EXCEPTION
             WHEN OTHERS THEN
                 GET STACKED DIAGNOSTICS v_err = MESSAGE_TEXT;
-                PERFORM rollup_refuse('90265', 'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
+                PERFORM common.rollup_refuse('90265', 'Rollup ${field_name} on ${table}: the filter cannot be compiled: ${problem}',
                     jsonb_build_object('table', p_field.table_name, 'field_name', p_field.field_name, 'problem', v_err));
         END;
     END IF;
-    PERFORM rollup_build_link(v_def ->> 'child_table', v_def ->> 'link_column');
-    PERFORM rollup_build_guard(p_field.table_name);
+    PERFORM common.rollup_build_link(v_def ->> 'child_table', v_def ->> 'link_column');
+    PERFORM common.rollup_build_guard(p_field.table_name);
     IF p_backfill THEN
-        PERFORM rollup_backfill(p_field.table_name, p_field.field_name);
+        PERFORM common.rollup_backfill(p_field.table_name, p_field.field_name);
     END IF;
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_sync_field(fields, BOOLEAN) IS
+COMMENT ON FUNCTION common.rollup_sync_field(fields, BOOLEAN) IS
 'Probes the compiled filter of a rollup field with EXPLAIN (90265), then rebuilds the maintenance function of its link and the guard of its entity, and backfills the column when asked.';
 
-REVOKE EXECUTE ON FUNCTION rollup_sync_field(fields, BOOLEAN) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_sync_field(fields, BOOLEAN) FROM PUBLIC;
 
 -- The renamed field p_table.p_old is named by other rollups: as their link
 -- field, as their value field, or as a var in their filter. The definitions
@@ -886,10 +884,10 @@ REVOKE EXECUTE ON FUNCTION rollup_sync_field(fields, BOOLEAN) FROM PUBLIC;
 -- maintenance function named after the old link field is dropped first, as
 -- the rebuild creates it under the new name. The filter's vars are rewritten
 -- by jsonlogic_to_sql_condition_rename_var, which filter fields share.
-CREATE OR REPLACE FUNCTION rollup_rename_field_refs(p_table TEXT, p_old TEXT, p_new TEXT)
+CREATE OR REPLACE FUNCTION common.rollup_rename_field_refs(p_table TEXT, p_old TEXT, p_new TEXT)
 RETURNS VOID AS $fn$
 BEGIN
-    EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', rollup_object_name(p_table, p_old));
+    EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', common.rollup_object_name(p_table, p_old));
     UPDATE fields
        SET rollup = jsonb_set(rollup, '{link_field}', to_jsonb(p_table || '.' || p_new))
      WHERE rollup ->> 'link_field' = p_table || '.' || p_old;
@@ -899,21 +897,21 @@ BEGIN
        AND split_part(rollup ->> 'link_field', '.', 1) = p_table
        AND rollup ->> 'value_field' = p_old;
     UPDATE fields
-       SET rollup = jsonb_set(rollup, '{filter}', jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new))
+       SET rollup = jsonb_set(rollup, '{filter}', common.jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new))
      WHERE rollup <> '{}'::jsonb
        AND split_part(rollup ->> 'link_field', '.', 1) = p_table
-       AND jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new) IS DISTINCT FROM rollup -> 'filter';
+       AND common.jsonlogic_to_sql_condition_rename_var(rollup -> 'filter', p_old, p_new) IS DISTINCT FROM rollup -> 'filter';
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_rename_field_refs(TEXT, TEXT, TEXT) IS
+COMMENT ON FUNCTION common.rollup_rename_field_refs(TEXT, TEXT, TEXT) IS
 'After a field rename, rewrites every rollup definition that names the field as link_field, value_field or a filter var, which rebuilds those rollups.';
 
-REVOKE EXECUTE ON FUNCTION rollup_rename_field_refs(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_rename_field_refs(TEXT, TEXT, TEXT) FROM PUBLIC;
 
 -- A change to a builder in this file replaces the builder, not what it
 -- generated. The .once. file such a change ships with (RELEASE.md) calls this.
-CREATE OR REPLACE FUNCTION rollup_rebuild_all()
+CREATE OR REPLACE FUNCTION common.rollup_rebuild_all()
 RETURNS VOID AS $fn$
 DECLARE
     r RECORD;
@@ -923,18 +921,18 @@ BEGIN
                         split_part(rollup ->> 'link_field', '.', 2) AS link
           FROM fields WHERE rollup <> '{}'::jsonb
     LOOP
-        PERFORM rollup_build_link(r.child, r.link);
+        PERFORM common.rollup_build_link(r.child, r.link);
     END LOOP;
     FOR r IN SELECT DISTINCT table_name FROM fields WHERE rollup <> '{}'::jsonb LOOP
-        PERFORM rollup_build_guard(r.table_name);
+        PERFORM common.rollup_build_guard(r.table_name);
     END LOOP;
 END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION rollup_rebuild_all() IS
+COMMENT ON FUNCTION common.rollup_rebuild_all() IS
 'Regenerates every rollup maintenance function and guard from the current fields rows. For the .once. file that accompanies a change to the builders in 0440_rollup.sql.';
 
-REVOKE EXECUTE ON FUNCTION rollup_rebuild_all() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.rollup_rebuild_all() FROM PUBLIC;
 
 -- =====================================================
 -- Lifecycle: fields
@@ -945,7 +943,7 @@ REVOKE EXECUTE ON FUNCTION rollup_rebuild_all() FROM PUBLIC;
 -- the marker derived here never passes back through the lock and a client
 -- never sends it; and after validate_field_rename_and_format_trigger, which
 -- has renamed the column by then.
-CREATE OR REPLACE FUNCTION zz_validate_rollup_field()
+CREATE OR REPLACE FUNCTION common.zz_validate_rollup_field()
 RETURNS TRIGGER AS $fn$
 DECLARE
     v_def JSONB;
@@ -976,26 +974,26 @@ BEGIN
 
     -- An UPDATE passes the key the row is stored under, which a rename changes.
     IF TG_OP = 'UPDATE' THEN
-        v_def := rollup_definition(NEW, OLD.table_name, OLD.field_name);
+        v_def := common.rollup_definition(NEW, OLD.table_name, OLD.field_name);
     ELSE
-        v_def := rollup_definition(NEW);
+        v_def := common.rollup_definition(NEW);
     END IF;
 
     IF NEW.input_type = 'required' THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
             jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                'problem', 'a rollup field cannot be required: its value is computed'));
     END IF;
     -- The generated search vector would move with every total and defeat the
     -- audit exclusion (the audit gate compares the row with search_vector in it).
     IF NEW.searchable THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
             jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                'problem', 'a rollup field cannot be searchable'));
     END IF;
     -- Two parents reaching the same total would fail the maintenance UPDATE.
     IF NEW.unique_value THEN
-        PERFORM rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
+        PERFORM common.rollup_refuse('90261', 'Rollup ${field_name} on ${table} has an invalid definition: ${problem}',
             jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                'problem', 'a rollup field cannot be unique'));
     END IF;
@@ -1009,20 +1007,20 @@ BEGIN
 END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION zz_validate_rollup_field() IS
+COMMENT ON FUNCTION common.zz_validate_rollup_field() IS
 'BEFORE INSERT OR UPDATE trigger function on fields: validates a rollup definition through rollup_definition, derives ctype rollup, copies the value field''s precision, and refuses required, searchable and unique rollups. The filter of a new field is compiled and probed later, by zz_rollup_field_change.';
 
 CREATE OR REPLACE TRIGGER zz_validate_rollup_field
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION zz_validate_rollup_field();
+    EXECUTE FUNCTION common.zz_validate_rollup_field();
 
 -- BEFORE DELETE. A field another entity's rollup aggregates through or over
 -- cannot go: the rollup would name nothing. Mirrors 90260 in delete_dd_table:
 -- the joins on entities and modules leave out a dependent whose entity or
 -- module row is already gone, which is the module-delete cascade taking both
 -- sides along, in whatever order it reaches them.
-CREATE OR REPLACE FUNCTION a_rollup_field_delete_guard()
+CREATE OR REPLACE FUNCTION common.a_rollup_field_delete_guard()
 RETURNS TRIGGER AS $fn$
 DECLARE
     v_deps TEXT;
@@ -1038,27 +1036,27 @@ BEGIN
             OR (split_part(f.rollup ->> 'link_field', '.', 1) = OLD.table_name
                 AND f.rollup ->> 'value_field' = OLD.field_name));
     IF v_deps IS NOT NULL THEN
-        PERFORM rollup_refuse('90266', 'Field ${field_name} on ${table} cannot be deleted while rollups ${rollups} depend on it',
+        PERFORM common.rollup_refuse('90266', 'Field ${field_name} on ${table} cannot be deleted while rollups ${rollups} depend on it',
             jsonb_build_object('table', OLD.table_name, 'field_name', OLD.field_name, 'rollups', v_deps));
     END IF;
     RETURN OLD;
 END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION a_rollup_field_delete_guard() IS
+COMMENT ON FUNCTION common.a_rollup_field_delete_guard() IS
 'BEFORE DELETE trigger function on fields: refuses (90266) deleting a field that a rollup of another entity names as its link or value field, unless that entity or its module is already being deleted.';
 
 CREATE OR REPLACE TRIGGER a_rollup_field_delete_guard
     BEFORE DELETE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION a_rollup_field_delete_guard();
+    EXECUTE FUNCTION common.a_rollup_field_delete_guard();
 
 -- AFTER INSERT OR UPDATE OR DELETE. The zz_ name puts it after add_field_trigger
 -- and update_field_trigger, so the column exists under its current name when
 -- the generated functions are built, and when the filter of a new field is
 -- compiled and probed: in a multi-row INSERT that is the point where every
 -- earlier row's column exists and no later row's (rollup_definition).
-CREATE OR REPLACE FUNCTION zz_rollup_field_change()
+CREATE OR REPLACE FUNCTION common.zz_rollup_field_change()
 RETURNS TRIGGER AS $fn$
 DECLARE
     v_old_link TEXT;
@@ -1066,7 +1064,7 @@ DECLARE
 BEGIN
     IF TG_OP = 'INSERT' THEN
         IF NEW.rollup <> '{}'::jsonb THEN
-            PERFORM rollup_sync_field(NEW, TRUE);
+            PERFORM common.rollup_sync_field(NEW, TRUE);
         END IF;
         RETURN NULL;
     END IF;
@@ -1076,9 +1074,9 @@ BEGIN
             -- The row is gone: the link is rebuilt without it (dropped when it
             -- was the last), and so is the guard, which also returns the
             -- parent's updated_at and audit triggers to their plain form.
-            PERFORM rollup_build_link(split_part(OLD.rollup ->> 'link_field', '.', 1),
+            PERFORM common.rollup_build_link(split_part(OLD.rollup ->> 'link_field', '.', 1),
                                       split_part(OLD.rollup ->> 'link_field', '.', 2));
-            PERFORM rollup_build_guard(OLD.table_name);
+            PERFORM common.rollup_build_guard(OLD.table_name);
         END IF;
         RETURN NULL;
     END IF;
@@ -1094,38 +1092,38 @@ BEGIN
        AND (OLD.rollup IS DISTINCT FROM NEW.rollup OR OLD.format <> NEW.format
             OR OLD."precision" <> NEW."precision" OR OLD.field_name <> NEW.field_name) THEN
         IF v_old_link IS NOT NULL AND v_old_link IS DISTINCT FROM v_new_link THEN
-            PERFORM rollup_build_link(split_part(v_old_link, '.', 1), split_part(v_old_link, '.', 2));
+            PERFORM common.rollup_build_link(split_part(v_old_link, '.', 1), split_part(v_old_link, '.', 2));
         END IF;
         IF v_new_link IS NOT NULL THEN
             -- A rename alone needs no backfill; a changed definition or type does.
-            PERFORM rollup_sync_field(NEW, OLD.rollup IS DISTINCT FROM NEW.rollup OR OLD.format <> NEW.format);
+            PERFORM common.rollup_sync_field(NEW, OLD.rollup IS DISTINCT FROM NEW.rollup OR OLD.format <> NEW.format);
         ELSE
-            PERFORM rollup_build_guard(NEW.table_name);
+            PERFORM common.rollup_build_guard(NEW.table_name);
         END IF;
     END IF;
 
     -- A renamed field that other rollups name as their link or value field, or in a filter.
     IF OLD.field_name <> NEW.field_name THEN
-        PERFORM rollup_rename_field_refs(NEW.table_name, OLD.field_name, NEW.field_name);
+        PERFORM common.rollup_rename_field_refs(NEW.table_name, OLD.field_name, NEW.field_name);
     END IF;
     RETURN NULL;
 END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION zz_rollup_field_change() IS
+COMMENT ON FUNCTION common.zz_rollup_field_change() IS
 'AFTER INSERT OR UPDATE OR DELETE trigger function on fields: builds, rebuilds, backfills or drops the generated objects of a rollup field, and rewrites the rollups that name a renamed field.';
 
 CREATE OR REPLACE TRIGGER zz_rollup_field_change
     AFTER INSERT OR UPDATE OR DELETE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION zz_rollup_field_change();
+    EXECUTE FUNCTION common.zz_rollup_field_change();
 
 -- =====================================================
 -- Lifecycle: entities
 -- =====================================================
 -- BEFORE DELETE, sorting before delete_table_trigger: the refusal comes before
 -- any DDL rather than from the fields cascade after DROP TABLE already ran.
-CREATE OR REPLACE FUNCTION a_rollup_entity_delete_guard()
+CREATE OR REPLACE FUNCTION common.a_rollup_entity_delete_guard()
 RETURNS TRIGGER AS $fn$
 DECLARE
     v_deps  TEXT;
@@ -1141,24 +1139,24 @@ BEGIN
        AND f.table_name <> OLD.table_name
        AND split_part(f.rollup ->> 'link_field', '.', 1) = OLD.table_name;
     IF v_deps IS NOT NULL THEN
-        PERFORM rollup_refuse('90266', 'Field ${field_name} on ${table} cannot be deleted while rollups ${rollups} depend on it',
+        PERFORM common.rollup_refuse('90266', 'Field ${field_name} on ${table} cannot be deleted while rollups ${rollups} depend on it',
             jsonb_build_object('table', OLD.table_name, 'field_name', v_field, 'rollups', v_deps));
     END IF;
     RETURN OLD;
 END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION a_rollup_entity_delete_guard() IS
+COMMENT ON FUNCTION common.a_rollup_entity_delete_guard() IS
 'BEFORE DELETE trigger function on entities: refuses (90266) deleting an entity whose fields another entity''s rollups aggregate through or over, unless that entity or its module is already being deleted.';
 
 CREATE OR REPLACE TRIGGER a_rollup_entity_delete_guard
     BEFORE DELETE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION a_rollup_entity_delete_guard();
+    EXECUTE FUNCTION common.a_rollup_entity_delete_guard();
 
 -- AFTER UPDATE, after the RI cascade has moved the fields rows to a new
 -- table_name and rename_reference_tables_trigger has rewritten reference_table.
-CREATE OR REPLACE FUNCTION zz_rollup_entity_change()
+CREATE OR REPLACE FUNCTION common.zz_rollup_entity_change()
 RETURNS TRIGGER AS $fn$
 DECLARE
     r   RECORD;
@@ -1172,9 +1170,9 @@ BEGIN
               FROM fields
              WHERE rollup <> '{}'::jsonb AND split_part(rollup ->> 'link_field', '.', 1) = OLD.table_name
         LOOP
-            EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', rollup_object_name(OLD.table_name, r.link));
+            EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', common.rollup_object_name(OLD.table_name, r.link));
         END LOOP;
-        EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', rollup_guard_name(OLD.table_name));
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', common.rollup_guard_name(OLD.table_name));
         -- The rollups that aggregate over this entity: the definitions name it,
         -- and the rewrite rebuilds them (zz_rollup_field_change).
         UPDATE fields
@@ -1183,7 +1181,7 @@ BEGIN
          WHERE rollup <> '{}'::jsonb AND split_part(rollup ->> 'link_field', '.', 1) = OLD.table_name;
         -- The rollups of this entity: their generated bodies name the parent.
         FOR v_f IN SELECT * FROM fields WHERE table_name = NEW.table_name AND rollup <> '{}'::jsonb LOOP
-            PERFORM rollup_sync_field(v_f, FALSE);
+            PERFORM common.rollup_sync_field(v_f, FALSE);
         END LOOP;
     END IF;
 
@@ -1196,7 +1194,7 @@ BEGIN
              WHERE rollup <> '{}'::jsonb
                AND (table_name = NEW.table_name OR split_part(rollup ->> 'link_field', '.', 1) = NEW.table_name)
         LOOP
-            PERFORM rollup_sync_field(v_f, NEW.managed);
+            PERFORM common.rollup_sync_field(v_f, NEW.managed);
         END LOOP;
     END IF;
 
@@ -1209,43 +1207,43 @@ BEGIN
              WHERE rollup <> '{}'::jsonb
                AND (table_name = NEW.table_name OR split_part(rollup ->> 'link_field', '.', 1) = NEW.table_name)
         LOOP
-            PERFORM rollup_definition(v_f);
+            PERFORM common.rollup_definition(v_f);
         END LOOP;
     END IF;
     RETURN NULL;
 END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION zz_rollup_entity_change() IS
+COMMENT ON FUNCTION common.zz_rollup_entity_change() IS
 'AFTER UPDATE trigger function on entities: on a rename rewrites the rollups that name the entity and regenerates their objects, on a managed change builds or drops them, and on a select_rule or view_permission change re-validates the rollups that involve the entity.';
 
 CREATE OR REPLACE TRIGGER zz_rollup_entity_change
     AFTER UPDATE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION zz_rollup_entity_change();
+    EXECUTE FUNCTION common.zz_rollup_entity_change();
 
 -- AFTER DELETE. DROP TABLE CASCADE took the triggers and the fields cascade
 -- rebuilt or dropped the maintenance functions; the guard function of a plain
 -- entity survives its table (precedent: is_a_dispatch_<t> in delete_dd_table).
-CREATE OR REPLACE FUNCTION zz_rollup_entity_delete()
+CREATE OR REPLACE FUNCTION common.zz_rollup_entity_delete()
 RETURNS TRIGGER AS $fn$
 BEGIN
-    EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', rollup_guard_name(OLD.table_name));
+    EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', common.rollup_guard_name(OLD.table_name));
     RETURN NULL;
 END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION zz_rollup_entity_delete() IS
+COMMENT ON FUNCTION common.zz_rollup_entity_delete() IS
 'AFTER DELETE trigger function on entities: drops the guard function the deleted entity''s table left behind.';
 
 CREATE OR REPLACE TRIGGER zz_rollup_entity_delete
     AFTER DELETE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION zz_rollup_entity_delete();
+    EXECUTE FUNCTION common.zz_rollup_entity_delete();
 
-REVOKE EXECUTE ON FUNCTION zz_validate_rollup_field() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION a_rollup_field_delete_guard() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION zz_rollup_field_change() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION a_rollup_entity_delete_guard() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION zz_rollup_entity_change() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION zz_rollup_entity_delete() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.zz_validate_rollup_field() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.a_rollup_field_delete_guard() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.zz_rollup_field_change() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.a_rollup_entity_delete_guard() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.zz_rollup_entity_change() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.zz_rollup_entity_delete() FROM PUBLIC;

@@ -46,7 +46,7 @@ COMMENT ON FUNCTION common.refresh_schema_cache() IS
 -- exactly one fully qualified function - and search_path is pinned so the name
 -- it reaches cannot be redirected by the caller.
 
-CREATE OR REPLACE FUNCTION notify_pgrst_tables()
+CREATE OR REPLACE FUNCTION common.notify_pgrst_tables()
 RETURNS TRIGGER AS $$
 BEGIN
     PERFORM common.refresh_schema_cache();
@@ -59,20 +59,20 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, common, pg_temp;
 
-COMMENT ON FUNCTION notify_pgrst_tables IS
+COMMENT ON FUNCTION common.notify_pgrst_tables IS
 'Trigger function that notifies PostgREST to reload schema when entities are modified.';
 
 -- Apply trigger on entities table
 CREATE OR REPLACE TRIGGER notify_pgrst_on_tables_change
     AFTER INSERT OR UPDATE OR DELETE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION notify_pgrst_tables();
+    EXECUTE FUNCTION common.notify_pgrst_tables();
 
 -- =====================================================
 -- TRIGGER FUNCTION: NOTIFY ON FIELDS CHANGES
 -- =====================================================
 
-CREATE OR REPLACE FUNCTION notify_pgrst_fields()
+CREATE OR REPLACE FUNCTION common.notify_pgrst_fields()
 RETURNS TRIGGER AS $$
 BEGIN
     PERFORM common.refresh_schema_cache();
@@ -85,14 +85,14 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, common, pg_temp;
 
-COMMENT ON FUNCTION notify_pgrst_fields IS
+COMMENT ON FUNCTION common.notify_pgrst_fields IS
 'Trigger function that notifies PostgREST to reload schema when fields are modified.';
 
 -- Apply trigger on fields table
 CREATE OR REPLACE TRIGGER notify_pgrst_on_fields_change
     AFTER INSERT OR UPDATE OR DELETE ON fields
     FOR EACH ROW
-    EXECUTE FUNCTION notify_pgrst_fields();
+    EXECUTE FUNCTION common.notify_pgrst_fields();
 
 -- =====================================================
 -- DDL EVENT TRIGGERS: NOTIFY ON SCHEMA CHANGES
@@ -101,7 +101,7 @@ CREATE OR REPLACE TRIGGER notify_pgrst_on_fields_change
 -- schema cache stays in sync automatically.
 
 -- Watch CREATE and ALTER commands
-CREATE OR REPLACE FUNCTION pgrst_ddl_watch() RETURNS event_trigger AS $$
+CREATE OR REPLACE FUNCTION common.pgrst_ddl_watch() RETURNS event_trigger AS $$
 DECLARE
     cmd record;
 BEGIN
@@ -134,7 +134,7 @@ END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 -- Watch DROP commands
-CREATE OR REPLACE FUNCTION pgrst_drop_watch() RETURNS event_trigger AS $$
+CREATE OR REPLACE FUNCTION common.pgrst_drop_watch() RETURNS event_trigger AS $$
 DECLARE
     obj record;
 BEGIN
@@ -165,26 +165,26 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION pgrst_ddl_watch() IS
+COMMENT ON FUNCTION common.pgrst_ddl_watch() IS
 'Event-trigger function (ddl_command_end) that refreshes the PostgREST schema cache when a relevant CREATE/ALTER/COMMENT DDL command runs.';
-COMMENT ON FUNCTION pgrst_drop_watch() IS
+COMMENT ON FUNCTION common.pgrst_drop_watch() IS
 'Event-trigger function (sql_drop) that refreshes the PostgREST schema cache when a relevant object is dropped.';
 
 DROP EVENT TRIGGER IF EXISTS pgrst_ddl_watch;
 CREATE EVENT TRIGGER pgrst_ddl_watch
     ON ddl_command_end
-    EXECUTE PROCEDURE pgrst_ddl_watch();
+    EXECUTE PROCEDURE common.pgrst_ddl_watch();
 
 DROP EVENT TRIGGER IF EXISTS pgrst_drop_watch;
 CREATE EVENT TRIGGER pgrst_drop_watch
     ON sql_drop
-    EXECUTE PROCEDURE pgrst_drop_watch();
+    EXECUTE PROCEDURE common.pgrst_drop_watch();
 
 -- Revoke default PUBLIC execute on notify trigger functions
-REVOKE EXECUTE ON FUNCTION notify_pgrst_tables() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION notify_pgrst_fields() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION pgrst_ddl_watch() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION pgrst_drop_watch() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.notify_pgrst_tables() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.notify_pgrst_fields() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.pgrst_ddl_watch() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.pgrst_drop_watch() FROM PUBLIC;
 
 -- Nothing outside this file calls common.refresh_schema_cache(). Its four
 -- callers are the two DML trigger functions and the two event-trigger functions

@@ -49,9 +49,9 @@ SELECT 1002, r.id FROM roles r WHERE r.slug = 'northwind_sales';
 -- Known API key for user 1002 (user2 / sales@test.com):
 --   sk-seed001002-ab12cd340123456789abcdef01234567
 INSERT INTO _apikeys (user_id, key_id, secret_hash, description)
-VALUES (1002, 'sk-seed001002', crypt('ab12cd340123456789abcdef01234567', gen_salt('bf', 10)), 'Test key');
+VALUES (1002, 'sk-seed001002', extensions.crypt('ab12cd340123456789abcdef01234567', extensions.gen_salt('bf', 10)), 'Test key');
 
 -- Known API key for user 1003 (user3 / admin@test.com):
 --   sk-seed001003-ad22cd340123456789abcdef01234567
 INSERT INTO _apikeys (user_id, key_id, secret_hash, description)
-VALUES (1003, 'sk-seed001003', crypt('ad22cd340123456789abcdef01234567', gen_salt('bf', 10)), 'Test key');
+VALUES (1003, 'sk-seed001003', extensions.crypt('ad22cd340123456789abcdef01234567', extensions.gen_salt('bf', 10)), 'Test key');

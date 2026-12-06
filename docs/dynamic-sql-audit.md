@@ -455,7 +455,7 @@ and filter fields (`fields.filter -> 'filter'`, 0180_managed_enable.sql).
 | `build_record_logic_trigger` | extra context, write-back statement and `$old` argument | constants in the migration; the rule text only selects which one | allow-list | not needed: no caller text reaches the statement |
 | `build_record_logic_trigger` | function bodies | the generated PL/pgSQL text | `dd_generated_body` | `0530_test_default_value_hardening.sql`, `0910_test_no_unsafe_functions.sql` |
 | `build_record_logic_trigger` | function comments | constant text with `entities.table_name` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) inside | `%L` | `0535_test_identifier_hardening.sql` (part 1) |
-| generated `public.compute_validate_<table>` (at run time) | table of the trigger | `TG_TABLE_NAME` | `%I` | not needed: no caller text reaches the statement |
+| generated `common.compute_validate_<table>` (at run time) | table of the trigger | `TG_TABLE_NAME` | `%I` | not needed: no caller text reaches the statement |
 | `dd_backfill_mute` | relation (name lookup) | `entities.table_name` through `dd_relation`, which adds `_ext` for an is_a or has_a entity (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0535_test_identifier_hardening.sql` (part 1) |
 | `dd_backfill_mute` | relation and trigger names of the statements it returns | `pg_class.relname`, `pg_trigger.tgname` | catalog, `%I` | not needed: no caller text reaches the statement |
 | `computed_backfill` | table | parameter `p_table`; the callers pass `entities.table_name` (CHECK `valid_table_name`, at most 41 bytes by `reserve_table_namespace`) | `%I` | `0535_test_identifier_hardening.sql` (part 1) |

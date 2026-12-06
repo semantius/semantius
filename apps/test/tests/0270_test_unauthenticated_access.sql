@@ -21,7 +21,7 @@
 -- nwind sample table (77 rows), so RLS policies actually evaluate.
 BEGIN;
 
-SELECT plan(18);
+SELECT plan(17);
 
 -- =====================================================
 -- GROUP 1: no JWT claims at all
@@ -61,13 +61,6 @@ SELECT throws_ok(
 
 -- Test 5
 SELECT throws_ok(
-    $$ SELECT public.get_schemas('') $$,
-    '42501', NULL,
-    'unauth: get_schemas() raises'
-);
-
--- Test 6
-SELECT throws_ok(
     $$ SELECT public.has_permission('public:read') $$,
     '42501', NULL,
     'unauth: public.has_permission() raises'
@@ -81,7 +74,7 @@ SELECT throws_ok(
 SELECT set_config('request.jwt.claim.role', 'authenticated', true);
 SELECT set_config('request.jwt.claim.sub', '', true);
 
--- Test 7
+-- Test 6
 SELECT throws_like(
     $$ SELECT rbac.uid() $$,
     '%sub claim is missing%',
@@ -92,7 +85,7 @@ SELECT throws_like(
 SELECT set_config('request.jwt.claim.role', 'service_role', true);
 SELECT set_config('request.jwt.claim.sub', 'user1', true);
 
--- Test 8
+-- Test 7
 SELECT throws_like(
     $$ SELECT rbac.uid() $$,
     '%role claim must be authenticated%',
@@ -107,7 +100,7 @@ SELECT throws_like(
 -- locked out while the suite (which uses semantius_user directly) would
 -- still pass — so pin it.
 
--- Test 9
+-- Test 8
 SELECT ok(
     pg_has_role('authenticated', 'semantius_user', 'member'),
     'authenticated role inherits semantius_user'
@@ -122,7 +115,7 @@ SELECT ok(
 RESET ROLE;
 SELECT authenticate_as('user1');
 
--- Test 10
+-- Test 9
 SELECT ok(
     public.has_permission('public:read'),
     'user1 (User role) holds public:read'
@@ -137,7 +130,7 @@ DELETE FROM role_permissions
 -- Re-authenticate to rebuild the cached permission list
 SELECT authenticate_as('user1');
 
--- Test 11
+-- Test 10
 SELECT ok(
     NOT public.has_permission('public:read'),
     'after revoking public:read from the User role the answer is false'
@@ -158,14 +151,14 @@ SELECT set_config('app.current_external_id', NULL, false);
 SELECT set_config('app.user_permissions', NULL, false);
 SELECT set_config('app.context_initialized', NULL, false);
 
--- Test 12
+-- Test 11
 SELECT throws_ok(
     $$ SELECT rbac.has_permission('public:read') $$,
     '42501', NULL,
     'RLS should fail with error when user does not exist in database'
 );
 
--- Test 13
+-- Test 12
 SELECT throws_ok(
     $$ SELECT COUNT(*) FROM public.products $$,
     '42501', NULL,
@@ -178,19 +171,19 @@ SELECT throws_ok(
 RESET ROLE;
 CREATE ROLE tap_probe_no_priv NOLOGIN;
 
--- Test 14
+-- Test 13
 SELECT ok(
     NOT has_table_privilege('tap_probe_no_priv', 'public.products', 'SELECT'),
     'a role outside semantius_user has no SELECT on data tables'
 );
 
--- Test 15
+-- Test 14
 SELECT ok(
     NOT has_function_privilege('tap_probe_no_priv', 'public.has_permission(text)', 'EXECUTE'),
     'a role outside semantius_user cannot execute public.has_permission()'
 );
 
--- Test 16
+-- Test 15
 SELECT ok(
     has_table_privilege('semantius_user', 'public.products', 'SELECT'),
     'control: semantius_user does hold SELECT on the same table'
@@ -201,22 +194,21 @@ SELECT ok(
 -- =====================================================
 -- semantius_anonymous is what each deployment grants its anonymous request
 -- role (0010_core.sql): a request without a token may download a file through
--- a signed URL, get_file, and nothing else. Extension-owned functions
--- (pgcrypto in public) are left out, as in 0900_test_security.sql.
+-- a signed URL, get_file, and nothing else. pgcrypto lives in the schema
+-- extensions, which no request role may use (0965_test_rpc_surface.sql).
 
--- Test 17
+-- Test 16
 SELECT is(
     (SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.oid::regprocedure::text)
        FROM pg_proc p
        JOIN pg_namespace n ON n.oid = p.pronamespace
       WHERE n.nspname IN ('public', 'rbac', 'common', 'audit')
-        AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
         AND has_function_privilege('semantius_anonymous', p.oid, 'EXECUTE')),
     'get_file(text,text,text,text,bigint,integer,text)',
     'unauth: get_file is the one function the anonymous role may execute'
 );
 
--- Test 18
+-- Test 17
 SELECT is(
     (SELECT string_agg(n.nspname || '.' || c.relname, ', ')
        FROM pg_class c

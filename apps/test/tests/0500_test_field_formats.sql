@@ -28,7 +28,7 @@ SELECT plan(69);
 -- The ordered key list, captured as the owner: dd_formats() is not granted to
 -- the request role, and the get_schema() checks below run as user3.
 CREATE TEMP TABLE fmt_keys ON COMMIT DROP AS
-    SELECT k, n FROM json_object_keys(dd_formats()) WITH ORDINALITY AS t(k, n);
+    SELECT k, n FROM json_object_keys(common.dd_formats()) WITH ORDINALITY AS t(k, n);
 GRANT SELECT ON fmt_keys TO PUBLIC;
 
 -- =====================================================
@@ -36,30 +36,30 @@ GRANT SELECT ON fmt_keys TO PUBLIC;
 -- =====================================================
 SELECT is(
     (SELECT count(*)::int FROM fmt_keys), 58,
-    'dd_formats() should hold the 58 formats of formats.json'
+    'common.dd_formats() should hold the 58 formats of formats.json'
 );
 
 SELECT ok(
     (SELECT array_agg(k) FROM fmt_keys) @> ARRAY['iri', 'iri-reference', 'idn-email', 'idn-hostname'],
-    'dd_formats() should include iri, iri-reference, idn-email and idn-hostname'
+    'common.dd_formats() should include iri, iri-reference, idn-email and idn-hostname'
 );
 
 SELECT ok(
-    NOT (dd_formats()::jsonb ? 'null'),
-    'dd_formats() should not include null'
+    NOT (common.dd_formats()::jsonb ? 'null'),
+    'common.dd_formats() should not include null'
 );
 
 -- =====================================================
 -- format_to_json_type() reads the types from the list
 -- =====================================================
 SELECT is_empty(
-    $$ SELECT k FROM fmt_keys WHERE format_to_json_type(k) IS DISTINCT FROM dd_formats()::jsonb -> k -> 'type' $$,
-    'format_to_json_type() should return the list''s type for every format'
+    $$ SELECT k FROM fmt_keys WHERE common.format_to_json_type(k) IS DISTINCT FROM common.dd_formats()::jsonb -> k -> 'type' $$,
+    'common.format_to_json_type() should return the list''s type for every format'
 );
 
 SELECT ok(
-    format_to_json_type('null') IS NULL,
-    'format_to_json_type(''null'') should be NULL'
+    common.format_to_json_type('null') IS NULL,
+    'common.format_to_json_type(''null'') should be NULL'
 );
 
 -- =====================================================
@@ -134,18 +134,18 @@ SELECT ok(
 SELECT is_empty(
     $$ SELECT k FROM unnest(ARRAY['jsonlogic', 'jsonlogic-select', 'jsonlogic-filter', 'jsonlogic-validation',
                                   'jsonlogic-computed', 'jsonlogic-input-type', 'jsonlogic-rollup']) AS k
-       WHERE format_to_data_type(k) IS DISTINCT FROM 'JSONB' $$,
+       WHERE common.format_to_data_type(k) IS DISTINCT FROM 'JSONB' $$,
     'jsonlogic and its kinds should map to a JSONB column'
 );
 
 SELECT is(
-    jsonb_build_array(format_to_data_type('filter'), format_to_json_type('filter'), dd_format_has_column('filter')),
+    jsonb_build_array(common.format_to_data_type('filter'), common.format_to_json_type('filter'), common.dd_format_has_column('filter')),
     '["BOOLEAN", "boolean", false]'::jsonb,
     'filter should be a boolean without a column'
 );
 
 SELECT is(
-    format_to_json_type('jsonlogic'), format_to_json_type('json'),
+    common.format_to_json_type('jsonlogic'), common.format_to_json_type('json'),
     'jsonlogic should accept any JSON type, like json'
 );
 
@@ -236,13 +236,13 @@ SET LOCAL search_path TO public, pgtap;
 -- The types and columns of color, icon and rating
 -- =====================================================
 SELECT is(
-    ARRAY[format_to_json_type('color')::text, format_to_json_type('icon')::text, format_to_json_type('rating')::text],
+    ARRAY[common.format_to_json_type('color')::text, common.format_to_json_type('icon')::text, common.format_to_json_type('rating')::text],
     ARRAY['"string"', '"string"', '"integer"'],
     'color and icon should be strings and rating an integer'
 );
 
 SELECT is(
-    ARRAY[format_to_data_type('color'), format_to_data_type('icon'), format_to_data_type('rating')],
+    ARRAY[common.format_to_data_type('color'), common.format_to_data_type('icon'), common.format_to_data_type('rating')],
     ARRAY['TEXT', 'TEXT', 'INTEGER'],
     'color and icon should map to TEXT columns and rating to an INTEGER column'
 );
@@ -748,7 +748,7 @@ VALUES ('nf_probe', 'notes', 'Notes', 'markdown', 'default', 30),
 
 SELECT ok(
     (SELECT array_agg(k) FROM fmt_keys) @> ARRAY['markdown', 'reference-polymorph', 'file'],
-    'dd_formats() should include markdown, reference-polymorph and file'
+    'common.dd_formats() should include markdown, reference-polymorph and file'
 );
 
 SELECT is(

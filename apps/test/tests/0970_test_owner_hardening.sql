@@ -54,7 +54,7 @@ ELSE pass('owner hardening not active: function ownership check skipped') END;
 -- 4. SECURITY DEFINER data dictionary code therefore runs as a non-superuser
 SELECT CASE WHEN (SELECT active FROM hardening_ctx) THEN
     is((SELECT r.rolsuper FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
-         WHERE p.proname = 'add_dd_field' AND p.pronamespace = 'public'::regnamespace),
+         WHERE p.proname = 'add_dd_field' AND p.pronamespace = 'common'::regnamespace),
        false, 'the DDL trigger functions do not run as a superuser')
 ELSE pass('owner hardening not active: definer check skipped') END;
 

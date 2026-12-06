@@ -13,10 +13,10 @@ SELECT is_empty(
         FROM fields f
         JOIN entities e ON e.table_name = f.table_name
        WHERE e.managed
-         AND dd_required_test(f) IS NOT NULL
-         AND NOT dd_constraint_exists(
-                 dd_relation(e.table_name, e.id_type),
-                 format('%s_%s_assert', dd_relation(e.table_name, e.id_type), f.field_name))$$,
+         AND common.dd_required_test(f) IS NOT NULL
+         AND NOT common.dd_constraint_exists(
+                 common.dd_relation(e.table_name, e.id_type),
+                 format('%s_%s_assert', common.dd_relation(e.table_name, e.id_type), f.field_name))$$,
     'every required field of every managed entity has its required check');
 
 SELECT is_empty(
@@ -31,9 +31,9 @@ SELECT is_empty(
              SELECT 1
                FROM fields f
                JOIN entities e ON e.table_name = f.table_name
-              WHERE dd_relation(e.table_name, e.id_type) = t.relname
+              WHERE common.dd_relation(e.table_name, e.id_type) = t.relname
                 AND c.conname = format('%s_%s_assert', t.relname, f.field_name)::name
-                AND dd_required_test(f) IS NOT NULL)$$,
+                AND common.dd_required_test(f) IS NOT NULL)$$,
     'no field that must not refuse a missing value has a required check');
 
 SELECT * FROM finish();

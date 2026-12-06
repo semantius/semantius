@@ -98,7 +98,7 @@ DO $$
 DECLARE
   -- Define all enum value arrays in one place
   format_values TEXT[] := ARRAY(
-    SELECT k FROM json_object_keys(dd_formats()) WITH ORDINALITY AS t(k, n) ORDER BY n
+    SELECT k FROM json_object_keys(common.dd_formats()) WITH ORDINALITY AS t(k, n) ORDER BY n
   );
   input_type_values TEXT[] := ARRAY['default', 'required', 'readonly', 'disabled', 'hidden'];
   -- These values are codes, so their enum_values carry a display label per

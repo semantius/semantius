@@ -244,7 +244,7 @@ CREATE FUNCTION pg_temp.ru_compiled(p_rule JSONB, p_rel TEXT DEFAULT 'ru_date_ro
 DECLARE
     v_count INTEGER;
 BEGIN
-    EXECUTE format('SELECT count(*)::int FROM public.%I c WHERE %s', p_rel, jsonlogic_to_sql_condition(p_rule, p_rel, 'c')) INTO v_count;
+    EXECUTE format('SELECT count(*)::int FROM public.%I c WHERE %s', p_rel, common.jsonlogic_to_sql_condition(p_rule, p_rel, 'c')) INTO v_count;
     RETURN v_count;
 END;
 $$;
@@ -262,7 +262,7 @@ BEGIN
         v_compiled := -1;
     END;
     BEGIN
-        EXECUTE format('SELECT count(*)::int FROM public.%I r WHERE jl_truthy(evaluate_json_logic($1, to_jsonb(r)))', p_rel)
+        EXECUTE format('SELECT count(*)::int FROM public.%I r WHERE common.jl_truthy(evaluate_json_logic($1, to_jsonb(r)))', p_rel)
            INTO v_interpreted USING p_rule;
     EXCEPTION WHEN OTHERS THEN
         v_interpreted := -1;
@@ -313,40 +313,40 @@ SELECT is(pg_temp.ru_compiled('{"==": [{"date_add": [{"var": "ts"}, {"var": "g"}
     'a duration column works whatever the session''s interval style');
 SET LOCAL intervalstyle = 'iso_8601';
 
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_trunc": [{"var": "d"}, "fortnight"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_trunc": [{"var": "d"}, "fortnight"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: an unknown unit is refused when saved');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: a sub-day part on a date column is refused when saved');
-SELECT is(catch_error_hint($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$) ->> 'problem',
+SELECT is(catch_error_hint($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, "hour"]}, 1]}', 'ru_date_rows', 'c')$$) ->> 'problem',
     'date_part cannot take the arguments [{"var": "d"}, "hour"]', 'date operators: the hint names the operator and its arguments');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, {"var": "note"}]}, 1]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}, {"var": "note"}]}, 1]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: a unit that is not a literal is refused');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_diff": [{"var": "$today"}, {"var": "d"}, "day"]}, 1]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_diff": [{"var": "$today"}, {"var": "d"}, "day"]}, 1]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: $today stays refused, or the rollup would go stale');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "note"}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "note"}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: a text column is not a date, or a bad value would fail a child write');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_format": [{"var": "d"}, "TMMon"]}, "x"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_format": [{"var": "d"}, "TMMon"]}, "x"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: a pattern outside the token list is refused');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, {"-": [0, {"var": "n"}]}, "day"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, {"-": [0, {"var": "n"}]}, "day"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: arithmetic stays out, even as an argument');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"date_part": [{"var": "d"}, "year"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"date_part": [{"var": "d"}, "year"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: a date operator alone is not a condition');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}]}, 1]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_part": [{"var": "d"}]}, 1]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: the wrong number of arguments is refused');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, {"var": "g"}]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, {"var": "g"}]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'date operators: a duration column on a date column is refused, as it could fail on a later child write');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"var": "g"}, "P1D"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"var": "g"}, "P1D"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'a duration column still cannot be compared');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"var": "d"}, "today"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"var": "d"}, "today"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'a date column refuses a literal that would change meaning with the day');
 
 -- The interpreter answers null for a blank date or amount before it looks at the
 -- other arguments, so a blank must not be able to carry unchecked ones past the save.
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": ["", "anything"]}, 1]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_part": ["", "anything"]}, 1]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'a blank date is refused, with an unknown part after it');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, "", "anything"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_add": [{"var": "d"}, "", "anything"]}, "2026-01-01"]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'a blank amount is refused, with an unknown unit after it');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"==": [{"date_part": [{"date_trunc": ["", "x"]}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"==": [{"date_part": [{"date_trunc": ["", "x"]}, "year"]}, 1]}', 'ru_date_rows', 'c')$$,
     '90927', NULL, 'a blank date inside a nested date operator is refused');
 
 -- Hostile text in every argument position. The test is that each value is refused
@@ -369,7 +369,7 @@ DECLARE
 BEGIN
     FOREACH v_value IN ARRAY pg_temp.ru_hostile() LOOP
         BEGIN
-            PERFORM jsonlogic_to_sql_condition(replace(p_template, '"@"', to_jsonb(v_value)::text)::jsonb, 'ru_date_rows', 'c');
+            PERFORM common.jsonlogic_to_sql_condition(replace(p_template, '"@"', to_jsonb(v_value)::text)::jsonb, 'ru_date_rows', 'c');
             v_out := v_out || v_value;
         EXCEPTION WHEN SQLSTATE '90927' THEN
             NULL;
@@ -881,7 +881,7 @@ SELECT is_empty(
 
 -- ensure_entities applies a rollup after every other field, so a document may
 -- name a child that comes later in the file.
-SELECT lives_ok($$SELECT public.ensure_entities('{
+SELECT lives_ok($$SELECT common.ensure_entities('{
     "version": 1,
     "entities": [
         {"entity": {"table_name": "ee_rollup_parent", "module_name": "_core", "singular_label": "EE Parent", "plural_label": "EE Parents",
@@ -902,7 +902,7 @@ SELECT lives_ok($$SELECT public.ensure_entities('{
 SELECT is((SELECT ctype FROM fields WHERE table_name = 'ee_rollup_parent' AND field_name = 'kids'), 'rollup',
     'and became a rollup');
 SELECT is(
-    (SELECT (public.ensure_entities('{
+    (SELECT (common.ensure_entities('{
         "version": 1,
         "entities": [
             {"entity": {"table_name": "ee_rollup_parent",
@@ -1107,7 +1107,7 @@ SELECT is(pg_temp.rb(), '[10.00, 1, 1]'::jsonb,
 
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
-SELECT lives_ok($$SELECT rollup_rebuild_all()$$, 'rollup_rebuild_all runs as the owner');
+SELECT lives_ok($$SELECT common.rollup_rebuild_all()$$, 'rollup_rebuild_all runs as the owner');
 SELECT ok(
     EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
              WHERE n.nspname = 'common' AND p.proname = 'rollup_rb_line_parent_id' AND p.prosecdef),
@@ -1131,7 +1131,7 @@ SELECT is(pg_temp.rb(), '[16.00, 3, 3]'::jsonb,
 UPDATE rb_parent SET total = 999 WHERE label = 'P';
 SELECT is(pg_temp.rb() -> 0, '16.00'::jsonb,
     'and a total a client writes is replaced by the computed one: the guard is back');
-SELECT throws_ok($$SELECT rollup_rebuild_all()$$, '42501', 'permission denied for function rollup_rebuild_all',
+SELECT throws_ok($$SELECT common.rollup_rebuild_all()$$, '42501', 'permission denied for function rollup_rebuild_all',
     'an administrator through the API cannot call it');
 
 -- =====================================================
@@ -1163,7 +1163,7 @@ CREATE FUNCTION pg_temp.rx_err(p_sql TEXT) RETURNS JSONB LANGUAGE sql AS $$
 $$;
 
 CREATE FUNCTION pg_temp.rx_filter(p_filter TEXT) RETURNS JSONB LANGUAGE sql AS $$
-    SELECT pg_temp.rx_err(format('SELECT jsonlogic_to_sql_condition(%L::jsonb, ''rf_rows'', ''c'')', p_filter))
+    SELECT pg_temp.rx_err(format('SELECT common.jsonlogic_to_sql_condition(%L::jsonb, ''rf_rows'', ''c'')', p_filter))
 $$;
 
 CREATE FUNCTION pg_temp.rx_problem(p_problem TEXT) RETURNS JSONB LANGUAGE sql AS $$
@@ -1176,7 +1176,7 @@ CREATE FUNCTION pg_temp.rx_count(p_filter TEXT) RETURNS INTEGER LANGUAGE plpgsql
 DECLARE
     v_count INTEGER;
 BEGIN
-    EXECUTE format('SELECT count(*)::int FROM public.rf_rows c WHERE %s', jsonlogic_to_sql_condition(p_filter::jsonb, 'rf_rows', 'c')) INTO v_count;
+    EXECUTE format('SELECT count(*)::int FROM public.rf_rows c WHERE %s', common.jsonlogic_to_sql_condition(p_filter::jsonb, 'rf_rows', 'c')) INTO v_count;
     RETURN v_count;
 END;
 $$;
@@ -1236,7 +1236,7 @@ SELECT is(pg_temp.rx_filter('{"==": [{"var": "n"}, true]}'), pg_temp.rx_problem(
     'a boolean against an integer column is refused');
 SELECT is(pg_temp.rx_filter('{"==": [{"var": "t"}, false]}'), pg_temp.rx_problem('boolean false compared with a column of type text'),
     'and against a text column');
-SELECT is(pg_temp.rx_err($$SELECT jsonlogic_to_sql_condition_literal('[1]'::jsonb, 'text', 'other')$$),
+SELECT is(pg_temp.rx_err($$SELECT common.jsonlogic_to_sql_condition_literal('[1]'::jsonb, 'text', 'other')$$),
     pg_temp.rx_problem('a literal must be a string, a number, a boolean or null'),
     'a literal that is an array is refused; the operand check keeps one from reaching the literal compiler');
 
@@ -1259,15 +1259,15 @@ SELECT is(pg_temp.rx_filter('{"==": [{"date_add": [{"var": "d"}, {"var": "t"}, "
 
 -- Conditions that compile: a boolean is a condition, {} is always true, and a
 -- boolean literal meets a boolean column or another literal.
-SELECT is(jsonlogic_to_sql_condition('true', 'rf_rows', 'c'), 'TRUE', 'a boolean true is a condition');
-SELECT is(jsonlogic_to_sql_condition('false', 'rf_rows', 'c'), 'FALSE', 'and false');
-SELECT is(jsonlogic_to_sql_condition('{"and": [true, false]}', 'rf_rows', 'c'), '(TRUE AND FALSE)', 'inside an and');
-SELECT is(jsonlogic_to_sql_condition('{"or": [{}, {"var": "b"}]}', 'rf_rows', 'c'), '(TRUE OR c.b)', 'an empty object inside a condition is true');
-SELECT is(jsonlogic_to_sql_condition('{"==": [{"var": "b"}, true]}', 'rf_rows', 'c'), '(c.b IS NOT DISTINCT FROM TRUE)',
+SELECT is(common.jsonlogic_to_sql_condition('true', 'rf_rows', 'c'), 'TRUE', 'a boolean true is a condition');
+SELECT is(common.jsonlogic_to_sql_condition('false', 'rf_rows', 'c'), 'FALSE', 'and false');
+SELECT is(common.jsonlogic_to_sql_condition('{"and": [true, false]}', 'rf_rows', 'c'), '(TRUE AND FALSE)', 'inside an and');
+SELECT is(common.jsonlogic_to_sql_condition('{"or": [{}, {"var": "b"}]}', 'rf_rows', 'c'), '(TRUE OR c.b)', 'an empty object inside a condition is true');
+SELECT is(common.jsonlogic_to_sql_condition('{"==": [{"var": "b"}, true]}', 'rf_rows', 'c'), '(c.b IS NOT DISTINCT FROM TRUE)',
     'a boolean literal against a boolean column is TRUE');
-SELECT is(jsonlogic_to_sql_condition('{"!=": [{"var": "b"}, false]}', 'rf_rows', 'c'), '(c.b IS DISTINCT FROM FALSE)',
+SELECT is(common.jsonlogic_to_sql_condition('{"!=": [{"var": "b"}, false]}', 'rf_rows', 'c'), '(c.b IS DISTINCT FROM FALSE)',
     'and false is FALSE');
-SELECT is(jsonlogic_to_sql_condition('{"==": [true, false]}', 'rf_rows', 'c'), '(TRUE IS NOT DISTINCT FROM FALSE)',
+SELECT is(common.jsonlogic_to_sql_condition('{"==": [true, false]}', 'rf_rows', 'c'), '(TRUE IS NOT DISTINCT FROM FALSE)',
     'two boolean literals keep their own type');
 SELECT is(pg_temp.rx_count('{"==": [{"var": "b"}, true]}'), 1, 'a boolean column equal to true matches its one true row');
 SELECT is(pg_temp.rx_count('{"==": [{"var": "b"}, false]}'), 1, 'equal to false matches the false row and not the NULL one');
@@ -1383,21 +1383,21 @@ SELECT is(
 -- field at all, these do nothing and raise nothing.
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
-SELECT is((SELECT rollup_definition(f) FROM fields f WHERE table_name = 'rd_parent' AND field_name = 'label'), NULL::jsonb,
+SELECT is((SELECT common.rollup_definition(f) FROM fields f WHERE table_name = 'rd_parent' AND field_name = 'label'), NULL::jsonb,
     'a field without a definition resolves to NULL');
 
 CREATE TEMP TABLE rd_generated ON COMMIT DROP AS
     SELECT count(*) AS n FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
      WHERE n.nspname = 'common' AND p.proname LIKE 'rollup%';
-SELECT lives_ok($$SELECT rollup_sync_field(f, TRUE) FROM fields f WHERE table_name = 'rd_parent' AND field_name = 'label'$$,
+SELECT lives_ok($$SELECT common.rollup_sync_field(f, TRUE) FROM fields f WHERE table_name = 'rd_parent' AND field_name = 'label'$$,
     'syncing a field without a definition does nothing');
 SELECT is(
     (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
       WHERE n.nspname = 'common' AND p.proname LIKE 'rollup%'),
     (SELECT n FROM rd_generated),
     'and generates nothing');
-SELECT lives_ok($$SELECT rollup_backfill('rd_parent', 'no_such_field')$$, 'backfilling a field that does not exist does nothing');
-SELECT lives_ok($$SELECT rollup_backfill('rd_parent', 'label')$$,
+SELECT lives_ok($$SELECT common.rollup_backfill('rd_parent', 'no_such_field')$$, 'backfilling a field that does not exist does nothing');
+SELECT lives_ok($$SELECT common.rollup_backfill('rd_parent', 'label')$$,
     'and backfilling a field that is not a rollup stops before it builds an expression from no definition');
 
 -- A managed entity whose table is not there: the guard has nothing to attach to.
@@ -1407,7 +1407,7 @@ VALUES ('rd_ghost', 'rd_ghost', 'RD Ghost', 'RD Ghosts', 'managed entity whose t
 DROP TABLE public.rd_ghost CASCADE;
 SELECT ok((SELECT managed FROM entities WHERE table_name = 'rd_ghost') AND to_regclass('public.rd_ghost') IS NULL,
     'the entity is managed and its table is gone');
-SELECT lives_ok($$SELECT rollup_build_guard('rd_ghost')$$,
+SELECT lives_ok($$SELECT common.rollup_build_guard('rd_ghost')$$,
     'building the guard of a managed entity whose table is missing stops before it creates a trigger on the table');
 
 -- =====================================================
@@ -1640,7 +1640,7 @@ SELECT is(pg_temp.ru_ops('{">": [{"var": "t"}, "5"]}'), ARRAY[4, 4], 'both ways:
 SELECT is(pg_temp.rx_filter('{"in": [{"var": "n"}, ["1", "5"]]}'),
     pg_temp.rx_problem('in compares the types first: the value is a number and "1" is a string'),
     'a string in an in list against an integer column is refused');
-SELECT is(pg_temp.rx_err($$SELECT jsonlogic_to_sql_condition('{"in": [{"var": "x"}, [1.5, "10.25"]]}', 'ru_op_rows', 'c')$$),
+SELECT is(pg_temp.rx_err($$SELECT common.jsonlogic_to_sql_condition('{"in": [{"var": "x"}, [1.5, "10.25"]]}', 'ru_op_rows', 'c')$$),
     pg_temp.rx_problem('in compares the types first: the value is a number and "10.25" is a string'),
     'and against a numeric column, one string among numbers');
 SELECT is(pg_temp.rx_filter('{"in": [{"date_part": [{"var": "d"}, "month"]}, ["1"]]}'),
@@ -1672,9 +1672,9 @@ SELECT is(pg_temp.ru_ops('{"<": [{"var": "t"}, "f"]}'), ARRAY[6, 6],
 -- === and !== compare the types first, and a column has one type. Against a
 -- literal of another JSON type the answer is the same for every row, which is
 -- never what the author meant, so the filter is refused.
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"===": [{"var": "n"}, "5"]}', 'ru_op_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"===": [{"var": "n"}, "5"]}', 'ru_op_rows', 'c')$$,
     '90927', NULL, '=== between an integer column and a string is refused');
-SELECT throws_ok($$SELECT jsonlogic_to_sql_condition('{"!==": [{"var": "t"}, 5]}', 'ru_op_rows', 'c')$$,
+SELECT throws_ok($$SELECT common.jsonlogic_to_sql_condition('{"!==": [{"var": "t"}, 5]}', 'ru_op_rows', 'c')$$,
     '90927', NULL, '!== between a text column and a number is refused');
 -- A number is compared as it is written, not rounded to the column's scale.
 SELECT is(pg_temp.ru_ops('{"==": [{"var": "x"}, 1.501]}'), ARRAY[0, 0],

@@ -665,7 +665,7 @@ SELECT is(
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
-SELECT public.ensure_entities('{
+SELECT common.ensure_entities('{
     "version": 1,
     "entities": [{"entity": {
         "table_name": "fts_ens", "module_name": "_core", "singular": "fts_ens",

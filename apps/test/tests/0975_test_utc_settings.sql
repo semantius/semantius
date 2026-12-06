@@ -72,9 +72,10 @@ SELECT is_empty(
     SELECT p.oid::regprocedure::text
       FROM pg_proc p
       JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE ((n.nspname = 'common' AND (p.proname LIKE 'record\_rules\_%' OR p.proname LIKE 'record\_write\_%'))
-         OR (n.nspname = 'public' AND (p.proname LIKE 'compute\_validate\_%' OR p.proname LIKE 'select\_rule\_%'
-                                       OR p.proname IN ('computed_backfill', 'jl_request_context'))))
+     WHERE n.nspname = 'common'
+       AND (p.proname LIKE 'record\_rules\_%' OR p.proname LIKE 'record\_write\_%'
+            OR p.proname LIKE 'compute\_validate\_%' OR p.proname LIKE 'select\_rule\_%'
+            OR p.proname IN ('computed_backfill', 'jl_request_context'))
        AND NOT (EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE lower(c) = 'timezone=utc')
             AND EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE lower(c) = 'intervalstyle=iso_8601'))
     $$,

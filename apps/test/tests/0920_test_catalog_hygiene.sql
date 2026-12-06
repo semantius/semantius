@@ -173,7 +173,7 @@ SELECT is_empty(
         ON a.attrelid = format('public.%I', f.table_name)::regclass
        AND a.attname = f.field_name AND NOT a.attisdropped
       WHERE col_description(a.attrelid, a.attnum)
-            IS DISTINCT FROM dd_field_comment(f.title, f.format, f.description, f.enum_values)$$,
+            IS DISTINCT FROM common.dd_field_comment(f.title, f.format, f.description, f.enum_values)$$,
     'every _core column comment equals the comment generated from its DD field'
 );
 
@@ -183,7 +183,7 @@ SELECT is_empty(
       JOIN modules m ON m.id = e.module_id AND m.module_name = '_core'
       WHERE e.table_name NOT IN ('audit_record_logs', 'audit_ddl_logs')
         AND obj_description(format('public.%I', e.table_name)::regclass, 'pg_class')
-            IS DISTINCT FROM dd_table_comment(e.plural_label, e.description)$$,
+            IS DISTINCT FROM common.dd_table_comment(e.plural_label, e.description)$$,
     'every _core table comment except the audit tables equals the comment generated from its entity'
 );
 

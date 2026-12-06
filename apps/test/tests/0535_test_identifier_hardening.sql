@@ -355,7 +355,7 @@ SELECT lives_ok($$UPDATE fields SET unique_value = FALSE WHERE table_name = 'idh
 -- whose index carries the name, and leaves one that is not the table's own.
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
-SELECT is(dd_drop_own_index('idh_u', 'idh_u_b_c_unique'), FALSE,
+SELECT is(common.dd_drop_own_index('idh_u', 'idh_u_b_c_unique'), FALSE,
     'a drop of idh_u_b_c_unique for idh_u removes nothing: the index is on idh_u_b');
 SELECT authenticate_as('user3');
 SELECT is(catch_error($$INSERT INTO idh_u_b (label, c) VALUES ('third', 'same')$$) ->> 'code', '23505',

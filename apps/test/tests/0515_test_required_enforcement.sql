@@ -233,7 +233,7 @@ INSERT INTO fields (table_name, field_name, title, format, input_type) VALUES
 RESET ROLE;
 ALTER TABLE rq_old DROP CONSTRAINT rq_old_v_assert;
 INSERT INTO rq_old (label, v, other) VALUES ('old', '', 'o');
-SELECT dd_add_required_check(f, 'rq_old') FROM fields f WHERE f.table_name = 'rq_old' AND f.field_name = 'v';
+SELECT common.dd_add_required_check(f, 'rq_old') FROM fields f WHERE f.table_name = 'rq_old' AND f.field_name = 'v';
 SELECT authenticate_as('user3');
 
 SELECT is((SELECT other FROM rq_old WHERE label = 'old'), 'o', 'a row with a missing value under the check stays readable');
@@ -378,24 +378,24 @@ UPDATE fields SET input_type = 'required' WHERE table_name = 'rq_inst_c' AND fie
 ALTER TABLE fields ENABLE TRIGGER validate_required_delete_mode_trigger;
 ALTER TABLE rq_inst_c DROP CONSTRAINT rq_inst_c_v_assert;
 
-SELECT is((SELECT p_table FROM dd_install_missing_checks('rq_inst_')), 'rq_inst_a', 'one call handles the next table and names it');
+SELECT is((SELECT p_table FROM common.dd_install_missing_checks('rq_inst_')), 'rq_inst_a', 'one call handles the next table and names it');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_inst_a_v_assert'), 'a field with no check gets one');
-SELECT is((SELECT p_skipped FROM dd_install_missing_checks('rq_inst_')), '[]'::jsonb, 'a second pass finds nothing to do');
+SELECT is((SELECT p_skipped FROM common.dd_install_missing_checks('rq_inst_')), '[]'::jsonb, 'a second pass finds nothing to do');
 
-SELECT is((SELECT p_skipped -> 0 ->> 'reason' FROM dd_install_missing_checks('rq_inst_a')), 'rows have no value for it',
+SELECT is((SELECT p_skipped -> 0 ->> 'reason' FROM common.dd_install_missing_checks('rq_inst_a')), 'rows have no value for it',
     'a field whose rows have missing values is skipped and reported');
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_inst_b_v_assert'), 'so its writers keep working');
 UPDATE rq_inst_b SET v = 'x';
-SELECT is((SELECT p_skipped FROM dd_install_missing_checks('rq_inst_a')), '[]'::jsonb, 'a later pass finds it clean');
+SELECT is((SELECT p_skipped FROM common.dd_install_missing_checks('rq_inst_a')), '[]'::jsonb, 'a later pass finds it clean');
 SELECT ok(EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_inst_b_v_assert'), 'and adds its check');
 
-SELECT is((SELECT p_skipped -> 0 ->> 'reason' FROM dd_install_missing_checks('rq_inst_b')), 'its delete mode is clear',
+SELECT is((SELECT p_skipped -> 0 ->> 'reason' FROM common.dd_install_missing_checks('rq_inst_b')), 'its delete mode is clear',
     'a required field with delete mode clear is skipped, because the check would fail every parent delete');
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'rq_inst_c_v_assert'), 'and gets no check');
 SELECT lives_ok($$UPDATE fields SET description = 'd' WHERE table_name = 'rq_inst_c' AND field_name = 'v'$$,
     'such a field stays editable');
 
-SELECT dd_install_missing_checks('rq_inst_c');
+SELECT common.dd_install_missing_checks('rq_inst_c');
 SELECT is((SELECT column_default FROM information_schema.columns WHERE table_name = 'rq_inst_d' AND column_name = 'v'), '''''::text',
     'a required enum''s first value default is reset, so an omitted value is refused');
 
@@ -405,7 +405,7 @@ INSERT INTO fields (table_name, field_name, title, format, input_type, enum_valu
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity) VALUES ('rq_inst_e_sub', 'S', 'S', 1, 'is_a', 'rqinsts', 'rq_inst_e');
 ALTER TABLE rq_inst_e ALTER COLUMN s SET DEFAULT 'a';
 ALTER VIEW rq_inst_e_sub ALTER COLUMN s SET DEFAULT 'a';
-SELECT dd_install_missing_checks('rq_inst_d');
+SELECT common.dd_install_missing_checks('rq_inst_d');
 SELECT is((SELECT column_default FROM information_schema.columns WHERE table_name = 'rq_inst_e_sub' AND column_name = 's'), '''''::text',
     'the is_a view takes the reset default too');
 

@@ -4,7 +4,7 @@
 -- This file executes and pins the behavior of these rbac helpers:
 -- has_any_permission, require_any_permission, user_has_permission,
 -- get_current_user_permissions, validate_oauth_scopes, whoami, the OAuth-scope
--- branches of has_permission, and public.ping.
+-- branches of has_permission, and common.ping.
 --
 -- Fixtures are the seeded identities only: user1 (User role, no module
 -- permissions), user2 (Northwind Sales: nwind:view + nwind:manage), user3
@@ -262,13 +262,13 @@ SELECT is((SELECT count(*)::int FROM rbac.validate_oauth_scopes('user2', ' , '))
     0, 'validate_oauth_scopes: a separator-only request yields no rows');
 
 -- =====================================================
--- GROUP 5: public.ping (user1)
+-- GROUP 5: common.ping (user1)
 -- =====================================================
 SELECT authenticate_as('user1');
 
-SELECT is((SELECT current_user_name FROM public.ping()), 'semantius_user',
+SELECT is((SELECT current_user_name FROM common.ping()), 'semantius_user',
     'ping: reports the request role as current_user');
-SELECT ok((SELECT server_time FROM public.ping()) BETWEEN now() - interval '1 minute' AND now() + interval '1 minute',
+SELECT ok((SELECT server_time FROM common.ping()) BETWEEN now() - interval '1 minute' AND now() + interval '1 minute',
     'ping: server_time is the current time');
 
 -- =====================================================

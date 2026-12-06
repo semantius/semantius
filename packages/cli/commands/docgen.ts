@@ -134,7 +134,7 @@ export async function docgenCommand(databaseUrl: string): Promise<void> {
     );
 
     const formatTypesResult = await client.queryObject<{ format: string; type: unknown }>(
-      "SELECT key AS format, value->'type' AS type FROM json_each(dd_formats())"
+      "SELECT key AS format, value->'type' AS type FROM json_each(common.dd_formats())"
     );
     const typeByFormat = new Map(
       formatTypesResult.rows.map((r) => [r.format, r.type] as const),

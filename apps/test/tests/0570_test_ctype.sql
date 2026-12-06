@@ -43,7 +43,7 @@ SELECT is(
 -- core as well, and filter for a field of format filter (0180_managed_enable.sql),
 -- which is not core.
 SELECT is(
-    (SELECT enum_value_list(enum_values) FROM fields WHERE table_name = 'fields' AND field_name = 'ctype'),
+    (SELECT common.enum_value_list(enum_values) FROM fields WHERE table_name = 'fields' AND field_name = 'ctype'),
     '["", "id", "label", "audit", "core", "rollup", "computed", "computed_label", "attached_to", "assignee", "filter"]'::jsonb,
     'fields.ctype enum_values are the core markers plus rollup, computed, computed_label, attached_to, assignee and filter');
 

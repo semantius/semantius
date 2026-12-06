@@ -71,7 +71,7 @@ const CASE_LISTS: CaseList[] = [
       return [
         `SELECT is(`,
         `    (SELECT jsonb_build_array(p ->> 'code', p ->> 'path')`,
-        `       FROM jl_rule_problem(${toJsonbLiteral(rule)}) AS p WHERE p IS NOT NULL),`,
+        `       FROM common.jl_rule_problem(${toJsonbLiteral(rule)}) AS p WHERE p IS NOT NULL),`,
         `    ${expected},`,
         `    '${label}'`,
         `);`,

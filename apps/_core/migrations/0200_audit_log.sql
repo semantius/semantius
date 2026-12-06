@@ -737,7 +737,7 @@ COMMENT ON TRIGGER assert_audit_entity_stays_unmanaged_trigger ON entities IS
 -- audit_log would rebuild the trigger with a different list. The same list
 -- is what rollup_build_guard hands the parent's updated_at trigger, for the
 -- same reason.
-CREATE OR REPLACE FUNCTION dd_audit_ignored_columns(p_table_name TEXT)
+CREATE OR REPLACE FUNCTION common.dd_audit_ignored_columns(p_table_name TEXT)
 RETURNS TEXT[] AS $$
     SELECT CASE WHEN p_table_name = 'users' THEN ARRAY['last_seen'] ELSE ARRAY[]::TEXT[] END
            || COALESCE((SELECT array_agg(f.field_name ORDER BY f.field_name)
@@ -747,20 +747,20 @@ RETURNS TEXT[] AS $$
                        ARRAY[]::TEXT[]);
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION dd_audit_ignored_columns(TEXT) IS
+COMMENT ON FUNCTION common.dd_audit_ignored_columns(TEXT) IS
 'The columns audit_i_u_d ignores on an entity''s table: users.last_seen, and every rollup column of the entity. Shared by manage_audit_log and the rollup builder so the two never install different lists.';
 
-REVOKE EXECUTE ON FUNCTION dd_audit_ignored_columns(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_audit_ignored_columns(TEXT) FROM PUBLIC;
 
 -- The triggers go on the entity's physical relation. An is_a or has_a
 -- entity's own part lives in <entity>_ext, so that is the table its audit_log
 -- flag audits; the parts in its bases' tables are logged by their own
 -- entities' flags, and a log row names the table it was written to.
-CREATE OR REPLACE FUNCTION manage_audit_log()
+CREATE OR REPLACE FUNCTION common.manage_audit_log()
 RETURNS TRIGGER AS $$
 DECLARE
-    v_ignored_columns TEXT[] := dd_audit_ignored_columns(NEW.table_name);
-    v_rel TEXT := dd_relation(NEW.table_name, NEW.id_type);
+    v_ignored_columns TEXT[] := common.dd_audit_ignored_columns(NEW.table_name);
+    v_rel TEXT := common.dd_relation(NEW.table_name, NEW.id_type);
 BEGIN
     IF TG_OP = 'INSERT' THEN
         -- Enable audit on newly created managed tables with audit_log=TRUE
@@ -812,7 +812,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
-COMMENT ON FUNCTION manage_audit_log IS
+COMMENT ON FUNCTION common.manage_audit_log IS
 'AFTER INSERT/UPDATE trigger on entities: manages audit trigger lifecycle.
 On INSERT, enables audit for new managed tables. On UPDATE, toggles audit
 when audit_log or managed flags change.';
@@ -820,7 +820,7 @@ when audit_log or managed flags change.';
 CREATE OR REPLACE TRIGGER manage_audit_log_trigger
     AFTER INSERT OR UPDATE ON entities
     FOR EACH ROW
-    EXECUTE FUNCTION manage_audit_log();
+    EXECUTE FUNCTION common.manage_audit_log();
 
 COMMENT ON TRIGGER manage_audit_log_trigger ON entities IS
 'Manages audit trigger lifecycle when entities are created or modified.';
@@ -889,4 +889,4 @@ REVOKE EXECUTE ON FUNCTION audit.log_ddl_event() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION audit.log_drop_event() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION audit.enable_tracking(REGCLASS, TEXT[]) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION audit.disable_tracking(REGCLASS) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION manage_audit_log() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.manage_audit_log() FROM PUBLIC;
