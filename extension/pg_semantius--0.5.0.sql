@@ -219,7 +219,7 @@ BEGIN
     -- a newer bundle migrated it, or it cannot reach this bundle's schema.
     -- The handler below releases the lock, and nothing has changed.
     DECLARE
-      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0055_jsonlogic_to_sql.sql":{"value":"99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.c82c5cb723992e913ee49f648841f98c27acb18c41cc2bbdeb0beee4ea1fc8c1","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.3c9e3c4baef9ec9c291206edf2f7139ad5957a8d06aea7b273cbe95009adeb89","once":true},"0140_dd_schema.sql":{"value":"99999999999999.de5b2c858558f462907308ed06bb0cc779e21ac4f878de3c5bb704d4bd9feb46","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.19354d61b7ddda502f537a25bb28562d0edec8df046d82a17af8f4ca3f30b408","once":true},"0160_dd_functions.sql":{"value":"99999999999999.13a40b9551a7d542e57585c1eee7e6647c13d3785753a163fae8cbbed52e5bb3","once":false},"0170_dd_rename.sql":{"value":"99999999999999.4fcbc0d9f87d05d4863d46fea79dcc9f7bcab5ce1965570142da1d9265d24610","once":false},"0180_managed_enable.sql":{"value":"99999999999999.b6d352d08fcc5b45caf53505f05482352f2b7bcc0ac5474d044c8bbcd7622b0e","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true},"0200_audit_log.sql":{"value":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","once":false},"0210_computed_validation.sql":{"value":"99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58","once":true},"0250_public_functions.sql":{"value":"99999999999999.d0e50cef85c586e76a7c89fa91c95eaa47231f0e78072e47a15903e1513c942d","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.eaa824a24cc3024e4ef707104b7d3fa7ba671c744da366dcf8cc335ea7786b03","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","once":false},"0350_raci.jsonc":{"value":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true},"0370_raci.sql":{"value":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false},"0380_webhook_receiver.jsonc":{"value":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0430_required_field_description.once.sql":{"value":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true},"0440_rollup.sql":{"value":"99999999999999.e58d35ccec9aba6c9683ea70da47b44d0b6472617d756d684225ebe284264f45","once":false},"0450_attachables.sql":{"value":"99999999999999.5f47ad137d4b41f21c80ae4fa7119f585649f4ab1456d96f056916d7a860148c","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false},"0480_reference_table_write_once.once.sql":{"value":"99999999999999.b738950ade1ad6ede7aa501a48eb2e03aeef3059519504d1ad18a785389194c2","once":true},"0490_typenumber_prefix_case.once.sql":{"value":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","once":true},"0500_dd_form_layout.once.sql":{"value":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","once":true},"9900_owner_hardening.sql":{"value":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c","once":false}}'::jsonb;
+      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false},"0055_jsonlogic_to_sql.sql":{"value":"99999999999999.a1f163dff230c13ea99e7e499cb203e9a76e3ee9e4ed0ce39a9680eaf9b94369","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.270a08df05f425684905181935008e15bd1ce91dd6d6041f4aaa2bbe54f2573e","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.3920dc3e5862c9bd0f9d85db278d044b74bbb815d33aab10ea75cd3f33f575d9","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.b9a1b8994f71b2194639204eb359a7d10c7764c17bca6d5e9ed9099fd5fa23ad","once":true},"0140_dd_schema.sql":{"value":"99999999999999.09479fcbaf6e3aced1dd0d44e747b3fe4539fee2f910db4c8bc326ac5c1314d8","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.d3f52a2a6735caa3077f177a8415e5f53d3621fcd1af6e2b694f600f176e837f","once":true},"0160_dd_functions.sql":{"value":"99999999999999.ec55dbe7d3445396ac3bb880c7d7e9791c978057980e2d6e37c666e32bc8c375","once":false},"0170_dd_rename.sql":{"value":"99999999999999.929229757135dc26674f010cbb209e83a2c4ffa9e00acd56660216d9786c2cc5","once":false},"0180_managed_enable.sql":{"value":"99999999999999.79eaf82cb21cb9b7d01ce3bbc719e140d3d60a45b24262a86529d5279e1580b1","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true},"0200_audit_log.sql":{"value":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","once":false},"0210_computed_validation.sql":{"value":"99999999999999.0fe82101215c0098ef3c07bf589752a113437a6acb05797f8b828eca7fc2b774","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.a26dd9aafb432b4b050846f107b63c138439524b051196291ef447a7102d0f5f","once":true},"0250_public_functions.sql":{"value":"99999999999999.3c35051fe0c6fffdb637b1623a7fb225b6d03100e47b508ebf725aec1b03f461","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true},"0280_apikeys.sql":{"value":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.ce21466e2a8fbcfa6219af0dca2d3cdb73255799d925d733cb71dcc947907d8a","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","once":false},"0350_raci.jsonc":{"value":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true},"0370_raci.sql":{"value":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false},"0380_webhook_receiver.jsonc":{"value":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false},"0420_module_version.sql":{"value":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false},"0440_rollup.sql":{"value":"99999999999999.e58d35ccec9aba6c9683ea70da47b44d0b6472617d756d684225ebe284264f45","once":false},"0450_attachables.sql":{"value":"99999999999999.c52dcc76ea1d1b31fc47feb31f47a33590ac4b5c1b43899d7e4e8aa399c2e87b","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false},"9900_owner_hardening.sql":{"value":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c","once":false}}'::jsonb;
       v_newest text := '99999999999999';
       v_row    record;
       v_file   text;
@@ -1694,13 +1694,13 @@ CREATE DOMAIN common.typenumber AS text COLLATE "C"
     CONSTRAINT typenumber_format CHECK (common.typenumber_check_text(VALUE));
 
 COMMENT ON DOMAIN common.typenumber IS
-'A Typed Number key such as TASK-125: an uppercase prefix of up to 10 letters and digits, starting with a letter, a hyphen, and a number of 1 to 18 digits. Byte-ordered (COLLATE "C"). The key type of typenumber entities and of the columns that reference them.';
+'A Typed Number key such as TASK-125: a prefix of up to 10 letters and digits in either case, starting with a letter, a hyphen, and a number of 1 to 18 digits. Byte-ordered (COLLATE "C"). The key type of typenumber entities and of the columns that reference them.';
 
 GRANT USAGE ON DOMAIN common.typenumber TO semantius_user;
 $pgsem__core_0046_typeid_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0046_typeid.once.sql', '99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527')
+        VALUES ('_core.0046_typeid.once.sql', '99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -3850,7 +3850,7 @@ $pgsem__core_0050_jsonlogic_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0055_jsonlogic_to_sql.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.a1f163dff230c13ea99e7e499cb203e9a76e3ee9e4ed0ce39a9680eaf9b94369') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0055_jsonlogic_to_sql.sql';
       EXECUTE $pgsem__core_0055_jsonlogic_to_sql_sql$-- =====================================================
@@ -3876,9 +3876,17 @@ $pgsem__core_0050_jsonlogic_sql$;
 --     bare boolean column;
 --   * a value may also be one of the date operators, compiled to a call of the
 --     interpreter's own function for it (see jsonlogic_to_sql_condition_date_op);
---   * a filter field may read the request variables $now and $today. A rollup
---     may not: its value is stored, and a stored total cannot depend on the day
---     a child was written.
+--   * a filter field may read the request variables $now and $today, and the
+--     caller's $user_id and $role_ids in a closed set of "mine" comparisons
+--     with an integer column (jsonlogic_to_sql_condition_caller). A rollup may
+--     read none of them: its value is stored, and a stored total cannot depend
+--     on the day a child was written or on who wrote it. A filter field stores
+--     nothing: its function is SECURITY INVOKER and computed per request, so
+--     row-level security still decides what a reader sees, and a rollup filter
+--     cannot read a filter field (it has no column);
+--   * a filter field's condition is two-valued, false where the rule's answer
+--     would be NULL, without a COALESCE around it
+--     (jsonlogic_to_sql_condition_filter).
 -- Anything else is refused with 90927 naming what was refused, never
 -- approximated. The semantics are SQL's, not the interpreter's coercion: ==
 -- and != are IS [NOT] DISTINCT FROM, so null compares as JsonLogic expects,
@@ -3908,9 +3916,10 @@ $pgsem__core_0050_jsonlogic_sql$;
 -- IN); PostgreSQL looks them up in pg_catalog first unless that search_path
 -- names pg_catalog later.
 --
--- Generated filter functions call jsonlogic_to_sql_date_value and
--- jsonlogic_to_sql_interval_iso by name: a change of either signature has to
--- rebuild every filter function (rebuild_entity_filter_functions).
+-- Generated filter functions call jsonlogic_to_sql_date_value,
+-- jsonlogic_to_sql_interval_iso, rbac.caller_id() and rbac.caller_role_ids()
+-- (0080_rbac_functions.sql) by name: a change of any of their signatures has
+-- to rebuild every filter function (rebuild_entity_filter_functions).
 
 -- No file defines these signatures; dropping them leaves a database that has
 -- them with one compiler.
@@ -3944,26 +3953,33 @@ COMMENT ON FUNCTION jsonlogic_to_sql_condition_problem(TEXT) IS
 -- {table, field_name} of what is compiled, and kind 'filter' for a filter
 -- field (absent for a rollup). jsonlogic_to_sql_condition_date_op writes it
 -- into the SQL it emits so that an error at run time can name the field, and
--- jsonlogic_to_sql_condition_operand reads the kind to admit $now and $today.
+-- jsonlogic_to_sql_condition_operand, jsonlogic_to_sql_condition_caller and
+-- jsonlogic_to_sql_condition read the kind to admit the request variables and
+-- to compile the condition two-valued.
 
--- A column reference. The lookup is pinned to the relation, to attnum > 0 and
--- to columns that are not dropped, so no other table's column and no system
--- column can be named. A column that exists physically but has no fields row
--- is reachable, which is no leak (the aggregate and the filter read the
--- relation's own columns anyway) and keeps the compiler independent of the
--- data dictionary. The relation may be a view: the view of an is_a or has_a
--- entity shows every column of its record.
-CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
+-- A column reference, checked without raising: {name, type, kind}, or
+-- {problem} naming what is wrong. The compilers below raise the problem;
+-- build_select_rule_policy (0210_computed_validation.sql), which only asks
+-- whether a term of a select_rule can be checked as SQL, keeps the term
+-- interpreted instead, so a column the compilers would refuse is never read
+-- as SQL there either. The lookup is pinned to the relation, to attnum > 0
+-- and to columns that are not dropped, so no other table's column and no
+-- system column can be named. A column that exists physically but has no
+-- fields row is reachable, which is no leak (the aggregate, the filter and
+-- the policy read the relation's own columns anyway) and keeps the compiler
+-- independent of the data dictionary. The relation may be a view: the view of
+-- an is_a or has_a entity shows every column of its record.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_column_check(p_name TEXT, p_rel TEXT)
 RETURNS JSONB AS $fn$
 DECLARE
     v_oid  OID;
     v_type TEXT;
 BEGIN
     IF p_name LIKE '$%' THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('%s is a request variable; a rollup filter can only use columns of the child record', p_name));
+        RETURN jsonb_build_object('problem', format('%s is a request variable; a rollup filter can only use columns of the child record', p_name));
     END IF;
     IF p_name !~ '^[a-z_][a-z0-9_]*$' THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('var %s is not a plain column name', p_name));
+        RETURN jsonb_build_object('problem', format('var %s is not a plain column name', p_name));
     END IF;
     SELECT a.atttypid, pg_catalog.format_type(a.atttypid, a.atttypmod)
       INTO v_oid, v_type
@@ -3973,7 +3989,7 @@ BEGIN
        AND a.attnum > 0
        AND NOT a.attisdropped;
     IF NOT FOUND THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('column %s does not exist on %s', p_name, p_rel));
+        RETURN jsonb_build_object('problem', format('column %s does not exist on %s', p_name, p_rel));
     END IF;
     -- The catalog type, not the field's format: format_to_data_type falls back
     -- to TEXT for what it does not know, and a wrong type here would surface as
@@ -3981,16 +3997,36 @@ BEGIN
     IF v_oid <> ALL (ARRAY['text', 'bool', 'int2', 'int4', 'int8', 'numeric', 'float4', 'float8',
                            'date', 'timestamptz', 'time', 'uuid', 'interval']::regtype[])
        AND v_oid <> ALL (ARRAY['common.typeid', 'common.typenumber']::regtype[]) THEN
-        PERFORM jsonlogic_to_sql_condition_problem(format('column %s has type %s, which a filter cannot compare', p_name, v_type));
+        RETURN jsonb_build_object('problem', format('column %s has type %s, which a filter cannot compare', p_name, v_type));
     END IF;
     RETURN jsonb_build_object(
-        'sql',    format('%I.%I', p_alias, p_name),
+        'name',   p_name,
         'type',   v_type,
         'kind',   CASE WHEN v_oid = 'bool'::regtype THEN 'bool'
                        WHEN v_oid = 'common.typeid'::regtype THEN 'typeid'
                        WHEN v_oid = 'common.typenumber'::regtype THEN 'typenumber'
                        WHEN v_oid = 'interval'::regtype THEN 'interval'
-                       ELSE 'other' END,
+                       ELSE 'other' END);
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_column_check(TEXT, TEXT) IS
+'Checks a var of a condition against pg_attribute of the relation without raising: its name, catalog type and kind, or the problem that keeps it from being read as SQL (a request variable, not a plain name, no such column, a type outside the allow-list).';
+
+-- A column reference of a compiled condition, or 90927 naming what is wrong
+-- with it (jsonlogic_to_sql_condition_column_check).
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
+RETURNS JSONB AS $fn$
+DECLARE
+    v_col JSONB := jsonlogic_to_sql_condition_column_check(p_name, p_rel);
+BEGIN
+    IF v_col ? 'problem' THEN
+        PERFORM jsonlogic_to_sql_condition_problem(v_col ->> 'problem');
+    END IF;
+    RETURN jsonb_build_object(
+        'sql',    format('%I.%I', p_alias, p_name),
+        'type',   v_col ->> 'type',
+        'kind',   v_col ->> 'kind',
         'is_var', TRUE);
 END;
 $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
@@ -4381,9 +4417,11 @@ COMMENT ON FUNCTION jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, 
 --
 -- In a filter field, {"var": "$now"} and {"var": "$today"} are the moment and
 -- the UTC date of the statement, the values jl_request_context gives a rule.
--- They are statement-constant, so the planner evaluates them once. No other
--- request variable is admitted: $user_id and $role_ids would read the caller's
--- claims, which a STABLE function of the row must not depend on.
+-- They are statement-constant, so the planner evaluates them once. $user_id and
+-- $role_ids are admitted only in the comparisons jsonlogic_to_sql_condition_caller
+-- compiles, which take them before they get here: one reaching an operand
+-- stands anywhere else, and is refused naming it. No other request variable is
+-- admitted.
 CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_operand(p_node JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
 RETURNS JSONB AS $fn$
 DECLARE
@@ -4415,9 +4453,15 @@ BEGIN
                                               'kind', 'other', 'is_var', TRUE,
                                               'native', '(CURRENT_TIMESTAMP AT TIME ZONE ''UTC'')::pg_catalog.date',
                                               'native_date_only', TRUE);
+                WHEN '$user_id' THEN
+                    PERFORM jsonlogic_to_sql_condition_problem(
+                        '$user_id can only be compared with == or != with an integer column');
+                WHEN '$role_ids' THEN
+                    PERFORM jsonlogic_to_sql_condition_problem(
+                        '$role_ids can only be the list of in, after an integer column');
                 ELSE
                     PERFORM jsonlogic_to_sql_condition_problem(format(
-                        '%s is a request variable; a filter field can use only $now and $today', p_node ->> 'var'));
+                        '%s is a request variable; a filter field can use only $now, $today, $user_id and $role_ids', p_node ->> 'var'));
             END CASE;
         END IF;
         RETURN jsonlogic_to_sql_condition_column(p_node ->> 'var', p_rel, p_alias);
@@ -4430,7 +4474,7 @@ END;
 $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB) IS
-'Classifies an operand of a comparison in a condition as a column, a request variable of a filter field ($now, $today), a date operator or a literal, or raises 90927.';
+'Classifies an operand of a comparison in a condition as a column, a request variable of a filter field ($now, $today), a date operator or a literal, or raises 90927; $user_id and $role_ids are refused here, outside the comparisons jsonlogic_to_sql_condition_caller compiles.';
 
 -- The operands of one comparison, as SQL. The first column among them anchors
 -- the type every literal is cast to, so '5' meets a numeric column as a number
@@ -4493,6 +4537,132 @@ $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) IS
 'Compiles the operands of one comparison in a condition to SQL, casting every literal to the type of the first column among them and a date compared with a date-time to midnight UTC.';
 
+-- The comparisons that read the caller, recognized without raising, for the
+-- two consumers that write them as SQL: the filter compiler
+-- (jsonlogic_to_sql_condition_caller below) and the select_rule policies
+-- (build_select_rule_policy, 0210_computed_validation.sql), which check the
+-- same comparisons once per statement, with sub-selects in place of the
+-- inlined readers. One check, so the two can never disagree about which
+-- comparison is one of these shapes:
+--   {"==": [{"var": c}, {"var": "$user_id"}]}, either order
+--   {"!=": [...]}, the same operands
+--   {"in": [{"var": c}, {"var": "$role_ids"}]}
+-- c is a smallint, integer or bigint column by its catalog type
+-- (jsonlogic_to_sql_condition_column_check); the keys of users and roles are
+-- bigint. Exactly two operands, because the interpreter evaluates every
+-- operand, so a third that raises would hide the row, and the var a single
+-- key holding a plain column name.
+--
+-- NULL when the comparison has not exactly two operands or reads neither
+-- variable; {variable, problem} when it reads one in any other shape, the
+-- problem being the text the filter compiler raises: another operator, a
+-- literal, a column that is not an integer, both variables at once;
+-- {variable, column} for one of the shapes above.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_caller_check(p_op TEXT, p_args JSONB, p_rel TEXT)
+RETURNS JSONB AS $fn$
+DECLARE
+    v_var     TEXT;
+    v_problem TEXT;
+    v_node    JSONB;
+    v_col     JSONB;
+BEGIN
+    IF jsonb_typeof(p_args) IS DISTINCT FROM 'array' THEN
+        RETURN NULL;
+    END IF;
+    IF jsonb_array_length(p_args) <> 2 THEN
+        RETURN NULL;
+    END IF;
+    SELECT a ->> 'var' INTO v_var
+      FROM jsonb_array_elements(p_args) WITH ORDINALITY AS t(a, n)
+     WHERE a IN ('{"var": "$user_id"}'::jsonb, '{"var": "$role_ids"}'::jsonb)
+     ORDER BY t.n
+     LIMIT 1;
+    IF v_var IS NULL THEN
+        RETURN NULL;
+    END IF;
+    v_problem := CASE v_var
+        WHEN '$user_id' THEN '$user_id can only be compared with == or != with an integer column'
+        ELSE '$role_ids can only be the list of in, after an integer column' END;
+
+    IF p_op IN ('==', '!=') AND v_var = '$user_id' THEN
+        v_node := CASE WHEN p_args -> 0 = '{"var": "$user_id"}'::jsonb THEN p_args -> 1 ELSE p_args -> 0 END;
+    ELSIF p_op = 'in' AND p_args -> 1 = '{"var": "$role_ids"}'::jsonb THEN
+        v_node := p_args -> 0;
+    ELSE
+        RETURN jsonb_build_object('variable', v_var, 'problem', v_problem);
+    END IF;
+    IF jsonb_typeof(v_node) <> 'object'
+       OR (SELECT count(*) FROM jsonb_object_keys(v_node)) <> 1
+       OR jsonb_typeof(v_node -> 'var') IS DISTINCT FROM 'string'
+       OR (v_node ->> 'var') LIKE '$%' THEN
+        RETURN jsonb_build_object('variable', v_var, 'problem', v_problem);
+    END IF;
+    v_col := jsonlogic_to_sql_condition_column_check(v_node ->> 'var', p_rel);
+    IF v_col ? 'problem' THEN
+        RETURN jsonb_build_object('variable', v_var, 'problem', v_col ->> 'problem');
+    END IF;
+    IF v_col ->> 'type' NOT IN ('smallint', 'integer', 'bigint') THEN
+        RETURN jsonb_build_object('variable', v_var, 'problem', format(
+            '%s compares only with an integer column; column %s has type %s', v_var, v_node ->> 'var', v_col ->> 'type'));
+    END IF;
+    RETURN jsonb_build_object('variable', v_var, 'column', v_node ->> 'var');
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_caller_check(TEXT, JSONB, TEXT) IS
+'Recognizes, without raising, a comparison of two operands that reads the caller: $user_id with == or != against an integer column in either order, or an integer column in $role_ids. Returns {variable, column} for one of those shapes, {variable, problem} for another use of the two variables, NULL for a comparison that reads neither. Shared by the filter compiler (jsonlogic_to_sql_condition_caller) and the select_rule policies (build_select_rule_policy).';
+
+-- The comparisons of a filter field that read the caller, the closed set that
+-- "mine" is built from (jsonlogic_to_sql_condition_caller_check), as the
+-- filter writes them:
+--   == $user_id
+--       (rec.c = rbac.caller_id() AND rec.c IS NOT NULL AND rbac.caller_id() IS NOT NULL)
+--   != $user_id
+--       NOT (the form above)
+--   in $role_ids
+--       (rec.c = ANY (rbac.caller_role_ids()) AND rec.c IS NOT NULL)
+-- Each form is two-valued by construction: false, never NULL, for a NULL
+-- column and without a user (rbac.caller_id() is NULL then, and
+-- rbac.caller_role_ids() empty), so != and ! mean "not mine" and include the
+-- records with no owner, as the interpreter answers. The column stands bare on
+-- one side of = against a reader the planner inlines, with no COALESCE around
+-- it, which is what lets an index answer "mine", under row-level security too
+-- (rbac.caller_id, 0080_rbac_functions.sql).
+--
+-- NULL when the comparison reads neither variable, for the caller to compile
+-- it as any other. A comparison that reads one in any other shape is refused,
+-- naming it. Only a filter field reads them; for a rollup this answers NULL,
+-- and the column lookup refuses the variable.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_caller(p_op TEXT, p_args JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
+RETURNS TEXT AS $fn$
+DECLARE
+    v_term JSONB;
+    v_col  TEXT;
+    v_form TEXT;
+BEGIN
+    IF p_ctx ->> 'kind' IS DISTINCT FROM 'filter' THEN
+        RETURN NULL;
+    END IF;
+    v_term := jsonlogic_to_sql_condition_caller_check(p_op, p_args, p_rel);
+    IF v_term IS NULL THEN
+        RETURN NULL;
+    END IF;
+    IF v_term ? 'problem' THEN
+        PERFORM jsonlogic_to_sql_condition_problem(v_term ->> 'problem');
+    END IF;
+    v_col := format('%I.%I', p_alias, v_term ->> 'column');
+
+    IF p_op = 'in' THEN
+        RETURN format('(%1$s = ANY (rbac.caller_role_ids()) AND %1$s IS NOT NULL)', v_col);
+    END IF;
+    v_form := format('(%1$s = rbac.caller_id() AND %1$s IS NOT NULL AND rbac.caller_id() IS NOT NULL)', v_col);
+    RETURN CASE WHEN p_op = '!=' THEN format('NOT (%s)', v_form) ELSE v_form END;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_caller(TEXT, JSONB, TEXT, TEXT, JSONB) IS
+'Compiles a comparison of a filter field that reads the caller ($user_id with == or != against an integer column, an integer column in $role_ids) to its two-valued SQL over rbac.caller_id() or rbac.caller_role_ids(); NULL for a comparison that reads neither, or outside a filter field. Raises 90927 for any other use of the two variables.';
+
 -- A condition. Recursive for and, or, ! and !!.
 CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_cond(p_node JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
 RETURNS TEXT AS $fn$
@@ -4507,6 +4677,7 @@ DECLARE
     v_lit   JSONB;
     v_json  TEXT;
     v_coll  TEXT := '';
+    v_mine  TEXT;
 BEGIN
     IF jsonb_typeof(p_node) = 'boolean' THEN
         RETURN CASE WHEN (p_node #>> '{}') = 'true' THEN 'TRUE' ELSE 'FALSE' END;
@@ -4546,6 +4717,10 @@ BEGIN
         WHEN '==', '===', '!=', '!==' THEN
             IF v_n <> 2 THEN
                 PERFORM jsonlogic_to_sql_condition_problem(format('%s takes exactly two operands', v_op));
+            END IF;
+            v_mine := jsonlogic_to_sql_condition_caller(v_op, v_args, p_rel, p_alias, p_ctx);
+            IF v_mine IS NOT NULL THEN
+                RETURN v_mine;
             END IF;
             -- === and !== compare the types first, and a column has one type:
             -- against a literal of another JSON type the answer is the same
@@ -4599,6 +4774,10 @@ BEGIN
             END IF;
             RETURN format('(%s %s %s%s)', v_parts[1], v_op, v_parts[2], v_coll);
         WHEN 'in' THEN
+            v_mine := jsonlogic_to_sql_condition_caller(v_op, v_args, p_rel, p_alias, p_ctx);
+            IF v_mine IS NOT NULL THEN
+                RETURN v_mine;
+            END IF;
             IF v_n <> 2 OR jsonb_typeof(v_args -> 1) <> 'array' THEN
                 PERFORM jsonlogic_to_sql_condition_problem('in takes a value and a list of literals');
             END IF;
@@ -4606,6 +4785,9 @@ BEGIN
                 PERFORM jsonlogic_to_sql_condition_problem('the list of in is empty');
             END IF;
             FOR v_item IN SELECT a FROM jsonb_array_elements(v_args -> 1) a LOOP
+                IF p_ctx ->> 'kind' = 'filter' AND v_item = '{"var": "$user_id"}'::jsonb THEN
+                    PERFORM jsonlogic_to_sql_condition_problem('$user_id cannot be an entry of the list of in; compare it with ==');
+                END IF;
                 IF jsonb_typeof(v_item) NOT IN ('string', 'number', 'boolean') THEN
                     PERFORM jsonlogic_to_sql_condition_problem('the list of in holds literals only');
                 END IF;
@@ -4647,18 +4829,124 @@ $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB) IS
 'Compiles one JsonLogic condition of the subset to a parenthesized SQL boolean expression over the record alias, or raises 90927.';
 
+-- Whether a condition, compiled by jsonlogic_to_sql_condition_cond, can be
+-- NULL for some record. Called only for a condition that has compiled, so its
+-- shape is known to be valid. IS [NOT] DISTINCT FROM, TRUE, FALSE and the
+-- caller's forms never are. An ordering comparison, an in with literals and a
+-- bare boolean column are NULL exactly when one of their values is: a column
+-- that is not NOT NULL in pg_attribute (a column of a view never is), or a
+-- date operator, whose value can be NULL; a literal, $now and $today never
+-- are. and, or, ! and !! can be NULL when one of their conditions can.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_nullable(p_node JSONB, p_rel TEXT)
+RETURNS BOOLEAN AS $fn$
+DECLARE
+    v_op   TEXT;
+    v_args JSONB;
+BEGIN
+    IF jsonb_typeof(p_node) <> 'object' OR p_node = '{}'::jsonb THEN
+        RETURN FALSE;
+    END IF;
+    SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
+    v_args := CASE WHEN jsonb_typeof(p_node -> v_op) = 'array' THEN p_node -> v_op
+                   ELSE jsonb_build_array(p_node -> v_op) END;
+    CASE
+        WHEN v_op IN ('and', 'or', '!', '!!') THEN
+            RETURN EXISTS (SELECT 1 FROM jsonb_array_elements(v_args) a
+                            WHERE jsonlogic_to_sql_condition_nullable(a, p_rel));
+        WHEN v_op IN ('==', '===', '!=', '!==') THEN
+            RETURN FALSE;
+        WHEN v_op = 'in' THEN
+            IF v_args -> 1 = '{"var": "$role_ids"}'::jsonb THEN
+                RETURN FALSE;
+            END IF;
+            -- The list holds literals only.
+            v_args := jsonb_build_array(v_args -> 0);
+        WHEN v_op = 'var' THEN
+            v_args := jsonb_build_array(p_node);
+        ELSE
+            NULL;
+    END CASE;
+    RETURN EXISTS (
+        SELECT 1
+          FROM jsonb_array_elements(v_args) a
+         WHERE jsonb_typeof(a) = 'object'
+           AND (NOT a ? 'var'
+                OR ((a ->> 'var') NOT LIKE '$%'
+                    AND NOT EXISTS (SELECT 1
+                                      FROM pg_catalog.pg_attribute c
+                                     WHERE c.attrelid = pg_catalog.to_regclass(format('public.%I', p_rel))
+                                       AND c.attname = a ->> 'var'
+                                       AND c.attnum > 0 AND NOT c.attisdropped
+                                       AND c.attnotnull))));
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_nullable(JSONB, TEXT) IS
+'Whether a compiled condition can be NULL for some record of the relation: true when it holds a comparison, an in with literals or a bare boolean column over a column that is not NOT NULL or over a date operator. Used to place IS TRUE in a filter field''s condition.';
+
+-- The condition of a filter field: two-valued, false where
+-- jsonlogic_to_sql_condition_cond would answer NULL, without a COALESCE.
+-- PostgreSQL counts a COALESCE as possibly leaky, so a filter written
+-- COALESCE(<rule>, FALSE) hides every condition in it from an index and, under
+-- row-level security, runs after the policy, row by row.
+--
+-- Outside any !, a condition that can be NULL (jsonlogic_to_sql_condition_nullable)
+-- is written (...) IS TRUE where it stands, which answers what COALESCE(...,
+-- FALSE) answers: (A AND B) IS TRUE is A IS TRUE AND B IS TRUE, and the same
+-- holds for or, so and, or and !! pass the rule down and every filter answers
+-- what COALESCE around the whole rule answers. A condition that cannot be
+-- NULL stays as it is, so "mine and status in [...]" keeps its "mine"
+-- conjuncts free for an index. The identity does not hold through !: a ! whose
+-- condition can be NULL is (NOT (<condition, three-valued>)) IS TRUE, so ! over
+-- a NULL comparison is false.
+CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition_filter(p_node JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB)
+RETURNS TEXT AS $fn$
+DECLARE
+    v_op    TEXT;
+    v_args  JSONB;
+    v_parts TEXT[];
+    v_sql   TEXT;
+BEGIN
+    IF jsonb_typeof(p_node) = 'object' AND (SELECT count(*) FROM jsonb_object_keys(p_node)) = 1 THEN
+        SELECT k INTO v_op FROM jsonb_object_keys(p_node) k;
+        v_args := CASE WHEN jsonb_typeof(p_node -> v_op) = 'array' THEN p_node -> v_op
+                       ELSE jsonb_build_array(p_node -> v_op) END;
+        IF v_op IN ('and', 'or') AND jsonb_array_length(v_args) >= 1 THEN
+            SELECT array_agg(jsonlogic_to_sql_condition_filter(a, p_rel, p_alias, p_ctx) ORDER BY i) INTO v_parts
+              FROM jsonb_array_elements(v_args) WITH ORDINALITY AS t(a, i);
+            RETURN '(' || array_to_string(v_parts, CASE v_op WHEN 'and' THEN ' AND ' ELSE ' OR ' END) || ')';
+        END IF;
+        IF v_op = '!!' AND jsonb_array_length(v_args) = 1 THEN
+            RETURN '(' || jsonlogic_to_sql_condition_filter(v_args -> 0, p_rel, p_alias, p_ctx) || ')';
+        END IF;
+    END IF;
+    -- Any other condition, ! among them, compiled as it is, and checked.
+    v_sql := jsonlogic_to_sql_condition_cond(p_node, p_rel, p_alias, p_ctx);
+    IF jsonlogic_to_sql_condition_nullable(p_node, p_rel) THEN
+        RETURN format('(%s) IS TRUE', v_sql);
+    END IF;
+    RETURN v_sql;
+END;
+$fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION jsonlogic_to_sql_condition_filter(JSONB, TEXT, TEXT, JSONB) IS
+'Compiles the condition of a filter field to a two-valued SQL boolean without COALESCE: a condition that can be NULL is wrapped in IS TRUE where it stands, below and, or and !!, and a ! over one that can be NULL as a whole. Raises 90927 as jsonlogic_to_sql_condition_cond does.';
+
 CREATE OR REPLACE FUNCTION jsonlogic_to_sql_condition(p_rule JSONB, p_rel TEXT, p_alias TEXT, p_ctx JSONB DEFAULT NULL)
 RETURNS TEXT AS $fn$
 BEGIN
     IF p_rule IS NULL OR p_rule = '{}'::jsonb THEN
         RETURN 'TRUE';
     END IF;
+    IF p_ctx ->> 'kind' = 'filter' THEN
+        RETURN jsonlogic_to_sql_condition_filter(p_rule, p_rel, p_alias, p_ctx);
+    END IF;
     RETURN jsonlogic_to_sql_condition_cond(p_rule, p_rel, p_alias, p_ctx);
 END;
 $fn$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION jsonlogic_to_sql_condition(JSONB, TEXT, TEXT, JSONB) IS
-'Compiles a JsonLogic condition (the subset and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format, plus $now and $today in a filter field) to a SQL boolean over the given relation and alias. Identifiers through %I after a catalog lookup, literals through %L cast to the column''s catalog type, every other operator refused with 90927. An empty rule is TRUE.';
+'Compiles a JsonLogic condition (the subset and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format) to a SQL boolean over the given relation and alias. In a filter field (kind filter) it also takes $now and $today, and $user_id and $role_ids in the comparisons jsonlogic_to_sql_condition_caller compiles, and the result is two-valued without COALESCE (jsonlogic_to_sql_condition_filter); a rollup filter is compiled three-valued, as its WHERE reads it. Identifiers through %I after a catalog lookup, literals through %L cast to the column''s catalog type, every other operator refused with 90927. An empty rule is TRUE.';
 
 -- A field rename rewrites the rules that name the field. jsonb prints a var as
 -- "var": "<name>", which is the one form a column reference has in the subset
@@ -4677,6 +4965,7 @@ COMMENT ON FUNCTION jsonlogic_to_sql_condition_rename_var(JSONB, TEXT, TEXT) IS
 'Rewrites every {"var": "<old>"} of a compiled condition to {"var": "<new>"}. Used when a field is renamed, for rollup filters and filter fields alike.';
 
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_problem(TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_column_check(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_column(TEXT, TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_type(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_literal(JSONB, TEXT, TEXT) FROM PUBLIC;
@@ -4686,7 +4975,11 @@ REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_date_arg(JSONB, TEXT, TEXT
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_caller_check(TEXT, JSONB, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_caller(TEXT, JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_nullable(JSONB, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_filter(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition(JSONB, TEXT, TEXT, JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION jsonlogic_to_sql_condition_rename_var(JSONB, TEXT, TEXT) FROM PUBLIC;
 
@@ -4707,6 +5000,7 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
         GRANT EXECUTE ON FUNCTION
             jsonlogic_to_sql_condition_problem(TEXT),
+            jsonlogic_to_sql_condition_column_check(TEXT, TEXT),
             jsonlogic_to_sql_condition_column(TEXT, TEXT, TEXT),
             jsonlogic_to_sql_condition_type(TEXT),
             jsonlogic_to_sql_condition_literal(JSONB, TEXT, TEXT),
@@ -4716,7 +5010,11 @@ BEGIN
             jsonlogic_to_sql_condition_date_op(TEXT, JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_operand(JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_operands(JSONB, TEXT, TEXT, BOOLEAN, JSONB),
+            jsonlogic_to_sql_condition_caller_check(TEXT, JSONB, TEXT),
+            jsonlogic_to_sql_condition_caller(TEXT, JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_cond(JSONB, TEXT, TEXT, JSONB),
+            jsonlogic_to_sql_condition_nullable(JSONB, TEXT),
+            jsonlogic_to_sql_condition_filter(JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition(JSONB, TEXT, TEXT, JSONB),
             jsonlogic_to_sql_condition_rename_var(JSONB, TEXT, TEXT)
         TO semantius_owner;
@@ -4725,7 +5023,7 @@ END $$;
 $pgsem__core_0055_jsonlogic_to_sql_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0055_jsonlogic_to_sql.sql', '99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8')
+        VALUES ('_core.0055_jsonlogic_to_sql.sql', '99999999999999.a1f163dff230c13ea99e7e499cb203e9a76e3ee9e4ed0ce39a9680eaf9b94369')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -4787,17 +5085,29 @@ CREATE TABLE modules (
     icon_name TEXT DEFAULT '',
     home_page TEXT DEFAULT '/' NOT NULL,
     module_slug TEXT DEFAULT '' NOT NULL UNIQUE,
-    -- Catalog/blueprint lineage (v0.1.2): the catalog code this module was provisioned/cloned from.
-    -- Non-unique (a clone deploys one code into several modules); module_slug stays the identity.
-    catalog_module_code TEXT NOT NULL DEFAULT '',
-    -- Short uppercase code for the business domain this module belongs to (e.g. ATS, HCM, ITSM, CRM).
-    domain_code TEXT NOT NULL DEFAULT '',
+    -- The permission and default-role columns get their foreign keys below,
+    -- once permissions and roles exist; the audit columns get theirs once
+    -- users exists.
+    manage_permission TEXT,
+    admin_permission TEXT,
+    default_viewer_role_id BIGINT,
+    default_manager_role_id BIGINT,
+    default_admin_role_id BIGINT,
     -- Permission structure of the module.
     access_scope TEXT NOT NULL DEFAULT 'custom',
     settings JSONB,
     dashboard_config JSONB,
     version INTEGER NOT NULL DEFAULT 0,
     version_date TIMESTAMPTZ,
+    -- Catalog/blueprint lineage (v0.1.2): the catalog code this module was provisioned/cloned from.
+    -- Non-unique (a clone deploys one code into several modules); module_slug stays the identity.
+    catalog_module_code TEXT NOT NULL DEFAULT '',
+    -- Short uppercase code for the business domain this module belongs to (e.g. ATS, HCM, ITSM, CRM).
+    domain_code TEXT NOT NULL DEFAULT '',
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_by BIGINT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT,
     CONSTRAINT valid_module_type CHECK (module_type IN ('domain', 'master')),
     CONSTRAINT valid_access_scope CHECK (access_scope IN ('custom', 'basic', 'advanced', 'gated', 'raci'))
 );
@@ -4849,12 +5159,12 @@ CREATE TABLE roles (
     id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
     role_name TEXT UNIQUE NOT NULL DEFAULT '',
     slug TEXT NOT NULL DEFAULT '' UNIQUE,
+    description TEXT DEFAULT '',
+    module_id BIGINT REFERENCES modules(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    origin TEXT NOT NULL DEFAULT 'user',
     -- Catalog/blueprint lineage (v0.1.2): the catalog persona this role was provisioned from.
     -- Non-unique lineage; roles.slug stays the identity. No consumer yet.
     catalog_role_code TEXT NOT NULL DEFAULT '',
-    description TEXT DEFAULT '',
-    origin TEXT NOT NULL DEFAULT 'user',
-    module_id BIGINT REFERENCES modules(id) ON DELETE CASCADE ON UPDATE CASCADE,
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
     updated_by BIGINT,
     created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
@@ -4947,39 +5257,38 @@ CREATE TABLE permission_hierarchy (
 );
 
 -- =====================================================
--- ADD FK COLUMNS TO MODULES (after roles and permissions exist)
+-- MODULES FOREIGN KEYS (after roles and permissions exist)
 -- =====================================================
-
-ALTER TABLE modules ADD COLUMN manage_permission TEXT
-    REFERENCES permissions(permission_name) ON DELETE SET NULL ON UPDATE CASCADE;
-ALTER TABLE modules ADD COLUMN admin_permission TEXT
-    REFERENCES permissions(permission_name) ON DELETE SET NULL ON UPDATE CASCADE;
--- Restrict, as the fields rows of the default roles in
+-- The columns are declared in CREATE TABLE modules, in their field order;
+-- their foreign keys come here, under the names a REFERENCES clause gives them.
+-- The default roles restrict, as their fields rows in
 -- 0150_dd_bootstrap.once.sql say: a role cannot be deleted while a module names
 -- it as a default. Deleting a module still deletes the roles it owns
 -- (roles.module_id cascades), its default roles among them, because the module
 -- is gone by the time their check runs.
-ALTER TABLE modules ADD COLUMN default_viewer_role_id BIGINT REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE modules ADD COLUMN default_manager_role_id BIGINT REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE;
-ALTER TABLE modules ADD COLUMN default_admin_role_id BIGINT REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE modules
+    ADD CONSTRAINT modules_manage_permission_fkey FOREIGN KEY (manage_permission)
+        REFERENCES permissions(permission_name) ON DELETE SET NULL ON UPDATE CASCADE,
+    ADD CONSTRAINT modules_admin_permission_fkey FOREIGN KEY (admin_permission)
+        REFERENCES permissions(permission_name) ON DELETE SET NULL ON UPDATE CASCADE,
+    ADD CONSTRAINT modules_default_viewer_role_id_fkey FOREIGN KEY (default_viewer_role_id)
+        REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT modules_default_manager_role_id_fkey FOREIGN KEY (default_manager_role_id)
+        REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+    ADD CONSTRAINT modules_default_admin_role_id_fkey FOREIGN KEY (default_admin_role_id)
+        REFERENCES roles(id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- =====================================================
 -- AUDIT COLUMNS (after users exists)
 -- =====================================================
 -- updated_at, updated_by, created_at and created_by are the last columns of
--- each table, in their field order (0150_dd_bootstrap.once.sql). modules gets
--- all four here, after the columns added above; the others declare them in
--- CREATE TABLE and get the two foreign keys here, because users is created
--- after modules, permissions and roles.
+-- each table, in their field order (0150_dd_bootstrap.once.sql). Each table
+-- declares them in CREATE TABLE and gets the two foreign keys here, because
+-- users is created after modules, permissions and roles.
 --
 -- The foreign keys are the ones add_dd_field gives an audit field
 -- (0160_dd_functions.sql), under the names it gives them: a user who created
 -- or last changed a row that still exists cannot be deleted.
-ALTER TABLE modules ADD COLUMN updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE modules ADD COLUMN updated_by BIGINT;
-ALTER TABLE modules ADD COLUMN created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP;
-ALTER TABLE modules ADD COLUMN created_by BIGINT;
-
 ALTER TABLE modules
     ADD CONSTRAINT modules_updated_by_fkey FOREIGN KEY (updated_by) REFERENCES users(id)
         ON DELETE RESTRICT ON UPDATE CASCADE,
@@ -5094,7 +5403,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA rbac
 $pgsem__core_0060_rbac_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0060_rbac_schema.once.sql', '99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49')
+        VALUES ('_core.0060_rbac_schema.once.sql', '99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -5321,7 +5630,7 @@ $pgsem__core_0070_rbac_schema_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0080_rbac_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.270a08df05f425684905181935008e15bd1ce91dd6d6041f4aaa2bbe54f2573e') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0080_rbac_functions.sql';
       EXECUTE $pgsem__core_0080_rbac_functions_sql$-- =====================================================
@@ -5949,7 +6258,8 @@ BEGIN
         END IF;
     ELSE
         -- Warm path. See rbac.has_permission for why the subject is compared;
-        -- the same four conditions are inlined there and in has_any_permission.
+        -- the same conditions are inlined there, in has_any_permission, in
+        -- rbac.user_id and in rbac.context_is_warm.
         v_cached_external_id := current_setting('app.current_external_id', true);
         IF current_setting('app.context_initialized', true) = 'true'
            AND v_cached_external_id IS NOT NULL
@@ -6007,6 +6317,9 @@ BEGIN
     PERFORM set_config('app.current_external_id', v_external_id, true);
     PERFORM set_config('app.user_permissions', COALESCE(v_permissions, ''), true);
     PERFORM set_config('app.context_initialized', 'true', true);
+    -- The role ids rbac.caller_role_ids() keeps belong to the context they were
+    -- read under: a new context, possibly of another subject, starts without.
+    PERFORM set_config('app.current_role_ids', '', true);
     
     -- Note: OAuth scopes handled separately if needed
 END;
@@ -6241,15 +6554,16 @@ BEGIN
 
     -- WARM PATH. The cache test is inlined here rather than delegated to
     -- rbac.ensure_context_initialized(), which is why the same few lines appear
-    -- in three places. Delegating costs a second PL/pgSQL frame, and a frame - a
+    -- in five places. Delegating costs a second PL/pgSQL frame, and a frame - a
     -- SECURITY DEFINER entry with a search_path save and restore - costs several
     -- times the three current_setting reads it would be entering to perform. On
     -- a warm check that frame dominates, and a warm check is what almost every
     -- call is.
     --
     -- The copies must stay in step. has_any_permission, ensure_context_initialized
-    -- and rbac.user_id() carry the same test, and 0320_test_rbac_hot_path.sql
-    -- asserts the ordering below in all four.
+    -- and rbac.user_id() carry the same test, rbac.context_is_warm() a fifth copy
+    -- in SQL, and 0320_test_rbac_hot_path.sql asserts the ordering below in all
+    -- five.
     --
     -- The bearer test stays ahead of the cache read, and must. The app.*
     -- settings are ordinary GUCs with no owner: whoever holds the session can
@@ -6785,6 +7099,133 @@ COMMENT ON FUNCTION rbac.user_role_ids IS
 'The ids of the roles the current user holds, ascending; empty for a user without roles and for a session without a user.';
 
 -- =====================================================
+-- THE CALLER, READ INSIDE AN INLINED FILTER
+-- =====================================================
+-- A generated filter function (rebuild_entity_filter_functions,
+-- 0180_managed_enable.sql) reads $user_id through rbac.caller_id() and
+-- $role_ids through rbac.caller_role_ids(). The filter function is inlined into
+-- the query that filters by it, and these two are inlined into it in turn, so
+-- WHERE <filter>(t) becomes "t.owner = <the caller>", which an index answers.
+-- PostgreSQL inlines a function only when it is LANGUAGE sql, one SELECT
+-- without a sub-select, not SECURITY DEFINER, without a SET clause, and
+-- executable by the caller. rbac.user_id() and public.jl_request_context() are
+-- definer PL/pgSQL with SET clauses: a filter calling them would pay a PL/pgSQL
+-- frame per row of a sequential scan, and the sub-select the policies wrap
+-- them in cannot be inlined at all. Without SET search_path every name the
+-- three below use carries its schema; 0910_test_no_unsafe_functions.sql
+-- exempts exactly these three from the pinned search_path rule for that reason.
+--
+-- None of them uses COALESCE. PostgreSQL counts a COALESCE as possibly leaky,
+-- so under row-level security a condition that contains one never becomes an
+-- index condition and runs after the policy, row by row.
+--
+-- They trust the cached context exactly as rbac.user_id() and
+-- rbac.has_permission() do (rbac.context_is_warm), and they never raise for a
+-- session without claims: such a session never passes the warm test, and the
+-- cold path goes through rbac.user_id_or_null() and rbac.user_role_ids(), which
+-- answer NULL and an empty list for it. An inlined reader must not raise there:
+-- the planner runs STABLE calls while it estimates selectivity, so a reader
+-- that raised would make EXPLAIN fail in a session without claims (the
+-- volatility contract, 0950_test_volatility_contract.sql). What they write
+-- while the planner runs them is the transaction-local context, and nothing
+-- else.
+
+-- The warm test of the permission readers. It is the fifth copy of the test
+-- rbac.has_permission, has_any_permission, ensure_context_initialized and
+-- user_id carry inline; rbac.has_permission explains its ordering and what the
+-- subject comparison does and does not guarantee, and
+-- 0320_test_rbac_hot_path.sql pins the ordering in all five. The bearer test
+-- comes first: an OAuth bearer client runs SQL itself and can write app.*, so
+-- the cache is never trusted there. system_user is NULL in a session that did
+-- not authenticate, which IS NOT TRUE reads as no bearer session.
+CREATE OR REPLACE FUNCTION rbac.context_is_warm()
+RETURNS BOOLEAN AS $$
+    SELECT (system_user LIKE 'oauth:%') IS NOT TRUE
+       AND pg_catalog.current_setting('app.context_initialized', true) IS NOT DISTINCT FROM 'true'
+       AND pg_catalog.current_setting('app.current_external_id', true) IS NOT NULL
+       AND pg_catalog.current_setting('app.current_external_id', true) <> ''
+       AND pg_catalog.current_setting('app.current_external_id', true)
+           IS NOT DISTINCT FROM pg_catalog.current_setting('request.jwt.claim.sub', true)
+$$ LANGUAGE sql STABLE;
+GRANT EXECUTE ON FUNCTION rbac.context_is_warm() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.context_is_warm IS
+'Whether the cached request context may be read as it is: not an OAuth bearer session, and an initialized context whose subject is the live JWT sub. An inlinable SQL function (no SET clause), for the readers of a filter function.';
+
+-- The caller's user id. Warm, a few setting reads; cold, one call of
+-- rbac.user_id_or_null(), which builds the context, after which the rest of the
+-- statement reads it warm. NULL without a user.
+CREATE OR REPLACE FUNCTION rbac.caller_id()
+RETURNS BIGINT AS $$
+    SELECT CASE WHEN rbac.context_is_warm()
+                THEN NULLIF(pg_catalog.current_setting('app.current_user_id', true), '')::bigint
+                ELSE rbac.user_id_or_null()
+           END
+$$ LANGUAGE sql STABLE;
+GRANT EXECUTE ON FUNCTION rbac.caller_id() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.caller_id IS
+'The internal id of the current user, as rbac.user_id_or_null() answers it, read from the cached context when that is warm. NULL without a user; never raises for a session without claims. An inlinable SQL function (no SET clause): $user_id of a filter function.';
+
+-- The cold half of rbac.caller_role_ids(): the caller's roles, kept in the
+-- transaction-local app.current_role_ids for the rest of the transaction, so
+-- only a transaction that reads $role_ids in a filter queries user_roles, and
+-- once while its context stays warm. The two writers of the context clear the
+-- setting whenever they write it (rbac.ensure_context_initialized,
+-- public.get_userinfo), so a switch of subject never reads the roles of the
+-- one before. Nothing clears it when a role assignment changes inside the
+-- transaction, the same as for the cached permissions. PL/pgSQL, because
+-- set_config is VOLATILE, and a STABLE SQL reader that called it would not be
+-- inlined. In a JWT session it runs once per transaction; in an OAuth bearer
+-- session, and in a session without a user, the cache is never warm, so it
+-- runs on every evaluation.
+CREATE OR REPLACE FUNCTION rbac.caller_role_ids_load()
+RETURNS BIGINT[] AS $$
+DECLARE
+    v_ids BIGINT[] := rbac.user_role_ids();
+BEGIN
+    PERFORM set_config('app.current_role_ids', v_ids::TEXT, true);
+    RETURN v_ids;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = rbac, public, pg_temp;
+GRANT EXECUTE ON FUNCTION rbac.caller_role_ids_load() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.caller_role_ids_load IS
+'The ids of the current user''s roles (rbac.user_role_ids), stored in the transaction-local app.current_role_ids for rbac.caller_role_ids. Empty without a user.';
+
+-- The ids of the caller's roles. Warm and already read in this transaction,
+-- one setting read; otherwise rbac.caller_role_ids_load(). Empty without a
+-- user, never NULL.
+CREATE OR REPLACE FUNCTION rbac.caller_role_ids()
+RETURNS BIGINT[] AS $$
+    SELECT CASE WHEN rbac.context_is_warm()
+                     AND pg_catalog.current_setting('app.current_role_ids', true) <> ''
+                THEN pg_catalog.current_setting('app.current_role_ids', true)::bigint[]
+                ELSE rbac.caller_role_ids_load()
+           END
+$$ LANGUAGE sql STABLE;
+GRANT EXECUTE ON FUNCTION rbac.caller_role_ids() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.caller_role_ids IS
+'The ids of the roles the current user holds, as rbac.user_role_ids() answers them, kept for the transaction in app.current_role_ids. Empty without a user, never NULL; never raises for a session without claims. An inlinable SQL function (no SET clause): $role_ids of a filter function.';
+
+-- On an upgrade the data dictionary's definer code, which generates the filter
+-- functions that name these readers, already runs as semantius_owner, while a
+-- function new in this file stays owned by the installer until
+-- 9900_owner_hardening.sql runs last.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION
+            rbac.context_is_warm(),
+            rbac.caller_id(),
+            rbac.caller_role_ids_load(),
+            rbac.caller_role_ids()
+        TO semantius_owner;
+    END IF;
+END $$;
+
+-- =====================================================
 -- DEBUGGING AND INTROSPECTION
 -- =====================================================
 
@@ -6938,7 +7379,7 @@ REVOKE EXECUTE ON FUNCTION rbac.scope_closure() FROM semantius_user;
 $pgsem__core_0080_rbac_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0080_rbac_functions.sql', '99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b')
+        VALUES ('_core.0080_rbac_functions.sql', '99999999999999.270a08df05f425684905181935008e15bd1ce91dd6d6041f4aaa2bbe54f2573e')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7144,7 +7585,7 @@ $pgsem__core_0090_rbac_seed_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0100_rbac_rls.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0100_rbac_rls.sql';
       EXECUTE $pgsem__core_0100_rbac_rls_sql$-- =====================================================
@@ -7339,6 +7780,47 @@ CREATE OR REPLACE TRIGGER prevent_user_role_deletion_trigger
 
 COMMENT ON TRIGGER prevent_user_role_deletion_trigger ON user_roles IS
 'Prevents deletion of role 1 (User) from any user in user_roles table.';
+
+-- =====================================================
+-- TRIGGER: A write of included_permissions_set keeps the system pairs
+-- =====================================================
+-- The platform relies on its system pairs of permission_hierarchy:
+-- <t>:manage_all includes <t>:view_all for every attachable entity, because
+-- whoever may change every record has to see the records it changes. A write
+-- of permissions.included_permissions_set replaces the whole set, so a
+-- multi-select left without such a pair, or a client that sends only the
+-- value it means to add, would remove it as a side effect. Through that write
+-- a system pair is kept: the row is skipped, and the write's own check
+-- refuses the statement with 91106, naming the pair. A direct DELETE of the
+-- row still removes it, for an administrator who means to; so does the
+-- cascade of a deleted permission.
+--
+-- The write names the junction in app.multi_reference_delete while it
+-- deletes (rebuild_entity_multi_references, 0180_managed_enable.sql). A
+-- session can set that setting too, but it only keeps rows, so a session that
+-- does keeps only its own delete from removing a system pair.
+CREATE OR REPLACE FUNCTION rbac.keep_system_permission_hierarchy()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF OLD.origin = 'system'
+       AND current_setting('app.multi_reference_delete', true) = 'permission_hierarchy' THEN
+        RETURN NULL;
+    END IF;
+    RETURN OLD;
+END;
+$$ LANGUAGE plpgsql SET search_path = rbac, public, pg_temp;
+GRANT EXECUTE ON FUNCTION rbac.keep_system_permission_hierarchy() TO semantius_user;
+
+COMMENT ON FUNCTION rbac.keep_system_permission_hierarchy IS
+'Trigger function that keeps a system pair of permission_hierarchy when a write of permissions.included_permissions_set would delete it; the write then raises 91106. A direct delete is not affected.';
+
+CREATE OR REPLACE TRIGGER keep_system_permission_hierarchy_trigger
+    BEFORE DELETE ON permission_hierarchy
+    FOR EACH ROW
+    EXECUTE FUNCTION rbac.keep_system_permission_hierarchy();
+
+COMMENT ON TRIGGER keep_system_permission_hierarchy_trigger ON permission_hierarchy IS
+'Keeps a system pair that a write of permissions.included_permissions_set would delete.';
 
 -- =====================================================
 -- TRIGGER: An administrator must always remain
@@ -7728,11 +8210,12 @@ COMMENT ON TRIGGER record_granted_by_trigger ON user_permissions IS
 -- The request role keeps EXECUTE on rbac.record_actor: it is the invoker.
 REVOKE EXECUTE ON FUNCTION rbac.auto_assign_user_role() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rbac.prevent_user_role_deletion() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION rbac.keep_system_permission_hierarchy() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION rbac.record_actor() FROM PUBLIC;
 $pgsem__core_0100_rbac_rls_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0100_rbac_rls.sql', '99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a')
+        VALUES ('_core.0100_rbac_rls.sql', '99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7843,7 +8326,7 @@ $pgsem__core_0110_rbac_grants_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0120_dd_formats.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.c82c5cb723992e913ee49f648841f98c27acb18c41cc2bbdeb0beee4ea1fc8c1') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3920dc3e5862c9bd0f9d85db278d044b74bbb815d33aab10ea75cd3f33f575d9') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0120_dd_formats.sql';
       EXECUTE $pgsem__core_0120_dd_formats_sql$-- =====================================================
@@ -8187,25 +8670,30 @@ REVOKE EXECUTE ON FUNCTION dd_formats() FROM PUBLIC;
 -- 0160 call dd_is_fk_format, so both have to exist before those files run.
 
 -- The one list of the formats whose field points at a record of another
--- entity through reference_table and a foreign key. multi-reference is one of
--- them while its values are stored as a reference's. Each such field gets a
--- <fk>_label companion; the generator and get_schema() both call this, so the
--- advertised set never drifts from the built set.
+-- entity through reference_table and a foreign key column of its own. Each
+-- such field gets a <fk>_label companion; the generator and get_schema() both
+-- call this, so the advertised set never drifts from the built set. A
+-- multi-reference is not one of them: it has no column, and its values are the
+-- rows of a junction entity (dd_multi_reference_resolve, 0140_dd_schema.sql),
+-- so none of the column, the foreign key, the delete mode or the label
+-- companion applies to it.
 CREATE OR REPLACE FUNCTION dd_is_fk_format(p_format TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE
 SET search_path = public, pg_temp
-AS $$ SELECT p_format IN ('reference', 'parent', 'multi-reference') $$;
+AS $$ SELECT p_format IN ('reference', 'parent') $$;
 
 COMMENT ON FUNCTION dd_is_fk_format(TEXT) IS
-'TRUE when a field format denotes a foreign-key relationship (reference, parent or multi-reference): the field names its entity in reference_table and gets a foreign key and a <fk>_label companion.';
+'TRUE when a field format denotes a foreign-key relationship (reference or parent): the field names its entity in reference_table and gets a foreign key and a <fk>_label companion.';
 
--- reference_table holds <table> or <table>:<field>. The field narrows the
--- records a lookup offers to those where that boolean or filter field of the
--- entity is true; everything that reaches the entity's data reads the table
--- part. The index on fields is built on dd_reference_target(reference_table):
--- the pinned search_path keeps the call from being inlined, so a lookup finds
--- the index only through this same call, never through split_part.
+-- reference_table holds <table> or <table>:<field>. On a reference or parent
+-- field the field narrows the records a lookup offers to those where that
+-- boolean or filter field of the entity is true; everything that reaches the
+-- entity's data reads the table part. On a multi-reference field the table is
+-- the junction and the field its parent field whose entity holds the values.
+-- The index on fields is built on dd_reference_target(reference_table): the
+-- pinned search_path keeps the call from being inlined, so a lookup finds the
+-- index only through this same call, never through split_part.
 CREATE OR REPLACE FUNCTION dd_reference_target(p_reference_table TEXT)
 RETURNS TEXT
 LANGUAGE sql IMMUTABLE
@@ -8213,7 +8701,7 @@ SET search_path = public, pg_temp
 AS $$ SELECT split_part(p_reference_table, ':', 1) $$;
 
 COMMENT ON FUNCTION dd_reference_target(TEXT) IS
-'The entity a reference_table value names: the part before the colon of <table>:<field>, or the whole value.';
+'The entity a reference_table value names: the part before the colon of <table>:<field>, or the whole value. For a multi-reference, the junction.';
 
 CREATE OR REPLACE FUNCTION dd_reference_filter(p_reference_table TEXT)
 RETURNS TEXT
@@ -8222,7 +8710,7 @@ SET search_path = public, pg_temp
 AS $$ SELECT split_part(p_reference_table, ':', 2) $$;
 
 COMMENT ON FUNCTION dd_reference_filter(TEXT) IS
-'The field a reference_table value filters its entity by: the part after the colon of <table>:<field>, or '''' when there is none.';
+'The field part of a reference_table value: the part after the colon of <table>:<field>, or '''' when there is none. For a reference or parent, the field its entity is filtered by; for a multi-reference, the parent field of the junction whose entity holds the values.';
 
 -- Pure predicates: off PUBLIC but available to the request role.
 REVOKE EXECUTE ON FUNCTION dd_is_fk_format(TEXT) FROM PUBLIC;
@@ -8234,7 +8722,7 @@ GRANT EXECUTE ON FUNCTION dd_reference_filter(TEXT) TO semantius_user;
 $pgsem__core_0120_dd_formats_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0120_dd_formats.sql', '99999999999999.c82c5cb723992e913ee49f648841f98c27acb18c41cc2bbdeb0beee4ea1fc8c1')
+        VALUES ('_core.0120_dd_formats.sql', '99999999999999.3920dc3e5862c9bd0f9d85db278d044b74bbb815d33aab10ea75cd3f33f575d9')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -8295,10 +8783,9 @@ CREATE TABLE IF NOT EXISTS entities (
     plural TEXT DEFAULT '',  -- Nullable because trigger auto-sets it before constraint check
     singular_label TEXT NOT NULL DEFAULT '',
     plural_label TEXT NOT NULL DEFAULT '',
-    icon_name TEXT NOT NULL DEFAULT '',
-    name_sort TEXT NOT NULL DEFAULT '',
-    description TEXT DEFAULT '',
     module_id BIGINT NOT NULL REFERENCES modules(id) ON DELETE CASCADE,
+    icon_name TEXT NOT NULL DEFAULT '',
+    description TEXT DEFAULT '',
     -- RESTRICT, not the deferred NO ACTION modules.view_permission needs: an
     -- entity is always created after the permissions it names, so an immediate
     -- check fails early instead of at commit.
@@ -8340,23 +8827,20 @@ CREATE TABLE IF NOT EXISTS entities (
     -- 0160_dd_functions.sql keep this a copy of it.
     label_column_label TEXT NOT NULL DEFAULT '',
     label_parent TEXT NOT NULL DEFAULT '',  -- Composed-label identity spine: names a reference/parent FK on this entity (empty = intrinsic; composed _label = local label)
+    order_column TEXT NOT NULL DEFAULT '',
     managed BOOLEAN NOT NULL DEFAULT TRUE,
     searchable BOOLEAN NOT NULL DEFAULT FALSE,
     is_child BOOLEAN NOT NULL DEFAULT FALSE,
     edit_mode TEXT NOT NULL DEFAULT 'auto',
     cube_mode TEXT NOT NULL DEFAULT 'auto',
     audit_log BOOLEAN NOT NULL DEFAULT FALSE,
-    computed_fields JSONB NOT NULL DEFAULT '[]'::jsonb,
-    validation_rules JSONB NOT NULL DEFAULT '[]'::jsonb,
-    select_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
+    entity_type TEXT NOT NULL DEFAULT 'unclassified',    -- kind of data held; editable; the platform acts only on 'junction' and 'polymorph_junction' (dd_is_junction in 0180_managed_enable.sql)
+    name_sort TEXT NOT NULL DEFAULT '',
     -- Catalog codes: which catalog blueprint this entity was built from. The modeler writes them so a
     -- later run can find the entity again after a rename or merge. They default empty, which is what
     -- an entity created outside the catalog has.
     catalog_entity_code TEXT NOT NULL DEFAULT '',        -- canonical domain-map code; rename/dialect/silo join key
     catalog_owner_module TEXT NOT NULL DEFAULT '',       -- soft slug pointer to the catalog owner module (not an FK)
-    entity_type TEXT NOT NULL DEFAULT 'unclassified',    -- kind of data held; editable; the platform acts only on 'junction' (dd_is_junction in 0180_managed_enable.sql)
-    catalog_entity_aliases JSONB NOT NULL DEFAULT '[]'::jsonb, -- append-only [{alias_code, source_domain, ...}] merge ledger
-    order_column TEXT NOT NULL DEFAULT '',
     -- Attachable entities (0450_attachables.sql): the records of an
     -- attachable entity are attached to records of the target entities listed
     -- in entity_attachables. Each record has an optional parent in the field
@@ -8374,6 +8858,10 @@ CREATE TABLE IF NOT EXISTS entities (
     attach_on_target_delete TEXT NOT NULL DEFAULT ''
         CONSTRAINT valid_attach_on_target_delete CHECK (attach_on_target_delete IN ('', 'cascade', 'restrict')),
     link_of TEXT REFERENCES entities(table_name) ON DELETE CASCADE ON UPDATE CASCADE,
+    catalog_entity_aliases JSONB NOT NULL DEFAULT '[]'::jsonb, -- append-only [{alias_code, source_domain, ...}] merge ledger
+    computed_fields JSONB NOT NULL DEFAULT '[]'::jsonb,
+    validation_rules JSONB NOT NULL DEFAULT '[]'::jsonb,
+    select_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- The audit columns, last and in their field order, with the foreign keys
     -- add_dd_field (0160_dd_functions.sql) gives an audit field, under the
     -- names it gives them.
@@ -8407,13 +8895,13 @@ CREATE TABLE IF NOT EXISTS entities (
     CONSTRAINT validation_rules_is_array CHECK (jsonb_typeof(validation_rules) = 'array'),
     -- select_rule must be a JSON object
     CONSTRAINT select_rule_is_object CHECK (jsonb_typeof(select_rule) = 'object'),
-    -- entity_type is a closed set of 6 values; 'unclassified' is its empty value, so '' is rejected.
+    -- entity_type is a closed set; 'unclassified' is its empty value, so '' is rejected.
     -- This inline CHECK is the only one on the column: the field-metadata seed in
     -- 0150_dd_bootstrap.once.sql runs before the
     -- add_dd_field trigger exists, so the data dictionary builds no enum CHECK of its own for it.
     -- catalog_entity_aliases must be a JSON array.
     CONSTRAINT valid_entity_type CHECK (entity_type IN
-        ('operational_workflow', 'operational_record', 'catalog', 'junction', 'computed', 'unclassified')),
+        ('operational_workflow', 'operational_record', 'catalog', 'junction', 'polymorph_junction', 'computed', 'unclassified')),
     CONSTRAINT catalog_entity_aliases_is_array CHECK (jsonb_typeof(catalog_entity_aliases) = 'array'),
     -- At most 63 bytes: a longer name is not the name the column would carry.
     CONSTRAINT valid_order_column CHECK (order_column = '' OR (order_column ~ '^[a-z_][a-z0-9_]*$'
@@ -8422,17 +8910,23 @@ CREATE TABLE IF NOT EXISTS entities (
     -- field row is seeded before the data dictionary's enum trigger exists.
     CONSTRAINT valid_id_type CHECK (id_type IN
         ('auto_increment', 'bigint', 'text', 'uuid', 'typeid', 'typenumber', 'is_a', 'has_a', 'computed')),
-    -- The two prefix grammars. A Typed Id prefix is up to 63 lowercase letters
-    -- and underscores, starting and ending with a letter; a Typed Number
-    -- prefix is an uppercase letter and up to 9 more uppercase letters or
-    -- digits (TASK, INC). The prefix is concatenated into every id, so nothing
-    -- outside them may get in. The grammars are disjoint, so the prefix of a
-    -- key is read the same way for both (common.type_prefix). A typeid entity
-    -- takes the first, a typenumber entity the second, and an is_a entity the
-    -- one of its root (90288, check_entity_family in 0160_dd_functions.sql).
+    -- The two prefix grammars. A Typed Id prefix is the TypeID specification's:
+    -- up to 63 lowercase letters and underscores, starting and ending with a
+    -- letter. A Typed Number prefix is a letter and up to 9 more letters or
+    -- digits, in upper or lower case (TASK, inc, Inc2), with no underscore,
+    -- hyphen or LIKE wildcard, which dd_id_sequence_sync relies on when it
+    -- matches keys with LIKE '<prefix>-%'. The prefix is concatenated into
+    -- every id, so nothing outside them may get in. A Typed Number key always
+    -- has a hyphen and a Typed Id never has one, so common.type_prefix tells
+    -- them apart by the hyphen. The case is part of the prefix, as everywhere
+    -- in a key (COLLATE "C"): inc-1 and INC-1 are two keys. A typeid entity
+    -- takes the first grammar, a typenumber entity the second, and an is_a
+    -- entity the one of its root (90288, check_entity_family in
+    -- 0160_dd_functions.sql), since a lowercase prefix of letters only (inc)
+    -- is in both.
     CONSTRAINT valid_type_prefix CHECK (type_prefix = ''
         OR (type_prefix ~ '^[a-z]([a-z_]{0,61}[a-z])?$' AND id_type IN ('typeid', 'is_a'))
-        OR (type_prefix ~ '^[A-Z][A-Z0-9]{0,9}$' AND id_type IN ('typenumber', 'is_a'))),
+        OR (type_prefix ~ '^[A-Za-z][A-Za-z0-9]{0,9}$' AND id_type IN ('typenumber', 'is_a'))),
     -- A typeid, typenumber or is_a entity has a prefix and no other kind has
     -- one. The Typed Id spec allows an empty prefix, but a bare suffix says
     -- nothing about which entity an id belongs to, which is the reason to
@@ -8452,7 +8946,15 @@ CREATE TABLE IF NOT EXISTS entities (
     CONSTRAINT derived_entity_managed CHECK (id_type NOT IN ('is_a', 'has_a') OR managed),
     CONSTRAINT attach_permission_set CHECK (NOT attachable OR attach_permission <> ''),
     CONSTRAINT attach_on_target_delete_set CHECK (NOT attachable OR attach_on_target_delete <> ''),
-    CONSTRAINT links_name_is_link CHECK (table_name !~ '_links$' OR link_of IS NOT NULL)
+    CONSTRAINT links_name_is_link CHECK (table_name !~ '_links$' OR link_of IS NOT NULL),
+    -- entity_type states the structure of an entity, and the structure of a
+    -- polymorph junction, one parent field and attached_to, is one only the
+    -- data dictionary creates: the link entity of an attachable entity.
+    -- protect_link_entity() (0450_attachables.sql) keeps an ordinary role from
+    -- changing a link entity's entity_type, but the owner and the data
+    -- dictionary's own writes pass it, so for them this CHECK is the only
+    -- guard. It also keeps the value off every entity that is not a link entity.
+    CONSTRAINT polymorph_junction_is_link CHECK ((entity_type = 'polymorph_junction') = (link_of IS NOT NULL))
 );
 
 CREATE INDEX idx_entities_module ON entities(module_id);
@@ -8489,9 +8991,9 @@ CREATE TABLE IF NOT EXISTS fields (
     -- ON UPDATE CASCADE carries a rename of entities.table_name (0170_dd_rename.sql) to the fields rows.
     table_name TEXT NOT NULL REFERENCES entities(table_name) ON DELETE CASCADE ON UPDATE CASCADE,
     field_name TEXT NOT NULL DEFAULT '',
+    format TEXT NOT NULL DEFAULT 'text',
     title TEXT NOT NULL DEFAULT '',
     description TEXT DEFAULT '',
-    format TEXT NOT NULL DEFAULT 'text',
     is_pk BOOLEAN NOT NULL DEFAULT FALSE,
     -- A default is a value (or one of the argument-less SQL expressions
     -- quote_default_value() allow-lists), never a statement: the data dictionary
@@ -8522,10 +9024,10 @@ CREATE TABLE IF NOT EXISTS fields (
     plural_label_parent TEXT NOT NULL DEFAULT '',
     unique_value BOOLEAN NOT NULL DEFAULT FALSE,
     cube_type TEXT NOT NULL DEFAULT 'auto',
-    input_type_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- Catalog/blueprint provenance (v0.1.2): stable design-time field identity (blueprint field name);
     -- the field-rename join key. Empty = created outside the deploy pipeline.
     catalog_field_code TEXT NOT NULL DEFAULT '',
+    input_type_rule JSONB NOT NULL DEFAULT '{}'::jsonb,
     -- A rollup definition (0440_rollup.sql): the field's value is an aggregate
     -- over the records of a child entity, maintained by the database. Empty
     -- for an ordinary field; the field's ctype is derived as 'rollup' from it.
@@ -8556,7 +9058,9 @@ CREATE TABLE IF NOT EXISTS fields (
     CONSTRAINT valid_precision CHECK ("precision" >= 0 AND "precision" <= 18),
 
     -- Ensure reference_table is set when format is 'reference', 'parent' or
-    -- 'multi-reference'. The list is the one dd_is_fk_format (0120) holds.
+    -- 'multi-reference': the formats dd_is_fk_format (0120) lists, and the
+    -- multi-reference, which names its junction there
+    -- (dd_multi_reference_resolve, 0140_dd_schema.sql).
     CONSTRAINT reference_requires_table CHECK (
         (format IN ('reference', 'parent', 'multi-reference') AND reference_table != '')
         OR (format NOT IN ('reference', 'parent', 'multi-reference'))
@@ -8637,7 +9141,7 @@ COMMENT ON DOMAIN public."*/*" IS
 $pgsem__core_0130_dd_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.3c9e3c4baef9ec9c291206edf2f7139ad5957a8d06aea7b273cbe95009adeb89')
+        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.b9a1b8994f71b2194639204eb359a7d10c7764c17bca6d5e9ed9099fd5fa23ad')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -8674,13 +9178,198 @@ $pgsem__core_0130_dd_schema_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0140_dd_schema.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.de5b2c858558f462907308ed06bb0cc779e21ac4f878de3c5bb704d4bd9feb46') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.09479fcbaf6e3aced1dd0d44e747b3fe4539fee2f910db4c8bc326ac5c1314d8') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0140_dd_schema.sql';
       EXECUTE $pgsem__core_0140_dd_schema_sql$-- =====================================================
 -- DYNAMIC TABLE MANAGEMENT SCHEMA - triggers and grants
 -- =====================================================
 -- Repeatable. The tables are in 0130_dd_schema.once.sql.
+
+-- The entity and the chain of bases above it, root first: depth 0 is the root,
+-- the entity itself has the highest depth. A plain entity is its own chain of
+-- one. id_refentity is write-once and names an entity that already existed, so
+-- the chain cannot loop; the hop limit only keeps a corrupted catalog from
+-- hanging the data dictionary.
+-- It lives here, not with the other family helpers in 0160_dd_functions.sql,
+-- because validate_reference_table below calls it for every reference filter,
+-- and 0150_dd_bootstrap.once.sql inserts one (entity_attachables.attachable,
+-- entities:is_attachable) before 0160 runs: defined later, the bootstrap
+-- would fail with an unknown function.
+CREATE OR REPLACE FUNCTION dd_ancestors(p_table_name TEXT)
+RETURNS TABLE (table_name TEXT, depth INTEGER) AS $$
+    WITH RECURSIVE up(table_name, id_refentity, hops) AS (
+        SELECT e.table_name, e.id_refentity, 0
+          FROM entities e
+         WHERE e.table_name = p_table_name
+        UNION ALL
+        SELECT b.table_name, b.id_refentity, up.hops + 1
+          FROM up
+          JOIN entities b ON b.table_name = up.id_refentity
+         WHERE up.hops < 64
+    )
+    SELECT up.table_name, (max(up.hops) OVER () - up.hops)::integer
+      FROM up
+     ORDER BY 2;
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_ancestors(TEXT) IS
+'The chain of an entity: its root at depth 0, then each is_a/has_a level, the entity itself last. A plain entity returns itself alone. Empty for an unknown entity.';
+
+-- It reads nothing the request role cannot read itself, and
+-- enforce_table_searchable_consistency, which runs as the writer of the
+-- entities row, reaches it through dd_entity_searchable.
+REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION dd_ancestors(TEXT) TO semantius_user;
+
+-- =====================================================
+-- THE JUNCTION A MULTI-REFERENCE READS THROUGH
+-- =====================================================
+-- A field of format multi-reference on entity <owner> holds several keys of
+-- one entity, its target. They are the rows of a junction entity, named in
+-- reference_table as <junction> or <junction>:<field>. Of the junction's
+-- parent fields, the named field holds the values and points at the target,
+-- and the back field points at the owner. This is the one place that knows
+-- how a value resolves:
+--   1. with no field given, the junction has exactly two parent fields;
+--   2. of those, exactly one points at an entity other than the owner, and it
+--      is the named field; a junction that links two records of the owner
+--      (both fields point at it) needs the field named;
+--   3. a field given must be a parent field of the junction, and its entity is
+--      the target;
+--   4. exactly one other parent field points at the owner: the back field.
+-- "Other than the owner" means the owner's own table: an owner is a plain
+-- entity (no is_a or has_a level above or below it), which the field's own
+-- validator holds (91104). The junction is a managed entity of entity_type
+-- junction, not an is_a or has_a entity: its rows must be plain rows of one
+-- table, written with ON CONFLICT on the pair.
+--
+-- Every reader of a multi-reference resolves through here: the validation of
+-- the field and ensure_entities directly, and the rebuild of its generated
+-- objects, the type functions and get_schema through dd_reference_lookup
+-- (0160_dd_functions.sql), which adds the target, its key type and the pick
+-- list. A rebuild resolves again after any change to the junction or its
+-- fields, so a change that breaks the resolution is refused there (91103)
+-- rather than leaving the field reading through a junction that no longer
+-- fits.
+--
+-- Here rather than beside the generator in 0180_managed_enable.sql because
+-- 0150_dd_bootstrap.once.sql seeds two multi-reference fields while
+-- validate_reference_table below is active, and the validation needs no more
+-- than this returns. p_owner NULL resolves a stored value alone, with its
+-- field named, which is all a type function has; there is then no back field.
+-- p_raise FALSE returns a row of NULLs instead of raising, for the type
+-- functions, which must answer for any value a format change may pass them
+-- before the field's own validator refuses it. Reading entities and fields as
+-- the definer's code that calls it: every caller is data dictionary code or
+-- get_schema, which runs as the owner.
+CREATE OR REPLACE FUNCTION dd_multi_reference_resolve(
+    p_owner TEXT,
+    p_reference_table TEXT,
+    p_field_name TEXT DEFAULT NULL,
+    p_raise BOOLEAN DEFAULT TRUE,
+    OUT junction TEXT,
+    OUT named_field TEXT,
+    OUT back_field TEXT)
+AS $$
+DECLARE
+    v_junction TEXT := dd_reference_target(p_reference_table);
+    v_field    TEXT := dd_reference_filter(p_reference_table);
+    v_entity   entities%ROWTYPE;
+    v_parents  TEXT[];
+    v_targets  TEXT[];
+    v_others   TEXT[];
+    v_backs    TEXT[];
+    v_problem  TEXT;
+BEGIN
+    SELECT * INTO v_entity FROM entities e WHERE e.table_name = v_junction;
+    IF NOT FOUND THEN
+        v_problem := format('%s is not an entity', v_junction);
+    ELSIF v_entity.entity_type IS DISTINCT FROM 'junction' THEN
+        v_problem := format('%s is not a junction: its entity_type is %s', v_junction, v_entity.entity_type);
+    ELSIF NOT v_entity.managed THEN
+        v_problem := format('%s is not managed', v_junction);
+    ELSIF v_entity.id_type IN ('is_a', 'has_a') THEN
+        v_problem := format('%s is an %s entity', v_junction, v_entity.id_type);
+    END IF;
+
+    IF v_problem IS NULL THEN
+        SELECT array_agg(f.field_name ORDER BY f.field_order, f.field_name),
+               array_agg(dd_reference_target(f.reference_table) ORDER BY f.field_order, f.field_name)
+          INTO v_parents, v_targets
+          FROM fields f
+         WHERE f.table_name = v_junction
+           AND f.format = 'parent';
+        v_parents := coalesce(v_parents, ARRAY[]::TEXT[]);
+        v_targets := coalesce(v_targets, ARRAY[]::TEXT[]);
+
+        IF v_field = '' THEN
+            IF p_owner IS NULL THEN
+                v_problem := 'a stored value names its field';
+            ELSIF cardinality(v_parents) <> 2 THEN
+                v_problem := format('%s has %s parent fields, not 2', v_junction, cardinality(v_parents));
+            ELSE
+                SELECT array_agg(p.f) INTO v_others
+                  FROM unnest(v_parents, v_targets) AS p(f, t)
+                 WHERE p.t <> p_owner;
+                IF cardinality(coalesce(v_others, ARRAY[]::TEXT[])) <> 1 THEN
+                    v_problem := format('%s has %s parent fields that point at an entity other than %s, not 1, so the field must be named (%s:<field>)',
+                                        v_junction, cardinality(coalesce(v_others, ARRAY[]::TEXT[])), p_owner, v_junction);
+                ELSE
+                    v_field := v_others[1];
+                END IF;
+            END IF;
+        ELSIF NOT v_field = ANY (v_parents) THEN
+            v_problem := format('%s is not a parent field of %s', v_field, v_junction);
+        END IF;
+    END IF;
+
+    IF v_problem IS NULL THEN
+        junction := v_junction;
+        named_field := v_field;
+        IF p_owner IS NOT NULL THEN
+            SELECT array_agg(p.f) INTO v_backs
+              FROM unnest(v_parents, v_targets) AS p(f, t)
+             WHERE p.t = p_owner
+               AND p.f <> v_field;
+            IF cardinality(coalesce(v_backs, ARRAY[]::TEXT[])) <> 1 THEN
+                v_problem := format('%s needs exactly one parent field other than %s that points at %s, and has %s',
+                                    v_junction, v_field, p_owner, cardinality(coalesce(v_backs, ARRAY[]::TEXT[])));
+            ELSE
+                back_field := v_backs[1];
+            END IF;
+        END IF;
+    END IF;
+
+    IF v_problem IS NOT NULL THEN
+        junction := NULL;
+        named_field := NULL;
+        back_field := NULL;
+        IF p_raise THEN
+            RAISE EXCEPTION 'Field ${field_name} on ${table} cannot read through ${junction}: ${problem}'
+                USING ERRCODE = '91103',
+                      HINT = jsonb_build_object('field_name', p_field_name, 'table', p_owner,
+                                                'junction', v_junction, 'problem', v_problem)::text;
+        END IF;
+    END IF;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) IS
+'Resolves the reference_table of a multi-reference field of entity p_owner, <junction> or <junction>:<field>: the junction, its parent field that holds the values (named_field) and its parent field that points back at the owner (back_field). Raises 91103 for a value that does not resolve, or with p_raise FALSE returns NULLs. With p_owner NULL it resolves a stored value alone, without a back field. dd_reference_lookup adds the target and its key type.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) FROM PUBLIC;
+
+-- On an upgrade the data dictionary's definer code already runs as
+-- semantius_owner, while a function new in this file stays owned by the
+-- installer until 9900_owner_hardening.sql runs last, and a .jsonc file in
+-- between fires the triggers that call it.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION dd_multi_reference_resolve(TEXT, TEXT, TEXT, BOOLEAN) TO semantius_owner;
+    END IF;
+END $$;
 
 -- Create trigger function to validate reference_table when not empty
 -- We use a trigger instead of CHECK constraint to allow subqueries
@@ -8693,6 +9382,7 @@ DECLARE
     v_target TEXT := dd_reference_target(NEW.reference_table);
     v_filter TEXT := dd_reference_filter(NEW.reference_table);
     v_old    TEXT := CASE WHEN TG_OP = 'UPDATE' THEN OLD.reference_table END;
+    v_mr     RECORD;
 BEGIN
     -- Only a reference being set is validated. One that is not changing was
     -- checked when it was set and delete_dd_table keeps its entity from going
@@ -8729,6 +9419,31 @@ BEGIN
         END IF;
     END IF;
 
+    -- A multi-reference names a junction, and its field part names the
+    -- junction's parent field that holds the values. Given without one, the
+    -- field the resolution finds is written into the row, so every later
+    -- reader, the rename cascades and the write-once rule (90289) see the
+    -- whole value. Every BEFORE trigger on fields that reads the field part
+    -- sorts after this one. 90223 and the default validators sort earlier and
+    -- read the value only through field_data_type, which answers for a value
+    -- that does not resolve yet. A value that resolves to the stored one is
+    -- unchanged and goes no further. The named and the back field hold their rows for the reason
+    -- given for the filter field below: the rebuild refuses a change of the
+    -- junction that breaks the resolution (91103), and cannot see a field
+    -- write that has not committed.
+    IF NEW.format = 'multi-reference' THEN
+        v_mr := dd_multi_reference_resolve(NEW.table_name, NEW.reference_table, NEW.field_name);
+        NEW.reference_table := v_mr.junction || ':' || v_mr.named_field;
+        IF NEW.reference_table IS NOT DISTINCT FROM v_old THEN
+            RETURN NEW;
+        END IF;
+        PERFORM 1 FROM fields f
+         WHERE f.table_name = v_mr.junction
+           AND f.field_name IN (v_mr.named_field, v_mr.back_field)
+           FOR KEY SHARE;
+        RETURN NEW;
+    END IF;
+
     -- The filter names a boolean or filter field of the record the entity
     -- stores: its own or one of an entity it is based on (dd_ancestors, the
     -- entity included). The same reasoning as for the entity holds that
@@ -8757,7 +9472,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION validate_reference_table IS
-'Trigger function that validates a reference_table being set: <table> or <table>:<field> (91100), an entity that exists (90212), and a filter that is a boolean or filter field of that entity''s record (91101). It holds the entity''s row and the filter field''s row until the field commits, so a concurrent delete of either cannot miss the field. A reference that is not changing is not checked again. Enforced via trigger (not a CHECK) so it can run a subquery.';
+'Trigger function that validates a reference_table being set: <table> or <table>:<field> (91100), an entity that exists (90212), and a filter that is a boolean or filter field of that entity''s record (91101). For a multi-reference the value names a junction, which dd_multi_reference_resolve resolves (91103); a value given without its field is stored with the field the resolution finds. It holds the entity''s row and the filter field''s row, or the junction''s named and back field, until the field commits, so a concurrent delete of either cannot miss the field. A reference that is not changing is not checked again. Enforced via trigger (not a CHECK) so it can run a subquery.';
 
 CREATE OR REPLACE TRIGGER validate_reference_table_trigger
     BEFORE INSERT OR UPDATE ON fields
@@ -8878,7 +9593,7 @@ REVOKE EXECUTE ON FUNCTION auto_set_plural() FROM PUBLIC;
 $pgsem__core_0140_dd_schema_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0140_dd_schema.sql', '99999999999999.de5b2c858558f462907308ed06bb0cc779e21ac4f878de3c5bb704d4bd9feb46')
+        VALUES ('_core.0140_dd_schema.sql', '99999999999999.09479fcbaf6e3aced1dd0d44e747b3fe4539fee2f910db4c8bc326ac5c1314d8')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -8940,6 +9655,7 @@ $pgsem__core_0140_dd_schema_sql$;
 -- don't count. permission_hierarchy qualifies: its two legs both point at permissions and its only
 -- non-leg fields are origin (provenance) and created_at (audit). Stamping it is authoritative — the
 -- dd_is_junction heuristic alone would miss it because origin is not an audit-named/ctype column.
+-- The link entities <entity>_links are stamped polymorph_junction by 0450_attachables.sql, not here.
 -- This seed runs before the entity_type-watching triggers (0180_managed_enable.sql); the
 -- label-function backfill in 0240_dd_bootstrap_complete.once.sql then builds the junction-shaped
 -- labels for all entities. The other core tables are catalog (definitions admins maintain and other
@@ -9111,75 +9827,92 @@ BEGIN
   VALUES
       ('fields', 'id',                   'Id',                   'Generated identifier (table_name.field_name)',                           '',         'text',      TRUE,  10,     'readonly', 'default', 'id',    FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'table_name',           'Entity',           '',                                                                       '',         'parent',    FALSE, 20,     'default',  'default', 'core',  TRUE,  NULL,                            'entities',  'cascade', 'has fields', '{}'::jsonb),
-      ('fields', 'field_name',           'Field Name',           'Physical column name in database',                                       '',         'text',      FALSE, 30,     'required', 'default', 'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
-      ('fields', 'format',               'Format',               '',                                   'text',     'enum',      FALSE, 40,     'required', 'default', 'core',  FALSE, to_jsonb(format_values),         '',          '',        '', '{}'::jsonb),
+      ('fields', 'field_name',           'Field Name',           'Physical column name in database',                                       '',         'text',      FALSE, 30,     'required', 'default', 'core',  TRUE,  NULL,                            '',          '',        '', '{"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"or":[{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]},{"==":[{"var":"field_name"},"is_parent"]}]}]},"readonly","required"]}'::jsonb),
+      ('fields', 'format',               'Format',               '',                                   'text',     'enum',      FALSE, 40,     'required', 'default', 'core',  FALSE, to_jsonb(format_values),         '',          '',        '', '{"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"or":[{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]},{"==":[{"var":"field_name"},"is_parent"]}]}]},"readonly","required"]}'::jsonb),
       ('fields', 'title',                'Title',                'Display name of the field. Left empty, it is generated from field_name (address_line_1 -> Address Line 1); on an entity''s label field, without a leading entity name (company_name on companies -> Name).', '',         'text',      FALSE, 50,     'default',  'default', 'label', TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'description',          'Description',          '',                                                                       '',         'text',      FALSE, 60,     'default',  'w',       'core',  TRUE,  NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'is_pk',                'Is Primary Key',       'Cannot change after the field is created',                                                                       '',         'boolean',   FALSE, 70,     'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'default_value',        'Default Value',        'Column default: a literal value or one of the argument-less SQL expressions the data dictionary accepts, such as CURRENT_TIMESTAMP',                                                                       '',         'text',      FALSE, 90,     'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","file","filter"]]},"hidden","default"]}'::jsonb),
       ('fields', 'field_order',          'Field Order',          '',                                                                       '',         'int32',     FALSE, 100,    'default',  'default', 'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
-      ('fields', 'input_type',           'Input Type',           'How the UI presents the field for input; input_type_rule can override it per record',                                                                       'default',  'enum',      FALSE, 110,    'required', 'default', 'core',  FALSE, to_jsonb(input_type_values),     '',          '',        '', '{}'::jsonb),
+      ('fields', 'input_type',           'Input Type',           'How the UI presents the field for input; input_type_rule can override it per record. On a required field with no input_type_rule, the database also refuses a missing value; a number, boolean or duration always has one, except a rating of 0.',                                                                       'default',  'enum',      FALSE, 110,    'required', 'default', 'core',  FALSE, to_jsonb(input_type_values),     '',          '',        '', '{"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},{"==":[{"var":"field_name"},"attached_to"]}]},"readonly","required"]}'::jsonb),
       ('fields', 'width',                'Width',                'default (automatic), s (small), m (medium), w (wide)',                                                                       'default',  'enum',      FALSE, 120,    'required', 'default', 'core',  FALSE, width_entries,                  '',          '',        '', '{}'::jsonb),
       ('fields', 'ctype',                'Column Type',          'Special column type: id, label, audit and core mark a column the data dictionary protects; rollup marks a field whose value the database aggregates from its rollup definition, computed a field whose value one of the entity''s computed_fields rules writes, computed_label the label column when such a rule writes it, attached_to the field holding the record reference of an attachable record''s parent, set on insert and never changed, assignee a reference to users or roles that names who the records are assigned to, which counts while the entity is attachable, and filter a field of format filter, whose value the generated function <field>(<entity>) computes from its filter definition. A form shows rollup, computed, computed_label and filter fields disabled. Derived, never set directly, except assignee, which may be set and cleared.', '',         'enum',      FALSE, 130,    'default',  'default', 'core',  FALSE, ctype_entries,                  '',          '',        '', '{}'::jsonb),
       ('fields', 'searchable',           'Searchable',           'Whether the field''s text is part of the entity''s full-text search (search_vector). Left out on insert, it is true for a text or multiline field and false for any other. The label field an entity is created with is searchable, except on a link table, whose label stays empty. Changing the searchable fields of an entity rewrites its table.', '',         'boolean',   FALSE, 150,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["string","text","multiline","markdown","html","code"]]},"default","hidden"]}'::jsonb),
       ('fields', 'enum_values',          'Enum Values',          'JSON array in display order. Each entry is a value or a {"value", "label"} object with an optional "description", "color" and "icon", e.g. ["active", {"value": "on_hold", "label": "On hold", "color": "amber"}]',                                      '',         'json',      FALSE, 160,    'hidden',   'w',       'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"enum"]},"required","hidden"]}'::jsonb),
       ('fields', 'precision',            'Precision',            'Decimal scale (digits after the decimal point) used when generating NUMERIC columns for number formats',  '2',        'int32',     FALSE, 170,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"number"]},"required","hidden"]}'::jsonb),
-      ('fields', 'reference_table',      'Reference Table',      'Entity this field references, by table name. Required for reference and parent fields, empty for all others, and must name an existing entity.',                               '',         'text',      FALSE, 180,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]}'::jsonb),
-      ('fields', 'reference_delete_mode','Reference Delete Mode','What happens to this record when the referenced record is deleted: restrict (the delete is blocked), clear (this field is set to NULL) or cascade (this record is deleted too). Ignored on fields that are not a reference or parent; on a reference or parent, empty acts as restrict.',                        '',         'enum',      FALSE, 190,    'hidden',   'default', 'core',  FALSE, reference_delete_mode_entries,  '', '',     '', '{"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]}'::jsonb),
-      ('fields', 'relationship_label',   'Relationship Label',   'Verb describing what the referenced entity does to/with this entity (e.g. employs, heads). Used for ER diagram and navigation labels.', 'has',      'text',      FALSE, 200,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]}'::jsonb),
+      ('fields', 'reference_table',      'Reference Table',      'Entity this field references, by table name, optionally followed by a colon and the name of a boolean or filter field of that entity (users:is_active_user). The field only narrows the records a lookup offers; records that do not match it are still accepted. On a multi-reference, the junction entity that holds its values instead, as <junction> or <junction>:<field>: the field is the junction''s parent field whose entity the values are keys of, and may be left out when the junction has two parent fields and exactly one of them points at another entity than this field''s; the field the junction resolves to is then stored. Required for reference, parent and multi-reference fields, empty for all others, and must name an existing entity. The entity is set when the field is created and never changed afterward, except that renaming the entity updates it; the filter may be added, changed or removed at any time. The whole value of a multi-reference is set when the field is created, except that renaming the junction or its field updates it.', '',         'text',      FALSE, 180,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["reference","parent","multi-reference"]]},"required","hidden"]}'::jsonb),
+      ('fields', 'reference_delete_mode','Reference Delete Mode','What happens to this record when the referenced record is deleted: restrict (the delete is blocked), clear (this field is set to NULL) or cascade (this record is deleted too). Ignored on fields that are not a reference or parent; on one of those, empty acts as restrict. Empty on a multi-reference, whose junction''s parent fields decide what a delete does.',                        '',         'enum',      FALSE, 190,    'hidden',   'default', 'core',  FALSE, reference_delete_mode_entries,  '', '',     '', '{"if":[{"in":[{"var":"format"},["reference","parent"]]},"required","hidden"]}'::jsonb),
+      ('fields', 'relationship_label',   'Relationship Label',   'Verb describing what the referenced entity does to/with this entity (e.g. employs, heads). Used for ER diagram and navigation labels.', 'has',      'text',      FALSE, 200,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"in":[{"var":"format"},["reference","parent","multi-reference"]]},"required","hidden"]}'::jsonb),
       ('fields', 'singular_label_parent','Singular Label Parent','Custom singular label for this entity''s records where the parent entity lists them, when format is parent; overrides this entity''s singular_label there when set','',        'text',      FALSE, 210,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]}'::jsonb),
       ('fields', 'plural_label_parent',  'Plural Label Parent',  'Custom plural label for this entity''s records where the parent entity lists them, when format is parent; overrides this entity''s plural_label there when set', '',         'text',      FALSE, 220,    'hidden',   'default', 'core',  FALSE, NULL,                            '',          '',        '', '{"if":[{"==":[{"var":"format"},"parent"]},"default","hidden"]}'::jsonb),
       ('fields', 'unique_value',         'Unique Value',         'When enabled, values in this column must be unique. NULL and empty strings are not checked.', '', 'boolean', FALSE, 230, 'hidden',  'default', 'core', FALSE, NULL,                           '',          '',        '', '{"if":[{"in":[{"var":"format"},["boolean","multiline","markdown","html","code","json","file","jsonlogic","jsonlogic-select","filter","jsonlogic-filter","jsonlogic-validation","jsonlogic-computed","jsonlogic-input-type","jsonlogic-rollup","object","array"]]},"hidden","default"]}'::jsonb),
       ('fields', 'cube_type',            'Cube Type',            'Role of the field in the generated OLAP cube (dimension or measure); auto lets the platform choose, disabled leaves the field out',                                                                       'auto',     'enum',      FALSE, 240,    'required', 'default', 'core',  FALSE, to_jsonb(cube_type_values),      '',          '',        '', '{}'::jsonb),
-      ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic-input-type', FALSE, 250,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
+      ('fields', 'input_type_rule',      'Input Type Rule',      'JsonLogic rule evaluated client-side against the record being edited. It returns an input_type (default, required, readonly, disabled or hidden) that replaces the static input_type. Empty = no rule.', '',         'jsonlogic-input-type', FALSE, 265,    'default',  'w',       'core',  FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'catalog_field_code',   'Catalog Field Code',   'Stable design-time field identity (blueprint field name, e.g. status); the field-rename join key. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 260, 'default', 'default', 'core', FALSE, NULL,           '',          '',        '', '{}'::jsonb),
       ('fields', 'rollup',               'Rollup',               'Rollup definition, empty for an ordinary field. Keys: link_field (<child entity>.<reference or parent field pointing at this entity>), function (sum, min, max, avg or count), value_field (a field of the child; not with count), filter (JsonLogic over the child record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format; optional) and include_hidden_rows (true accepts aggregating child records that readers of this entity may not see). The field keeps an ordinary format that fits the result: an integer format or number for count, one with the value field''s column type for min and max, a numeric format for sum, and number, float or double for avg; precision is copied from a number value field. The database maintains the column and sets ctype to rollup.', '', 'jsonlogic-rollup', FALSE, 270, 'default', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"hidden","default"]}'::jsonb),
-      ('fields', 'filter',               'Filter',               'Filter definition of a field of format filter, empty for every other field. Key: filter (JsonLogic over the entity''s record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format and the request variables $now and $today). The field has no column: the database generates the function <field>(<entity>), which tells whether a record matches and which PostgREST serves as a computed column (GET /<entity>?<field>=is.true), and sets ctype to filter.', '', 'jsonlogic-filter', FALSE, 280, 'hidden', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"required","hidden"]}'::jsonb),
+      ('fields', 'filter',               'Filter',               'Filter definition of a field of format filter, empty for every other field. Key: filter (JsonLogic over the entity''s record, restricted to and, or, !, !!, comparisons, in, var and, as values, the date operators date_add, date_diff, date_part, date_trunc, to_date and date_format, the request variables $now and $today, and $user_id and $role_ids to test an integer column for the caller: == or != $user_id, in $role_ids). The field has no column: the database generates the function <field>(<entity>), which tells whether a record matches and which PostgREST serves as a computed column (GET /<entity>?<field>=eq.true; a filter is only checked for true, and its opposite is a second filter with the inverted rule), and sets ctype to filter.', '', 'jsonlogic-filter', FALSE, 280, 'hidden', 'w', 'core', FALSE, NULL, '', '', '', '{"if":[{"==":[{"var":"format"},"filter"]},"required","hidden"]}'::jsonb),
       ('fields', 'created_at',           'Created At',           '',                                                                       '',         'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb),
       ('fields', 'updated_at',           'Updated At',           '',                                                                       '',         'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, NULL,                            '',          '',        '', '{}'::jsonb);
 
   -- Insert edit_mode field metadata for entities table (uses edit_mode_values defined above)
   INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, enum_values, reference_table, reference_delete_mode, relationship_label)
   VALUES
-      ('entities', 'edit_mode', 'Edit Mode', '', 'auto', 'enum', FALSE, 210, 'default', 'default', 'core', FALSE, to_jsonb(edit_mode_values), '', '', ''),
-      ('entities', 'cube_mode', 'Cube Mode', '', 'auto', 'enum', FALSE, 220, 'default', 'default', 'core', FALSE, to_jsonb(cube_mode_values), '', '', '');
+      ('entities', 'edit_mode', 'Edit Mode', '', 'auto', 'enum', FALSE, 210, 'default', 's', 'core', FALSE, to_jsonb(edit_mode_values), '', '', ''),
+      ('entities', 'cube_mode', 'Cube Mode', '', 'auto', 'enum', FALSE, 220, 'default', 's', 'core', FALSE, to_jsonb(cube_mode_values), '', '', '');
 
 END $$;
 
+-- The form shows readonly exactly what protect_link_entity
+-- (0450_attachables.sql) refuses to change on a link entity, which says why
+-- each is locked; everywhere else these fields keep their own input_type.
+-- link_of is readonly on every entity already. The input_type_rule of each of
+-- these rows, here and in the fields rows of fields above, says so:
+--   entities        table_name, module_id, view_permission, edit_permission,
+--                   managed, entity_type and attachable, on a row whose
+--                   link_of is set.
+--   fields          field_name and format of a link entity's <entity>_id and
+--                   is_parent fields, and input_type of its attached_to. A
+--                   fields row carries no link_of, so the rule recognizes a
+--                   link entity by its name: a name ending in _links is kept
+--                   for link entities (links_name_is_link,
+--                   0130_dd_schema.once.sql), and a link entity is always
+--                   named <entity>_links, because its name is locked and
+--                   follows a rename of its attachable entity.
+--
 -- Insert fields metadata for entities table
 -- entity_type is a closed enum; its enum_values mirror the valid_entity_type CHECK inline in
--- CREATE TABLE entities (exactly 6 values).
-INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, enum_values)
+-- CREATE TABLE entities.
+INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, enum_values, input_type_rule)
 VALUES
-    ('entities', 'table_name',     'Table Name',     'Physical table name in database',                       '',             'text',      TRUE,  10,   'required', 'default', 'id',   TRUE,  '', '',        '', NULL),
-    ('entities', 'singular',       'Singular',       'Singular form of table name (auto-derived from table_name when blank on insert)', '', 'text',      FALSE, 20,  'default',  'default', 'core', TRUE,  '', '',        '', NULL),
-    ('entities', 'plural',         'Plural',         'Plural form of table name, auto-assigned to table_name','',             'text',      FALSE, 30,  'readonly', 'default', 'core', TRUE,  '', '',        '', NULL),
-    ('entities', 'singular_label', 'Singular Label', 'Human-readable singular label for UI/reports (e.g. Customer)',          '',             'text',      FALSE, 40,  'default',  'default', 'label',TRUE,  '', '',        '', NULL),
-    ('entities', 'plural_label',   'Plural Label',   'Human-readable plural label for UI/reports (e.g. Customers)',            '',             'text',      FALSE, 50,  'default',  'default', 'core', TRUE,  '', '',        '', NULL),
-    ('entities', 'icon_name',      'Icon',           '',                                                       '',             'icon',      FALSE, 60,  'default',  'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'name_sort',      'Name Sort',      'Sort key that orders entities in navigation',            '',             'text',      FALSE, 250,  'default',  'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'description',    'Description',    '',                                                       '',             'text',      FALSE, 70,  'default',  'w',       'core', TRUE,  '', '',        '', NULL),
-    ('entities', 'module_id',      'Module',      '',                                                       '',             'reference', FALSE, 80,  'required', 'default', 'core', FALSE, 'modules', 'cascade', 'contains', NULL),
-    ('entities', 'view_permission','View Permission', 'Permission required to SELECT from this table, and, next to the edit permission, to UPDATE and DELETE; a select_rule, when set, takes its place, and on fields the row of the field''s entity in entities does. A holder of it, of the edit permission or of admin sees this entity in the catalog: its entities and fields rows and its schema, for an is_a or has_a entity only when it sees every base as well', 'public:read',  'reference', FALSE, 90,  'default',  'default', 'core', FALSE, 'permissions', 'restrict', 'gates viewing', NULL),
-    ('entities', 'edit_permission','Edit Permission', 'Permission required to INSERT, UPDATE and DELETE rows of this table; UPDATE and DELETE also need the view permission, or the select_rule when one is set, or on fields the row of the field''s entity in entities. A holder of it sees this entity in the catalog, as a holder of the view permission does', 'admin', 'reference', FALSE, 100,  'default',  'default', 'core', FALSE, 'permissions', 'restrict', 'gates editing', NULL),
-    ('entities', 'id_column',      'Id Column',      'Name of primary key column',                            'id',           'text',      FALSE, 110, 'default',  'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'label_column',   'Label Column',   'Name of label/display column',                          'label',        'text',      FALSE, 150, 'default',  'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'label_column_label', 'Label Column Label', 'Title of the label field. Give it when the entity is created; left empty, it is derived from label_column without the entity''s own name (company_name on companies gives Name, region_description on regions gives Description), except that a column ending in _number, _no, _id or _code keeps it (offer_number gives Offer Number). Always equal to the label field''s title: changing either one changes both.', '', 'text', FALSE, 155, 'default', 'default', 'core', FALSE, '', '', '', NULL),
-    ('entities', 'label_parent',   'Label Parent',   'Names the reference/parent FK that is this entity''s identity spine for the composed _label. Empty = intrinsic/self-identifying (composed label = local label).', '', 'text', FALSE, 160, 'default', 'default', 'core', FALSE, '', '', '', NULL),
-    ('entities', 'order_column',   'Order Column',   'Store a fixed row order in this column',                '',             'text',      FALSE, 170, 'default',  'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'managed',        'Managed',        'When disabled, changes to this entity and its fields run no DDL',       'true',         'boolean',   FALSE, 180, 'default',  'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'searchable',     'Searchable',     'Auto-computed: true when any field of the entity''s record is searchable, the fields of its is_a or has_a bases included', '',    'boolean',   FALSE, 190, 'disabled', 'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'is_child',       'Is Child',       'Auto-computed from the parent fields', '',       'boolean',   FALSE, 200, 'disabled', 'default', 'core', FALSE, '', '',        '', NULL),
-    ('entities', 'audit_log',      'Audit Log',      'When enabled, DML operations on this table are logged to audit_record_logs', 'false', 'boolean', FALSE, 230, 'default', 'default', 'core', FALSE, '', '', 'has', NULL),
-    ('entities', 'computed_fields','Computed Fields', 'JsonLogic derivations evaluated on every write',        '[]',           'jsonlogic-computed', FALSE, 260, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
-    ('entities', 'validation_rules','Validation Rules','JsonLogic invariants that must hold for the write to succeed','[]',   'jsonlogic-validation', FALSE, 270, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
-    ('entities', 'select_rule',    'Select Rule',    'JsonLogic rule for the per-row SELECT, UPDATE and DELETE RLS policies',         '',             'jsonlogic-select', FALSE, 280, 'default',  'w',       'core', FALSE, '', '',        '', NULL),
-    ('entities', 'entity_type',    'Entity Type',    'What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities with no payload fields of its own; the platform labels its rows by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default).', 'unclassified', 'enum', FALSE, 240, 'required', 's', 'core', FALSE, '', '', '', '[{"value": "operational_workflow", "label": "Operational workflow"}, {"value": "operational_record", "label": "Operational record"}, {"value": "catalog", "label": "Catalog"}, {"value": "junction", "label": "Junction"}, {"value": "computed", "label": "Computed"}, {"value": "unclassified", "label": "Unclassified"}]'::jsonb),
-    ('entities', 'catalog_entity_code',    'Catalog Entity Code',    'Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 290, 'default', 'default', 'core', FALSE, '', '', '', NULL),
-    ('entities', 'catalog_owner_module', 'Catalog Owner Module', 'For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local.', '', 'text', FALSE, 300, 'default', 'default', 'core', FALSE, '', '', '', NULL),
-    ('entities', 'catalog_entity_aliases', 'Catalog Entity Aliases', 'Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target.', '[]', 'json', FALSE, 310, 'default', 'w', 'core', FALSE, '', '', '', NULL),
-    ('entities', 'created_at',     'Created At',     '',                                                       '',             'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL),
-    ('entities', 'updated_at',     'Updated At',     '',                                                       '',             'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL);
+    ('entities', 'table_name',     'Table Name',     'Physical table name in database',                       '',             'text',      TRUE,  10,   'required', 'default', 'id',   TRUE,  '', '',        '', NULL, '{"if":[{"var":"link_of"},"readonly","required"]}'::jsonb),
+    ('entities', 'singular',       'Singular',       'Singular form of table name (auto-derived from table_name when blank on insert)', '', 'text',      FALSE, 20,  'default',  'default', 'core', TRUE,  '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'plural',         'Plural',         'Plural form of table name, auto-assigned to table_name','',             'text',      FALSE, 30,  'readonly', 'default', 'core', TRUE,  '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'singular_label', 'Singular Label', 'Human-readable singular label for UI/reports (e.g. Customer)',          '',             'text',      FALSE, 40,  'default',  'default', 'label',TRUE,  '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'plural_label',   'Plural Label',   'Human-readable plural label for UI/reports (e.g. Customers)',            '',             'text',      FALSE, 50,  'default',  'default', 'core', TRUE,  '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'icon_name',      'Icon',           '',                                                       '',             'icon',      FALSE, 60,  'default',  'default', 'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'name_sort',      'Name Sort',      'Sort key that orders entities in navigation',            '',             'text',      FALSE, 250,  'default',  'default', 'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'description',    'Description',    '',                                                       '',             'text',      FALSE, 70,  'default',  'w',       'core', TRUE,  '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'module_id',      'Module',      '',                                                       '',             'reference', FALSE, 55,  'required', 'default', 'core', FALSE, 'modules', 'cascade', 'contains', NULL, '{"if":[{"var":"link_of"},"readonly","required"]}'::jsonb),
+    ('entities', 'view_permission','View Permission', 'Permission required to SELECT from this table, and, next to the edit permission, to UPDATE and DELETE; a select_rule, when set, takes its place, and on fields the row of the field''s entity in entities does. A holder of it, of the edit permission or of admin sees this entity in the catalog: its entities and fields rows and its schema, for an is_a or has_a entity only when it sees every base as well', 'public:read',  'reference', FALSE, 90,  'default',  'default', 'core', FALSE, 'permissions', 'restrict', 'gates viewing', NULL, '{"if":[{"var":"link_of"},"readonly","default"]}'::jsonb),
+    ('entities', 'edit_permission','Edit Permission', 'Permission required to INSERT, UPDATE and DELETE rows of this table; UPDATE and DELETE also need the view permission, or the select_rule when one is set, or on fields the row of the field''s entity in entities. A holder of it sees this entity in the catalog, as a holder of the view permission does', 'admin', 'reference', FALSE, 100,  'default',  'default', 'core', FALSE, 'permissions', 'restrict', 'gates editing', NULL, '{"if":[{"var":"link_of"},"readonly","default"]}'::jsonb),
+    ('entities', 'id_column',      'Id Column',      'Name of primary key column',                            'id',           'text',      FALSE, 110, 'default',  'default', 'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'label_column',   'Label Column',   'Name of label/display column',                          'label',        'text',      FALSE, 150, 'default',  'default', 'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'label_column_label', 'Label Column Label', 'Title of the label field. Give it when the entity is created; left empty, it is derived from label_column without the entity''s own name (company_name on companies gives Name, region_description on regions gives Description), except that a column ending in _number, _no, _id or _code keeps it (offer_number gives Offer Number). Always equal to the label field''s title: changing either one changes both.', '', 'text', FALSE, 155, 'default', 'default', 'core', FALSE, '', '', '', NULL, '{}'::jsonb),
+    ('entities', 'label_parent',   'Label Parent',   'Names the reference/parent FK that is this entity''s identity spine for the composed _label. Empty = intrinsic/self-identifying (composed label = local label).', '', 'text', FALSE, 160, 'default', 'default', 'core', FALSE, '', '', '', NULL, '{}'::jsonb),
+    ('entities', 'order_column',   'Order Column',   'Store a fixed row order in this column',                '',             'text',      FALSE, 170, 'default',  'default', 'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'managed',        'Managed',        'When disabled, changes to this entity and its fields run no DDL',       'true',         'boolean',   FALSE, 180, 'default',  'default', 'core', FALSE, '', '',        '', NULL, '{"if":[{"var":"link_of"},"readonly","default"]}'::jsonb),
+    ('entities', 'searchable',     'Searchable',     'Auto-computed: true when any field of the entity''s record is searchable, the fields of its is_a or has_a bases included', '',    'boolean',   FALSE, 190, 'disabled', 'default', 'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'is_child',       'Is Child',       'Auto-computed from the parent fields', '',       'boolean',   FALSE, 200, 'disabled', 'default', 'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'audit_log',      'Audit Log',      'When enabled, DML operations on this table are logged to audit_record_logs', 'false', 'boolean', FALSE, 230, 'default', 'default', 'core', FALSE, '', '', 'has', NULL, '{}'::jsonb),
+    ('entities', 'computed_fields','Computed Fields', 'JsonLogic derivations evaluated on every write',        '[]',           'jsonlogic-computed', FALSE, 410, 'default',  'w',       'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'validation_rules','Validation Rules','JsonLogic invariants that must hold for the write to succeed','[]',   'jsonlogic-validation', FALSE, 420, 'default',  'w',       'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'select_rule',    'Select Rule',    'JsonLogic rule for the per-row SELECT, UPDATE and DELETE RLS policies',         '',             'jsonlogic-select', FALSE, 430, 'default',  'w',       'core', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'entity_type',    'Entity Type',    'What kind of data this entity holds. operational_workflow: records move through a gated lifecycle (even one gated step such as draft to submitted counts). operational_record: everyday business records without such a lifecycle. catalog: reference or lookup data maintained by admins. junction: a pure link between entities through two or more parent fields, with no payload fields of its own. polymorph_junction: the link entity <entity>_links of an attachable entity, with one parent field and attached_to, a record reference to any entity; the data dictionary creates and maintains it. The platform labels the rows of both by the records they link. computed: every field is derived and never written directly. unclassified: not classified yet (the default).', 'unclassified', 'enum', FALSE, 240, 'required', 's', 'core', FALSE, '', '', '', '[{"value": "operational_workflow", "label": "Operational workflow"}, {"value": "operational_record", "label": "Operational record"}, {"value": "catalog", "label": "Catalog"}, {"value": "junction", "label": "Junction"}, {"value": "polymorph_junction", "label": "Polymorph junction"}, {"value": "computed", "label": "Computed"}, {"value": "unclassified", "label": "Unclassified"}]'::jsonb, '{"if":[{"var":"link_of"},"readonly","required"]}'::jsonb),
+    ('entities', 'catalog_entity_code',    'Catalog Entity Code',    'Stable canonical identity this entity realizes (domain-map code, e.g. vendors); the rename/dialect/silo join key. table_name holds the deployed name. Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', '', 'text', FALSE, 290, 'default', 'default', 'core', FALSE, '', '', '', NULL, '{}'::jsonb),
+    ('entities', 'catalog_owner_module', 'Catalog Owner Module', 'For an embedded-master placeholder, the slug of the module that should own this entity. Soft pointer (not an FK); empty when this module is the owner or the entity is local.', '', 'text', FALSE, 300, 'default', 'default', 'core', FALSE, '', '', '', NULL, '{}'::jsonb),
+    ('entities', 'catalog_entity_aliases', 'Catalog Entity Aliases', 'Reuse/merge record: JSON array of {alias_code, source_domain, source_module, decided}. Append-only. Empty array = never a merge target.', '[]', 'json', FALSE, 400, 'default', 'w', 'core', FALSE, '', '', '', NULL, '{}'::jsonb),
+    ('entities', 'created_at',     'Created At',     '',                                                       '',             'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL, '{}'::jsonb),
+    ('entities', 'updated_at',     'Updated At',     '',                                                       '',             'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '',        '', NULL, '{}'::jsonb);
 
 -- The key type, its prefix and digits, and the base of an entity. Their own
 -- INSERT because they carry an input_type_rule, which the statement above does
@@ -9195,7 +9928,7 @@ VALUES
 INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, enum_values, input_type_rule)
 VALUES
     ('entities', 'id_type', 'Id Type', 'Key type of the table, chosen once when the entity is created. auto_increment: a 64-bit number the database assigns (the default). bigint: a 64-bit number the caller supplies. text: a text key the caller supplies. uuid: a time-ordered UUIDv7 the database assigns. typeid: a prefixed, sortable Typed Id such as acct_01h455vb4pex5vsknk084sn02q, assigned by the database. typenumber: a prefixed number a person can read and type, such as TASK-125, assigned by the database from a counter of the entity. is_a: a subtype of the typeid, typenumber or is_a entity named in id_refentity; each record is exactly one type, shares the key of its base record and carries the subtype''s own prefix. has_a: an optional extension of the typeid or typenumber entity named in id_refentity; a base record has at most one, and it takes the base record''s key. computed: system tables whose key is generated from other columns; not available for new entities.', 'auto_increment', 'enum', FALSE, 120, 'required', 'default', 'core', FALSE, '', '', '', '[{"value": "auto_increment", "label": "Auto-increment number"}, {"value": "bigint", "label": "Number (supplied by the caller)"}, {"value": "text", "label": "Text (supplied by the caller)"}, {"value": "uuid", "label": "UUIDv7"}, {"value": "typeid", "label": "Typed Id"}, {"value": "typenumber", "label": "Typed auto-increment number"}, {"value": "is_a", "label": "Subtype of another entity (is_a)"}, {"value": "has_a", "label": "Extension of another entity (has_a)"}, {"value": "computed", "label": "Computed (system tables only)"}]'::jsonb, '{"if":[{"var":"created_at"},"readonly","required"]}'::jsonb),
-    ('entities', 'type_prefix', 'Type Prefix', 'Prefix of the keys of a typeid, typenumber or is_a entity, which says what kind of record a key belongs to. For typeid: up to 63 lowercase letters and underscores, starting and ending with a letter (acct gives acct_01h455vb4pex5vsknk084sn02q). For typenumber: an uppercase letter and up to 9 more uppercase letters or digits (TASK gives TASK-125). An is_a entity takes the kind of its root. Unique among entities. A typeid or typenumber entity may change it later: new ids take the new prefix, existing ids keep theirs, and an id with a prefix the entity gave up is refused on insert. An is_a entity keeps the prefix it was created with, because the prefix is what says which subtype a record is.', '', 'text', FALSE, 130, 'hidden', 'default', 'core', FALSE, '', '', '', NULL, '{"if":[{"in":[{"var":"id_type"},["typeid","typenumber","is_a"]]},"required","hidden"]}'::jsonb),
+    ('entities', 'type_prefix', 'Type Prefix', 'Prefix of the keys of a typeid, typenumber or is_a entity, which says what kind of record a key belongs to. For typeid: up to 63 lowercase letters and underscores, starting and ending with a letter (acct gives acct_01h455vb4pex5vsknk084sn02q). For typenumber: a letter and up to 9 more letters or digits, in either case (TASK gives TASK-125, inc gives inc-7); the case is kept, so INC and inc are two prefixes. An is_a entity takes the kind of its root. Unique among entities. A typeid or typenumber entity may change it later: new ids take the new prefix, existing ids keep theirs, and an id with a prefix the entity gave up is refused on insert. An is_a entity keeps the prefix it was created with, because the prefix is what says which subtype a record is.', '', 'text', FALSE, 130, 'hidden', 'default', 'core', FALSE, '', '', '', NULL, '{"if":[{"in":[{"var":"id_type"},["typeid","typenumber","is_a"]]},"required","hidden"]}'::jsonb),
     ('entities', 'type_digits', 'Type Digits', 'Minimum number of digits of the number in a typenumber key, filled with leading zeros (0 to 18; 0 = no padding): 7 gives INC-0000042. A longer number is never cut. The is_a subtypes of a typenumber entity count with counters of their own (INC-00001, CHG-00001) and use its digits. A change applies to new numbers only, and an id a caller supplies must have the current width, so a re-import of ids written before a change is refused, as with a changed prefix. Numbers have gaps, since an insert that is rolled back has used its number up, and they are given when a record is inserted, not when it commits, so their order is not the order in which records were committed.', '0', 'int32', FALSE, 135, 'hidden', 'default', 'core', FALSE, '', '', '', NULL, '{"if":[{"==":[{"var":"id_type"},"typenumber"]},"default","hidden"]}'::jsonb),
     ('entities', 'id_refentity', 'Base Entity', 'The entity an is_a or has_a entity is based on, whose key its records share. An is_a entity is based on a typeid, typenumber or is_a entity, a has_a entity on a typeid or typenumber entity. Set when the entity is created and never changed; empty for every other key type.', '', 'reference', FALSE, 140, 'hidden', 'default', 'core', FALSE, 'entities', 'restrict', 'is the base of', NULL, '{"if":[{"in":[{"var":"id_type"},["is_a","has_a"]]},{"if":[{"var":"created_at"},"readonly","required"]},"hidden"]}'::jsonb);
 
@@ -9206,50 +9939,43 @@ VALUES
 -- values, for the reason given at valid_entity_type.
 INSERT INTO fields (table_name, field_name, title, description, default_value, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, enum_values, input_type_rule)
 VALUES
-    ('entities', 'attachable', 'Attachable', 'Whether the records of this entity are attached to records of other entities, its target entities (entity_attachables), as comments, files and tasks are. Each record has an optional parent, set when it is created and held in attached_to, and every record it is attached to, its parent among them, in the link entity <entity>_links. A record with a parent is seen by whoever sees the parent and passes the entity''s select_rule, and changed by whoever may edit the parent, or by whoever may see it and created the record, is assigned it (an assignee field) or holds <entity>:manage_all. A record without a parent is seen by its creator, its assignees and holders of <entity>:view_all, and changed by its creator, its assignees and holders of <entity>:manage_all. The data dictionary creates attached_to, the link entity, the two permissions and, for an entity without one, the select_rule. Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records.', 'false', 'boolean', FALSE, 320, 'default', 'default', 'core', FALSE, '', '', '', NULL, '{}'::jsonb),
+    ('entities', 'attachable', 'Attachable', 'Whether the records of this entity are attached to records of other entities, its target entities (entity_attachables), as comments, files and tasks are. Each record has an optional parent, set when it is created and held in attached_to, and every record it is attached to, its parent among them, in the link entity <entity>_links. A record with a parent is seen by whoever sees the parent and passes the entity''s select_rule, and changed by whoever may edit the parent, or by whoever may see it and created the record, is assigned it (an assignee field) or holds <entity>:manage_all. A record without a parent is seen by its creator, its assignees and holders of <entity>:view_all, and changed by its creator, its assignees and holders of <entity>:manage_all. The data dictionary creates attached_to, the link entity, the two permissions and, for an entity without one, the select_rule. Only a managed entity that is not is_a or has_a and has a name of at most 22 bytes can be attachable; an is_a family is attachable through its root. Cannot change while the entity has records.', 'false', 'boolean', FALSE, 320, 'default', 'default', 'core', FALSE, '', '', '', NULL, '{"if":[{"var":"link_of"},"readonly","default"]}'::jsonb),
     ('entities', 'attach_permission', 'Attach Permission', 'What attaching a record needs on the target record: view, to see it; edit, to see it and to hold the edit permission of its entity. Adding or removing a link also needs the right to change the attachable record. Required on an attachable entity.', '', 'enum', FALSE, 330, 'hidden', 'default', 'core', FALSE, '', '', '', '[{"value": "view", "label": "View the target"}, {"value": "edit", "label": "Edit the target"}]'::jsonb, '{"if":[{"var":"attachable"},"required","hidden"]}'::jsonb),
     ('entities', 'attach_on_target_delete', 'Attach On Target Delete', 'What deleting a record''s parent, held in attached_to, does to the record: cascade deletes it too, as a foreign key cascade does, past its own row-level security; restrict refuses the delete while records have it as their parent. A further record in the link entity loses only the link; a record without a parent stays. Required on an attachable entity.', '', 'enum', FALSE, 340, 'hidden', 'default', 'core', FALSE, '', '', '', '[{"value": "cascade", "label": "Cascade (delete the attached records)"}, {"value": "restrict", "label": "Restrict (block the delete)"}]'::jsonb, '{"if":[{"var":"attachable"},"required","hidden"]}'::jsonb),
     ('entities', 'link_of', 'Link Of', 'The attachable entity whose link entity <entity>_links this is, empty for every other entity. The data dictionary creates, renames and drops a link entity with its attachable entity, and nobody else may change it.', '', 'reference', FALSE, 350, 'readonly', 'default', 'core', FALSE, 'entities', 'cascade', 'has the link entity', NULL, '{}'::jsonb);
 
--- The form shows readonly exactly what protect_link_entity
--- (0450_attachables.sql) refuses to change on a link entity, which says why
--- each is locked; everywhere else these fields keep their own input_type.
--- link_of is readonly on every entity already.
---   entities        table_name, module_id, view_permission, edit_permission,
---                   managed, entity_type and attachable, on a row whose
---                   link_of is set.
---   fields          field_name and format of a link entity's <entity>_id and
---                   is_parent fields, and input_type of its attached_to. A
---                   fields row carries no link_of, so the rule recognizes a
---                   link entity by its name: a name ending in _links is kept
---                   for link entities (links_name_is_link,
---                   0130_dd_schema.once.sql), and a link entity is always
---                   named <entity>_links, because its name is locked and
---                   follows a rename of its attachable entity.
-UPDATE fields
-   SET input_type_rule = jsonb_build_object('if', jsonb_build_array(jsonb_build_object('var', 'link_of'),
-                                                                     'readonly', input_type))
- WHERE table_name = 'entities'
-   AND field_name IN ('table_name', 'module_id', 'view_permission', 'edit_permission', 'managed', 'entity_type',
-                      'attachable');
-UPDATE fields
-   SET input_type_rule = '{"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},
-                                         {"or":[{"==":[{"var":"field_name"},{"cat":[{"substr":[{"var":"table_name"},0,-6]},"_id"]}]},
-                                                {"==":[{"var":"field_name"},"is_parent"]}]}]},
-                                "readonly","required"]}'::jsonb
- WHERE table_name = 'fields' AND field_name IN ('field_name', 'format');
-UPDATE fields
-   SET input_type_rule = '{"if":[{"and":[{"==":[{"substr":[{"var":"table_name"},-6]},"_links"]},
-                                         {"==":[{"var":"field_name"},"attached_to"]}]},
-                                "readonly","required"]}'::jsonb
- WHERE table_name = 'fields' AND field_name = 'input_type';
+-- Predefined filter of entities (format filter, docs/filter-fields.md): a
+-- computed column without a column of its own, read as GET
+-- /entities?is_attachable=eq.true. 0240_dd_bootstrap_complete.once.sql
+-- generates its function once the generator exists. ctype is given here
+-- because zz_validate_filter_field, which sets it on every later filter field,
+-- does not exist yet. disabled, not readonly: an edit form sends a readonly
+-- field back on save, and there is no column to write it to.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, filter)
+VALUES
+    ('entities', 'is_attachable', 'Attachable entities', 'Entities whose records are attached to records of other entities, as comments, files and tasks are', 'filter', FALSE, 360, 'disabled', 'default', 'filter', FALSE,
+     '{"filter": {"==": [{"var": "attachable"}, true]}}');
 
 -- Insert fields metadata for entity_attachables table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, singular_label_parent, plural_label_parent)
 VALUES
     ('entity_attachables', 'id',         'Id',         'Generated identifier (target.attachable)', 'text', TRUE, 1, 'readonly', 'default', 'id', FALSE, '', '', '', '', ''),
     ('entity_attachables', 'target',     'Target',     'The target entity, whose records the records of the attachable entity can be attached to. An is_a base admits the records of its subtypes. Removing it is refused while records are attached there.', 'parent', FALSE, 10, 'required', 'default', 'core', FALSE, 'entities', 'cascade', 'accepts attachments of', 'Attachable', 'Attachables'),
-    ('entity_attachables', 'attachable', 'Attachable', 'The attachable entity switched on for the target entity', 'parent', FALSE, 20, 'required', 'default', 'core', FALSE, 'entities', 'cascade', 'can be attached to', 'Target', 'Targets');
+    ('entity_attachables', 'attachable', 'Attachable', 'The attachable entity switched on for the target entity', 'parent', FALSE, 20, 'required', 'default', 'core', FALSE, 'entities:is_attachable', 'cascade', 'can be attached to', 'Target', 'Targets');
+
+-- A multi-reference of entities: the attachable entities switched on for an
+-- entity, as a TEXT[] of table names. It has no column; its values are the
+-- entity_attachables rows whose target is the entity, read as the computed
+-- column attachables and written through the column attachables_set, which
+-- the database turns into rows of entity_attachables in the same statement.
+-- Both fields of entity_attachables point at entities, so the field that holds
+-- the values is named (attachable), and target is the one that points back.
+-- validate_reference_table resolves the value here already;
+-- 0240_dd_bootstrap_complete.once.sql generates the function, the write column
+-- and the triggers once the generator exists.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+VALUES
+    ('entities', 'attachables', 'Attachables', 'The attachable entities whose records can be attached to this entity''s records', 'multi-reference', FALSE, 370, 'default', 'default', 'core', FALSE, 'entity_attachables:attachable', '', 'can be attached to');
 
 -- Insert fields metadata for users table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, default_value, unique_value)
@@ -9261,29 +9987,29 @@ VALUES
     ('users', 'last_name', 'Last Name', '', 'text', FALSE, 23, 'default', 'default', 'core', TRUE, '', '', '', FALSE),
     ('users', 'display_name', 'Display Name', '', 'text', FALSE, 25, 'default', 'default', 'label', TRUE, '', '', '', FALSE),
     ('users', 'is_disabled', 'Is Disabled', 'A disabled user holds no permissions, and get_userinfo and every other request refuse them with 42501 (hint code 90013)', 'boolean', FALSE, 30, 'default', 'default', 'core', FALSE, '', '', 'false', FALSE),
+    ('users', 'is_agent', 'Is Agent', 'A service principal (agent) rather than a person', 'boolean', FALSE, 32, 'default', 'default', '', FALSE, '', '', 'false', FALSE),
     ('users', 'settings', 'Settings', '', 'json', FALSE, 35, 'default', 'w', 'core', FALSE, '', '', '', FALSE),
-    ('users', 'is_agent', 'Is Agent', 'A service principal (agent) rather than a person', 'boolean', FALSE, 100, 'default', 'default', '', FALSE, '', '', 'false', FALSE),
     ('users', 'created_at', 'Created At', '', 'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
     ('users', 'updated_at', 'Updated At', '', 'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '', '', '', FALSE),
     -- disabled, not readonly: an edit form sends a readonly field back on save,
     -- which would write the last_seen it loaded over a newer login's.
     ('users', 'last_seen', 'Last Seen', '', 'date-time', FALSE, 60, 'disabled', 'default', 'core', FALSE, '', '', '', FALSE);
 
--- Predefined filters of users and entities (format filter, docs/filter-fields.md):
+-- Predefined filters of users (format filter, docs/filter-fields.md):
 -- computed columns without a column of their own, read as GET
--- /users?is_active_agent=is.true. 0240_dd_bootstrap_complete.once.sql generates
+-- /users?is_active_agent=eq.true. 0240_dd_bootstrap_complete.once.sql generates
 -- their functions once the generator exists. ctype is given here because
 -- zz_validate_filter_field, which sets it on every later filter field, does not
 -- exist yet. disabled, not readonly, for the reason given at last_seen: an
 -- edit form would send the value back, and there is no column to write it to.
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, filter)
 VALUES
+    ('users', 'is_active', 'Active', 'Users who can sign in, people and agents alike: not disabled', 'filter', FALSE, 105, 'disabled', 'default', 'filter', FALSE,
+     '{"filter": {"==": [{"var": "is_disabled"}, false]}}'),
     ('users', 'is_active_user', 'Active users', 'People who can sign in: not disabled, and not an agent', 'filter', FALSE, 110, 'disabled', 'default', 'filter', FALSE,
      '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, false]}]}}'),
     ('users', 'is_active_agent', 'Active agents', 'Agents (service principals) that can sign in: not disabled', 'filter', FALSE, 120, 'disabled', 'default', 'filter', FALSE,
-     '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, true]}]}}'),
-    ('entities', 'is_attachable', 'Attachable entities', 'Entities whose records are attached to records of other entities, as comments, files and tasks are', 'filter', FALSE, 360, 'disabled', 'default', 'filter', FALSE,
-     '{"filter": {"==": [{"var": "attachable"}, true]}}');
+     '{"filter": {"and": [{"==": [{"var": "is_disabled"}, false]}, {"==": [{"var": "is_agent"}, true]}]}}');
 
 -- Insert fields metadata for modules table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, enum_values, default_value)
@@ -9297,8 +10023,8 @@ VALUES
     ('modules', 'icon_name', 'Icon', '', 'icon', FALSE, 37, 'default', 'default', 'core', FALSE, '', '', NULL, ''),
     ('modules', 'home_page', 'Home Page', '', 'text', FALSE, 38, 'default', 'default', 'core', FALSE, '', '', NULL, '/'),
     ('modules', 'module_slug', 'Module Slug', 'URL-safe unique identifier for the module: lowercase, starting with a letter or digit, using only a-z, 0-9, - and _. Derived from the module name when left empty.', 'text', FALSE, 38, 'default', 'default', 'core', FALSE, '', '', NULL, ''),
-    ('modules', 'catalog_module_code', 'Catalog Module Code', 'Catalog blueprint this module was provisioned/cloned from; also the domain axis (non-unique). Empty = greenfield.', 'text', FALSE, 44, 'default', 'default', 'core', FALSE, '', '', NULL, ''),
-    ('modules', 'domain_code', 'Domain Code', 'Short uppercase code for the business domain this module belongs to (e.g. ATS, HCM, ITSM, CRM)', 'text', FALSE, 45, 'default', 'default', 'core', FALSE, '', '', NULL, ''),
+    ('modules', 'catalog_module_code', 'Catalog Module Code', 'Catalog blueprint this module was provisioned/cloned from; also the domain axis (non-unique). Empty = greenfield.', 'text', FALSE, 87, 'default', 'default', 'core', FALSE, '', '', NULL, ''),
+    ('modules', 'domain_code', 'Domain Code', 'Short uppercase code for the business domain this module belongs to (e.g. ATS, HCM, ITSM, CRM)', 'text', FALSE, 88, 'default', 'default', 'core', FALSE, '', '', NULL, ''),
     ('modules', 'access_scope', 'Access Scope', 'Permission structure of the module', 'enum', FALSE, 46, 'required', 'default', 'core', FALSE, '', '', '[{"value": "custom", "label": "Custom permission structure"}, {"value": "basic", "label": "Two permissions: view and edit"}, {"value": "advanced", "label": "Three permissions: view, edit and admin."}, {"value": "gated", "label": "Three permissions: view, edit and admin and workflow_state gates"}, {"value": "raci", "label": "Three permissions: view, edit and admin and enforced process gates."}]'::jsonb, 'custom'),
     ('modules', 'manage_permission', 'Manage Permission', '', 'reference', FALSE, 39, 'default', 'default', 'core', FALSE, 'permissions', 'clear', NULL, ''),
     ('modules', 'admin_permission', 'Admin Permission', '', 'reference', FALSE, 40, 'default', 'default', 'core', FALSE, 'permissions', 'clear', NULL, ''),
@@ -9318,9 +10044,9 @@ VALUES
     ('roles', 'id',          'Id',          '',                              'int64',     TRUE,  1,  'readonly', 'default', 'id',    FALSE, '',        '',      '', FALSE, NULL, ''),
     ('roles', 'role_name',   'Role Name',   '',              'text',      FALSE, 10, 'required', 'default', 'label', TRUE,  '',        '',      '', FALSE, NULL, ''),
     ('roles', 'slug',        'Slug',        'Snake_case unique identifier for the role, derived from role_name when omitted. Cannot be changed on a system role.', 'text', FALSE, 15, 'default', 'default', 'core', FALSE, '', '', '', TRUE, NULL, ''),
-    ('roles', 'catalog_role_code', 'Catalog Role Code', 'Stable catalog persona/role this role was provisioned from (lineage; non-unique). Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', 'text', FALSE, 16, 'default', 'default', 'core', FALSE, '', '', '', FALSE, NULL, ''),
+    ('roles', 'catalog_role_code', 'Catalog Role Code', 'Stable catalog persona/role this role was provisioned from (lineage; non-unique). Write-once: set on create or filled once while empty, then never changed. Empty = not generated from a catalog spec.', 'text', FALSE, 60, 'default', 'default', 'core', FALSE, '', '', '', FALSE, NULL, ''),
     ('roles', 'description', 'Description', '',                              'multiline', FALSE, 20, 'default',  'w',       'core',  TRUE,  '',        '',      '', FALSE, NULL, ''),
-    ('roles', 'origin',      'Origin',      'How the role was created: system (platform built-in), model (scaffold role of a domain module), model_master (scaffold role of a master module) or user (created by an admin). Set on insert and never changed.', 'enum', FALSE, 25, 'readonly', 'default', 'core', FALSE, '', '', '', FALSE, '[{"value": "system", "label": "System (built-in)"}, {"value": "model", "label": "Domain module scaffold"}, {"value": "model_master", "label": "Master module scaffold"}, {"value": "user", "label": "Created by an admin"}]'::jsonb, 'user'),
+    ('roles', 'origin',      'Origin',      'How the role was created: system (platform built-in), model (scaffold role of a domain module), model_master (scaffold role of a master module) or user (created by an admin). Set on insert and never changed.', 'enum', FALSE, 50, 'readonly', 'default', 'core', FALSE, '', '', '', FALSE, '[{"value": "system", "label": "System (built-in)"}, {"value": "model", "label": "Domain module scaffold"}, {"value": "model_master", "label": "Master module scaffold"}, {"value": "user", "label": "Created by an admin"}]'::jsonb, 'user'),
     ('roles', 'module_id',   'Module',   '',   'reference', FALSE, 30, 'default',  'default', 'core',  FALSE, 'modules', 'cascade', 'contains', FALSE, NULL, ''),
     ('roles', 'created_at',  'Created At',  '',                              'date-time', FALSE, 999996, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, ''),
     ('roles', 'updated_at',  'Updated At',  '',                              'date-time', FALSE, 999990, 'disabled', 'default', 'audit', FALSE, '',        '',      '', FALSE, NULL, '');
@@ -9362,6 +10088,26 @@ VALUES
     ('user_roles', 'assigned_at', 'Assigned At', '',        'date-time', FALSE, 30, 'disabled', 'default', 'core', FALSE, '',      '',        '', '', ''),
     ('user_roles', 'assigned_by', 'Assigned By', 'The user who made the assignment. The database records the caller; a client cannot set or change it.', 'reference', FALSE, 40, 'disabled', 'default', 'core', FALSE, 'users', 'clear',   'has assigned', '', '');
 
+-- A multi-reference of users: the roles assigned to a user, as a BIGINT[] of
+-- role ids, read as the computed column roles and written through roles_set,
+-- as entities.attachables above. Given as the junction alone: of the two
+-- parent fields of user_roles, the one that does not point at users holds the
+-- values, and the row is stored as user_roles:role_id. It comes after the
+-- fields of user_roles, which validate_reference_table resolves it through.
+-- The embedding of roles through user_roles has the same name
+-- (users?select=*,roles(*)); a request that selects both renames one of them.
+-- user_roles is admin-only, so a reader without admin reads an empty array for
+-- every user, and a writer without admin is refused when roles_set inserts a
+-- pair. The rules of user_roles apply to the write as to any other
+-- (0100_rbac_rls.sql): the User role, role 1, cannot be removed from a user,
+-- and auto_assign_user_role gives a new user that role before the write
+-- applies its array, so an array without role 1 is refused (42501), on a new
+-- user as on an existing one; nor can the last enabled Administrator lose
+-- role 2.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+VALUES
+    ('users', 'roles', 'Roles', 'The roles assigned to this user', 'multi-reference', FALSE, 28, 'default', 'default', 'core', FALSE, 'user_roles', '', 'assigned to');
+
 -- Insert fields metadata for role_permissions table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, singular_label_parent, plural_label_parent)
 VALUES
@@ -9370,6 +10116,19 @@ VALUES
     ('role_permissions', 'permission_name', 'Permission', '',        'parent',    FALSE, 20, 'default',  'default', 'core', FALSE, 'permissions',  'cascade', 'granted to', 'Role', 'Roles'),
     ('role_permissions', 'granted_at',    'Granted At',    '',        'date-time', FALSE, 30, 'disabled', 'default', 'core', FALSE, '',             '',        '', '', ''),
     ('role_permissions', 'granted_by',    'Granted By',    'The user who made the grant. The database records the caller; a client cannot set or change it.', 'reference', FALSE, 40, 'disabled', 'default', 'core', FALSE, 'users',        'clear',   'has granted', '', '');
+
+-- A multi-reference of roles: the permissions granted to a role, as a TEXT[]
+-- of permission names, read as the computed column permission_names and
+-- written through permission_names_set, as entities.attachables above. Given
+-- as the junction alone: of the two parent fields of role_permissions, the one
+-- that does not point at roles holds the values, and the row is stored as
+-- role_permissions:permission_name. Not permissions, which is the name
+-- PostgREST gives the embedding of permissions through role_permissions
+-- (roles?select=*,permissions(*)). role_permissions is admin-only, so a
+-- reader without admin reads an empty array for every role.
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+VALUES
+    ('roles', 'permission_names', 'Permissions', 'The permissions granted to this role', 'multi-reference', FALSE, 40, 'default', 'default', 'core', FALSE, 'role_permissions', '', 'granted to');
 
 -- Insert fields metadata for user_permissions table
 INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label, singular_label_parent, plural_label_parent)
@@ -9388,10 +10147,28 @@ VALUES
     ('permission_hierarchy', 'included_permission_name',  'Included Permission',  'The narrower permission that is included by the broader one',       'parent',    FALSE, 20, 'default',  'default', 'core', FALSE, 'permissions',  'cascade', 'included in', 'Included in', 'Included in', NULL, ''),
     ('permission_hierarchy', 'origin',                'Origin',                'How this hierarchy entry was created', 'enum',      FALSE, 25, 'readonly', 'default', 'core', FALSE, '',             '',        '', '', '', '[{"value": "system", "label": "System (built-in)"}, {"value": "model", "label": "Domain module scaffold"}, {"value": "model_master", "label": "Master module scaffold"}, {"value": "user", "label": "Created by an admin"}]'::jsonb, 'user'),
     ('permission_hierarchy', 'created_at',            'Created At',            '',                                                                'date-time', FALSE, 30, 'disabled', 'default', 'audit', FALSE, '',             '',        '', '', '', NULL, '');
+
+-- A multi-reference of permissions: the narrower permissions a permission
+-- includes, as a TEXT[] of permission names, read as the computed column
+-- included_permissions and written through included_permissions_set, as
+-- entities.attachables above. Both fields of permission_hierarchy point at
+-- permissions, so the field that holds the values is named
+-- (included_permission_name), and including_permission_name is the one that
+-- points back. It comes after the fields of permission_hierarchy, which
+-- validate_reference_table resolves it through. A pair the write inserts takes
+-- origin 'user', the column default. The write removes the pairs it leaves
+-- out, except a system pair, which keep_system_permission_hierarchy
+-- (0100_rbac_rls.sql) keeps, so the write is refused with 91106; a direct
+-- delete of the junction removes it. The junction's own checks refuse a cycle
+-- (90210), a chain deeper than 11 (90211) and a permission including itself
+-- (no_self_reference).
+INSERT INTO fields (table_name, field_name, title, description, format, is_pk, field_order, input_type, width, ctype, searchable, reference_table, reference_delete_mode, relationship_label)
+VALUES
+    ('permissions', 'included_permissions', 'Included Permissions', 'The narrower permissions that holding this permission implies (e.g. crm:manage includes crm:read)', 'multi-reference', FALSE, 40, 'default', 'default', 'core', FALSE, 'permission_hierarchy:included_permission_name', '', 'included in');
 $pgsem__core_0150_dd_bootstrap_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.19354d61b7ddda502f537a25bb28562d0edec8df046d82a17af8f4ca3f30b408')
+        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.d3f52a2a6735caa3077f177a8415e5f53d3621fcd1af6e2b694f600f176e837f')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -9428,7 +10205,7 @@ $pgsem__core_0150_dd_bootstrap_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0160_dd_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.13a40b9551a7d542e57585c1eee7e6647c13d3785753a163fae8cbbed52e5bb3') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ec55dbe7d3445396ac3bb880c7d7e9791c978057980e2d6e37c666e32bc8c375') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0160_dd_functions.sql';
       EXECUTE $pgsem__core_0160_dd_functions_sql$-- =====================================================
@@ -9459,8 +10236,11 @@ BEGIN
         -- what an entity gets unless it declares otherwise.
         WHEN 'reference' THEN 'BIGINT'
         WHEN 'parent' THEN 'BIGINT'
-        WHEN 'multi-reference' THEN 'BIGINT'
-        
+        -- A multi-reference has no column (dd_format_has_column): this is the
+        -- type of its values, which its function returns and its write column
+        -- holds, for a junction that does not resolve.
+        WHEN 'multi-reference' THEN 'BIGINT[]'
+
         -- Number formats
         WHEN 'float' THEN 'REAL'
         WHEN 'double' THEN 'DOUBLE PRECISION'
@@ -9630,31 +10410,6 @@ $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_relation(TEXT) IS
 'Name of the physical table that holds an entity''s own columns, looked up by the entity''s key type. The entity name itself for an unknown entity.';
-
--- The entity and the chain of bases above it, root first: depth 0 is the root,
--- the entity itself has the highest depth. A plain entity is its own chain of
--- one. id_refentity is write-once and names an entity that already existed, so
--- the chain cannot loop; the hop limit only keeps a corrupted catalog from
--- hanging the data dictionary.
-CREATE OR REPLACE FUNCTION dd_ancestors(p_table_name TEXT)
-RETURNS TABLE (table_name TEXT, depth INTEGER) AS $$
-    WITH RECURSIVE up(table_name, id_refentity, hops) AS (
-        SELECT e.table_name, e.id_refentity, 0
-          FROM entities e
-         WHERE e.table_name = p_table_name
-        UNION ALL
-        SELECT b.table_name, b.id_refentity, up.hops + 1
-          FROM up
-          JOIN entities b ON b.table_name = up.id_refentity
-         WHERE up.hops < 64
-    )
-    SELECT up.table_name, (max(up.hops) OVER () - up.hops)::integer
-      FROM up
-     ORDER BY 2;
-$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
-
-COMMENT ON FUNCTION dd_ancestors(TEXT) IS
-'The chain of an entity: its root at depth 0, then each is_a/has_a level, the entity itself last. A plain entity returns itself alone. Empty for an unknown entity.';
 
 -- Every entity based on this one, directly or further down, with its distance
 -- (1 = based on it directly).
@@ -10225,6 +10980,96 @@ COMMENT ON FUNCTION dd_id_sequence_sync(TEXT, BOOLEAN) IS
 'Moves the sequence of an entity''s keys (dd_id_sequence) past the highest key its table has, never lower, with the root table locked: past max(id) for a numeric key, past the highest number of the entity''s current prefix among the root''s keys for a typenumber key. p_is_called FALSE sets the next value, TRUE only catches a sequence that is behind up to the highest key, as handed out. Returns the next value, or NULL for an entity without a sequence.';
 
 -- =====================================================
+-- HELPER FUNCTION: WHAT A REFERENCE POINTS AT
+-- =====================================================
+-- The one answer to "which entity does this field point at, and what is its
+-- key", from a field's format and reference_table:
+--   reference_table_name  the table a lookup of the field reads, with its
+--                         optional filter. For a reference or a parent that is
+--                         the value itself (users:is_active_user). The value of
+--                         a multi-reference names its junction
+--                         (entity_attachables:attachable), so there it is the
+--                         reference_table of the junction's named field
+--                         (entities:is_attachable), the pick list of its values.
+--   target                the entity of reference_table_name, whose keys the
+--                         field holds.
+--   key_type              the type of the target's key column.
+--   junction, named_field, back_field
+--                         for a multi-reference, how its value resolves; the
+--                         back field only with p_owner given.
+-- NULLs for any other format, for an empty reference_table, and for a
+-- multi-reference that does not resolve.
+--
+-- The resolution rules of a multi-reference are dd_multi_reference_resolve's
+-- (0140_dd_schema.sql), which the validation of the field needs before this
+-- file runs; this reads on from what the resolver returns. p_owner,
+-- p_field_name and p_raise go to the resolver: the rebuild of the generated
+-- objects passes all three and so resolves each field once, refused with 91103,
+-- while the type functions have the stored value alone and get NULLs for a
+-- value that does not resolve, such as one a format change passes before the
+-- field's own validator refuses it.
+--
+-- The key type has two sources, in order:
+--   1. the declared type of the target's key column in the catalog, when the
+--      target has a physical table (for an is_a or has_a entity, its view);
+--   2. the target's id_type, when it is registered but its table does not
+--      exist yet (an unmanaged entity, or one whose table is created later in
+--      the same definition) - the type its key will get.
+-- It is upper-cased as field_data_type answers (see there).
+CREATE OR REPLACE FUNCTION dd_reference_lookup(
+    p_format TEXT,
+    p_reference_table TEXT,
+    p_owner TEXT DEFAULT NULL,
+    p_field_name TEXT DEFAULT NULL,
+    p_raise BOOLEAN DEFAULT FALSE,
+    OUT reference_table_name TEXT,
+    OUT target TEXT,
+    OUT key_type TEXT,
+    OUT junction TEXT,
+    OUT named_field TEXT,
+    OUT back_field TEXT)
+AS $$
+DECLARE
+    v_mr RECORD;
+BEGIN
+    IF coalesce(p_reference_table, '') = '' THEN
+        RETURN;
+    ELSIF dd_is_fk_format(p_format) THEN
+        reference_table_name := p_reference_table;
+    ELSIF p_format = 'multi-reference' THEN
+        v_mr := dd_multi_reference_resolve(p_owner, p_reference_table, p_field_name, p_raise);
+        IF v_mr.junction IS NULL THEN
+            RETURN;
+        END IF;
+        junction := v_mr.junction;
+        named_field := v_mr.named_field;
+        back_field := v_mr.back_field;
+        SELECT f.reference_table INTO reference_table_name
+          FROM fields f
+         WHERE f.table_name = v_mr.junction AND f.field_name = v_mr.named_field;
+    ELSE
+        RETURN;
+    END IF;
+
+    target := dd_reference_target(reference_table_name);
+    SELECT COALESCE(
+               (SELECT upper(pg_catalog.format_type(a.atttypid, a.atttypmod))
+                  FROM pg_catalog.pg_attribute a
+                 WHERE a.attrelid = pg_catalog.to_regclass(format('public.%I', e.table_name))::oid
+                   AND a.attname = e.id_column
+                   AND a.attnum > 0
+                   AND NOT a.attisdropped),
+               dd_id_type_data_type(e.id_type))
+      INTO key_type
+      FROM entities e
+     WHERE e.table_name = dd_reference_lookup.target;
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_reference_lookup(TEXT, TEXT, TEXT, TEXT, BOOLEAN) IS
+'What a reference, parent or multi-reference field points at: the table its lookup reads with its filter (reference_table_name; for a multi-reference the reference_table of the junction''s named field), the entity whose keys it holds (target) and the type of that key (key_type, upper-cased), and for a multi-reference its junction, named field and, with p_owner, back field (dd_multi_reference_resolve). NULLs for other formats and for a value that does not resolve; p_raise TRUE raises 91103 for a multi-reference instead.';
+
+-- =====================================================
 -- HELPER FUNCTION: FIELD TO COLUMN DATA TYPE
 -- =====================================================
 -- The type a field's column actually gets. For everything except a reference
@@ -10238,23 +11083,23 @@ COMMENT ON FUNCTION dd_id_sequence_sync(TEXT, BOOLEAN) IS
 -- makes the ADD CONSTRAINT fail. Reading the key is the only answer that is
 -- right for every entity.
 --
--- Three sources, in order:
---   1. the declared type of the referenced key column in the catalog, when
---      the referenced entity has a physical table;
---   2. the referenced entity's id_type, when it is registered but its table
---      does not exist yet (an unmanaged entity, or one whose table is created
---      later in the same definition) - the type its key will get;
---   3. the format, which gives BIGINT for reference and parent, when the
---      referenced entity is unknown. With no table to point at, the ADD
---      CONSTRAINT then fails on the missing relation.
+-- The key type is dd_reference_lookup's: the catalog type of the referenced
+-- key column, else the type the referenced entity's id_type gives it. When the
+-- referenced entity is unknown, the format gives BIGINT for reference and
+-- parent; with no table to point at, the ADD CONSTRAINT then fails on the
+-- missing relation.
 --
 -- The result is upper-cased so quote_default_value's INTEGER/BOOLEAN tests and
 -- the DDL builders' NOT NULL default table keep matching on it. A key declared
 -- with the common.typeid domain comes back as COMMON.TYPEID: format_type()
--- schema-qualifies it because this function's search_path does not include
+-- schema-qualifies it because the lookup's search_path does not include
 -- `common`, and the DDL builders emit the type unquoted, so PostgreSQL folds
 -- it back to common.typeid. Quoting it would break that, which is why the
 -- builders interpolate it with %s rather than %I.
+--
+-- A multi-reference has no column, but its values have a type: the array of
+-- its target's key type, which its function returns and its write column
+-- holds. A value that does not resolve falls back to the format's BIGINT[].
 CREATE OR REPLACE FUNCTION field_data_type(
     p_format TEXT,
     p_precision SMALLINT DEFAULT NULL,
@@ -10262,31 +11107,14 @@ CREATE OR REPLACE FUNCTION field_data_type(
 )
 RETURNS TEXT AS $$
     SELECT COALESCE(
-        CASE
-            WHEN dd_is_fk_format(p_format) AND COALESCE(p_reference_table, '') <> '' THEN COALESCE(
-                (
-                    SELECT upper(pg_catalog.format_type(a.atttypid, a.atttypmod))
-                    FROM entities e
-                    JOIN pg_catalog.pg_attribute a
-                      ON a.attrelid = pg_catalog.to_regclass(format('public.%I', e.table_name))::oid
-                     AND a.attname = e.id_column
-                     AND a.attnum > 0
-                     AND NOT a.attisdropped
-                    WHERE e.table_name = dd_reference_target(p_reference_table)
-                ),
-                (
-                    SELECT dd_id_type_data_type(e.id_type)
-                    FROM entities e
-                    WHERE e.table_name = dd_reference_target(p_reference_table)
-                )
-            )
-        END,
+        (SELECT l.key_type || CASE WHEN p_format = 'multi-reference' THEN '[]' ELSE '' END
+           FROM dd_reference_lookup(p_format, p_reference_table) l),
         format_to_data_type(p_format, p_precision)
     );
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION field_data_type IS
-'PostgreSQL type for a field''s column. Same as format_to_data_type except for reference, parent and multi-reference (dd_is_fk_format), which take the type of the referenced entity''s key column so the foreign key can be created: the catalog type when the table exists, else the type the entity''s id_type gives its key. Falls back to the format (BIGINT) when the referenced entity is unknown.';
+'PostgreSQL type for a field''s column. Same as format_to_data_type except for reference and parent (dd_is_fk_format), which take the type of the referenced entity''s key column so the foreign key can be created: the catalog type when the table exists, else the type the entity''s id_type gives its key, and multi-reference, which takes the array of the type of its target''s key (dd_reference_lookup). Falls back to the format (BIGINT, BIGINT[]) when the referenced entity is unknown.';
 
 -- =====================================================
 -- HELPER FUNCTION: FORMAT TO JSON SCHEMA TYPE
@@ -10320,16 +11148,18 @@ COMMENT ON FUNCTION format_to_json_type IS
 -- the format is what keeps them agreeing when a key is declared as something
 -- narrower than its column type, because format_to_json_type is the one
 -- mapping either side consults. The format stands when the referenced entity is
--- unknown or has no field row for its key column.
+-- unknown or has no field row for its key column. The referenced entity is
+-- dd_reference_lookup's target. A multi-reference is an array, as its format
+-- says; get_schema types its items as a reference to its target.
 CREATE OR REPLACE FUNCTION field_json_type(p_format TEXT, p_reference_table TEXT DEFAULT NULL)
 RETURNS JSONB AS $$
     SELECT COALESCE(
         CASE
-            WHEN dd_is_fk_format(p_format) AND COALESCE(p_reference_table, '') <> '' THEN (
+            WHEN dd_is_fk_format(p_format) THEN (
                 SELECT format_to_json_type(rf.format)
-                FROM entities e
+                FROM dd_reference_lookup(p_format, p_reference_table) l
+                JOIN entities e ON e.table_name = l.target
                 JOIN fields rf ON rf.table_name = e.table_name AND rf.field_name = e.id_column
-                WHERE e.table_name = dd_reference_target(p_reference_table)
             )
         END,
         format_to_json_type(p_format)
@@ -10337,14 +11167,16 @@ RETURNS JSONB AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION field_json_type IS
-'JSON Schema type for a field''s property. Same as format_to_json_type except for reference, parent and multi-reference (dd_is_fk_format), which take the type of the referenced entity''s key field. Falls back to the format when the referenced entity is unknown.';
+'JSON Schema type for a field''s property. Same as format_to_json_type except for reference and parent (dd_is_fk_format), which take the type of the referenced entity''s key field (dd_reference_lookup). Falls back to the format when the referenced entity is unknown. A multi-reference is an array, as its format says; get_schema types its items after the target''s key.';
 
 -- =====================================================
 -- IS_NULLABLE FUNCTION
 -- =====================================================
 -- Determines whether a column should allow NULL values based on its format.
--- Nullable formats: reference and multi-reference (optional FK), date (unknown date), time (no time
--- given), date-time (not-yet timestamps), uuid (no UUID given). None of the
+-- Nullable formats: reference (optional FK), date (unknown date), time (no time
+-- given), date-time (not-yet timestamps), uuid (no UUID given), and
+-- multi-reference, which has no column of its own and whose write column is
+-- NULL in storage, so get_schema never marks it required. None of the
 -- three temporal formats has a zero value: a default of midnight or of today
 -- would be indistinguishable from a value somebody entered. A UUID has none
 -- either: every value of the type names something.
@@ -10365,16 +11197,20 @@ COMMENT ON FUNCTION is_nullable IS
 -- =====================================================
 -- A field of format filter has no column: its value is computed by the
 -- function <field>(<entity>) that rebuild_entity_filter_functions
--- (0180_managed_enable.sql) generates from its filter definition. Every path
--- that would add, alter or rename a field's column asks this one predicate, so
--- none of them creates a column that no other path would keep in step.
+-- (0180_managed_enable.sql) generates from its filter definition. Neither has
+-- a field of format multi-reference: its values are the rows of a junction,
+-- read through the function <field>(<entity>) and written through the column
+-- <field>_set, which rebuild_entity_multi_references generates and which has
+-- no fields row. Every path that would add, alter or rename a field's column
+-- asks this one predicate, so none of them creates a column that no other
+-- path would keep in step.
 CREATE OR REPLACE FUNCTION dd_format_has_column(p_format TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
-AS $$ SELECT p_format IS DISTINCT FROM 'filter' $$;
+AS $$ SELECT p_format IS DISTINCT FROM 'filter' AND p_format IS DISTINCT FROM 'multi-reference' $$;
 
 COMMENT ON FUNCTION dd_format_has_column(TEXT) IS
-'FALSE for the formats whose field has no column (filter); the field DDL skips them.';
+'FALSE for the formats whose field has no column (filter, multi-reference); the field DDL skips them.';
 
 -- A filter function (rebuild_entity_filter_functions, 0180_managed_enable.sql):
 -- a boolean function in public of one argument named rec, named after a field
@@ -10398,6 +11234,28 @@ $$;
 
 COMMENT ON FUNCTION dd_is_filter_function(OID) IS
 'TRUE for a generated filter function: a boolean function in public of one argument named rec, named after a field of format filter.';
+
+-- The read function of a multi-reference (rebuild_entity_multi_references,
+-- 0180_managed_enable.sql): a function in public of one argument named rec
+-- that returns an array, named after a field of format multi-reference. Told
+-- apart from somebody else's function the same way as a filter function.
+CREATE OR REPLACE FUNCTION dd_is_multi_reference_function(p_oid OID)
+RETURNS BOOLEAN
+LANGUAGE sql STABLE SET search_path = public, pg_temp
+AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_proc p
+          JOIN pg_catalog.pg_type t ON t.oid = p.prorettype
+         WHERE p.oid = p_oid
+           AND p.pronamespace = 'public'::regnamespace
+           AND p.pronargs = 1
+           AND p.proargnames[1] = 'rec'
+           AND t.typcategory = 'A'
+           AND EXISTS (SELECT 1 FROM fields f WHERE f.format = 'multi-reference' AND f.field_name = p.proname))
+$$;
+
+COMMENT ON FUNCTION dd_is_multi_reference_function(OID) IS
+'TRUE for a generated multi-reference read function: a function in public of one argument named rec that returns an array, named after a field of format multi-reference.';
 
 -- =====================================================
 -- UNIQUE VALUE PREDICATE
@@ -10634,7 +11492,7 @@ RETURNS BOOLEAN AS $$
 $$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_is_current_user_default(TEXT, TEXT, TEXT) IS
-'Whether a field''s default means the signed-in user''s id: CURRENT_USER or $user_id, in any case, on a reference, parent or multi-reference field to users, filtered or not.';
+'Whether a field''s default means the signed-in user''s id: CURRENT_USER or $user_id, in any case, on a reference or parent field to users, filtered or not.';
 
 -- What a date or time default means, decided in one place for the column default
 -- and the guard on fields. Two problems meet here:
@@ -11004,7 +11862,7 @@ BEGIN
     IF dd_required_test(p_field) IS NULL THEN
         RETURN NULL;
     END IF;
-    IF p_field.format IN ('reference', 'multi-reference') AND p_field.reference_delete_mode = 'clear' THEN
+    IF p_field.format = 'reference' AND p_field.reference_delete_mode = 'clear' THEN
         RETURN 'its delete mode is clear';
     END IF;
     IF dd_field_has_missing(p_field, p_rel) THEN
@@ -11094,7 +11952,7 @@ BEGIN
                   HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                             'hint', 'Use restrict or cascade, or make it a reference with clear.')::text;
     END IF;
-    IF NEW.format IN ('reference', 'multi-reference')
+    IF NEW.format = 'reference'
        AND dd_required_test(NEW) IS NOT NULL
        AND (TG_OP = 'INSERT'
             OR OLD.input_type IS DISTINCT FROM NEW.input_type
@@ -11199,7 +12057,7 @@ RETURNS BOOLEAN AS $$
 $$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_default_token_misplaced(fields) IS
-'Whether a field has CURRENT_USER or $user_id as its default where it cannot work: $user_id anywhere but a reference, parent or multi-reference field to users, CURRENT_USER on such a field to another entity or on a column that is not TEXT.';
+'Whether a field has CURRENT_USER or $user_id as its default where it cannot work: $user_id anywhere but a reference or parent field to users, CURRENT_USER on such a field to another entity or on a column that is not TEXT.';
 
 -- Refuses a field from coming to carry the current-user token where it cannot
 -- work. A field that already carried it before this guard existed is not refused
@@ -12360,7 +13218,7 @@ BEGIN
         );
     END IF;
     
-    -- If this is a reference, parent or multi-reference field, add foreign key constraint
+    -- If this is a reference or parent field, add foreign key constraint
     IF dd_is_fk_format(NEW.format) AND NEW.reference_table IS NOT NULL AND NEW.reference_table != '' THEN
         -- Get the id_column of the referenced table
         SELECT id_column INTO v_ref_id_column
@@ -12595,13 +13453,35 @@ BEGIN
     -- held: the filter narrows what a lookup offers and keeps every stored key
     -- valid, so it may be added, changed or removed. A core field's filter may
     -- change for the same reason (90286 above compares table parts too).
-    IF dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table)
-       AND current_setting('dd.reference_table_rename', TRUE)
-           IS DISTINCT FROM dd_reference_target(OLD.reference_table) || ':' || dd_reference_target(NEW.reference_table) THEN
-        RAISE EXCEPTION 'reference_table of field ${field_name} on ${table} is set when the field is created and cannot be changed'
-            USING ERRCODE = '90289',
-                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
-                                            'hint', 'Create a new field that references the other entity instead.')::text;
+    --
+    -- A multi-reference holds the whole value: its field part names the
+    -- junction's field that holds the values, and another field is another
+    -- target with another key type, so the junction rows would read as keys
+    -- of the wrong entity. Two cascades are let through, each in a branch of
+    -- its own, and each changes one part and keeps the other: an entity
+    -- rename, which replaces the table part, and a rename of a multi-reference's
+    -- named field, which rename_dd_reference_filters (0170_dd_rename.sql)
+    -- names in dd.reference_field_rename as <junction>:<old>:<new> for the one
+    -- statement that writes it. Each marker names only the part its cascade
+    -- changes, so each branch also asks that the other part stay as it was.
+    IF (CASE WHEN OLD.format = 'multi-reference' OR NEW.format = 'multi-reference'
+             THEN OLD.reference_table IS DISTINCT FROM NEW.reference_table
+             ELSE dd_reference_target(OLD.reference_table) IS DISTINCT FROM dd_reference_target(NEW.reference_table)
+        END) THEN
+        IF current_setting('dd.reference_table_rename', TRUE)
+               IS NOT DISTINCT FROM dd_reference_target(OLD.reference_table) || ':' || dd_reference_target(NEW.reference_table)
+           AND dd_reference_filter(OLD.reference_table) = dd_reference_filter(NEW.reference_table) THEN
+            NULL;
+        ELSIF current_setting('dd.reference_field_rename', TRUE)
+                  IS NOT DISTINCT FROM OLD.reference_table || ':' || dd_reference_filter(NEW.reference_table)
+              AND dd_reference_target(OLD.reference_table) = dd_reference_target(NEW.reference_table) THEN
+            NULL;
+        ELSE
+            RAISE EXCEPTION 'reference_table of field ${field_name} on ${table} is set when the field is created and cannot be changed'
+                USING ERRCODE = '90289',
+                      HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                                'hint', 'Create a new field that references the other entity instead.')::text;
+        END IF;
     END IF;
 
     -- Skip DDL operations if table is not managed (but allow metadata updates like description)
@@ -12915,7 +13795,9 @@ COMMENT ON FUNCTION update_dd_field IS
 table_name changes are allowed only as part of a cascade from rename_dd_table().
 The entity in reference_table is set when the field is created; only the cascade of an
 entity rename from rename_dd_reference_tables() changes it (90289). Its :<field> filter
-may change, and keeps the foreign key as it is.
+may change, and keeps the foreign key as it is. The whole value of a multi-reference is
+set when the field is created; the cascades of an entity rename and of a rename of the
+junction''s named field (rename_dd_reference_filters()) change it.
 field_name renames are handled by the validate_field_rename_and_format BEFORE trigger.
 format changes that alter the underlying data type are rejected by the BEFORE trigger.
 When the physical column is missing from a managed table (e.g. defined while managed=false),
@@ -12974,7 +13856,7 @@ BEGIN
         RETURN OLD;
     END IF;
     
-    -- Drop foreign key constraint if this is a reference, parent or multi-reference field
+    -- Drop foreign key constraint if this is a reference or parent field
     IF dd_is_fk_format(OLD.format) THEN
         v_fk_name := format('%s_%s_fkey', v_rel, OLD.field_name);
         EXECUTE format(
@@ -13114,7 +13996,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_sync_audit_fks(TEXT) IS
-'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference, parent or multi-reference field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
+'Drops the foreign keys of created_by and updated_by on an entity with a cascading reference or parent field to users (its records go with their user), and adds them back, ON DELETE RESTRICT, on an entity without one.';
 
 CREATE OR REPLACE FUNCTION dd_sync_audit_fks_trigger()
 RETURNS TRIGGER AS $$
@@ -13257,6 +14139,10 @@ BEGIN
         -- A family root reaches here only in a module-delete cascade, where its
         -- dispatch trigger went with the table and the function stays behind.
         EXECUTE format('DROP FUNCTION IF EXISTS common.%I() CASCADE', 'is_a_dispatch_' || OLD.table_name);
+        -- The write triggers of a multi-reference went with the table too, and
+        -- their function, which is not typed by the table, stays behind
+        -- (rebuild_entity_multi_references, 0180_managed_enable.sql).
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I()', dd_multi_reference_write_name(OLD.table_name));
     END IF;
 
     RAISE NOTICE 'Dropped table "%"', OLD.table_name;
@@ -13662,6 +14548,44 @@ COMMENT ON FUNCTION apply_field_searchable_change IS
 --     handle_field_*, so an UPDATE changing both format and searchable would
 --     build the expression against the pre-ALTER column.
 
+-- The read policies of the entities whose select_rule reads one of the fields
+-- a statement inserted or deleted, rebuilt through build_select_rule_policy
+-- (0210_computed_validation.sql). A policy names a column when it checks a
+-- term of the rule as SQL, so the set of such terms follows the columns: a
+-- field inserted after its rule gets its term checked once per statement from
+-- now on, and the DROP COLUMN ... CASCADE of a deleted field (delete_dd_field)
+-- has dropped the SELECT, UPDATE and DELETE policies that named it, which
+-- would leave the table with row-level security on and no policy to read,
+-- change or delete through. Only for a rule that reads the field
+-- (dd_rule_reads), since a rebuild locks the table. The assignee fields of an
+-- attachable entity are left out: zz_attach_assignee_changed
+-- (0450_attachables.sql) rebuilds the policies for those already. A change of
+-- a field needs no rebuild: a field the rule reads cannot be renamed (90275),
+-- and its type cannot change on a managed entity (90223). Runs only after
+-- 0210_computed_validation.sql has defined what it calls: no migration
+-- inserts or deletes a field before.
+CREATE OR REPLACE FUNCTION dd_select_rule_fields_changed(p_fields JSONB)
+RETURNS VOID AS $$
+DECLARE
+    v_table TEXT;
+BEGIN
+    FOR v_table IN
+        SELECT DISTINCT f.table_name
+          FROM jsonb_to_recordset(p_fields) AS f(table_name TEXT, field_name TEXT, ctype TEXT)
+          JOIN entities e ON e.table_name = f.table_name
+         WHERE e.select_rule <> '{}'::jsonb
+           AND NOT (f.ctype = 'assignee' AND e.attachable)
+           AND dd_rule_reads(e.select_rule, f.field_name)
+         ORDER BY f.table_name
+    LOOP
+        PERFORM build_select_rule_policy(v_table);
+    END LOOP;
+END;
+$$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_select_rule_fields_changed(JSONB) IS
+'Rebuilds the SELECT, UPDATE and DELETE policies (build_select_rule_policy) of every entity whose select_rule reads one of the given inserted or deleted fields (an array of {table_name, field_name, ctype}), leaving out the assignee fields of an attachable entity, whose policies zz_attach_assignee_changed rebuilds. Called once per statement by handle_field_searchable_insert and handle_field_searchable_delete.';
+
 CREATE OR REPLACE FUNCTION handle_field_searchable_insert()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -13674,6 +14598,10 @@ BEGIN
     FROM new_fields;
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
+    PERFORM dd_rebuild_multi_references(v_touched);
+    PERFORM dd_select_rule_fields_changed(
+        (SELECT jsonb_agg(jsonb_build_object('table_name', n.table_name, 'field_name', n.field_name, 'ctype', n.ctype))
+           FROM new_fields n));
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -13708,6 +14636,19 @@ BEGIN
     SELECT array_agg(DISTINCT table_name) INTO v_touched FROM new_fields;
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
+
+    -- The multi-references of the entities this statement changed, and of the
+    -- entities that read through one of them as a junction. Not of an entity
+    -- whose fields only moved to its new name: that is the cascade of an
+    -- entity rename (rename_dd_table, 0170_dd_rename.sql, the only writer
+    -- update_dd_field lets change table_name), during which the fields that
+    -- point at the entity still name it by its old name, so a junction would
+    -- not resolve yet. rename_dd_reference_tables rewrites those right after,
+    -- and its own statement rebuilds them.
+    SELECT array_agg(DISTINCT n.table_name) INTO v_touched
+      FROM new_fields n
+     WHERE EXISTS (SELECT 1 FROM old_fields o WHERE o.table_name = n.table_name);
+    PERFORM dd_rebuild_multi_references(v_touched);
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
@@ -13724,16 +14665,20 @@ BEGIN
     FROM old_fields;
 
     PERFORM apply_field_searchable_change(v_rebuild, v_touched);
+    PERFORM dd_rebuild_multi_references(v_touched);
+    PERFORM dd_select_rule_fields_changed(
+        (SELECT jsonb_agg(jsonb_build_object('table_name', o.table_name, 'field_name', o.field_name, 'ctype', o.ctype))
+           FROM old_fields o));
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION handle_field_searchable_insert IS
-'Statement-level trigger function: rebuilds search_vector once per table for the fields inserted by one statement.';
+'Statement-level trigger function: rebuilds search_vector once per table for the fields inserted by one statement, the multi-reference objects of those tables and of the entities that read through them, and the read policies of the entities whose select_rule reads one of the fields (dd_select_rule_fields_changed).';
 COMMENT ON FUNCTION handle_field_searchable_update IS
-'Statement-level trigger function: rebuilds search_vector once per table whose set of searchable fields changed in one statement.';
+'Statement-level trigger function: rebuilds search_vector once per table whose set of searchable fields changed in one statement, and the multi-reference objects of the tables the statement changed and of the entities that read through them, except of a table whose fields only moved to its new name.';
 COMMENT ON FUNCTION handle_field_searchable_delete IS
-'Statement-level trigger function: rebuilds search_vector once per table for the fields deleted by one statement.';
+'Statement-level trigger function: rebuilds search_vector once per table for the fields deleted by one statement, the multi-reference objects of those tables and of the entities that read through them, and the read policies of the entities whose select_rule reads one of the fields (dd_select_rule_fields_changed).';
 
 -- One trigger per event: transition tables cannot be shared across events.
 CREATE OR REPLACE TRIGGER handle_field_searchable_insert_trigger
@@ -15513,12 +16458,16 @@ BEGIN
                 v_root.table_name, v_root.id_column, v_guard);
         END IF;
 
-        -- 5. The label, url and filter functions of the views.
+        -- 5. The label, url and filter functions of the views, and the
+        --    multi-reference objects, of which these entities have none: an
+        --    owner is a plain entity, which the rebuild refuses otherwise
+        --    (91104).
         FOR r IN
             SELECT d.table_name FROM dd_descendants(v_root.table_name) d ORDER BY d.depth, d.table_name
         LOOP
             PERFORM rebuild_entity_function_columns(r.table_name);
             PERFORM rebuild_entity_filter_functions(r.table_name);
+            PERFORM rebuild_entity_multi_references(r.table_name);
         END LOOP;
     END LOOP;
 
@@ -15527,7 +16476,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION dd_refresh_family(TEXT[]) IS
-'Rebuilds the families containing any of the given entities: views, write routines, view triggers, the root''s assign trigger and dispatch trigger, the has_a delete guard and the function columns (label, url and filter functions), keeping that DDL out of the DDL audit (audit.generated_ddl). Returns at once, without writing, when none of them belongs to a family.';
+'Rebuilds the families containing any of the given entities: views, write routines, view triggers, the root''s assign trigger and dispatch trigger, the has_a delete guard and the function columns (label, url and filter functions, and the multi-reference objects), keeping that DDL out of the DDL audit (audit.generated_ddl). Returns at once, without writing, when none of them belongs to a family.';
 
 -- A family member renamed or deleted: the rest of its family is rebuilt under
 -- the new name, or without it. After the rename triggers of 0170_dd_rename.sql
@@ -16010,6 +16959,33 @@ $$ LANGUAGE plpgsql STABLE SET search_path = public, pg_temp;
 COMMENT ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) IS
 'A SQL expression over a record reference that dispatches on its table name to the target tables of an attachable entity: whether the caller sees the target record (visible), sees it and holds the edit permission of every level (edit), or its composed label (label). Used by the attachable policies and attached_to_label.';
 
+-- A policy term that reads the caller, over p_column, a column reference
+-- already quoted: $user_id, the column is the caller, or $role_ids, the
+-- column is one of the caller's roles. The change side of the attachable
+-- pattern (dd_attach_change_sql) and the terms of a select_rule that
+-- build_select_rule_policy (0210_computed_validation.sql) checks once per
+-- statement are written by this one function, so the two read the caller the
+-- same way. Each reader is an uncorrelated sub-select, which the planner runs
+-- once per statement and never while it plans (the volatility contract,
+-- 0950_test_volatility_contract.sql). The caller's id is $user_id of the
+-- request context, and the roles are rbac.user_role_ids(), the source of
+-- $role_ids (public.jl_role_ids): the values the interpreter reads for the
+-- same rule. The cast to bigint[] makes = ANY read the sub-select as one
+-- array; without it PostgreSQL reads ANY over a sub-query, compares the
+-- column with each row the sub-query returns, which here is the array, and
+-- fails with "operator does not exist: bigint = bigint[]". NULL for any other
+-- variable.
+CREATE OR REPLACE FUNCTION dd_policy_caller_term(p_column TEXT, p_variable TEXT)
+RETURNS TEXT AS $$
+    SELECT CASE p_variable
+               WHEN '$user_id' THEN format('%s = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_column)
+               WHEN '$role_ids' THEN format('%s = ANY ((SELECT rbac.user_role_ids())::bigint[])', p_column)
+           END;
+$$ LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION dd_policy_caller_term(TEXT, TEXT) IS
+'A policy term over an already quoted column reference that reads the caller once per statement: the column equals $user_id of the request context, or is one of rbac.user_role_ids() for $role_ids. NULL for any other variable. Used by dd_attach_change_sql and build_select_rule_policy.';
+
 -- The change side of the attachable pattern (0450_attachables.sql), as a SQL
 -- expression over a record of the attachable entity, p_row being the
 -- qualifier of its columns: the record is "mine" - the caller created it, or
@@ -16020,21 +16996,20 @@ COMMENT ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) IS
 -- the entity and of its link entity hold both, and the attach step asks it
 -- only of a record the caller sees. Generated from the catalog and not
 -- customizable, so the select_rule a module writes for reading does not
--- change who may change a record. Each reader of the caller is an
--- uncorrelated sub-select, which the planner runs once per statement and
--- never while it plans (the volatility contract,
--- 0950_test_volatility_contract.sql); the caller's id is $user_id of the
--- request context, the one the select_rule reads, so the two sides of the
--- pattern name the same user. Names are quoted with %I and %L.
+-- change who may change a record. The terms that read the caller are
+-- dd_policy_caller_term's, which reads $user_id of the request context, the
+-- one the select_rule reads, so the two sides of the pattern name the same
+-- user. Names are quoted with %I and %L.
 CREATE OR REPLACE FUNCTION dd_attach_change_sql(p_attachable TEXT, p_row TEXT)
 RETURNS TEXT AS $$
     SELECT '(' || string_agg(t.term, ' OR ' ORDER BY t.n, t.term) || ')'
-      FROM (SELECT 1 AS n, format('%s.created_by = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row) AS term
+      FROM (SELECT 1 AS n, dd_policy_caller_term(p_row || '.created_by', '$user_id') AS term
             UNION ALL
-            SELECT 2, CASE dd_reference_target(f.reference_table)
-                          WHEN 'roles' THEN format('%s.%I IN (SELECT unnest(rbac.user_role_ids()))', p_row, f.field_name)
-                          ELSE format('%s.%I = ((SELECT public.jl_request_context()) ->> ''$user_id'')::bigint', p_row, f.field_name)
-                      END
+            SELECT 2, dd_policy_caller_term(format('%s.%I', p_row, f.field_name),
+                                            CASE dd_reference_target(f.reference_table)
+                                                WHEN 'roles' THEN '$role_ids'
+                                                ELSE '$user_id'
+                                            END)
               FROM fields f
               -- A field inserted with others in one statement gets its column
               -- with its own row's trigger, after the rows before it.
@@ -16062,7 +17037,6 @@ REVOKE EXECUTE ON FUNCTION dd_id_type_data_type(TEXT) FROM PUBLIC;
 -- entities row, reaches dd_entity_searchable and through it the others.
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_relation(TEXT) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION dd_ancestors(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_file_is_empty(JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_file_blobs_check_now(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_sync_file_blobs(TEXT) FROM PUBLIC;
@@ -16075,7 +17049,6 @@ REVOKE EXECUTE ON FUNCTION dd_entity_viewable(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_entity_searchable(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dd_relation(TEXT, TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_relation(TEXT) TO semantius_user;
-GRANT EXECUTE ON FUNCTION dd_ancestors(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_descendants(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_family_fields(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_entity_viewable(TEXT) TO semantius_user;
@@ -16095,6 +17068,7 @@ GRANT EXECUTE ON FUNCTION dd_record_ref_canonical(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION dd_ref_like(TEXT) TO semantius_user;
 REVOKE EXECUTE ON FUNCTION dd_attach_targets(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_attach_case_sql(TEXT, TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_policy_caller_term(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_attach_change_sql(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_privileged_session() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_key_type(TEXT) FROM PUBLIC;
@@ -16136,8 +17110,10 @@ REVOKE EXECUTE ON FUNCTION dd_dollar_quote(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_generated_body(TEXT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_format_has_column(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_is_filter_function(OID) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_is_multi_reference_function(OID) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_generated_ddl_begin() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_generated_ddl_end(BOOLEAN) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_reference_lookup(TEXT, TEXT, TEXT, TEXT, BOOLEAN) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION field_data_type(TEXT, SMALLINT, TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION enum_value_list(JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION effective_enum_values(TEXT, JSONB) FROM PUBLIC;
@@ -16221,7 +17197,10 @@ BEGIN
             dd_ref_like(TEXT),
             dd_attach_targets(TEXT),
             dd_attach_case_sql(TEXT, TEXT, TEXT),
+            dd_policy_caller_term(TEXT, TEXT),
+            dd_select_rule_fields_changed(JSONB),
             dd_attach_change_sql(TEXT, TEXT),
+            dd_reference_lookup(TEXT, TEXT, TEXT, TEXT, BOOLEAN),
             dd_key_type(TEXT),
             dd_key_cast(TEXT, REGTYPE),
             dd_family(TEXT),
@@ -16247,6 +17226,7 @@ REVOKE EXECUTE ON FUNCTION update_table_searchable_flag(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_label_title_to_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION dd_label_title_from_field() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION apply_field_searchable_change(TEXT[], TEXT[]) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION dd_select_rule_fields_changed(JSONB) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION handle_field_searchable_insert() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION handle_field_searchable_update() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION handle_field_searchable_delete() FROM PUBLIC;
@@ -16258,7 +17238,7 @@ REVOKE EXECUTE ON FUNCTION update_entity_policies() FROM PUBLIC;
 $pgsem__core_0160_dd_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0160_dd_functions.sql', '99999999999999.13a40b9551a7d542e57585c1eee7e6647c13d3785753a163fae8cbbed52e5bb3')
+        VALUES ('_core.0160_dd_functions.sql', '99999999999999.ec55dbe7d3445396ac3bb880c7d7e9791c978057980e2d6e37c666e32bc8c375')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -16295,7 +17275,7 @@ $pgsem__core_0160_dd_functions_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0170_dd_rename.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.4fcbc0d9f87d05d4863d46fea79dcc9f7bcab5ce1965570142da1d9265d24610') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.929229757135dc26674f010cbb209e83a2c4ffa9e00acd56660216d9786c2cc5') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0170_dd_rename.sql';
       EXECUTE $pgsem__core_0170_dd_rename_sql$-- =====================================================
@@ -17287,9 +18267,18 @@ COMMENT ON TRIGGER validate_field_rename_and_format_trigger ON fields IS
 -- below it (dd_descendants), since those records carry the field; no entity of
 -- a family repeats a field name of another (90243), so the name is this field.
 -- AFTER, so validate_reference_table finds the field under its new name.
+--
+-- The field part of a multi-reference names the junction's field that holds
+-- its values, and is rewritten the same way: the rows keep their values, so
+-- the multi-reference reads what it read before. update_dd_field holds the
+-- whole value of a multi-reference (90289), so this rewrite is named in
+-- dd.reference_field_rename as <entity>:<old>:<new> for the one statement that
+-- writes it, as rename_dd_reference_tables names its own.
 CREATE OR REPLACE FUNCTION rename_dd_reference_filters()
 RETURNS TRIGGER AS $$
 BEGIN
+    PERFORM set_config('dd.reference_field_rename',
+                       NEW.table_name || ':' || OLD.field_name || ':' || NEW.field_name, TRUE);
     UPDATE fields
        SET reference_table = regexp_replace(reference_table, ':.*$', ':' || NEW.field_name)
      WHERE dd_reference_filter(reference_table) = OLD.field_name
@@ -17297,12 +18286,13 @@ BEGIN
                SELECT NEW.table_name
                UNION ALL
                SELECT d.table_name FROM dd_descendants(NEW.table_name) d);
+    PERFORM set_config('dd.reference_field_rename', '', TRUE);
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION rename_dd_reference_filters() IS
-'AFTER UPDATE trigger on fields: when a field is renamed, rewrites the :<field> filter of every reference_table that filters the field''s entity, or an entity based on it, by the old name.';
+'AFTER UPDATE trigger on fields: when a field is renamed, rewrites the :<field> part of every reference_table that names it, a filter of the field''s entity or of an entity based on it, or the named field of a multi-reference reading through the field''s entity. The transaction-local setting dd.reference_field_rename names the rename for that one statement, the only change of a multi-reference''s field part update_dd_field accepts (90289).';
 
 CREATE OR REPLACE TRIGGER rename_reference_filters_trigger
     AFTER UPDATE OF field_name ON fields
@@ -17318,7 +18308,7 @@ REVOKE EXECUTE ON FUNCTION validate_field_rename_and_format() FROM PUBLIC;
 $pgsem__core_0170_dd_rename_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0170_dd_rename.sql', '99999999999999.4fcbc0d9f87d05d4863d46fea79dcc9f7bcab5ce1965570142da1d9265d24610')
+        VALUES ('_core.0170_dd_rename.sql', '99999999999999.929229757135dc26674f010cbb209e83a2c4ffa9e00acd56660216d9786c2cc5')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -17355,7 +18345,7 @@ $pgsem__core_0170_dd_rename_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0180_managed_enable.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b6d352d08fcc5b45caf53505f05482352f2b7bcc0ac5474d044c8bbcd7622b0e') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.79eaf82cb21cb9b7d01ce3bbc719e140d3d60a45b24262a86529d5279e1580b1') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0180_managed_enable.sql';
       EXECUTE $pgsem__core_0180_managed_enable_sql$-- =====================================================
@@ -18077,7 +19067,8 @@ REVOKE EXECUTE ON FUNCTION dd_check_audit_fields(TEXT) FROM PUBLIC;
 --
 -- Two derived columns per entity:
 --   _label          composed label of the row (root: local; relational: parent._label › local;
---                   junction: legA._label › legB._label …)
+--                   junction: legA._label › legB._label … over its parent legs, of which a
+--                   polymorph junction has one)
 --   <fk>_label      for every reference/parent field: the referenced record's composed label
 --
 -- The fold uses concat_ws(sep, …) (skips NULL arms, so no dangling separator) over scalar
@@ -18088,10 +19079,12 @@ REVOKE EXECUTE ON FUNCTION dd_check_audit_fields(TEXT) FROM PUBLIC;
 -- and the label_parent graph is kept acyclic (validate_label_parent), so the generated functions
 -- can recurse plainly and always terminate.
 
--- Junction recognition: entity_type='junction' is authoritative; until it is stamped, the
--- fallback heuristic recognizes a pure pairing table — ≥2 parent legs and every non-leg field is an
--- id/label/audit column (recognized audit names + ctype='audit'). A status/rating/note payload
--- field disqualifies it (so an interview scorecard is NOT a junction).
+-- Junction recognition: entity_type 'junction' or 'polymorph_junction' is authoritative; until an
+-- entity is stamped, the fallback heuristic recognizes a pure pairing table — ≥2 parent legs and
+-- every non-leg field is an id/label/audit column (recognized audit names + ctype='audit'). A
+-- status/rating/note payload field disqualifies it (so an interview scorecard is NOT a junction).
+-- The heuristic recognizes only the parent/parent kind, 'junction': a polymorph junction's second
+-- leg is attached_to, not a parent field, and the data dictionary stamps it when it creates one.
 CREATE OR REPLACE FUNCTION dd_is_junction(p_table_name TEXT)
 RETURNS BOOLEAN
 LANGUAGE sql STABLE
@@ -18099,7 +19092,7 @@ SET search_path = public, pg_temp
 AS $$
   SELECT CASE
     WHEN NOT EXISTS (SELECT 1 FROM entities WHERE table_name = p_table_name) THEN FALSE
-    WHEN (SELECT entity_type FROM entities WHERE table_name = p_table_name) = 'junction' THEN TRUE
+    WHEN (SELECT entity_type FROM entities WHERE table_name = p_table_name) IN ('junction', 'polymorph_junction') THEN TRUE
     ELSE COALESCE((
       SELECT count(*) FILTER (WHERE f.format = 'parent') >= 2
          AND count(*) FILTER (WHERE NOT (
@@ -18118,7 +19111,7 @@ AS $$
 $$;
 
 COMMENT ON FUNCTION dd_is_junction(TEXT) IS
-'TRUE when an entity is a pure M:N junction/pairing table: entity_type=''junction'' is authoritative, otherwise a heuristic requiring ≥2 parent legs and no payload fields (only id/label/audit columns besides the legs).';
+'TRUE when an entity is a pure M:N junction/pairing table: entity_type ''junction'' or ''polymorph_junction'' is authoritative, otherwise a heuristic requiring ≥2 parent legs and no payload fields (only id/label/audit columns besides the legs), which recognizes only the parent/parent kind, ''junction''.';
 
 -- The committed identity-spine parent of an entity (reference_table of its label_parent field),
 -- or '' when it has no spine. Used by validate_label_parent() to walk the chain for cycles.
@@ -18433,13 +19426,13 @@ RETURNS TEXT
 LANGUAGE sql STABLE
 SET search_path = public, pg_temp
 AS $fn$
-    SELECT format('SELECT COALESCE((%s), FALSE)',
+    SELECT format('SELECT %s',
                   jsonlogic_to_sql_condition(p_rule, p_table_name, 'rec',
                       jsonb_build_object('kind', 'filter', 'table', p_field_table, 'field_name', p_field_name)))
 $fn$;
 
 COMMENT ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) IS
-'The SQL body of a filter function: SELECT COALESCE((<rule compiled over the entity''s relation, alias rec>), FALSE). Raises 90927 for a rule the compiler refuses.';
+'The SQL body of a filter function: SELECT <rule compiled over the entity''s relation, alias rec>, two-valued (jsonlogic_to_sql_condition in a filter field). Raises 90927 for a rule the compiler refuses.';
 
 REVOKE EXECUTE ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM PUBLIC;
 
@@ -18461,8 +19454,10 @@ REVOKE EXECUTE ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM 
 -- The body is one SELECT, without SET. A function with a SET clause or
 -- SECURITY DEFINER is never inlined; this one is, so WHERE <f>(t) becomes the
 -- predicate itself instead of a call per row. It is SECURITY INVOKER and reads
--- nothing but its argument, so the caller's search_path, with which its names
--- are resolved, changes only the caller's own query; the compiler writes every
+-- nothing but its argument and, for $user_id and $role_ids, the caller's own
+-- context through rbac.caller_id() and rbac.caller_role_ids(), which are
+-- inlined as well. So the caller's search_path, with which its names are
+-- resolved, changes only the caller's own query; the compiler writes every
 -- function and type it names with its schema all the same.
 --
 -- The body is a string, not SQL-standard (RETURN): from PostgreSQL 18.7 on
@@ -18473,8 +19468,12 @@ REVOKE EXECUTE ON FUNCTION dd_filter_function_sql(TEXT, TEXT, TEXT, JSONB) FROM 
 -- on the entity's fields, so a deleted column it reads fails that compile
 -- (90925) and a renamed one is rewritten in the rule.
 --
--- COALESCE because the value is a boolean, never NULL, as the interpreter's
--- jl_truthy reads a null. check_function_bodies is on for the CREATE, so a
+-- The value is a boolean, never NULL, as the interpreter's jl_truthy reads a
+-- null; the compiler makes the condition two-valued with IS TRUE where it can
+-- be NULL, and not with a COALESCE around it, which PostgreSQL counts as
+-- possibly leaky: under row-level security it would hide every condition of
+-- the rule from an index (jsonlogic_to_sql_condition_filter,
+-- 0055_jsonlogic_to_sql.sql). check_function_bodies is on for the CREATE, so a
 -- rule the relation cannot answer fails here, as 90925, and not when it is
 -- first read.
 --
@@ -18574,6 +19573,621 @@ COMMENT ON FUNCTION dd_drop_filter_function(TEXT, TEXT) IS
 'Drops the filter function of field p_field on the entity and on every entity below it, kept out of the DDL audit.';
 
 REVOKE EXECUTE ON FUNCTION dd_drop_filter_function(TEXT, TEXT) FROM PUBLIC;
+
+-- =====================================================
+-- MULTI-REFERENCE FIELDS
+-- =====================================================
+-- A field <f> of format multi-reference on entity <t> holds several keys of
+-- its target entity. The junction it names is the only place they are stored
+-- (dd_multi_reference_resolve, 0140_dd_schema.sql): a record delete on either
+-- side is handled by the foreign keys of the junction's parent fields, and
+-- nothing else is written, so nothing can drift. The data dictionary
+-- generates, for <t>:
+--   * the read function public.<f>(rec public.<t>) RETURNS <key>[], the
+--     junction's values of the record, sorted, read as the caller, so the
+--     junction's row-level security applies; PostgREST serves it as a
+--     computed column;
+--   * the write column <f>_set <key>[], nullable and without a fields row, as
+--     search_vector has none. PostgREST cannot write a computed column, and a
+--     column of the field's own name would shadow the function, so a write
+--     goes to this column instead. It is NULL in storage, and NULL means "not
+--     sent": a client that saves a whole row back sends NULL and changes
+--     nothing, where {} would empty the junction;
+--   * the function common.multi_reference_write_<t> and its four triggers,
+--     which turn a value written to <f>_set into a diff of the junction in the
+--     same statement, as the caller;
+--   * on the junction, a unique index on the pair of fields, which the write
+--     needs for its ON CONFLICT, unless one exists.
+
+-- The name of the write function of an entity's multi-references. It always
+-- fits an identifier: the prefix has 22 bytes, and reserve_table_namespace
+-- keeps the table name of a managed entity, which every owner is, to 41
+-- (90273), on insert, on a rename and on the flip to managed.
+CREATE OR REPLACE FUNCTION dd_multi_reference_write_name(p_table_name TEXT)
+RETURNS TEXT
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $fn$ SELECT 'multi_reference_write_' || p_table_name $fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_write_name(TEXT) IS
+'Name of the write function common.multi_reference_write_<entity> of an entity''s multi-reference fields.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_write_name(TEXT) FROM PUBLIC;
+
+-- The three write triggers of an entity's multi-references: the name, the
+-- tgtype pg_trigger records (row or statement, BEFORE or AFTER, on INSERT and
+-- UPDATE), and the clause the trigger is created with, the write columns and
+-- the table still to fill in. The rebuild creates them from this list, and
+-- every place that finds or drops them reads it.
+CREATE OR REPLACE FUNCTION dd_multi_reference_triggers()
+RETURNS TABLE (name TEXT, tgtype SMALLINT, timing TEXT)
+LANGUAGE sql IMMUTABLE SET search_path = public, pg_temp
+AS $fn$
+    VALUES ('zzzz_multi_reference_guard'::text, 22::smallint, 'BEFORE INSERT OR UPDATE OF %s ON public.%I FOR EACH STATEMENT'::text),
+           ('zzzz_multi_reference_set'::text,   23::smallint, 'BEFORE INSERT OR UPDATE OF %s ON public.%I FOR EACH ROW'::text),
+           ('zzzz_multi_reference_apply'::text, 21::smallint, 'AFTER INSERT OR UPDATE OF %s ON public.%I FOR EACH ROW'::text),
+           ('zzzz_multi_reference_check'::text, 20::smallint, 'AFTER INSERT OR UPDATE OF %s ON public.%I FOR EACH STATEMENT'::text)
+$fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_triggers() IS
+'The write triggers of an entity''s multi-reference fields: name, pg_trigger.tgtype, and the clause they are created with.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_triggers() FROM PUBLIC;
+
+-- The write columns <field>_set of an entity's multi-references. They have no
+-- fields row, so a reader of all of a table's columns that must leave them out
+-- (build_schema_for_table, ensure_entities) finds them here.
+CREATE OR REPLACE FUNCTION dd_multi_reference_write_columns(p_table_name TEXT)
+RETURNS TEXT[]
+LANGUAGE sql STABLE SET search_path = public, pg_temp
+AS $fn$
+    SELECT coalesce(array_agg(f.field_name || '_set' ORDER BY f.field_name), ARRAY[]::TEXT[])
+      FROM fields f
+     WHERE f.table_name = p_table_name AND f.format = 'multi-reference'
+$fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_write_columns(TEXT) IS
+'The write columns <field>_set of the multi-reference fields of an entity, which have no fields row.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_write_columns(TEXT) FROM PUBLIC;
+
+-- Why an entity cannot own a multi-reference, NULL when it can. The owner is a
+-- plain entity: managed, not an is_a or has_a entity, and with none below it.
+-- The write column and the triggers belong to one table and the read function
+-- to one row type, which the view of a subtype would inherit without them, and
+-- the resolution takes "an entity other than the owner" to mean the owner's own
+-- table. The field's validator asks when the field is written, the rebuild
+-- whenever the entity changes or one is created below it.
+CREATE OR REPLACE FUNCTION dd_multi_reference_owner_problem(p_table_name TEXT)
+RETURNS TEXT
+LANGUAGE sql STABLE SET search_path = public, pg_temp
+AS $fn$
+    SELECT CASE WHEN EXISTS (SELECT 1 FROM entities e
+                              WHERE e.table_name = p_table_name
+                                AND e.managed
+                                AND e.id_type NOT IN ('is_a', 'has_a'))
+                     AND NOT EXISTS (SELECT 1 FROM entities d WHERE d.id_refentity = p_table_name)
+                THEN NULL
+                ELSE 'its entity is not a plain entity: a managed entity that is not an is_a or has_a entity and has none below it'
+           END
+$fn$;
+
+COMMENT ON FUNCTION dd_multi_reference_owner_problem(TEXT) IS
+'Why an entity cannot own a multi-reference field (it is not managed, is an is_a or has_a entity, or has one below it), NULL when it can.';
+
+REVOKE EXECUTE ON FUNCTION dd_multi_reference_owner_problem(TEXT) FROM PUBLIC;
+
+-- Drops what is named after a multi-reference field <p_field> of entity
+-- <p_table_name> when the field is renamed (p_new_name) or deleted (NULL):
+-- the write triggers of the entity, the read function and, for a delete, the
+-- write column; a rename renames the column. Called row by row from
+-- dd_function_columns_sync_field with the old row, because a rebuild at the end
+-- of the statement cannot pair a renamed field with its old name. The
+-- triggers go first, since a column cannot be dropped while an UPDATE OF
+-- trigger names it, and they read the column by its old name; the rebuild at
+-- the end of the statement generates them again for the fields that remain.
+CREATE OR REPLACE FUNCTION dd_drop_multi_reference(p_table_name TEXT, p_field TEXT, p_new_name TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+    v_rel    REGCLASS := pg_catalog.to_regclass(format('public.%I', p_table_name));
+    v_marked BOOLEAN;
+    v_name   TEXT;
+BEGIN
+    IF v_rel IS NULL THEN
+        RETURN;
+    END IF;
+    v_marked := dd_generated_ddl_begin();
+    FOR v_name IN
+        SELECT t.tgname::text FROM pg_catalog.pg_trigger t
+         WHERE t.tgrelid = v_rel
+           AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x)
+         ORDER BY t.tgname
+    LOOP
+        EXECUTE format('DROP TRIGGER %I ON public.%I', v_name, p_table_name);
+    END LOOP;
+    IF p_new_name IS NULL THEN
+        EXECUTE format('ALTER TABLE public.%I DROP COLUMN IF EXISTS %I', p_table_name, p_field || '_set');
+    ELSIF EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a
+                   WHERE a.attrelid = v_rel AND a.attname = p_field || '_set'
+                     AND a.attnum > 0 AND NOT a.attisdropped) THEN
+        EXECUTE format('ALTER TABLE public.%I RENAME COLUMN %I TO %I', p_table_name, p_field || '_set', p_new_name || '_set');
+    END IF;
+    EXECUTE format('DROP FUNCTION IF EXISTS public.%I(public.%I)', p_field, p_table_name);
+    PERFORM dd_generated_ddl_end(v_marked);
+END;
+$fn$;
+
+COMMENT ON FUNCTION dd_drop_multi_reference(TEXT, TEXT, TEXT) IS
+'Drops the write triggers of an entity and the read function of its multi-reference field p_field, and drops (p_new_name NULL) or renames the field''s write column <field>_set, kept out of the DDL audit. rebuild_entity_multi_references generates what remains again.';
+
+REVOKE EXECUTE ON FUNCTION dd_drop_multi_reference(TEXT, TEXT, TEXT) FROM PUBLIC;
+
+-- The generated objects of the multi-reference fields of one entity, as the
+-- header of this section lists them. Called where
+-- rebuild_entity_filter_functions is: at the end of every statement on fields
+-- (dd_rebuild_multi_references, for the entities the statement changed and
+-- those that read through one of them), by the family refresh, and after a
+-- change of an entities row (dd_function_columns_sync_entity).
+--
+-- Each field is resolved again (dd_reference_lookup, 91103), and the entity
+-- checked to be a plain entity (dd_multi_reference_owner_problem, 91104): any
+-- change of the junction, of its fields or of the owner that breaks a
+-- multi-reference ends here and is refused, rather than leaving the field
+-- reading through a junction that no longer fits.
+--
+-- It reads the catalog first and creates or replaces only what differs from
+-- what it would generate: a statement on fields that changes nothing here
+-- takes no lock on the owner's table, which CREATE TRIGGER and ALTER TABLE
+-- would, and writes no mark of generated DDL. The column is added when it is
+-- missing, which also covers the fields seeded before the field triggers
+-- exist (0150_dd_bootstrap.once.sql).
+--
+-- The read function's body is a string, not SQL-standard, for the reason given
+-- at rebuild_entity_filter_functions: from PostgreSQL 18.7 on (CVE-2026-6460) an
+-- SQL-standard body over a table's row type blocks ADD COLUMN with a default
+-- and every ALTER COLUMN TYPE of that table. It reads a table, so it is never
+-- inlined and its SET search_path costs nothing.
+--
+-- The write function runs with the caller's rights: the junction's edit
+-- permission, its row-level security and its rules decide each junction row
+-- the write adds or removes, as they do for a write of the junction itself.
+-- Its value goes from the BEFORE to the AFTER trigger in a transaction-local
+-- setting per relation, field and trigger depth, holding JSON {key: array}:
+--   * zzzz_multi_reference_guard, BEFORE INSERT OR UPDATE OF the write columns
+--     FOR EACH STATEMENT, raises 91109 when the setting already holds values as
+--     the statement starts. A session can write any setting, and the AFTER
+--     trigger cannot tell a value the BEFORE trigger stored from one the
+--     session stored itself, which the AFTER trigger would write to the
+--     junction with the rights of whatever statement writes the record: a
+--     SECURITY DEFINER function's, get_userinfo's first-login INSERT into
+--     users among them, which would then assign any role the session named.
+--     Once the statement runs, no code of the session runs until it ends, so
+--     everything the AFTER trigger finds was stored by a row this statement
+--     wrote. It refuses rather than clears: a statement that writes the entity
+--     from a function the writing statement itself calls runs at the same
+--     trigger depth (pg_trigger_depth counts triggers, not statements), and
+--     clearing would drop the outer statement's values without an error;
+--   * zzzz_multi_reference_set, BEFORE INSERT OR UPDATE OF the write columns,
+--     sorts after every other BEFORE ROW trigger, zz_row_move included, so the
+--     key is the one the row is stored under (a Typed Id or Typed Number is
+--     assigned by a trigger, and a rule may write the key). It moves a value
+--     that is not NULL into the setting and leaves NULL in the column; a NULL
+--     leaves the setting alone, so the UPDATE half of an upsert on the key
+--     still finds what its INSERT half stored. A key that is still NULL here
+--     is refused right after, by its own NOT NULL (23502), so the row keeps
+--     its values for that refusal rather than filing them under no key;
+--   * zzzz_multi_reference_apply, AFTER INSERT OR UPDATE OF the same columns,
+--     sorts after every other AFTER ROW trigger, so the record exists as
+--     everything else leaves it (on entities, create_table_trigger has created
+--     the table the junction check of 0450_attachables.sql needs). It deletes
+--     the junction rows of the record the caller sees that are not in the
+--     array, inserts the missing pairs, raises 91106 when a row it sees outside
+--     the array remains (row-level security skips a delete without an error,
+--     and so does a junction trigger that keeps the row), and removes the
+--     record's entry. While it deletes, it names the junction in the
+--     transaction-local setting app.multi_reference_delete, so a trigger of
+--     the junction can tell the write's delete from any other and keep a row
+--     only from the write (permission_hierarchy keeps its system pairs,
+--     0100_rbac_rls.sql). The setting only ever keeps rows, so a session that
+--     sets it itself gains nothing. The previous value is restored after the
+--     delete rather than cleared, because the junction's own triggers may write
+--     another multi-reference, whose delete would otherwise clear the setting
+--     for the rows left in this one;
+--   * zzzz_multi_reference_check, AFTER INSERT OR UPDATE OF the same columns FOR
+--     EACH STATEMENT, raises 91107 for an entry left over, a value no row
+--     applied: an upsert whose conflict target is not the key, or ON CONFLICT DO
+--     NOTHING on an existing record. A value is never lost without an error.
+-- The setting is named by the trigger depth as well because an AFTER ROW
+-- trigger of the entity may write the entity again in a nested statement
+-- (the attachable switch of entities creates a link entity), whose own
+-- statement triggers must not take the outer statement's pending entries for
+-- planted values or leftovers; the triggers of one statement all run at one
+-- depth. A key is never part of a setting's name: TKT-12 is no identifier.
+--
+-- The pair index is created when the first multi-reference names the pair,
+-- unless a unique index on that column set exists, in either order, valid,
+-- immediate, without a predicate or expressions: ON CONFLICT can use only such
+-- an index, and it is always found by its columns, never by its name, so a
+-- rename needs nothing. Duplicate pairs refuse it (91108). It stays when the
+-- last multi-reference using it goes: dropping a uniqueness guarantee is not
+-- something a field delete does on the side.
+CREATE OR REPLACE FUNCTION rebuild_entity_multi_references(p_table_name TEXT)
+RETURNS VOID
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+    v_rowtype   TEXT := format('public.%I', p_table_name);
+    v_rel       REGCLASS := pg_catalog.to_regclass(format('public.%I', p_table_name));
+    v_fn        TEXT := dd_multi_reference_write_name(p_table_name);
+    v_fn_oid    OID;
+    v_entity    entities%ROWTYPE;
+    -- NULL until the first DDL statement, which marks the transaction so the
+    -- DDL audit skips it (dd_generated_ddl_begin); a rebuild that changes
+    -- nothing writes no mark.
+    v_marked    BOOLEAN;
+    v_problem   TEXT;
+    v_mr        RECORD;
+    v_type      TEXT;
+    v_column    TEXT;
+    v_coltype   TEXT;
+    v_attnum    INT2;
+    v_read      RECORD;
+    v_cols      TEXT[] := ARRAY[]::TEXT[];
+    v_attnums   INT2[] := ARRAY[]::INT2[];
+    v_decl      TEXT := '';
+    v_guard     TEXT := '';
+    v_stmt      TEXT := '';
+    v_before    TEXT := '';
+    v_after     TEXT := '';
+    v_body      TEXT;
+    v_src       TEXT;
+    v_comment   TEXT;
+    v_index     TEXT;
+    v_dups      INT;
+    v_first     TEXT;
+    v_old_fns   OID[];
+    v_old_fn    OID;
+    v_n         INT := 0;
+    v_name      TEXT;
+    v_trigger   RECORD;
+    r           RECORD;
+BEGIN
+    IF v_rel IS NULL
+       OR (NOT EXISTS (SELECT 1 FROM fields f WHERE f.table_name = p_table_name AND f.format = 'multi-reference')
+           AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
+                            WHERE t.tgrelid = v_rel
+                              AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x))
+           AND pg_catalog.to_regprocedure(format('common.%I()', v_fn)) IS NULL) THEN
+        RETURN;
+    END IF;
+    SELECT * INTO v_entity FROM entities e WHERE e.table_name = p_table_name;
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+    v_problem := dd_multi_reference_owner_problem(p_table_name);
+
+    FOR r IN
+        SELECT f.field_name, f.title, f.description, f.reference_table
+          FROM fields f
+         WHERE f.table_name = p_table_name AND f.format = 'multi-reference'
+         ORDER BY f.field_order, f.field_name
+    LOOP
+        IF v_problem IS NOT NULL THEN
+            RAISE EXCEPTION 'Multi-reference ${field_name} on ${table} has an invalid definition: ${problem}'
+                USING ERRCODE = '91104',
+                      HINT = jsonb_build_object('field_name', r.field_name, 'table', p_table_name,
+                                                'problem', v_problem)::text;
+        END IF;
+        v_mr := dd_reference_lookup('multi-reference', r.reference_table, p_table_name, r.field_name, TRUE);
+        v_type := v_mr.key_type || '[]';
+        v_column := r.field_name || '_set';
+        v_n := v_n + 1;
+
+        -- The write column, as the column of a format change would be: an
+        -- existing one keeps its place and takes the type, holding NULL anyway.
+        SELECT upper(pg_catalog.format_type(a.atttypid, a.atttypmod)) INTO v_coltype
+          FROM pg_catalog.pg_attribute a
+         WHERE a.attrelid = v_rel AND a.attname = v_column
+           AND a.attnum > 0 AND NOT a.attisdropped;
+        IF v_coltype IS NULL THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('ALTER TABLE public.%I ADD COLUMN %I %s', p_table_name, v_column, v_type);
+        ELSIF v_coltype <> v_type THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('ALTER TABLE public.%I ALTER COLUMN %I TYPE %s USING NULL', p_table_name, v_column, v_type);
+        END IF;
+        SELECT a.attnum INTO v_attnum
+          FROM pg_catalog.pg_attribute a
+         WHERE a.attrelid = v_rel AND a.attname = v_column
+           AND a.attnum > 0 AND NOT a.attisdropped;
+        v_comment := format('Write column of the multi-reference %s: an array written here replaces the values of %s, the rows of %s, in the same statement. NULL in storage; NULL means not sent.',
+                            r.field_name, r.field_name, v_mr.junction);
+        IF col_description(v_rel, v_attnum) IS DISTINCT FROM v_comment THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('COMMENT ON COLUMN public.%I.%I IS %L', p_table_name, v_column, v_comment);
+        END IF;
+        v_cols := v_cols || v_column;
+        v_attnums := v_attnums || v_attnum;
+
+        -- The read function. CREATE OR REPLACE cannot change a function's
+        -- return type, so one returning another array is dropped first.
+        v_body := format(
+            ' SELECT coalesce(array_agg(j.%1$I ORDER BY j.%1$I), %4$L) FROM public.%2$I j WHERE j.%3$I = rec.%5$I ',
+            v_mr.named_field, v_mr.junction, v_mr.back_field, '{}', v_entity.id_column);
+        v_src := E'\n-- Generated by rebuild_entity_multi_references\n' || v_body;
+        SELECT p.prosrc, p.prorettype = pg_catalog.to_regtype(v_type) AS same_type INTO v_read
+          FROM pg_catalog.pg_proc p
+         WHERE p.oid = pg_catalog.to_regprocedure(format('public.%I(%s)', r.field_name, v_rowtype));
+        IF v_read.prosrc IS DISTINCT FROM v_src OR v_read.same_type IS NOT TRUE THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            IF v_read.same_type IS FALSE THEN
+                EXECUTE format('DROP FUNCTION public.%I(%s)', r.field_name, v_rowtype);
+            END IF;
+            EXECUTE format(
+                'CREATE OR REPLACE FUNCTION public.%I(rec %s) RETURNS %s LANGUAGE sql STABLE SET search_path = public, pg_temp AS %s',
+                r.field_name, v_rowtype, v_type, dd_generated_body('rebuild_entity_multi_references', v_body));
+            EXECUTE format('REVOKE EXECUTE ON FUNCTION public.%I(%s) FROM PUBLIC', r.field_name, v_rowtype);
+            EXECUTE format('GRANT EXECUTE ON FUNCTION public.%I(%s) TO semantius_user', r.field_name, v_rowtype);
+        END IF;
+        -- The field's description is what PostgREST and its clients read about
+        -- the values; its title stands in when it is empty.
+        v_comment := coalesce(nullif(r.description, ''), r.title);
+        IF obj_description(pg_catalog.to_regprocedure(format('public.%I(%s)', r.field_name, v_rowtype)), 'pg_proc')
+           IS DISTINCT FROM v_comment THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('COMMENT ON FUNCTION public.%I(%s) IS %L', r.field_name, v_rowtype, v_comment);
+        END IF;
+
+        -- The pair index on the junction.
+        IF NOT EXISTS (
+               SELECT 1
+                 FROM pg_catalog.pg_index i
+                WHERE i.indrelid = pg_catalog.to_regclass(format('public.%I', v_mr.junction))
+                  AND i.indisunique AND i.indisvalid AND i.indimmediate
+                  AND i.indpred IS NULL AND i.indexprs IS NULL
+                  AND i.indnkeyatts = 2
+                  AND ARRAY(SELECT a.attname::text
+                              FROM pg_catalog.pg_attribute a
+                             WHERE a.attrelid = i.indrelid AND a.attnum IN (i.indkey[0], i.indkey[1])
+                             ORDER BY a.attname)
+                      = ARRAY(SELECT x FROM unnest(ARRAY[v_mr.back_field, v_mr.named_field]) x ORDER BY x)) THEN
+            EXECUTE format(
+                'SELECT count(*)::int, min(d.p) FROM (SELECT j.%1$I::text || '', '' || j.%2$I::text AS p FROM public.%3$I j GROUP BY j.%1$I, j.%2$I HAVING count(*) > 1) d',
+                v_mr.back_field, v_mr.named_field, v_mr.junction)
+               INTO v_dups, v_first;
+            IF v_dups > 0 THEN
+                RAISE EXCEPTION '${junction} has ${count} duplicate pairs of ${fields}, starting with ${pair}'
+                    USING ERRCODE = '91108',
+                          HINT = jsonb_build_object('junction', v_mr.junction, 'count', v_dups,
+                                                    'fields', v_mr.back_field || ', ' || v_mr.named_field,
+                                                    'pair', v_first,
+                                                    'hint', 'Delete the duplicate rows of the junction, then write the field again.')::text;
+            END IF;
+            v_index := v_mr.junction || '_' || v_mr.back_field || '_' || v_mr.named_field || '_key';
+            IF octet_length(v_index) > 63 OR pg_catalog.to_regclass(format('public.%I', v_index)) IS NOT NULL THEN
+                v_index := left(v_mr.junction || '_' || v_mr.back_field || '_' || v_mr.named_field, 50)
+                           || '_' || left(md5(v_mr.junction || '.' || v_mr.back_field || '.' || v_mr.named_field), 8) || '_key';
+            END IF;
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('CREATE UNIQUE INDEX %I ON public.%I (%I, %I)',
+                           v_index, v_mr.junction, v_mr.back_field, v_mr.named_field);
+        END IF;
+
+        -- This field's part of the write function. The keys and the values are
+        -- names and types from the catalog; the setting names the relation by
+        -- TG_RELID, so a rename of the entity keeps them apart. The setting
+        -- carries no token as app.row_move does: the triggers run with the
+        -- caller's rights, which cannot read the secret. The guard stands in
+        -- for one: a value the session stored before the statement refuses
+        -- the statement instead of reaching the junction.
+        v_decl := v_decl || format(E'    v_values_%s %s;\n', v_n, v_type);
+        v_guard := v_guard || format($S$
+            v_setting := 'app.multi_reference_' || TG_RELID || '_' || %1$L || '_' || v_depth;
+            IF coalesce(current_setting(v_setting, true), '') NOT IN ('', '{}') THEN
+                RAISE EXCEPTION '${field_name} on ${table} holds values this statement did not write'
+                    USING ERRCODE = '91109',
+                          HINT = jsonb_build_object('field_name', %1$L, 'table', %2$L)::text;
+            END IF;
+$S$, r.field_name, p_table_name);
+        v_stmt := v_stmt || format($S$
+        v_setting := 'app.multi_reference_' || TG_RELID || '_' || %1$L || '_' || v_depth;
+        v_entries := nullif(current_setting(v_setting, true), '')::jsonb;
+        IF v_entries IS NOT NULL THEN
+            PERFORM set_config(v_setting, '', true);
+            IF v_entries <> '{}'::jsonb THEN
+                RAISE EXCEPTION '${field_name} on ${table} was written but not applied'
+                    USING ERRCODE = '91107',
+                          HINT = jsonb_build_object('field_name', %1$L, 'table', %2$L,
+                                                    'keys', (SELECT jsonb_agg(k ORDER BY k) FROM jsonb_object_keys(v_entries) k),
+                                                    'hint', 'Upsert on the key, or write the record before its values.')::text;
+            END IF;
+        END IF;
+$S$, r.field_name, p_table_name);
+        v_before := v_before || format($S$
+        IF NEW.%1$I IS NOT NULL THEN
+            v_setting := 'app.multi_reference_' || TG_RELID || '_' || %2$L || '_' || v_depth;
+            PERFORM set_config(v_setting,
+                (coalesce(nullif(current_setting(v_setting, true), '')::jsonb, '{}'::jsonb)
+                 || jsonb_build_object(v_key, to_jsonb(NEW.%1$I)))::text,
+                true);
+            NEW.%1$I := NULL;
+        END IF;
+$S$, v_column, r.field_name);
+        v_after := v_after || format($S$
+    v_setting := 'app.multi_reference_' || TG_RELID || '_' || %1$L || '_' || v_depth;
+    v_entries := nullif(current_setting(v_setting, true), '')::jsonb;
+    IF v_entries ? v_key THEN
+        v_values_%2$s := ARRAY(SELECT x::%3$s FROM jsonb_array_elements_text(v_entries -> v_key) x);
+        v_mark := current_setting('app.multi_reference_delete', true);
+        PERFORM set_config('app.multi_reference_delete', %4$L, true);
+        DELETE FROM public.%4$I j WHERE j.%5$I = NEW.%7$I AND NOT (j.%6$I = ANY (v_values_%2$s));
+        PERFORM set_config('app.multi_reference_delete', coalesce(v_mark, ''), true);
+        INSERT INTO public.%4$I (%5$I, %6$I)
+        SELECT DISTINCT NEW.%7$I, u.x FROM unnest(v_values_%2$s) AS u(x) WHERE TRUE
+            ON CONFLICT (%5$I, %6$I) DO NOTHING;
+        SELECT string_agg(j.%6$I::text, ', ' ORDER BY j.%6$I) INTO v_left
+          FROM public.%4$I j WHERE j.%5$I = NEW.%7$I AND NOT (j.%6$I = ANY (v_values_%2$s));
+        IF v_left IS NOT NULL THEN
+            RAISE EXCEPTION '${field_name} on ${table} could not remove ${values}: the junction ${junction} refuses the delete'
+                USING ERRCODE = '91106',
+                      HINT = jsonb_build_object('field_name', %1$L, 'table', %8$L, 'values', v_left, 'junction', %4$L)::text;
+        END IF;
+        PERFORM set_config(v_setting, (v_entries - v_key)::text, true);
+    END IF;
+$S$, r.field_name, v_n, v_mr.key_type, v_mr.junction, v_mr.back_field, v_mr.named_field, v_entity.id_column, p_table_name);
+    END LOOP;
+
+    -- The write function and its triggers, or none of them for an entity
+    -- without multi-reference fields. A function of another name the triggers
+    -- run (the entity was renamed) goes once nothing runs it.
+    SELECT array_agg(DISTINCT t.tgfoid) INTO v_old_fns
+      FROM pg_catalog.pg_trigger t
+     WHERE t.tgrelid = v_rel
+       AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x);
+
+    IF v_n = 0 THEN
+        FOR v_name IN
+            SELECT t.tgname::text FROM pg_catalog.pg_trigger t
+             WHERE t.tgrelid = v_rel
+               AND t.tgname IN (SELECT x.name FROM dd_multi_reference_triggers() x)
+             ORDER BY t.tgname
+        LOOP
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('DROP TRIGGER %I ON public.%I', v_name, p_table_name);
+        END LOOP;
+        IF pg_catalog.to_regprocedure(format('common.%I()', v_fn)) IS NOT NULL THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format('DROP FUNCTION common.%I()', v_fn);
+        END IF;
+    ELSE
+        v_body := format($B$
+DECLARE
+    v_depth   TEXT := pg_trigger_depth()::text;
+    v_setting TEXT;
+    v_entries JSONB;
+    v_key     TEXT;
+    v_left    TEXT;
+    v_mark    TEXT;
+%1$sBEGIN
+    IF TG_LEVEL = 'STATEMENT' THEN
+        IF TG_WHEN = 'BEFORE' THEN%6$s
+            RETURN NULL;
+        END IF;%2$s
+        RETURN NULL;
+    END IF;
+    v_key := NEW.%5$I::text;
+    IF TG_WHEN = 'BEFORE' THEN
+        IF v_key IS NULL THEN
+            RETURN NEW;
+        END IF;%3$s
+        RETURN NEW;
+    END IF;%4$s
+    RETURN NULL;
+END;
+$B$, v_decl, v_stmt, v_before, v_after, v_entity.id_column, v_guard);
+        v_src := E'\n-- Generated by rebuild_entity_multi_references\n' || v_body;
+        v_fn_oid := pg_catalog.to_regprocedure(format('common.%I()', v_fn));
+        IF v_fn_oid IS NULL OR (SELECT p.prosrc FROM pg_catalog.pg_proc p WHERE p.oid = v_fn_oid) IS DISTINCT FROM v_src THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE format(
+                'CREATE OR REPLACE FUNCTION common.%I() RETURNS trigger LANGUAGE plpgsql SET search_path = public, pg_temp AS %s',
+                v_fn, dd_generated_body('rebuild_entity_multi_references', v_body));
+            EXECUTE format('REVOKE EXECUTE ON FUNCTION common.%I() FROM PUBLIC', v_fn);
+            EXECUTE format('COMMENT ON FUNCTION common.%I() IS %L', v_fn,
+                format('Trigger function of the multi-reference fields of entity "%s" (%s): turns an array written to a write column <field>_set into the rows of the junction, in the same statement and with the caller''s rights.',
+                       p_table_name, array_to_string(v_cols, ', ')));
+            v_fn_oid := pg_catalog.to_regprocedure(format('common.%I()', v_fn));
+        END IF;
+
+        FOR v_trigger IN
+            SELECT x.name, x.tgtype, x.timing FROM dd_multi_reference_triggers() x
+        LOOP
+            IF NOT EXISTS (
+                   SELECT 1 FROM pg_catalog.pg_trigger t
+                    WHERE t.tgrelid = v_rel AND t.tgname = v_trigger.name
+                      AND t.tgfoid = v_fn_oid AND t.tgtype = v_trigger.tgtype
+                      AND ARRAY(SELECT x FROM unnest(t.tgattr::int2[]) x ORDER BY x)
+                          = ARRAY(SELECT x FROM unnest(v_attnums) x ORDER BY x)) THEN
+                v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+                EXECUTE format('CREATE OR REPLACE TRIGGER %I ' || v_trigger.timing || ' EXECUTE FUNCTION common.%I()',
+                               v_trigger.name,
+                               (SELECT string_agg(format('%I', c), ', ' ORDER BY c) FROM unnest(v_cols) c),
+                               p_table_name, v_fn);
+            END IF;
+        END LOOP;
+    END IF;
+
+    FOREACH v_old_fn IN ARRAY coalesce(v_old_fns, ARRAY[]::OID[]) LOOP
+        IF v_old_fn IS DISTINCT FROM v_fn_oid
+           AND NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t WHERE t.tgfoid = v_old_fn) THEN
+            v_marked := coalesce(v_marked, dd_generated_ddl_begin());
+            EXECUTE 'DROP FUNCTION IF EXISTS ' || v_old_fn::regprocedure::text;
+        END IF;
+    END LOOP;
+
+    PERFORM dd_generated_ddl_end(v_marked);
+END;
+$fn$;
+
+COMMENT ON FUNCTION rebuild_entity_multi_references(TEXT) IS
+'Generates the objects of the multi-reference fields of one entity: per field the read function <field>(<entity>) and the write column <field>_set, the write function common.multi_reference_write_<entity> with its triggers zzzz_multi_reference_guard, _set, _apply and _check, and the unique index on the pair of fields of each junction unless one exists; drops the function and the triggers of an entity without such fields. Resolves every field again (91103), refuses an entity that is not a plain entity (91104) and a junction with duplicate pairs (91108). Creates only what differs from the catalog, and marks its DDL as generated, out of the DDL audit, only when it runs some.';
+
+REVOKE EXECUTE ON FUNCTION rebuild_entity_multi_references(TEXT) FROM PUBLIC;
+
+-- The multi-reference objects of the given entities and of every entity that
+-- reads through one of them as a junction: a statement on a junction's fields
+-- changes what its owners read.
+CREATE OR REPLACE FUNCTION dd_rebuild_multi_references(p_tables TEXT[])
+RETURNS VOID
+LANGUAGE plpgsql
+SET search_path = public, pg_temp
+AS $fn$
+DECLARE
+    v_table TEXT;
+BEGIN
+    -- Read into an array first: a rebuild alters the tables of the entities it
+    -- generates for, which PostgreSQL refuses while a loop of this session is
+    -- still reading one of them.
+    FOREACH v_table IN ARRAY ARRAY(
+        SELECT t.name FROM unnest(coalesce(p_tables, ARRAY[]::TEXT[])) AS t(name)
+        UNION
+        SELECT f.table_name FROM fields f
+         WHERE f.format = 'multi-reference'
+           AND dd_reference_target(f.reference_table) = ANY (coalesce(p_tables, ARRAY[]::TEXT[]))
+        ORDER BY 1)
+    LOOP
+        PERFORM rebuild_entity_multi_references(v_table);
+    END LOOP;
+END;
+$fn$;
+
+COMMENT ON FUNCTION dd_rebuild_multi_references(TEXT[]) IS
+'Calls rebuild_entity_multi_references for each given entity and for every entity with a multi-reference field that reads through one of them.';
+
+REVOKE EXECUTE ON FUNCTION dd_rebuild_multi_references(TEXT[]) FROM PUBLIC;
+
+-- On an upgrade the data dictionary's definer code already runs as
+-- semantius_owner, while a function new in this file stays owned by the
+-- installer until 9900_owner_hardening.sql runs last, and a .jsonc file in
+-- between fires the triggers that call these.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION
+            dd_multi_reference_write_name(TEXT),
+            dd_multi_reference_triggers(),
+            dd_multi_reference_write_columns(TEXT),
+            dd_multi_reference_owner_problem(TEXT),
+            dd_drop_multi_reference(TEXT, TEXT, TEXT),
+            rebuild_entity_multi_references(TEXT),
+            dd_rebuild_multi_references(TEXT[])
+        TO semantius_owner;
+    END IF;
+END $$;
 
 -- =====================================================
 -- RESERVED FIELD-NAME NAMESPACE
@@ -18910,14 +20524,39 @@ COMMENT ON TRIGGER a_keep_label_parent_format_trigger ON fields IS
 -- A field of format filter has no column. Its value is computed by the
 -- function <field>(<entity>) that rebuild_entity_filter_functions generates
 -- from fields.filter, {"filter": <JsonLogic>}, and PostgREST serves it as a
--- computed column: GET /<entity>?<field>=is.true&select=...,<field>.
+-- computed column: GET /<entity>?<field>=eq.true&select=...,<field>. eq.true
+-- and not is.true: PostgREST sends eq.true as "= $1", which PostgreSQL reduces
+-- to the rule itself when it plans with the value, so an index can answer it;
+-- IS TRUE is never reduced. eq.false would share that statement and its
+-- cached plan, so a filter is only checked for true, and its opposite is a
+-- second filter with the inverted rule.
 --
 -- This trigger checks the definition and derives ctype filter. It does not
 -- compile the rule: the columns the rule reads may be created by other rows
 -- of the same statement. rebuild_entity_filter_functions compiles it at the
 -- end of the statement, and refuses what cannot be compiled with 90925 too.
 --
--- The function is named after the field, so a few names are refused:
+-- It checks a field of format multi-reference too, which has no column either
+-- (MULTI-REFERENCE FIELDS above), with 91104 where a filter field gets 90925.
+-- Both formats are refused the same properties, the ones that describe a
+-- column's value: the key, required, searchable, unique, a rollup, and a
+-- computed_fields rule writing the field, since a field has one derivation;
+-- for a multi-reference also a rule writing its write column <field>_set,
+-- which holds NULL in storage. A multi-reference is further refused a default
+-- and a delete mode, which the parent fields of its junction decide, an
+-- entity that is not a plain entity (dd_multi_reference_owner_problem), and a
+-- write column that exists already. relationship_label stays: it names the
+-- relationship, not a column. The format of either is set when the field is
+-- created: out of filter the field would have no column, out of
+-- multi-reference its junction rows no field, and into either a column's
+-- values would be left with no place. The assignee marker is refused on a
+-- multi-reference by its own guard first (91029). label_parent naming one is
+-- refused from the entity's side (90227) and here: deleting a field leaves
+-- the label_parent that names it behind, and a multi-reference created under
+-- that name would be named by it.
+--
+-- Both formats generate the function <field>(<entity>), so a few names are
+-- refused for both:
 --   * <x>_label and <x>_url, which the generator gives the label and url
 --     functions of reference and file fields added later;
 --   * select_rule_<x>, which build_select_rule_policy drops with CASCADE;
@@ -18925,12 +20564,19 @@ COMMENT ON TRIGGER a_keep_label_parent_format_trigger ON fields IS
 --     the entity's row type would take over wherever the search_path reaches
 --     public: a filter named to_jsonb would answer the to_jsonb(NEW) of every
 --     generated trigger of the entity;
---   * the name of any other function in public, unless it is a filter function
---     too (dd_is_filter_function), so filters of the same name on several
---     entities are overloads of one another.
+--   * the name of any other function in public, unless it is a function of the
+--     same kind (dd_is_filter_function, dd_is_multi_reference_function), so
+--     fields of the same name and format on several entities are overloads of
+--     one another;
+--   * the name of a field of the other format, whose function a filter and a
+--     multi-reference would otherwise share, each kind telling its own apart by
+--     the fields of its format.
 CREATE OR REPLACE FUNCTION zz_validate_filter_field()
 RETURNS TRIGGER AS $fn$
 DECLARE
+    v_format  TEXT;
+    v_kind    TEXT;
+    v_rule    TEXT;
     v_problem TEXT;
 BEGIN
     -- A table rename cascades to fields.table_name and changes nothing else.
@@ -18939,43 +20585,97 @@ BEGIN
         RETURN NEW;
     END IF;
 
-    IF TG_OP = 'UPDATE' AND (OLD.format = 'filter') <> (NEW.format = 'filter') THEN
-        v_problem := 'the format filter is set when the field is created and never changed';
-    ELSIF NEW.format <> 'filter' THEN
-        IF NEW.filter <> '{}'::jsonb THEN
-            v_problem := 'a filter definition needs the format filter';
-        END IF;
-    ELSIF NOT (NEW.filter ? 'filter') OR NEW.filter - 'filter' <> '{}'::jsonb
-          OR jsonb_typeof(NEW.filter -> 'filter') NOT IN ('object', 'boolean') THEN
+    -- The format without a column the row is about: a filter definition goes
+    -- with the format filter alone, so a definition on any other field is a
+    -- filter's problem too.
+    IF NEW.format = 'filter' OR NEW.filter <> '{}'::jsonb
+       OR (TG_OP = 'UPDATE' AND OLD.format = 'filter') THEN
+        v_format := 'filter';
+        v_kind := 'a filter field';
+    ELSIF NEW.format = 'multi-reference' OR (TG_OP = 'UPDATE' AND OLD.format = 'multi-reference') THEN
+        v_format := 'multi-reference';
+        v_kind := 'a multi-reference';
+    ELSE
+        RETURN NEW;
+    END IF;
+
+    IF NEW.format = v_format THEN
+        SELECT c ->> 'name' INTO v_rule
+          FROM entities e, jsonb_array_elements(e.computed_fields) c
+         WHERE e.table_name = NEW.table_name
+           AND c ->> 'name' IN (NEW.field_name,
+                                CASE WHEN v_format = 'multi-reference' THEN NEW.field_name || '_set' END)
+         ORDER BY c ->> 'name'
+         LIMIT 1;
+    END IF;
+
+    IF TG_OP = 'UPDATE' AND (OLD.format = v_format) <> (NEW.format = v_format) THEN
+        v_problem := format('the format %s is set when the field is created and never changed', v_format);
+    ELSIF NEW.format <> v_format THEN
+        -- Only a filter definition on a field of another format gets here.
+        v_problem := 'a filter definition needs the format filter';
+    ELSIF v_format = 'filter'
+          AND (NOT (NEW.filter ? 'filter') OR NEW.filter - 'filter' <> '{}'::jsonb
+               OR jsonb_typeof(NEW.filter -> 'filter') NOT IN ('object', 'boolean')) THEN
         v_problem := 'the definition holds exactly the key filter, a JsonLogic rule';
     ELSIF NEW.is_pk THEN
-        v_problem := 'a filter field cannot be the key';
+        v_problem := v_kind || ' cannot be the key';
     ELSIF NEW.input_type = 'required' THEN
-        v_problem := 'a filter field cannot be required: its value is computed';
+        v_problem := v_kind || ' cannot be required: its value is computed';
     ELSIF NEW.searchable THEN
-        v_problem := 'a filter field cannot be searchable: it has no column';
+        v_problem := v_kind || ' cannot be searchable: it has no column';
     ELSIF NEW.unique_value THEN
-        v_problem := 'a filter field cannot be unique';
+        v_problem := v_kind || ' cannot be unique';
     ELSIF NEW.rollup <> '{}'::jsonb THEN
-        v_problem := 'a filter field cannot be a rollup';
-    ELSIF EXISTS (SELECT 1
-                    FROM entities e, jsonb_array_elements(e.computed_fields) c
-                   WHERE e.table_name = NEW.table_name
-                     AND c ->> 'name' = NEW.field_name) THEN
+        v_problem := v_kind || ' cannot be a rollup';
+    ELSIF v_rule = NEW.field_name THEN
         v_problem := 'a computed_fields rule of the entity writes it, and a field has one derivation';
+    ELSIF v_rule IS NOT NULL THEN
+        v_problem := format('a computed_fields rule of the entity writes %s, its write column, which holds NULL in storage', v_rule);
     ELSIF NEW.field_name LIKE '%\_label' OR NEW.field_name LIKE '%\_url'
           OR NEW.field_name LIKE 'select\_rule\_%'
           OR EXISTS (SELECT 1 FROM pg_catalog.pg_proc p
                       WHERE p.proname = NEW.field_name
                         AND (p.pronamespace = 'pg_catalog'::regnamespace
                              OR (p.pronamespace = 'public'::regnamespace
-                                 AND NOT dd_is_filter_function(p.oid)))) THEN
+                                 AND NOT CASE v_format
+                                             WHEN 'filter' THEN dd_is_filter_function(p.oid)
+                                             ELSE dd_is_multi_reference_function(p.oid)
+                                         END)))
+          OR EXISTS (SELECT 1 FROM fields f
+                      WHERE f.field_name = NEW.field_name
+                        AND f.format IN ('filter', 'multi-reference')
+                        AND f.format <> v_format) THEN
         v_problem := format('the name %s is taken by a function, or reserved for one the data dictionary generates', NEW.field_name);
+    ELSIF v_format = 'multi-reference' THEN
+        IF trim(coalesce(NEW.default_value, '')) <> '' THEN
+            v_problem := 'a multi-reference has no default';
+        ELSIF NEW.reference_delete_mode <> '' THEN
+            v_problem := 'a multi-reference takes no delete mode: the parent fields of its junction decide what a delete does';
+        ELSIF EXISTS (SELECT 1 FROM entities e
+                       WHERE e.table_name = NEW.table_name AND e.label_parent = NEW.field_name) THEN
+            v_problem := 'the label_parent of the entity names it, and it is no reference';
+        ELSIF (TG_OP = 'INSERT' OR OLD.field_name <> NEW.field_name)
+              AND EXISTS (SELECT 1 FROM pg_catalog.pg_attribute a
+                            JOIN pg_catalog.pg_class c ON c.oid = a.attrelid
+                           WHERE c.relnamespace = 'public'::regnamespace
+                             AND c.relname = NEW.table_name
+                             AND a.attname = NEW.field_name || '_set'
+                             AND a.attnum > 0 AND NOT a.attisdropped) THEN
+            v_problem := format('the column %s_set, which would be its write column, exists already', NEW.field_name);
+        ELSE
+            v_problem := dd_multi_reference_owner_problem(NEW.table_name);
+        END IF;
     END IF;
 
-    IF v_problem IS NOT NULL THEN
+    IF v_problem IS NOT NULL AND v_format = 'filter' THEN
         RAISE EXCEPTION 'Filter ${field_name} on ${table} has an invalid definition: ${problem}'
             USING ERRCODE = '90925',
+                  HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
+                                            'problem', v_problem)::text;
+    ELSIF v_problem IS NOT NULL THEN
+        RAISE EXCEPTION 'Multi-reference ${field_name} on ${table} has an invalid definition: ${problem}'
+            USING ERRCODE = '91104',
                   HINT = jsonb_build_object('table', NEW.table_name, 'field_name', NEW.field_name,
                                             'problem', v_problem)::text;
     END IF;
@@ -18990,12 +20690,47 @@ END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION zz_validate_filter_field() IS
-'BEFORE INSERT OR UPDATE trigger function on fields: validates the filter definition of a field of format filter (90925), refuses a definition on any other field and a format change into or out of filter, and derives ctype filter. The rule is compiled by rebuild_entity_filter_functions at the end of the statement.';
+'BEFORE INSERT OR UPDATE trigger function on fields, for the formats without a column: validates the filter definition of a field of format filter (90925), refuses a definition on any other field and a format change into or out of filter, and derives ctype filter; refuses the same properties on a field of format multi-reference, and a default, a delete mode, the entity''s label_parent naming it, a format change into or out of it, an entity that is not a plain entity and a write column that exists already (91104). Both refuse a name a function has and a computed rule writing the field. The rule is compiled by rebuild_entity_filter_functions, the multi-reference objects are generated by rebuild_entity_multi_references, both at the end of the statement.';
 
 CREATE OR REPLACE TRIGGER zz_validate_filter_field
     BEFORE INSERT OR UPDATE ON fields
     FOR EACH ROW
     EXECUTE FUNCTION zz_validate_filter_field();
+
+-- Names ending in _set are the write columns of the multi-references
+-- (<field>_set), which have no fields row: a field of such a name would take
+-- the column of a multi-reference added later, or have its own column taken
+-- for one. Refused when a field is created and when it is renamed, for every
+-- role, unlike the "_" prefix of reserve_field_namespace, so ensure_entities
+-- cannot create one either. A field that has the name already keeps it.
+CREATE OR REPLACE FUNCTION reserve_field_set_suffix()
+RETURNS TRIGGER
+LANGUAGE plpgsql SECURITY INVOKER
+SET search_path = public, pg_temp
+AS $$
+BEGIN
+    IF NEW.field_name LIKE '%\_set'
+       AND (TG_OP = 'INSERT' OR NEW.field_name <> OLD.field_name) THEN
+        RAISE EXCEPTION 'Field name ${field_name} is reserved: a name ending in "_set" is the write column of a multi-reference'
+            USING ERRCODE = '91105',
+                  HINT = jsonb_build_object('field_name', NEW.field_name, 'table', NEW.table_name)::text;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+COMMENT ON FUNCTION reserve_field_set_suffix() IS
+'Trigger function that refuses a field name ending in "_set", the write column of a multi-reference (91105): on INSERT and on a rename. Nobody is exempt.';
+
+REVOKE EXECUTE ON FUNCTION reserve_field_set_suffix() FROM PUBLIC;
+
+CREATE OR REPLACE TRIGGER a_field_name_set_suffix_trigger
+    BEFORE INSERT OR UPDATE OF field_name ON fields
+    FOR EACH ROW
+    EXECUTE FUNCTION reserve_field_set_suffix();
+
+COMMENT ON TRIGGER a_field_name_set_suffix_trigger ON fields IS
+'Refuses creating a field, or renaming one, under a name ending in "_set", which is reserved for the write columns of multi-references.';
 
 -- BEFORE DELETE. A field that a reference_table of <table>:<field> filters by
 -- cannot go: stripping the filter would widen what
@@ -19009,6 +20744,10 @@ CREATE OR REPLACE TRIGGER zz_validate_filter_field
 -- BOOLEAN column, so 90223 refuses a change away from it on a managed entity,
 -- and 90925 keeps filter write-once. On an unmanaged entity the format may
 -- change, so the guard reads every field, not only booleans and filters.
+-- A multi-reference is left out: its field part names the junction field that
+-- holds its values, not a filter, and the rebuild at the end of the statement
+-- refuses the delete of that field with 91103, as it does every change of the
+-- junction that breaks the multi-reference.
 CREATE OR REPLACE FUNCTION a_reference_filter_guard()
 RETURNS TRIGGER AS $fn$
 DECLARE
@@ -19020,6 +20759,7 @@ BEGIN
       JOIN entities d ON d.table_name = f.table_name
       JOIN modules m ON m.id = d.module_id
      WHERE dd_reference_filter(f.reference_table) = OLD.field_name
+       AND f.format <> 'multi-reference'
        AND dd_reference_target(f.reference_table) IN (
                SELECT OLD.table_name
                UNION ALL
@@ -19036,7 +20776,7 @@ END;
 $fn$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION a_reference_filter_guard() IS
-'BEFORE DELETE trigger function on fields: refuses (91102) deleting a field that the reference_table of a field filters by (<table>:<field>), unless that field''s entity or module is already being deleted.';
+'BEFORE DELETE trigger function on fields: refuses (91102) deleting a field that the reference_table of a reference or parent field filters by (<table>:<field>), unless that field''s entity or module is already being deleted.';
 
 CREATE OR REPLACE TRIGGER a_reference_filter_guard
     BEFORE DELETE ON fields
@@ -19076,6 +20816,16 @@ BEGIN
     END IF;
     -- An entity made managed gets the columns its filters read only now.
     PERFORM rebuild_entity_filter_functions(NEW.table_name);
+    -- The multi-references of the entity, and of the entities that read
+    -- through it as a junction: a rename regenerates what names it, and a
+    -- change of entity_type or managed that breaks a multi-reference is
+    -- refused there (91103, 91104). An is_a or has_a entity new below an entity
+    -- with multi-references makes that entity no plain entity, which its
+    -- rebuild refuses (91104).
+    PERFORM dd_rebuild_multi_references(ARRAY[NEW.table_name]);
+    IF TG_OP = 'INSERT' AND NEW.id_refentity IS NOT NULL THEN
+        PERFORM rebuild_entity_multi_references(NEW.id_refentity);
+    END IF;
     RETURN NULL;
 END;
 $$;
@@ -19092,10 +20842,10 @@ BEGIN
     -- emits DDL per reference and file field, on every field insert. A file
     -- field gets its <f>_url, and a real column named <f>_url replaces it. Miss a case and
     -- nothing raises - a stale <fk>_label keeps answering with the old body.
-    -- With two or more parent fields the table may be a junction, which shapes
-    -- its labels (dd_is_junction()), and any new field can change that. The
-    -- count reads the parent fields only, where dd_is_junction() reads every
-    -- field.
+    -- With two or more parent fields the table may be a junction by the
+    -- fallback test of dd_is_junction(), which shapes its labels, and any new
+    -- field can change that. The count reads the parent fields only, where
+    -- dd_is_junction() reads every field.
     -- Pinned by 0670_test_composed_labels.sql.
     IF TG_OP = 'INSERT' AND NOT (
             dd_is_fk_format(NEW.format)
@@ -19150,6 +20900,15 @@ BEGIN
         PERFORM dd_drop_filter_function(OLD.table_name, OLD.field_name);
     END IF;
 
+    -- The same for a multi-reference: its read function goes by its old name,
+    -- its write column is dropped or renamed with it, and the write triggers,
+    -- which name the column, go first; the rebuild at the end of the statement
+    -- generates the function and the triggers of what remains.
+    IF OLD.format = 'multi-reference' AND (TG_OP = 'DELETE' OR OLD.field_name <> NEW.field_name) THEN
+        PERFORM dd_drop_multi_reference(OLD.table_name, OLD.field_name,
+                                        CASE WHEN TG_OP = 'UPDATE' THEN NEW.field_name END);
+    END IF;
+
     PERFORM rebuild_entity_function_columns(COALESCE(NEW.table_name, OLD.table_name));
 
     PERFORM dd_generated_ddl_end(v_marked);
@@ -19158,9 +20917,9 @@ END;
 $$;
 
 COMMENT ON FUNCTION dd_function_columns_sync_entity() IS
-'Trigger function that regenerates the entity''s function columns (_label, <fk>_label, attached_to_label, <f>_url, filters) after an entities row changes, by calling rebuild_entity_function_columns and rebuild_entity_filter_functions.';
+'Trigger function that regenerates the entity''s function columns (_label, <fk>_label, attached_to_label, <f>_url, filters) after an entities row changes, by calling rebuild_entity_function_columns and rebuild_entity_filter_functions, and the multi-reference objects of the entity, of the entities that read through it and, for a new is_a or has_a entity, of its base (rebuild_entity_multi_references).';
 COMMENT ON FUNCTION dd_function_columns_sync_field() IS
-'Trigger function that regenerates the owning entity''s label and url function columns after a fields row changes, by calling rebuild_entity_function_columns, after rewriting the filters that read a renamed field and dropping the function of a renamed or deleted filter field. An INSERT that cannot change a generated body skips the rebuild. The filter functions are generated at the end of the statement (apply_field_searchable_change).';
+'Trigger function that regenerates the owning entity''s label and url function columns after a fields row changes, by calling rebuild_entity_function_columns, after rewriting the filters that read a renamed field, dropping the function of a renamed or deleted filter field, and dropping the objects named after a renamed or deleted multi-reference (dd_drop_multi_reference). An INSERT that cannot change a generated body skips the rebuild. The filter functions are generated at the end of the statement (apply_field_searchable_change), the multi-reference objects there too (dd_rebuild_multi_references).';
 
 CREATE OR REPLACE TRIGGER zzz_function_columns_entity_insert_trigger
     AFTER INSERT ON entities
@@ -19210,7 +20969,7 @@ GRANT EXECUTE ON FUNCTION dd_spine_parent(TEXT) TO semantius_user;
 $pgsem__core_0180_managed_enable_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0180_managed_enable.sql', '99999999999999.b6d352d08fcc5b45caf53505f05482352f2b7bcc0ac5474d044c8bbcd7622b0e')
+        VALUES ('_core.0180_managed_enable.sql', '99999999999999.79eaf82cb21cb9b7d01ce3bbc719e140d3d60a45b24262a86529d5279e1580b1')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -20423,7 +22182,7 @@ $pgsem__core_0200_audit_log_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0210_computed_validation.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0fe82101215c0098ef3c07bf589752a113437a6acb05797f8b828eca7fc2b774') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0210_computed_validation.sql';
       EXECUTE $pgsem__core_0210_computed_validation_sql$-- =====================================================
@@ -20957,6 +22716,7 @@ DECLARE
     v_item JSONB;
     v_name TEXT;
     v_ctype TEXT;
+    v_mr_field TEXT;
     v_path_sql TEXT;
     v_logic_lit TEXT;
     v_code TEXT;
@@ -21066,6 +22826,24 @@ BEGIN
                 USING ERRCODE = '90907',
                       HINT = jsonb_build_object('index', v_idx, 'table', p_table_name, 'field_name', v_name,
                                                 'ctype', v_ctype)::text;
+        END IF;
+        -- A multi-reference has no column either, and its write column
+        -- <field>_set holds NULL in storage, which a client's write fills only
+        -- for the write triggers to take: a rule writing it would turn a
+        -- record edit into a write of the junction. The field's validator
+        -- refuses the same rule from the field's side (zz_validate_filter_field,
+        -- 0180_managed_enable.sql), with the same code and problem.
+        SELECT f.field_name INTO v_mr_field FROM fields f
+         WHERE f.table_name = p_table_name AND f.format = 'multi-reference'
+           AND v_name IN (f.field_name, f.field_name || '_set');
+        IF FOUND THEN
+            RAISE EXCEPTION 'Multi-reference ${field_name} on ${table} has an invalid definition: ${problem}'
+                USING ERRCODE = '91104',
+                      HINT = jsonb_build_object('table', p_table_name, 'field_name', v_mr_field,
+                                                'problem', CASE WHEN v_name = v_mr_field
+                                                                THEN 'a computed_fields rule of the entity writes it, and a field has one derivation'
+                                                                ELSE format('a computed_fields rule of the entity writes %s, its write column, which holds NULL in storage', v_name)
+                                                           END)::text;
         END IF;
         v_logic_lit := quote_literal((v_item -> 'jsonlogic')::text);
         SELECT 'ARRAY[' || string_agg(quote_literal(part), ',') || ']::text[]'
@@ -21313,6 +23091,19 @@ $TRIG$, v_rules_name,
     --                                  (0470_tasks_files_comments.sql), from the
     --                                  metadata e_file_blobs wrote
     --           zz_key_check_insert    the prefix of a key a rule wrote
+    --           zz_row_move            the token of the row being written, for
+    --                                  the read policy (build_select_rule_policy)
+    --           zzzz_multi_reference_set
+    --                                  the arrays written to the write columns
+    --                                  of the multi-references, taken under the
+    --                                  key the row is stored under, which every
+    --                                  trigger before it may have set
+    --                                  (rebuild_entity_multi_references,
+    --                                  0180_managed_enable.sql); its AFTER
+    --                                  partner zzzz_multi_reference_apply sorts
+    --                                  after every AFTER ROW trigger, so the
+    --                                  record exists as they leave it when its
+    --                                  junction rows are written
     --   UPDATE  a_is_a_dispatch        on an is_a root: a subtype record goes
     --                                  to its write routine, whose own rules
     --                                  run first
@@ -21338,6 +23129,12 @@ $TRIG$, v_rules_name,
     --                                  the new one as $now; a write that
     --                                  changed nothing keeps updated_by too
     --           zz_key_check_update    a key a rule changed
+    --           zz_row_move            as on INSERT
+    --           zzzz_multi_reference_set
+    --                                  as on INSERT, and after
+    --                                  update_<table>_updated_at, which so sees
+    --                                  the array and counts its write as a
+    --                                  change of the record
     --   DELETE  a_has_a_guard          on a has_a base: a base record with
     --                                  extensions is refused before anything
     --                                  else runs
@@ -22021,8 +23818,13 @@ DECLARE
     v_predicate TEXT;
     v_write_using TEXT;
     v_parent_pred TEXT;
+    v_terms JSONB;
     v_term JSONB;
-    v_arg JSONB;
+    v_op TEXT;
+    v_args JSONB;
+    v_caller JSONB;
+    v_native TEXT;
+    v_lifted INTEGER := 0;
     v_lead TEXT;
     v_rule_pred TEXT;
     v_attach RECORD;
@@ -22288,45 +24090,83 @@ $SEL$, v_fn_name, v_ctx)));
     -- with a bare call keeps paying per row on the write path.
     v_rule_pred := format('public.%I(%I.*, (SELECT %s))', v_fn_name, v_rel, v_ctx);
 
-    -- The leading terms of a rule's top-level "or" that are has_permission of a
-    -- name written into the rule, such as {"has_permission": "admin"} in the rules
-    -- of entities and modules, are checked once per statement as well: each one
-    -- goes into the policy as its own uncorrelated sub-select, an InitPlan, ORed in
-    -- front of the per-row predicate, so a holder of one of those permissions pays
-    -- no per-row evaluation of the rule (a plpgsql call, to_jsonb of the row and
-    -- the JsonLogic evaluator, for every row a statement reads). The predicate
-    -- still evaluates the whole rule, and the answer is the same: "or" stops at
-    -- the first truthy term, left to right, so whenever one of these terms holds
-    -- the rule holds and no later term is evaluated, and when none holds the rule
-    -- is evaluated as before. Only the leading terms qualify: a term after any
-    -- other one is not reached when that one raises, which hides the row, and
-    -- hoisting it would admit that row. Only a literal name qualifies, a string: a
-    -- name read from the row ({"var": ...}) differs per row and cannot be checked
-    -- once. The request context comes first, in a sub-select of its own: it is
-    -- what refuses a session without valid claims (jl_request_context calls
-    -- rbac.uid()), which a warm has_permission does not ask again, so a statement
-    -- is refused exactly where the predicate alone would refuse it. Each name is
-    -- quoted with %L, and the terms are joined with || rather than concat_ws():
-    -- plpgsql_check's security check (deno task lint-sql) follows quoting through
-    -- || and not through concat_ws, and would report the three policy statements
-    -- below as built from unsanitized text.
-    IF jl_is_operation(v_entity.select_rule)
-       AND v_entity.select_rule ? 'or'
-       AND jsonb_typeof(v_entity.select_rule -> 'or') = 'array' THEN
+    -- The leading terms of a rule's top-level "or" (a single-term rule counts
+    -- as an "or" of one) are checked as SQL in the policies, ORed in front of
+    -- the per-row predicate, when they have an exact shape whose SQL gives the
+    -- interpreter's answer and cannot raise: has_permission of a literal name
+    -- (a name read from the row differs per row), == $user_id and in $role_ids
+    -- over an integer column (jsonlogic_to_sql_condition_caller_check, shared
+    -- with the filter compiler), and == or != between a text column and a
+    -- string. SQL's = answers what jl_loose_eq answers for two numbers or two
+    -- strings, a NULL column is false on both sides, and IS DISTINCT FROM makes
+    -- != true for it as the interpreter does. Exactly two operands: the
+    -- interpreter evaluates every operand, so a third that raises would hide
+    -- the row. Another column type could compare otherwise or fail CREATE
+    -- POLICY, so such a term ends the run, as does a column that does not exist
+    -- yet; the insert of its field rebuilds the policies.
+    --
+    -- Only a leading run qualifies: a term after one that raises is not reached
+    -- when that one raises, which hides the row. When none of the run holds,
+    -- the per-row predicate evaluates the whole rule. When the whole rule is
+    -- the run, the predicate adds nothing but its row move check, so it is
+    -- called only while app.row_move is set. The COALESCE matters: on a
+    -- connection that has never written the setting is NULL, and NULL AND the
+    -- predicate would call it for every row. It is harmless in a policy; only a
+    -- request's own conditions need to be leakproof.
+    --
+    -- The request context comes first, in a sub-select of its own: it refuses
+    -- a session without valid claims, and the role and string terms read no
+    -- context. It runs before any row is admitted only because the "or" never
+    -- becomes an index condition (the predicate and its row move check cannot
+    -- be answered from an index), so it stays a filter evaluated from the gate
+    -- on. The readers of the caller are uncorrelated sub-selects, run once per
+    -- statement. Names are quoted with %I and literals with %L, and terms are
+    -- joined with || rather than concat_ws(): plpgsql_check's security check
+    -- (deno task lint-sql) follows quoting through || and not through concat_ws.
+    IF jl_is_operation(v_entity.select_rule) THEN
+        v_terms := CASE WHEN v_entity.select_rule ? 'or' AND jsonb_typeof(v_entity.select_rule -> 'or') = 'array'
+                        THEN v_entity.select_rule -> 'or'
+                        ELSE jsonb_build_array(v_entity.select_rule) END;
         FOR v_term IN
             SELECT t.term
-              FROM jsonb_array_elements(v_entity.select_rule -> 'or') WITH ORDINALITY AS t(term, ord)
+              FROM jsonb_array_elements(v_terms) WITH ORDINALITY AS t(term, ord)
              ORDER BY t.ord
         LOOP
-            v_arg := NULL;
-            IF jsonb_typeof(v_term) = 'object' AND v_term - 'has_permission' = '{}'::jsonb
-               AND v_term ? 'has_permission' THEN
-                v_arg := v_term -> 'has_permission';
+            v_native := NULL;
+            IF jl_is_operation(v_term) THEN
+                SELECT k INTO v_op FROM jsonb_object_keys(v_term) k;
+                v_args := v_term -> v_op;
+                IF v_op = 'has_permission' AND jsonb_typeof(v_args) = 'string' THEN
+                    v_native := format('(SELECT rbac.has_permission(%L))', v_args #>> '{}');
+                ELSIF v_op IN ('==', 'in') THEN
+                    v_caller := jsonlogic_to_sql_condition_caller_check(v_op, v_args, v_rel);
+                    IF v_caller ? 'column' THEN
+                        v_native := dd_policy_caller_term(format('%I.%I', v_rel, v_caller ->> 'column'),
+                                                          v_caller ->> 'variable');
+                    END IF;
+                END IF;
+                IF v_native IS NULL AND v_op IN ('==', '!=') AND jsonb_typeof(v_args) = 'array' THEN
+                    IF jsonb_array_length(v_args) = 2
+                       AND jsonb_typeof(v_args -> 0) = 'object' AND (v_args -> 0) - 'var' = '{}'::jsonb
+                       AND jsonb_typeof(v_args -> 0 -> 'var') = 'string'
+                       AND jsonb_typeof(v_args -> 1) = 'string'
+                       AND jsonlogic_to_sql_condition_column_check(v_args -> 0 ->> 'var', v_rel) ->> 'type' = 'text' THEN
+                        v_native := format('(%I.%I IS %sDISTINCT FROM %L)',
+                                           v_rel, v_args -> 0 ->> 'var',
+                                           CASE WHEN v_op = '==' THEN 'NOT ' ELSE '' END,
+                                           v_args ->> 1);
+                    END IF;
+                END IF;
             END IF;
-            EXIT WHEN v_arg IS NULL OR jsonb_typeof(v_arg) <> 'string';
-            v_lead := COALESCE(v_lead || ' OR ', '') || format('(SELECT rbac.has_permission(%L))', v_arg #>> '{}');
+            EXIT WHEN v_native IS NULL;
+            v_lead := COALESCE(v_lead || ' OR ', '') || v_native;
+            v_lifted := v_lifted + 1;
         END LOOP;
         IF v_lead IS NOT NULL THEN
+            IF v_lifted = jsonb_array_length(v_terms) THEN
+                v_rule_pred := format('(COALESCE(current_setting(''app.row_move'', true), '''') <> '''' AND %s)',
+                                      v_rule_pred);
+            END IF;
             v_rule_pred := format('((((SELECT public.jl_request_context()) IS NOT NULL) AND (%s)) OR %s)',
                                   v_lead, v_rule_pred);
         END IF;
@@ -22476,7 +24316,7 @@ REVOKE EXECUTE ON FUNCTION manage_select_rule_policy() FROM PUBLIC;
 $pgsem__core_0210_computed_validation_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0210_computed_validation.sql', '99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639')
+        VALUES ('_core.0210_computed_validation.sql', '99999999999999.0fe82101215c0098ef3c07bf589752a113437a6acb05797f8b828eca7fc2b774')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -23148,15 +24988,28 @@ UPDATE entities e
 -- Entities registered later get theirs from those AFTER triggers. Order-independent thanks to
 -- check_function_bodies being off per build. The filter functions of the core filter fields
 -- (0150_dd_bootstrap.once.sql) follow, once every label function exists; later filter fields get
--- theirs at the end of the statement that writes them.
+-- theirs at the end of the statement that writes them. Then the objects of the four core
+-- multi-references, entities.attachables, roles.permission_names, users.roles and
+-- permissions.included_permissions: the read functions attachables(entities),
+-- permission_names(roles), roles(users) and included_permissions(permissions), the write
+-- columns attachables_set, permission_names_set and included_permissions_set, all TEXT[], and
+-- roles_set, a BIGINT[], and the write triggers on entities, roles, users and permissions. Their
+-- junctions already carry a unique index on the pair of fields, which the rebuild finds. The
+-- entity names are read into an array first: the rebuild adds a column to entities, which
+-- PostgreSQL refuses while a loop of this session is still reading that table.
 DO $$
-DECLARE r RECORD;
+DECLARE
+    r RECORD;
+    v_table TEXT;
 BEGIN
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
         PERFORM rebuild_entity_function_columns(r.table_name);
     END LOOP;
     FOR r IN SELECT table_name FROM entities ORDER BY table_name LOOP
         PERFORM rebuild_entity_filter_functions(r.table_name);
+    END LOOP;
+    FOREACH v_table IN ARRAY ARRAY(SELECT table_name FROM entities ORDER BY table_name) LOOP
+        PERFORM rebuild_entity_multi_references(v_table);
     END LOOP;
 END $$;
 
@@ -23226,7 +25079,7 @@ SELECT create_entity_policies(t)
 $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0240_dd_bootstrap_complete.once.sql', '99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58')
+        VALUES ('_core.0240_dd_bootstrap_complete.once.sql', '99999999999999.a26dd9aafb432b4b050846f107b63c138439524b051196291ef447a7102d0f5f')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -23263,7 +25116,7 @@ $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0250_public_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.d0e50cef85c586e76a7c89fa91c95eaa47231f0e78072e47a15903e1513c942d') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3c35051fe0c6fffdb637b1623a7fb225b6d03100e47b508ebf725aec1b03f461') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0250_public_functions.sql';
       EXECUTE $pgsem__core_0250_public_functions_sql$-- =====================================================
@@ -23394,6 +25247,9 @@ BEGIN
         ''
     ), true);
     PERFORM set_config('app.context_initialized', 'true', true);
+    -- As in rbac.ensure_context_initialized: the role ids rbac.caller_role_ids()
+    -- kept belong to the context this replaces.
+    PERFORM set_config('app.current_role_ids', '', true);
 
     -- Build modules array (filtered by permissions via helper function)
     v_modules := public.get_user_modules();
@@ -23499,6 +25355,34 @@ REVOKE EXECUTE ON FUNCTION public.get_schema_children(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_schema_children(TEXT) TO semantius_user;
 
 -- =====================================================
+-- THE SHAPE OF A KEY (Internal helper)
+-- =====================================================
+
+-- A Typed Id or Typed Number key, and every reference to one, is described by
+-- its shape: both are key types, not field formats (the format stays string),
+-- so the schema is where a client learns what a valid value looks like. The
+-- pattern accepts any valid prefix; which prefix a new id must carry, and the
+-- digits of a Typed Number, are enforced by the database on insert, and a
+-- reference may hold ids minted under an entity's earlier prefix or digits.
+-- The property of a key or a reference carries it, and the items of a
+-- multi-reference.
+CREATE OR REPLACE FUNCTION public.dd_key_pattern(p_key_type REGTYPE)
+RETURNS JSONB AS $$
+    SELECT CASE p_key_type
+        WHEN 'common.typeid'::regtype
+        THEN jsonb_build_object('pattern', '^([a-z]([a-z_]{0,61}[a-z])?_)?[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$')
+        WHEN 'common.typenumber'::regtype
+        THEN jsonb_build_object('pattern', '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$')
+        ELSE '{}'::jsonb
+    END
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION public.dd_key_pattern(REGTYPE) IS
+'The JSON Schema pattern of a key of the given type, {"pattern": ...} for a Typed Id or Typed Number key, {} for any other. Used by dd_schema_properties.';
+
+REVOKE EXECUTE ON FUNCTION public.dd_key_pattern(REGTYPE) FROM PUBLIC;
+
+-- =====================================================
 -- SCHEMA PROPERTIES OF AN ENTITY (Internal helper)
 -- =====================================================
 
@@ -23557,34 +25441,44 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             -- and nothing else.
             (t.table_name IS NOT NULL AND dd_entity_viewable(t.table_name)) AS reference_visible,
             -- The key type the property holds a value of: the entity's own for
-            -- its key column, the referenced entity's for a reference, as the
-            -- key column declares it (dd_key_type), so an is_a or has_a key is
-            -- its root's Typed Id or Typed Number. An entity without a table
-            -- has no key column yet, so there it is the type its id_type will
-            -- give the key, as field_data_type types a reference to it. Drives
-            -- the key pattern below. It describes the values of this field's
-            -- own column, so it stays when the referenced entity is hidden, as
-            -- the JSON type does.
+            -- its key column (dd_key_type), the referenced entity's for a
+            -- reference and the target's for a multi-reference
+            -- (dd_reference_lookup), as the key column declares it, so an is_a
+            -- or has_a key is its root's Typed Id or Typed Number. An entity
+            -- without a table has no key column yet, so there it is the type
+            -- its id_type will give the key, as field_data_type types a
+            -- reference to it. Drives the key pattern below. It describes the
+            -- values of this field, so it stays when the referenced entity is
+            -- hidden, as the JSON type does.
             CASE
                 WHEN f.table_name = p_table_name AND f.field_name = ent.id_column
                 THEN coalesce(dd_key_type(p_table_name), dd_id_type_data_type(ent.id_type)::regtype)
-                WHEN dd_is_fk_format(f.format)
-                THEN coalesce(dd_key_type(dd_reference_target(f.reference_table)), dd_id_type_data_type(t.id_type)::regtype)
+                ELSE lk.key_type::regtype
             END AS key_type,
             -- The property's JSON type. A reference takes the type of the key it
             -- points at, so entities/permissions come out "string" and users
             -- "integer"; a hard-coded list of text-keyed tables would go stale the
-            -- first time an entity changes its key.
+            -- first time an entity changes its key. A multi-reference is an
+            -- array, whose items are typed as a reference to its target.
             field_json_type(f.format, f.reference_table) AS json_type,
+            CASE WHEN f.format = 'multi-reference' THEN field_json_type('reference', lk.target) END AS items_json_type,
+            lk.junction,
+            lk.named_field,
+            lk.back_field,
+            lk.reference_table_name,
             f.rollup,
             f.filter,
             ent.id_column AS entity_id_column,
             ent.id_type AS entity_id_type
         FROM dd_family_fields(p_table_name) WITH ORDINALITY AS f
         CROSS JOIN ent
-        -- The entity of <table>:<field>; the property keeps the stored value,
-        -- filter included, for the client to split.
-        LEFT JOIN entities t ON dd_reference_target(f.reference_table) = t.table_name
+        -- What the field points at (dd_reference_lookup): for a reference the
+        -- entity of <table>:<field>, whose property keeps the stored value,
+        -- filter included, for the client to split; for a multi-reference the
+        -- target its junction's named field points at, resolved as the field
+        -- was, with the named field's own reference_table as the pick list.
+        LEFT JOIN LATERAL dd_reference_lookup(f.format, f.reference_table, f.table_name, f.field_name) lk ON TRUE
+        LEFT JOIN entities t ON t.table_name = lk.target
         WHERE NOT p_own_only
            OR (f.table_name = p_table_name AND f.field_name <> ent.id_column)
     )
@@ -23651,17 +25545,24 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             ELSE '{}'::jsonb
         END ||
         -- A Typed Id or Typed Number key, and every reference to one, is
-        -- described by its shape: both are key types, not field formats (the
-        -- format stays string), so this is where a client learns what a valid
-        -- value looks like. The pattern accepts any valid prefix; which
-        -- prefix a new id must carry, and the digits of a Typed Number, are
-        -- enforced by the database on insert, and a reference may hold ids
-        -- minted under an entity's earlier prefix or digits.
-        CASE key_type
-            WHEN 'common.typeid'::regtype
-            THEN jsonb_build_object('pattern', '^([a-z]([a-z_]{0,61}[a-z])?_)?[0-7][0123456789abcdefghjkmnpqrstvwxyz]{25}$')
-            WHEN 'common.typenumber'::regtype
-            THEN jsonb_build_object('pattern', '^[A-Za-z][A-Za-z0-9]{0,9}-[0-9]{1,18}$')
+        -- described by its shape (dd_key_pattern).
+        CASE WHEN format = 'multi-reference' THEN '{}'::jsonb ELSE dd_key_pattern(key_type) END ||
+        -- A multi-reference: an array of its target's keys, described by the
+        -- type and shape of one key; the value stored, the junction it reads
+        -- through, and in reference_table_name the table its lookup reads, the
+        -- named field's own reference_table with the filter of its pick list,
+        -- which a client splits as it splits reference_table. A client reads
+        -- the field by its name and writes the array to <field>_set, which this
+        -- property does not describe; the convention belongs to the format.
+        CASE
+            WHEN format = 'multi-reference' AND junction IS NOT NULL
+            THEN jsonb_build_object(
+                'items', jsonb_build_object('type', items_json_type) || dd_key_pattern(key_type),
+                'reference_table', reference_table,
+                'relationship_label', relationship_label,
+                'junction', jsonb_build_object('table', junction, 'field', named_field, 'back_field', back_field),
+                'reference_table_name', reference_table_name
+            )
             ELSE '{}'::jsonb
         END ||
         -- Add enum field if enum_values is present
@@ -23670,7 +25571,7 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             THEN jsonb_build_object('enum', effective_enum_values(input_type, enum_values))
             ELSE '{}'::jsonb
         END ||
-        -- Add reference_table field if format is 'reference', 'parent' or 'multi-reference'
+        -- Add reference_table field if format is 'reference' or 'parent'
         CASE
             WHEN dd_is_fk_format(format) AND reference_table != ''
             THEN jsonb_build_object(
@@ -23680,9 +25581,10 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
             )
             ELSE '{}'::jsonb
         END ||
-        -- and what it takes from the referenced entity's row, for a caller who sees it
+        -- and what it takes from the referenced entity's row, for a caller who
+        -- sees it; for a multi-reference, its target's
         CASE
-            WHEN dd_is_fk_format(format) AND reference_table != '' AND reference_visible
+            WHEN (dd_is_fk_format(format) OR format = 'multi-reference') AND reference_table != '' AND reference_visible
             THEN jsonb_build_object(
                 'reference_table_id_column', reference_table_id_column,
                 'reference_table_label_column', reference_table_label_column,
@@ -23702,8 +25604,9 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         END ||
         -- Add default field separately to handle type conversion properly
         CASE
-            -- A filter field is never written, so it has no default.
-            WHEN format = 'filter' THEN '{}'::jsonb
+            -- A filter field is never written, so it has no default, and a
+            -- multi-reference is written through its write column.
+            WHEN format IN ('filter', 'multi-reference') THEN '{}'::jsonb
             -- Enum: use effective default (its explicit default, else '')
             WHEN format = 'enum' THEN
                 jsonb_build_object('default', effective_enum_default(default_value, input_type, enum_values))
@@ -23941,6 +25844,9 @@ BEGIN
     -- three permission columns and the default_*_role_ids are readable only with 'admin' or
     -- the module's own view_permission, which this SECURITY DEFINER function bypasses, and
     -- an entity's view_permission is often public:read. They stay in get_user_modules().
+    -- The write columns <field>_set of the multi-references of entities
+    -- (entities.attachables) are left out of it: they are NULL in storage, and
+    -- the schema does not describe them anywhere.
     -- "extensions" is present only on a has_a base, "attachable" and "attach_targets" only
     -- on an attachable entity; "attachables" is always present, [] on an entity that is no
     -- target. json_object_agg over the ordered pairs keeps the key order a client sees,
@@ -23953,7 +25859,9 @@ BEGIN
           (2, '$id', to_json('https://example.com/schemas/' || p_table_name || '.schema.json')),
           (3, 'title', to_json(v_table_record.singular_label)),
           (4, 'description', to_json(v_table_record.description)),
-          (5, 'table', to_json(to_jsonb(v_table_record) || jsonb_build_object(
+          (5, 'table', to_json(to_jsonb(v_table_record)
+                  - dd_multi_reference_write_columns('entities')
+                  || jsonb_build_object(
                   'module_slug',
                   (SELECT m.module_slug FROM modules m WHERE m.id = v_table_record.module_id)))),
           (6, 'type', to_json('object'::text)),
@@ -24166,13 +26074,16 @@ BEGIN
 
             UNION
 
-            -- All entities referenced via reference_table from fields of module entities
+            -- All entities referenced via reference_table from fields of module
+            -- entities. Not through a multi-reference, whose reference_table
+            -- names its junction: the cube has no column to join it by.
             SELECT dd_reference_target(f.reference_table)
             FROM fields f
             JOIN entities fe ON fe.table_name = f.table_name
             JOIN modules m ON m.id = fe.module_id
             WHERE m.module_slug = p_module_name
               AND f.reference_table != ''
+              AND f.format <> 'multi-reference'
               AND dd_entity_viewable(fe.table_name)
         )
         ORDER BY e.table_name
@@ -24309,7 +26220,7 @@ GRANT EXECUTE ON FUNCTION public.fix_id_sequence(TEXT) TO semantius_user;
 $pgsem__core_0250_public_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0250_public_functions.sql', '99999999999999.d0e50cef85c586e76a7c89fa91c95eaa47231f0e78072e47a15903e1513c942d')
+        VALUES ('_core.0250_public_functions.sql', '99999999999999.3c35051fe0c6fffdb637b1623a7fb225b6d03100e47b508ebf725aec1b03f461')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -25056,7 +26967,7 @@ $pgsem__core_0280_apikeys_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0290_ensure_entities.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.eaa824a24cc3024e4ef707104b7d3fa7ba671c744da366dcf8cc335ea7786b03') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ce21466e2a8fbcfa6219af0dca2d3cdb73255799d925d733cb71dcc947907d8a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0290_ensure_entities.sql';
       EXECUTE $pgsem__core_0290_ensure_entities_sql$-- =====================================================
@@ -25307,9 +27218,18 @@ SET search_path = public, pg_catalog, pg_temp
 AS $fn$
 DECLARE
     -- Keys the export carries but nothing writes: computed by the platform or
-    -- implied by the document's structure.
+    -- implied by the document's structure. The write columns <field>_set of the
+    -- multi-references of entities, roles and permissions (entities.attachables,
+    -- roles.permission_names, permissions.included_permissions) are among them,
+    -- with any value: an export carries them as they are stored, NULL, and a
+    -- document grants through its entity_attachables, role_permissions and
+    -- permission_hierarchy sections, so a second route would write what those
+    -- do not list. It would also delete what they leave out, which the sections
+    -- never do, and give the pairs it adds the junction's default origin
+    -- rather than the one the permission_hierarchy section states.
     c_entity_ignored CONSTANT TEXT[] := ARRAY['searchable', 'is_child', 'plural', 'id',
-        'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector'];
+        'created_at', 'updated_at', 'created_by', 'updated_by', 'module_id', 'search_vector']
+        || dd_multi_reference_write_columns('entities');
     -- id_column and id_type are create-only because the key column is named
     -- and typed from them when the table is created (rules 90253 and 90233
     -- refuse a change), and id_refentity because
@@ -25336,8 +27256,14 @@ DECLARE
         'default_admin_role_slug'];
     c_permission_ignored CONSTANT TEXT[] := ARRAY['module_id', 'created_at', 'updated_at',
         'created_by', 'updated_by', 'search_vector'];
+    -- Columns of permissions, so a permission row of the document may carry
+    -- them, and dropped before the row is written, as the roles' are below.
+    c_permission_write_columns CONSTANT TEXT[] := dd_multi_reference_write_columns('permissions');
     c_role_ignored CONSTANT TEXT[] := ARRAY['id', 'module_id', 'created_at', 'updated_at',
         'created_by', 'updated_by', 'search_vector'];
+    -- Columns of roles, so a role row of the document may carry them, and
+    -- dropped before the row is written, as the entities' are above.
+    c_role_write_columns CONSTANT TEXT[] := dd_multi_reference_write_columns('roles');
     c_role_create_only CONSTANT TEXT[] := ARRAY['origin', 'slug'];
 
     v_entity_keys     TEXT[];
@@ -25371,6 +27297,7 @@ DECLARE
     v_order     JSONB;
     v_deferred  JSONB;
     v_filters   JSONB;
+    v_multi     JSONB;
     v_filtered  JSONB;
     v_name      TEXT;
     v_exists    BOOLEAN;
@@ -25629,7 +27556,7 @@ BEGIN
         FOR v_item IN SELECT e FROM jsonb_array_elements(coalesce(definition -> 'permissions', '[]')) e LOOP
             v_status := ensure_entities_row('permissions',
                 jsonb_build_object('permission_name', v_item -> 'permission_name'),
-                v_item || jsonb_build_object('module_id', v_module_id),
+                (v_item - c_permission_write_columns) || jsonb_build_object('module_id', v_module_id),
                 ARRAY['module_id'], 'permission ' || (v_item ->> 'permission_name'));
             IF v_status <> 'unchanged' THEN
                 v_summary := jsonb_insert(v_summary, ARRAY['permissions', v_status, '-1'],
@@ -25658,7 +27585,7 @@ BEGIN
         FOR v_item IN SELECT e FROM jsonb_array_elements(coalesce(definition -> 'roles', '[]')) e LOOP
             v_status := ensure_entities_row('roles',
                 jsonb_build_object('slug', v_item -> 'slug'),
-                v_item || jsonb_build_object('module_id', v_module_id),
+                (v_item - c_role_write_columns) || jsonb_build_object('module_id', v_module_id),
                 c_role_create_only || ARRAY['module_id'], 'role ' || (v_item ->> 'slug'));
             IF v_status <> 'unchanged' THEN
                 v_summary := jsonb_insert(v_summary, ARRAY['roles', v_status, '-1'], v_item -> 'slug', true);
@@ -25804,10 +27731,18 @@ BEGIN
     --    field, and validate_reference_table refuses a field it cannot find
     --    (91101). So the field is written with its entity alone, and its
     --    filter by the pass after this loop, once every field exists.
+    --
+    --    A multi-reference comes after all of them, filter fields included,
+    --    and is written whole: it reads through a junction and its parent
+    --    fields, which may come later in the document, and its value is
+    --    resolved (and refused, 91103) when its row is written. A document
+    --    value that names the junction alone matches the stored
+    --    <junction>:<field> it resolves to, so a rerun reports no change.
     -- ---------------------------------------------------------------
     v_order := '[]'::jsonb;
     v_deferred := '[]'::jsonb;
     v_filters := '[]'::jsonb;
+    v_multi := '[]'::jsonb;
     v_filtered := '[]'::jsonb;
     FOR v_entry IN SELECT e FROM jsonb_array_elements(v_entries) e LOOP
         v_entity := v_entry -> 'entity';
@@ -25815,7 +27750,9 @@ BEGIN
         v_table := v_entity ->> 'table_name';
         FOR v_field IN SELECT f FROM jsonb_array_elements(v_entity -> 'fields') f LOOP
             v_item := jsonb_build_object('table_name', v_table, 'field', v_field);
-            IF v_field ->> 'format' = 'filter' THEN
+            IF v_field ->> 'format' = 'multi-reference' THEN
+                v_multi := v_multi || jsonb_build_array(v_item);
+            ELSIF v_field ->> 'format' = 'filter' THEN
                 v_filters := v_filters || jsonb_build_array(v_item);
             ELSIF coalesce(v_field -> 'rollup', '{}'::jsonb) <> '{}'::jsonb THEN
                 v_deferred := v_deferred || jsonb_build_array(v_item);
@@ -25824,7 +27761,7 @@ BEGIN
             END IF;
         END LOOP;
     END LOOP;
-    v_order := v_order || v_deferred || v_filters;
+    v_order := v_order || v_deferred || v_filters || v_multi;
 
     -- A trailing JSON null ends the loop with one more pass, so the pending
     -- inserts are flushed from the same place as everywhere else.
@@ -25837,9 +27774,22 @@ BEGIN
             v_field := v_item -> 'field';
             v_row := v_field - c_field_ignored;
             v_exists := EXISTS (SELECT 1 FROM fields WHERE table_name = v_table AND field_name = v_field ->> 'field_name');
+            -- A stored multi-reference keeps its resolved value when the
+            -- document names the same junction without its field and it still
+            -- resolves to the stored value; anything else is compared as it is.
+            IF v_field ->> 'format' = 'multi-reference' THEN
+                IF v_exists AND dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) = ''
+                   AND (SELECT f.reference_table FROM fields f
+                         WHERE f.table_name = v_table AND f.field_name = v_field ->> 'field_name')
+                       IS NOT DISTINCT FROM
+                       (SELECT r.junction || ':' || r.named_field
+                          FROM dd_multi_reference_resolve(v_table, v_row ->> 'reference_table',
+                                                          v_field ->> 'field_name', FALSE) r) THEN
+                    v_row := v_row - 'reference_table';
+                END IF;
             -- A new field is created with its entity; an existing one keeps
             -- its reference_table here, so a rerun compares it only once.
-            IF dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) <> '' THEN
+            ELSIF dd_reference_filter(coalesce(v_row ->> 'reference_table', '')) <> '' THEN
                 v_filtered := v_filtered || jsonb_build_array(jsonb_build_object(
                     'table_name', v_table, 'field_name', v_field ->> 'field_name',
                     'reference_table', v_row ->> 'reference_table'));
@@ -26150,7 +28100,7 @@ REVOKE EXECUTE ON FUNCTION public.ensure_entities(JSONB) FROM PUBLIC;
 $pgsem__core_0290_ensure_entities_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0290_ensure_entities.sql', '99999999999999.eaa824a24cc3024e4ef707104b7d3fa7ba671c744da366dcf8cc335ea7786b03')
+        VALUES ('_core.0290_ensure_entities.sql', '99999999999999.ce21466e2a8fbcfa6219af0dca2d3cdb73255799d925d733cb71dcc947907d8a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31085,58 +33035,6 @@ $pgsem__core_0420_module_version_sql$;
   END;
   COMMIT;
 
-  -- _core.0430_required_field_description.once.sql
-  PERFORM pg_catalog.set_config('search_path', 'public', true);
-  PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
-  PERFORM pg_catalog.set_config('check_function_bodies', 'on', true);
-  PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
-  BEGIN
-    SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0430_required_field_description.once.sql';
-    v_found := FOUND;
-    IF v_failed_file IS NULL AND NOT v_found THEN
-      v_ran := true;
-      RAISE NOTICE 'pg_semantius: applying _core.0430_required_field_description.once.sql';
-      EXECUTE $pgsem__core_0430_required_field_description_once_sql$-- =====================================================
--- fields.input_type: 'required' is enforced by the database
--- =====================================================
--- The fields rows of the bootstrap tables are seeded in 0150_dd_bootstrap.once.sql,
--- which never runs again on a database that already has it, so a changed description
--- reaches both fresh installs and upgrades from here.
-UPDATE fields
-   SET description = 'How the UI presents the field for input; input_type_rule can override it per record. On a required field with no input_type_rule, the database also refuses a missing value; a number, boolean or duration always has one, except a rating of 0.'
- WHERE table_name = 'fields' AND field_name = 'input_type';
-$pgsem__core_0430_required_field_description_once_sql$;
-      SET CONSTRAINTS ALL IMMEDIATE;
-      INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0430_required_field_description.once.sql', '20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936')
-        ON CONFLICT (name) DO UPDATE
-        SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
-      v_applied := v_applied + 1;
-    ELSE
-      v_skipped := v_skipped + 1;
-    END IF;
-  EXCEPTION WHEN OTHERS THEN
-    -- Without this the whole embedded migration is reported as CONTEXT.
-    GET STACKED DIAGNOSTICS
-      v_state  = RETURNED_SQLSTATE,
-      v_msg    = MESSAGE_TEXT,
-      v_detail = PG_EXCEPTION_DETAIL,
-      v_hint   = PG_EXCEPTION_HINT,
-      v_ctx    = PG_EXCEPTION_CONTEXT;
-    IF v_failed_file IS NULL THEN
-      v_failed_file := '_core.0430_required_field_description.once.sql';
-      v_fail_state := v_state;
-      v_fail_msg := v_msg;
-      v_fail_detail := coalesce(v_detail, '');
-      v_fail_hint := coalesce(nullif(v_hint, ''), 'at: ' ||
-                     split_part(coalesce(v_ctx, ''), E'\n', 1));
-    ELSE
-      v_also := v_also || format(E'\n%s also failed afterwards: %s (SQLSTATE %s)',
-                                 '_core.0430_required_field_description.once.sql', v_msg, v_state);
-    END IF;
-  END;
-  COMMIT;
-
   -- _core.0440_rollup.sql
   PERFORM pg_catalog.set_config('search_path', 'public', true);
   PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
@@ -32439,7 +34337,7 @@ $pgsem__core_0440_rollup_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0450_attachables.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.5f47ad137d4b41f21c80ae4fa7119f585649f4ab1456d96f056916d7a860148c') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.c52dcc76ea1d1b31fc47feb31f47a33590ac4b5c1b43899d7e4e8aa399c2e87b') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0450_attachables.sql';
       EXECUTE $pgsem__core_0450_attachables_sql$-- =====================================================
@@ -32782,13 +34680,13 @@ CREATE OR REPLACE TRIGGER check_entity_attach_trigger
 --                   its policies would stop following the attachable entity,
 --                   and a rename of that entity would rename the link entity's
 --                   row but not its table.
---   entity_type     junction, as the data dictionary creates it: only a junction
---                   labels a link row by its attachable record
+--   entity_type     polymorph_junction, as the data dictionary creates it: its
+--                   second leg is attached_to, not a parent field.
+--                   dd_is_junction() treats it as a junction, so its rows are
+--                   labeled by their attachable record
 --                   (rebuild_entity_function_columns, 0180_managed_enable.sql),
 --                   and the link row's own label is left empty, so with any
---                   other type every link row would show no label. The
---                   fallback junction test, two parent fields, does not hold
---                   for a link entity, which has one.
+--                   non-junction type every link row would show no label.
 --   attachable      its attached_to already carries the attached_to marker, so
 --                   attachable would take the link's target column as a
 --                   parent, and leaving attachable afterwards would delete that
@@ -33785,7 +35683,7 @@ BEGIN
                                   view_permission, edit_permission, id_type, entity_type, link_of, icon_name, name_sort)
             VALUES (v_link, NEW.table_name || '_link', NEW.singular_label || ' Link', NEW.singular_label || ' Links',
                     format('The records %s are attached to, their parents among them', NEW.plural_label), NEW.module_id,
-                    NEW.view_permission, NEW.edit_permission, 'auto_increment', 'junction', NEW.table_name,
+                    NEW.view_permission, NEW.edit_permission, 'auto_increment', 'polymorph_junction', NEW.table_name,
                     'link', '900');
             -- A link row needs no label of its own, its record and its target
             -- say what it is: the label stays empty, so it is neither
@@ -33944,7 +35842,7 @@ CREATE OR REPLACE TRIGGER zz_attach_entity_delete_trigger
 CREATE OR REPLACE FUNCTION check_field_assignee()
 RETURNS TRIGGER AS $$
 BEGIN
-    IF NOT (NEW.format IN ('reference', 'multi-reference')
+    IF NOT (NEW.format = 'reference'
             AND dd_reference_target(NEW.reference_table) IN ('users', 'roles')
             AND EXISTS (SELECT 1 FROM entities e
                          WHERE e.table_name = NEW.table_name AND e.id_type NOT IN ('is_a', 'has_a'))) THEN
@@ -34042,7 +35940,7 @@ END $$;
 $pgsem__core_0450_attachables_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0450_attachables.sql', '99999999999999.5f47ad137d4b41f21c80ae4fa7119f585649f4ab1456d96f056916d7a860148c')
+        VALUES ('_core.0450_attachables.sql', '99999999999999.c52dcc76ea1d1b31fc47feb31f47a33590ac4b5c1b43899d7e4e8aa399c2e87b')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -34758,241 +36656,6 @@ $pgsem__core_0470_tasks_files_comments_sql$;
   END;
   COMMIT;
 
-  -- _core.0480_reference_table_write_once.once.sql
-  PERFORM pg_catalog.set_config('search_path', 'public', true);
-  PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
-  PERFORM pg_catalog.set_config('check_function_bodies', 'on', true);
-  PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
-  BEGIN
-    SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0480_reference_table_write_once.once.sql';
-    v_found := FOUND;
-    IF v_failed_file IS NULL AND NOT v_found THEN
-      v_ran := true;
-      RAISE NOTICE 'pg_semantius: applying _core.0480_reference_table_write_once.once.sql';
-      EXECUTE $pgsem__core_0480_reference_table_write_once_once_sql$-- =====================================================
--- fields.reference_table: the entity is set when the field is created
--- =====================================================
--- update_dd_field refuses a change of the entity in reference_table (90289):
--- the stored values of the column are keys of the referenced entity, and
--- re-pointed they would reference other records. The :<field> filter of
--- <table>:<field> only narrows what a lookup offers and keeps every stored key
--- valid, so it may be added, changed or removed at any time. The form
--- therefore keeps the value editable and requires it for the formats that
--- reference an entity; a changed entity is refused on save. The delete mode
--- and the relationship label are asked for on the same formats.
---
--- The fields rows of the bootstrap tables are seeded in 0150_dd_bootstrap.once.sql,
--- which never runs again on a database that already has it, so the changed rule
--- and description reach both fresh installs and upgrades from here.
-UPDATE fields
-   SET input_type_rule = '{"if":[{"in":[{"var":"format"},["reference","parent","multi-reference"]]},"required","hidden"]}'::jsonb,
-       description = 'Entity this field references, by table name, optionally followed by a colon and the name of a boolean or filter field of that entity (users:is_active_user). The field only narrows the records a lookup offers; records that do not match it are still accepted. Required for reference, parent and multi-reference fields, empty for all others, and must name an existing entity. The entity is set when the field is created and never changed afterward, except that renaming the entity updates it; the filter may be added, changed or removed at any time.'
- WHERE table_name = 'fields' AND field_name = 'reference_table';
-
-UPDATE fields
-   SET input_type_rule = '{"if":[{"in":[{"var":"format"},["reference","parent","multi-reference"]]},"required","hidden"]}'::jsonb
- WHERE table_name = 'fields' AND field_name IN ('reference_delete_mode', 'relationship_label');
-
-UPDATE fields
-   SET description = 'What happens to this record when the referenced record is deleted: restrict (the delete is blocked), clear (this field is set to NULL) or cascade (this record is deleted too). Ignored on fields that are not a reference, parent or multi-reference; on one of those, empty acts as restrict.'
- WHERE table_name = 'fields' AND field_name = 'reference_delete_mode';
-$pgsem__core_0480_reference_table_write_once_once_sql$;
-      SET CONSTRAINTS ALL IMMEDIATE;
-      INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0480_reference_table_write_once.once.sql', '99999999999999.b738950ade1ad6ede7aa501a48eb2e03aeef3059519504d1ad18a785389194c2')
-        ON CONFLICT (name) DO UPDATE
-        SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
-      v_applied := v_applied + 1;
-    ELSE
-      v_skipped := v_skipped + 1;
-    END IF;
-  EXCEPTION WHEN OTHERS THEN
-    -- Without this the whole embedded migration is reported as CONTEXT.
-    GET STACKED DIAGNOSTICS
-      v_state  = RETURNED_SQLSTATE,
-      v_msg    = MESSAGE_TEXT,
-      v_detail = PG_EXCEPTION_DETAIL,
-      v_hint   = PG_EXCEPTION_HINT,
-      v_ctx    = PG_EXCEPTION_CONTEXT;
-    IF v_failed_file IS NULL THEN
-      v_failed_file := '_core.0480_reference_table_write_once.once.sql';
-      v_fail_state := v_state;
-      v_fail_msg := v_msg;
-      v_fail_detail := coalesce(v_detail, '');
-      v_fail_hint := coalesce(nullif(v_hint, ''), 'at: ' ||
-                     split_part(coalesce(v_ctx, ''), E'\n', 1));
-    ELSE
-      v_also := v_also || format(E'\n%s also failed afterwards: %s (SQLSTATE %s)',
-                                 '_core.0480_reference_table_write_once.once.sql', v_msg, v_state);
-    END IF;
-  END;
-  COMMIT;
-
-  -- _core.0490_typenumber_prefix_case.once.sql
-  PERFORM pg_catalog.set_config('search_path', 'public', true);
-  PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
-  PERFORM pg_catalog.set_config('check_function_bodies', 'on', true);
-  PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
-  BEGIN
-    SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0490_typenumber_prefix_case.once.sql';
-    v_found := FOUND;
-    IF v_failed_file IS NULL AND NOT v_found THEN
-      v_ran := true;
-      RAISE NOTICE 'pg_semantius: applying _core.0490_typenumber_prefix_case.once.sql';
-      EXECUTE $pgsem__core_0490_typenumber_prefix_case_once_sql$-- =====================================================
--- entities.type_prefix: a Typed Number prefix in either case
--- =====================================================
--- A Typed Number prefix is a letter and up to 9 more letters or digits, in
--- upper or lower case (INC, inc, Inc2). Nothing reads a key's kind from the
--- case of its prefix: a Typed Number key always has a hyphen and a Typed Id
--- never has one, so common.type_prefix tells them apart by the hyphen, and an
--- is_a entity's prefix is matched against its root's grammar by
--- check_entity_family (90288), because a lowercase prefix of letters only
--- (inc) is in both grammars. The case is part of the prefix, as everywhere in
--- a key (COLLATE "C"): inc-1 and INC-1 are two keys.
---
--- The Typed Id grammar is the TypeID specification's and stays as it is: up
--- to 63 lowercase letters and underscores, starting and ending with a letter.
--- A Typed Number prefix still has no underscore, hyphen or LIKE wildcard,
--- which dd_id_sequence_sync relies on when it matches keys with
--- LIKE '<prefix>-%'.
---
--- The constraint, the domain comment and the fields rows of entities were
--- created by 0130_dd_schema.once.sql, 0046_typeid.once.sql and
--- 0150_dd_bootstrap.once.sql, which never run again on a database that already
--- has them, so the rule reaches both fresh installs and upgrades from here.
--- Every stored prefix met the narrower rule, so the new constraint validates
--- without a failing row.
-ALTER TABLE entities
-    DROP CONSTRAINT valid_type_prefix,
-    ADD CONSTRAINT valid_type_prefix CHECK (type_prefix = ''
-        OR (type_prefix ~ '^[a-z]([a-z_]{0,61}[a-z])?$' AND id_type IN ('typeid', 'is_a'))
-        OR (type_prefix ~ '^[A-Za-z][A-Za-z0-9]{0,9}$' AND id_type IN ('typenumber', 'is_a')));
-
-COMMENT ON DOMAIN common.typenumber IS
-'A Typed Number key such as TASK-125: a prefix of up to 10 letters and digits in either case, starting with a letter, a hyphen, and a number of 1 to 18 digits. Byte-ordered (COLLATE "C"). The key type of typenumber entities and of the columns that reference them.';
-
-UPDATE fields
-   SET description = 'Prefix of the keys of a typeid, typenumber or is_a entity, which says what kind of record a key belongs to. For typeid: up to 63 lowercase letters and underscores, starting and ending with a letter (acct gives acct_01h455vb4pex5vsknk084sn02q). For typenumber: a letter and up to 9 more letters or digits, in either case (TASK gives TASK-125, inc gives inc-7); the case is kept, so INC and inc are two prefixes. An is_a entity takes the kind of its root. Unique among entities. A typeid or typenumber entity may change it later: new ids take the new prefix, existing ids keep theirs, and an id with a prefix the entity gave up is refused on insert. An is_a entity keeps the prefix it was created with, because the prefix is what says which subtype a record is.'
- WHERE table_name = 'entities' AND field_name = 'type_prefix';
-$pgsem__core_0490_typenumber_prefix_case_once_sql$;
-      SET CONSTRAINTS ALL IMMEDIATE;
-      INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0490_typenumber_prefix_case.once.sql', '99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2')
-        ON CONFLICT (name) DO UPDATE
-        SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
-      v_applied := v_applied + 1;
-    ELSE
-      v_skipped := v_skipped + 1;
-    END IF;
-  EXCEPTION WHEN OTHERS THEN
-    -- Without this the whole embedded migration is reported as CONTEXT.
-    GET STACKED DIAGNOSTICS
-      v_state  = RETURNED_SQLSTATE,
-      v_msg    = MESSAGE_TEXT,
-      v_detail = PG_EXCEPTION_DETAIL,
-      v_hint   = PG_EXCEPTION_HINT,
-      v_ctx    = PG_EXCEPTION_CONTEXT;
-    IF v_failed_file IS NULL THEN
-      v_failed_file := '_core.0490_typenumber_prefix_case.once.sql';
-      v_fail_state := v_state;
-      v_fail_msg := v_msg;
-      v_fail_detail := coalesce(v_detail, '');
-      v_fail_hint := coalesce(nullif(v_hint, ''), 'at: ' ||
-                     split_part(coalesce(v_ctx, ''), E'\n', 1));
-    ELSE
-      v_also := v_also || format(E'\n%s also failed afterwards: %s (SQLSTATE %s)',
-                                 '_core.0490_typenumber_prefix_case.once.sql', v_msg, v_state);
-    END IF;
-  END;
-  COMMIT;
-
-  -- _core.0500_dd_form_layout.once.sql
-  PERFORM pg_catalog.set_config('search_path', 'public', true);
-  PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
-  PERFORM pg_catalog.set_config('check_function_bodies', 'on', true);
-  PERFORM pg_catalog.set_config('session_replication_role', 'origin', true);
-  BEGIN
-    SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0500_dd_form_layout.once.sql';
-    v_found := FOUND;
-    IF v_failed_file IS NULL AND NOT v_found THEN
-      v_ran := true;
-      RAISE NOTICE 'pg_semantius: applying _core.0500_dd_form_layout.once.sql';
-      EXECUTE $pgsem__core_0500_dd_form_layout_once_sql$-- =====================================================
--- entities and fields: the layout of their forms
--- =====================================================
--- The generated form lays out the fields of an entity in field_order, two to a
--- row unless a width says otherwise. A json or jsonlogic field is a tall code
--- editor across the whole row, so each form keeps them together at its end,
--- after the short inputs, rather than splitting the short inputs apart.
---
--- On entities, module_id follows the labels: the module is part of what an
--- entity is named and where it lives, and it is required, so it belongs at the
--- top with the other required fields rather than below the free-text
--- description. edit_mode and cube_mode are short enums and take a small width,
--- as entity_type does.
---
--- The code editors of entities (catalog_entity_aliases, computed_fields,
--- validation_rules, select_rule) sit in the pinned range at and above 900000,
--- right before the audit fields (999990 to 999998), because
--- auto_set_order_value (0230_entity_order_column.sql) appends a field added
--- without a field_order after the highest value below 900000: a field added to
--- entities later then lands above these editors instead of after them.
---
--- On fields, input_type_rule follows catalog_field_code, next to rollup, the
--- other code editor at the end of the form.
---
--- The fields rows of entities and fields are seeded in
--- 0150_dd_bootstrap.once.sql, which never runs again on a database that
--- already has it, so the layout reaches both fresh installs and upgrades from
--- here.
-UPDATE fields SET field_order = 55
- WHERE table_name = 'entities' AND field_name = 'module_id';
-
-UPDATE fields SET width = 's'
- WHERE table_name = 'entities' AND field_name IN ('edit_mode', 'cube_mode');
-
-UPDATE fields
-   SET field_order = v.field_order
-  FROM (VALUES ('catalog_entity_aliases', 999950), ('computed_fields', 999960),
-               ('validation_rules', 999970), ('select_rule', 999980))
-       AS v(field_name, field_order)
- WHERE fields.table_name = 'entities' AND fields.field_name = v.field_name;
-
-UPDATE fields SET field_order = 265
- WHERE table_name = 'fields' AND field_name = 'input_type_rule';
-$pgsem__core_0500_dd_form_layout_once_sql$;
-      SET CONSTRAINTS ALL IMMEDIATE;
-      INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0500_dd_form_layout.once.sql', '99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a')
-        ON CONFLICT (name) DO UPDATE
-        SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
-      v_applied := v_applied + 1;
-    ELSE
-      v_skipped := v_skipped + 1;
-    END IF;
-  EXCEPTION WHEN OTHERS THEN
-    -- Without this the whole embedded migration is reported as CONTEXT.
-    GET STACKED DIAGNOSTICS
-      v_state  = RETURNED_SQLSTATE,
-      v_msg    = MESSAGE_TEXT,
-      v_detail = PG_EXCEPTION_DETAIL,
-      v_hint   = PG_EXCEPTION_HINT,
-      v_ctx    = PG_EXCEPTION_CONTEXT;
-    IF v_failed_file IS NULL THEN
-      v_failed_file := '_core.0500_dd_form_layout.once.sql';
-      v_fail_state := v_state;
-      v_fail_msg := v_msg;
-      v_fail_detail := coalesce(v_detail, '');
-      v_fail_hint := coalesce(nullif(v_hint, ''), 'at: ' ||
-                     split_part(coalesce(v_ctx, ''), E'\n', 1));
-    ELSE
-      v_also := v_also || format(E'\n%s also failed afterwards: %s (SQLSTATE %s)',
-                                 '_core.0500_dd_form_layout.once.sql', v_msg, v_state);
-    END IF;
-  END;
-  COMMIT;
-
   -- _core.9900_owner_hardening.sql
   PERFORM pg_catalog.set_config('search_path', 'public', true);
   PERFORM pg_catalog.set_config('standard_conforming_strings', 'on', true);
@@ -35362,7 +37025,7 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_pending$
 DECLARE
-  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0055_jsonlogic_to_sql.sql","checksum":"99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.c82c5cb723992e913ee49f648841f98c27acb18c41cc2bbdeb0beee4ea1fc8c1","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.3c9e3c4baef9ec9c291206edf2f7139ad5957a8d06aea7b273cbe95009adeb89","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.de5b2c858558f462907308ed06bb0cc779e21ac4f878de3c5bb704d4bd9feb46","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.19354d61b7ddda502f537a25bb28562d0edec8df046d82a17af8f4ca3f30b408","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.13a40b9551a7d542e57585c1eee7e6647c13d3785753a163fae8cbbed52e5bb3","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.4fcbc0d9f87d05d4863d46fea79dcc9f7bcab5ce1965570142da1d9265d24610","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.b6d352d08fcc5b45caf53505f05482352f2b7bcc0ac5474d044c8bbcd7622b0e","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.d0e50cef85c586e76a7c89fa91c95eaa47231f0e78072e47a15903e1513c942d","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.eaa824a24cc3024e4ef707104b7d3fa7ba671c744da366dcf8cc335ea7786b03","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0430_required_field_description.once.sql","checksum":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","once":true,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.e58d35ccec9aba6c9683ea70da47b44d0b6472617d756d684225ebe284264f45","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.5f47ad137d4b41f21c80ae4fa7119f585649f4ab1456d96f056916d7a860148c","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false,"final":false},{"app":"_core","name":"_core.0480_reference_table_write_once.once.sql","checksum":"99999999999999.b738950ade1ad6ede7aa501a48eb2e03aeef3059519504d1ad18a785389194c2","once":true,"final":false},{"app":"_core","name":"_core.0490_typenumber_prefix_case.once.sql","checksum":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","once":true,"final":false},{"app":"_core","name":"_core.0500_dd_form_layout.once.sql","checksum":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","once":true,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c","once":false,"final":true}]'::jsonb;
+  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","once":false,"final":false},{"app":"_core","name":"_core.0055_jsonlogic_to_sql.sql","checksum":"99999999999999.a1f163dff230c13ea99e7e499cb203e9a76e3ee9e4ed0ce39a9680eaf9b94369","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.270a08df05f425684905181935008e15bd1ce91dd6d6041f4aaa2bbe54f2573e","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.3920dc3e5862c9bd0f9d85db278d044b74bbb815d33aab10ea75cd3f33f575d9","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.b9a1b8994f71b2194639204eb359a7d10c7764c17bca6d5e9ed9099fd5fa23ad","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.09479fcbaf6e3aced1dd0d44e747b3fe4539fee2f910db4c8bc326ac5c1314d8","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.d3f52a2a6735caa3077f177a8415e5f53d3621fcd1af6e2b694f600f176e837f","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.ec55dbe7d3445396ac3bb880c7d7e9791c978057980e2d6e37c666e32bc8c375","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.929229757135dc26674f010cbb209e83a2c4ffa9e00acd56660216d9786c2cc5","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.79eaf82cb21cb9b7d01ce3bbc719e140d3d60a45b24262a86529d5279e1580b1","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.0fe82101215c0098ef3c07bf589752a113437a6acb05797f8b828eca7fc2b774","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.a26dd9aafb432b4b050846f107b63c138439524b051196291ef447a7102d0f5f","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.3c35051fe0c6fffdb637b1623a7fb225b6d03100e47b508ebf725aec1b03f461","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.ce21466e2a8fbcfa6219af0dca2d3cdb73255799d925d733cb71dcc947907d8a","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","once":false,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.e58d35ccec9aba6c9683ea70da47b44d0b6472617d756d684225ebe284264f45","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.c52dcc76ea1d1b31fc47feb31f47a33590ac4b5c1b43899d7e4e8aa399c2e87b","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","once":false,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c","once":false,"final":true}]'::jsonb;
   f       jsonb;
   v_app   text;
   v_ran   boolean := false;
@@ -35426,9 +37089,9 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_status$
 DECLARE
-  v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0055_jsonlogic_to_sql.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0430_required_field_description.once.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.0480_reference_table_write_once.once.sql', '_core.0490_typenumber_prefix_case.once.sql', '_core.0500_dd_form_layout.once.sql', '_core.9900_owner_hardening.sql'];
-  v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql', '_core.0430_required_field_description.once.sql', '_core.0480_reference_table_write_once.once.sql', '_core.0490_typenumber_prefix_case.once.sql', '_core.0500_dd_form_layout.once.sql']::text[];
-  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","_core.0046_typeid.once.sql":"99999999999999.b6d4ec3a81b59ae7cc204d1ba852e242e4a89c85bf265eb2898fbbf8034c6527","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0055_jsonlogic_to_sql.sql":"99999999999999.ab79ee3290c951eb89418aada435687f9864f9df77f249adb7b7c8da1765e1c8","_core.0060_rbac_schema.once.sql":"99999999999999.adc9c85dd39d4e5738e1d33ec56a37f33dd9583caec281f125f52c2e091fbe49","_core.0070_rbac_schema.sql":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","_core.0080_rbac_functions.sql":"99999999999999.ef078d993bdcb3492c4adcea6b385188443386305a5269932a4f794d605b769b","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.3a4357b01bde051b8b4d467b77dcb6c3c7b912cd7fa67b4908b22ab5aadc0a3a","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.c82c5cb723992e913ee49f648841f98c27acb18c41cc2bbdeb0beee4ea1fc8c1","_core.0130_dd_schema.once.sql":"99999999999999.3c9e3c4baef9ec9c291206edf2f7139ad5957a8d06aea7b273cbe95009adeb89","_core.0140_dd_schema.sql":"99999999999999.de5b2c858558f462907308ed06bb0cc779e21ac4f878de3c5bb704d4bd9feb46","_core.0150_dd_bootstrap.once.sql":"99999999999999.19354d61b7ddda502f537a25bb28562d0edec8df046d82a17af8f4ca3f30b408","_core.0160_dd_functions.sql":"99999999999999.13a40b9551a7d542e57585c1eee7e6647c13d3785753a163fae8cbbed52e5bb3","_core.0170_dd_rename.sql":"99999999999999.4fcbc0d9f87d05d4863d46fea79dcc9f7bcab5ce1965570142da1d9265d24610","_core.0180_managed_enable.sql":"99999999999999.b6d352d08fcc5b45caf53505f05482352f2b7bcc0ac5474d044c8bbcd7622b0e","_core.0190_audit_log.once.sql":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","_core.0200_audit_log.sql":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","_core.0210_computed_validation.sql":"99999999999999.8d0bda9d449d1cae6be73c8430cfa1691cbabb03c2a6fe657bbf4cbc968e9639","_core.0220_entity_insert_defaults.sql":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","_core.0230_entity_order_column.sql":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.b4a5f255c54f0a84559db23fb0c7a78a0f11824386ca096872ac6d2bbdf97e58","_core.0250_public_functions.sql":"99999999999999.d0e50cef85c586e76a7c89fa91c95eaa47231f0e78072e47a15903e1513c942d","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.eaa824a24cc3024e4ef707104b7d3fa7ba671c744da366dcf8cc335ea7786b03","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","_core.0350_raci.jsonc":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","_core.0360_raci_setup.once.sql":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","_core.0370_raci.sql":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","_core.0380_webhook_receiver.jsonc":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0430_required_field_description.once.sql":"20261123164322.464b28b3d636b54e25c5fe8caf72227510444900a83d7e8e099a69a80b654936","_core.0440_rollup.sql":"99999999999999.e58d35ccec9aba6c9683ea70da47b44d0b6472617d756d684225ebe284264f45","_core.0450_attachables.sql":"99999999999999.5f47ad137d4b41f21c80ae4fa7119f585649f4ab1456d96f056916d7a860148c","_core.0460_tasks_files_comments.jsonc":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","_core.0470_tasks_files_comments.sql":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","_core.0480_reference_table_write_once.once.sql":"99999999999999.b738950ade1ad6ede7aa501a48eb2e03aeef3059519504d1ad18a785389194c2","_core.0490_typenumber_prefix_case.once.sql":"99999999999999.dee4b60ce477c2e012c62ec27d37af109fd3c6fb226dce4db27be79167db21e2","_core.0500_dd_form_layout.once.sql":"99999999999999.5fa194f906835380a6cefa9266b47c3149ff55c333d9778b736b96e8dfb6ae0a","_core.9900_owner_hardening.sql":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c"}'::jsonb;
+  v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0055_jsonlogic_to_sql.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.9900_owner_hardening.sql'];
+  v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql']::text[];
+  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.3522bc4bdbbc48dccb025ea04a8305f7df69462a20f8787d156cf63a60ee9614","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","_core.0046_typeid.once.sql":"99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","_core.0050_jsonlogic.sql":"99999999999999.6c6cb82acc8b73c14e775e4f882a5df13aacbfb91deb55c065f39b47cede77c5","_core.0055_jsonlogic_to_sql.sql":"99999999999999.a1f163dff230c13ea99e7e499cb203e9a76e3ee9e4ed0ce39a9680eaf9b94369","_core.0060_rbac_schema.once.sql":"99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","_core.0070_rbac_schema.sql":"99999999999999.e92ef4e5689e7ca27fcb7b4e1fe0c59e08241871745da15440101fae14e403cd","_core.0080_rbac_functions.sql":"99999999999999.270a08df05f425684905181935008e15bd1ce91dd6d6041f4aaa2bbe54f2573e","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.3920dc3e5862c9bd0f9d85db278d044b74bbb815d33aab10ea75cd3f33f575d9","_core.0130_dd_schema.once.sql":"99999999999999.b9a1b8994f71b2194639204eb359a7d10c7764c17bca6d5e9ed9099fd5fa23ad","_core.0140_dd_schema.sql":"99999999999999.09479fcbaf6e3aced1dd0d44e747b3fe4539fee2f910db4c8bc326ac5c1314d8","_core.0150_dd_bootstrap.once.sql":"99999999999999.d3f52a2a6735caa3077f177a8415e5f53d3621fcd1af6e2b694f600f176e837f","_core.0160_dd_functions.sql":"99999999999999.ec55dbe7d3445396ac3bb880c7d7e9791c978057980e2d6e37c666e32bc8c375","_core.0170_dd_rename.sql":"99999999999999.929229757135dc26674f010cbb209e83a2c4ffa9e00acd56660216d9786c2cc5","_core.0180_managed_enable.sql":"99999999999999.79eaf82cb21cb9b7d01ce3bbc719e140d3d60a45b24262a86529d5279e1580b1","_core.0190_audit_log.once.sql":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","_core.0200_audit_log.sql":"99999999999999.20e992ad74594d5e20493cd7b3faa2f85dfb867f555076dcbf46ba87090a995f","_core.0210_computed_validation.sql":"99999999999999.0fe82101215c0098ef3c07bf589752a113437a6acb05797f8b828eca7fc2b774","_core.0220_entity_insert_defaults.sql":"99999999999999.eb96d8a940f685cf2dcd74d056196081578a3df66a335fad73c2b392b62436e4","_core.0230_entity_order_column.sql":"99999999999999.2b3dbce7d8491025675b292243de5367274eaf44b20bd14bed0dcf487c99f103","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.a26dd9aafb432b4b050846f107b63c138439524b051196291ef447a7102d0f5f","_core.0250_public_functions.sql":"99999999999999.3c35051fe0c6fffdb637b1623a7fb225b6d03100e47b508ebf725aec1b03f461","_core.0260_notify_triggers.sql":"99999999999999.1b740129aa44ec61048c73f52b5dde7ae42aa17cf0189a40d4f8ad8ef1dbd2bc","_core.0270_apikeys.once.sql":"99999999999999.467131f4b7c63b169a28e69f6e7204acb58beb25e2a2ae629613b4c1cf0698f3","_core.0280_apikeys.sql":"99999999999999.9e57c8cddc0150659e489fa80f05702424fcd94b2ed24eb73d98f34eb62cfbf7","_core.0290_ensure_entities.sql":"99999999999999.ce21466e2a8fbcfa6219af0dca2d3cdb73255799d925d733cb71dcc947907d8a","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"99999999999999.97ed6a15ffdfec9e6590e4f883afc26b786d74ceaf94d51bce856c6af403ea96","_core.0350_raci.jsonc":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","_core.0360_raci_setup.once.sql":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","_core.0370_raci.sql":"99999999999999.a6a857a4d363530775f92cafc804c6b2d938fd2a820d5705dce487d7dec6281a","_core.0380_webhook_receiver.jsonc":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","_core.0420_module_version.sql":"20261123164322.c43f8b8b2774cbf40fe60ed6b120c9109f07afbc4a1bdbac578e41d26022476e","_core.0440_rollup.sql":"99999999999999.e58d35ccec9aba6c9683ea70da47b44d0b6472617d756d684225ebe284264f45","_core.0450_attachables.sql":"99999999999999.c52dcc76ea1d1b31fc47feb31f47a33590ac4b5c1b43899d7e4e8aa399c2e87b","_core.0460_tasks_files_comments.jsonc":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","_core.0470_tasks_files_comments.sql":"99999999999999.6b2adf3e7ab2ca3f92f0c58cc1a89b069c550b17acb5253003367b71994bfed7","_core.9900_owner_hardening.sql":"99999999999999.47f37b15642a832ddbf804ec041109b24f569aaff693bea4b1758686e2d97b7c"}'::jsonb;
 BEGIN
   extversion := semantius.version();
   db_version := NULL;
