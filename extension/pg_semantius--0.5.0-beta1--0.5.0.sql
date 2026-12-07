@@ -207,8 +207,8 @@ BEGIN
     -- a newer bundle migrated it, or it cannot reach this bundle's schema.
     -- The handler below releases the lock, and nothing has changed.
     DECLARE
-      v_core   jsonb := '{"0010_core.sql":{"value":"99999999999999.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false},"0046_typeid.once.sql":{"value":"99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","once":true},"0050_jsonlogic.sql":{"value":"99999999999999.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a","once":false},"0055_jsonlogic_to_sql.sql":{"value":"99999999999999.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34","once":false},"0060_rbac_schema.once.sql":{"value":"99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","once":true},"0070_rbac_schema.sql":{"value":"99999999999999.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a","once":false},"0080_rbac_functions.sql":{"value":"99999999999999.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6","once":false},"0090_rbac_seed.once.sql":{"value":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","once":false},"0110_rbac_grants.once.sql":{"value":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"99999999999999.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef","once":false},"0130_dd_schema.once.sql":{"value":"99999999999999.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b","once":true},"0140_dd_schema.sql":{"value":"99999999999999.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe","once":false},"0150_dd_bootstrap.once.sql":{"value":"99999999999999.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082","once":true},"0160_dd_functions.sql":{"value":"99999999999999.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396","once":false},"0170_dd_rename.sql":{"value":"99999999999999.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6","once":false},"0180_managed_enable.sql":{"value":"99999999999999.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30","once":false},"0190_audit_log.once.sql":{"value":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true},"0200_audit_log.sql":{"value":"99999999999999.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913","once":false},"0210_computed_validation.sql":{"value":"99999999999999.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00","once":false},"0220_entity_insert_defaults.sql":{"value":"99999999999999.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9","once":false},"0230_entity_order_column.sql":{"value":"99999999999999.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"99999999999999.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33","once":true},"0250_public_functions.sql":{"value":"99999999999999.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a","once":false},"0260_notify_triggers.sql":{"value":"99999999999999.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851","once":false},"0270_apikeys.once.sql":{"value":"99999999999999.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c","once":true},"0280_apikeys.sql":{"value":"99999999999999.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832","once":false},"0290_ensure_entities.sql":{"value":"99999999999999.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b","once":false},"0300_audit_log.jsonc":{"value":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"99999999999999.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2","once":false},"0350_raci.jsonc":{"value":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false},"0360_raci_setup.once.sql":{"value":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true},"0370_raci.sql":{"value":"99999999999999.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3","once":false},"0380_webhook_receiver.jsonc":{"value":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false},"0420_module_version.sql":{"value":"99999999999999.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386","once":false},"0440_rollup.sql":{"value":"99999999999999.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10","once":false},"0450_attachables.sql":{"value":"99999999999999.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202","once":false},"0460_tasks_files_comments.jsonc":{"value":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false},"0470_tasks_files_comments.sql":{"value":"99999999999999.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850","once":false},"9900_owner_hardening.sql":{"value":"99999999999999.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826","once":false}}'::jsonb;
-      v_newest text := '99999999999999';
+      v_core   jsonb := '{"0010_core.sql":{"value":"20261207112137.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76","once":false},"0020_settings.once.sql":{"value":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true},"0030_session_authenticator.sql":{"value":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false},"0040_cache.sql":{"value":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false},"0045_typeid.sql":{"value":"20261207112137.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false},"0046_typeid.once.sql":{"value":"20261207112137.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","once":true},"0050_jsonlogic.sql":{"value":"20261207112137.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a","once":false},"0055_jsonlogic_to_sql.sql":{"value":"20261207112137.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34","once":false},"0060_rbac_schema.once.sql":{"value":"20261207112137.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","once":true},"0070_rbac_schema.sql":{"value":"20261207112137.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a","once":false},"0080_rbac_functions.sql":{"value":"20261207112137.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6","once":false},"0090_rbac_seed.once.sql":{"value":"20261207112137.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true},"0100_rbac_rls.sql":{"value":"20261207112137.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","once":false},"0110_rbac_grants.once.sql":{"value":"20261207112137.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true},"0120_dd_formats.sql":{"value":"20261207112137.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef","once":false},"0130_dd_schema.once.sql":{"value":"20261207112137.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b","once":true},"0140_dd_schema.sql":{"value":"20261207112137.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe","once":false},"0150_dd_bootstrap.once.sql":{"value":"20261207112137.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082","once":true},"0160_dd_functions.sql":{"value":"20261207112137.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396","once":false},"0170_dd_rename.sql":{"value":"20261207112137.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6","once":false},"0180_managed_enable.sql":{"value":"20261207112137.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30","once":false},"0190_audit_log.once.sql":{"value":"20261207112137.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true},"0200_audit_log.sql":{"value":"20261207112137.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913","once":false},"0210_computed_validation.sql":{"value":"20261207112137.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00","once":false},"0220_entity_insert_defaults.sql":{"value":"20261207112137.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9","once":false},"0230_entity_order_column.sql":{"value":"20261207112137.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac","once":false},"0240_dd_bootstrap_complete.once.sql":{"value":"20261207112137.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33","once":true},"0250_public_functions.sql":{"value":"20261207112137.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a","once":false},"0260_notify_triggers.sql":{"value":"20261207112137.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851","once":false},"0270_apikeys.once.sql":{"value":"20261207112137.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c","once":true},"0280_apikeys.sql":{"value":"20261207112137.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832","once":false},"0290_ensure_entities.sql":{"value":"20261207112137.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b","once":false},"0300_audit_log.jsonc":{"value":"20261207112137.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false},"0310_pgmq.once.sql":{"value":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true},"0320_queue.jsonc":{"value":"20261207112137.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false},"0330_queue_setup.once.sql":{"value":"20261207112137.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true},"0340_queue.sql":{"value":"20261207112137.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2","once":false},"0350_raci.jsonc":{"value":"20261207112137.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false},"0360_raci_setup.once.sql":{"value":"20261207112137.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true},"0370_raci.sql":{"value":"20261207112137.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3","once":false},"0380_webhook_receiver.jsonc":{"value":"20261207112137.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false},"0390_webhook_receiver_setup.once.sql":{"value":"20261207112137.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true},"0400_dashboard.jsonc":{"value":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false},"0410_user_bookmarks.jsonc":{"value":"20261207112137.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false},"0420_module_version.sql":{"value":"20261207112137.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386","once":false},"0440_rollup.sql":{"value":"20261207112137.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10","once":false},"0450_attachables.sql":{"value":"20261207112137.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202","once":false},"0460_tasks_files_comments.jsonc":{"value":"20261207112137.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false},"0470_tasks_files_comments.sql":{"value":"20261207112137.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850","once":false},"9900_owner_hardening.sql":{"value":"20261207112137.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826","once":false}}'::jsonb;
+      v_newest text := '20261207112137';
       v_row    record;
       v_file   text;
       v_entry  jsonb;
@@ -270,7 +270,7 @@ BEGIN
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0010_core.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0010_core.sql';
       EXECUTE $pgsem__core_0010_core_sql$-- =====================================================
@@ -510,7 +510,7 @@ REVOKE EXECUTE ON FUNCTION common.stamp_audit_columns() FROM PUBLIC;
 $pgsem__core_0010_core_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0010_core.sql', '99999999999999.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76')
+        VALUES ('_core.0010_core.sql', '20261207112137.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -963,7 +963,7 @@ $pgsem__core_0040_cache_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0045_typeid.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0045_typeid.sql';
       EXECUTE $pgsem__core_0045_typeid_sql$-- =====================================================
@@ -1623,7 +1623,7 @@ END $$;
 $pgsem__core_0045_typeid_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0045_typeid.sql', '99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891')
+        VALUES ('_core.0045_typeid.sql', '20261207112137.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -1709,7 +1709,7 @@ GRANT USAGE ON DOMAIN common.typenumber TO semantius_user;
 $pgsem__core_0046_typeid_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0046_typeid.once.sql', '99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72')
+        VALUES ('_core.0046_typeid.once.sql', '20261207112137.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -1746,7 +1746,7 @@ $pgsem__core_0046_typeid_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0050_jsonlogic.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0050_jsonlogic.sql';
       EXECUTE $pgsem__core_0050_jsonlogic_sql$-- Helper: JsonLogic truthy semantics
@@ -3822,7 +3822,7 @@ END $$;
 $pgsem__core_0050_jsonlogic_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0050_jsonlogic.sql', '99999999999999.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a')
+        VALUES ('_core.0050_jsonlogic.sql', '20261207112137.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -3859,7 +3859,7 @@ $pgsem__core_0050_jsonlogic_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0055_jsonlogic_to_sql.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0055_jsonlogic_to_sql.sql';
       EXECUTE $pgsem__core_0055_jsonlogic_to_sql_sql$-- =====================================================
@@ -5038,7 +5038,7 @@ END $$;
 $pgsem__core_0055_jsonlogic_to_sql_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0055_jsonlogic_to_sql.sql', '99999999999999.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34')
+        VALUES ('_core.0055_jsonlogic_to_sql.sql', '20261207112137.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -5418,7 +5418,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA rbac
 $pgsem__core_0060_rbac_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0060_rbac_schema.once.sql', '99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8')
+        VALUES ('_core.0060_rbac_schema.once.sql', '20261207112137.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -5455,7 +5455,7 @@ $pgsem__core_0060_rbac_schema_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0070_rbac_schema.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0070_rbac_schema.sql';
       EXECUTE $pgsem__core_0070_rbac_schema_sql$-- =====================================================
@@ -5608,7 +5608,7 @@ CREATE OR REPLACE TRIGGER pk_immutable
 $pgsem__core_0070_rbac_schema_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0070_rbac_schema.sql', '99999999999999.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a')
+        VALUES ('_core.0070_rbac_schema.sql', '20261207112137.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -5645,7 +5645,7 @@ $pgsem__core_0070_rbac_schema_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0080_rbac_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0080_rbac_functions.sql';
       EXECUTE $pgsem__core_0080_rbac_functions_sql$-- =====================================================
@@ -7394,7 +7394,7 @@ REVOKE EXECUTE ON FUNCTION rbac.scope_closure() FROM semantius_user;
 $pgsem__core_0080_rbac_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0080_rbac_functions.sql', '99999999999999.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6')
+        VALUES ('_core.0080_rbac_functions.sql', '20261207112137.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7563,7 +7563,7 @@ ALTER TABLE modules ADD CONSTRAINT modules_view_permission_fkey
 $pgsem__core_0090_rbac_seed_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0090_rbac_seed.once.sql', '99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007')
+        VALUES ('_core.0090_rbac_seed.once.sql', '20261207112137.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -7600,7 +7600,7 @@ $pgsem__core_0090_rbac_seed_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0100_rbac_rls.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0100_rbac_rls.sql';
       EXECUTE $pgsem__core_0100_rbac_rls_sql$-- =====================================================
@@ -8230,7 +8230,7 @@ REVOKE EXECUTE ON FUNCTION rbac.record_actor() FROM PUBLIC;
 $pgsem__core_0100_rbac_rls_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0100_rbac_rls.sql', '99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2')
+        VALUES ('_core.0100_rbac_rls.sql', '20261207112137.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -8304,7 +8304,7 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public
 $pgsem__core_0110_rbac_grants_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0110_rbac_grants.once.sql', '99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b')
+        VALUES ('_core.0110_rbac_grants.once.sql', '20261207112137.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -8341,7 +8341,7 @@ $pgsem__core_0110_rbac_grants_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0120_dd_formats.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0120_dd_formats.sql';
       EXECUTE $pgsem__core_0120_dd_formats_sql$-- =====================================================
@@ -8776,7 +8776,7 @@ GRANT EXECUTE ON FUNCTION common.dd_is_filter_name(TEXT) TO semantius_user;
 $pgsem__core_0120_dd_formats_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0120_dd_formats.sql', '99999999999999.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef')
+        VALUES ('_core.0120_dd_formats.sql', '20261207112137.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -9195,7 +9195,7 @@ COMMENT ON DOMAIN public."*/*" IS
 $pgsem__core_0130_dd_schema_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0130_dd_schema.once.sql', '99999999999999.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b')
+        VALUES ('_core.0130_dd_schema.once.sql', '20261207112137.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -9232,7 +9232,7 @@ $pgsem__core_0130_dd_schema_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0140_dd_schema.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0140_dd_schema.sql';
       EXECUTE $pgsem__core_0140_dd_schema_sql$-- =====================================================
@@ -9647,7 +9647,7 @@ REVOKE EXECUTE ON FUNCTION common.auto_set_plural() FROM PUBLIC;
 $pgsem__core_0140_dd_schema_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0140_dd_schema.sql', '99999999999999.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe')
+        VALUES ('_core.0140_dd_schema.sql', '20261207112137.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -10220,7 +10220,7 @@ VALUES
 $pgsem__core_0150_dd_bootstrap_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0150_dd_bootstrap.once.sql', '99999999999999.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082')
+        VALUES ('_core.0150_dd_bootstrap.once.sql', '20261207112137.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -10257,7 +10257,7 @@ $pgsem__core_0150_dd_bootstrap_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0160_dd_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0160_dd_functions.sql';
       EXECUTE $pgsem__core_0160_dd_functions_sql$-- =====================================================
@@ -17289,7 +17289,7 @@ REVOKE EXECUTE ON FUNCTION common.update_entity_policies() FROM PUBLIC;
 $pgsem__core_0160_dd_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0160_dd_functions.sql', '99999999999999.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396')
+        VALUES ('_core.0160_dd_functions.sql', '20261207112137.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -17326,7 +17326,7 @@ $pgsem__core_0160_dd_functions_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0170_dd_rename.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0170_dd_rename.sql';
       EXECUTE $pgsem__core_0170_dd_rename_sql$-- =====================================================
@@ -18359,7 +18359,7 @@ REVOKE EXECUTE ON FUNCTION common.validate_field_rename_and_format() FROM PUBLIC
 $pgsem__core_0170_dd_rename_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0170_dd_rename.sql', '99999999999999.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6')
+        VALUES ('_core.0170_dd_rename.sql', '20261207112137.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -18396,7 +18396,7 @@ $pgsem__core_0170_dd_rename_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0180_managed_enable.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0180_managed_enable.sql';
       EXECUTE $pgsem__core_0180_managed_enable_sql$-- =====================================================
@@ -21059,7 +21059,7 @@ GRANT EXECUTE ON FUNCTION common.dd_spine_parent(TEXT) TO semantius_user;
 $pgsem__core_0180_managed_enable_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0180_managed_enable.sql', '99999999999999.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30')
+        VALUES ('_core.0180_managed_enable.sql', '20261207112137.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -21300,7 +21300,7 @@ GRANT USAGE ON SCHEMA audit TO semantius_user;
 $pgsem__core_0190_audit_log_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0190_audit_log.once.sql', '99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96')
+        VALUES ('_core.0190_audit_log.once.sql', '20261207112137.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -21337,7 +21337,7 @@ $pgsem__core_0190_audit_log_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0200_audit_log.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0200_audit_log.sql';
       EXECUTE $pgsem__core_0200_audit_log_sql$-- =====================================================
@@ -22235,7 +22235,7 @@ REVOKE EXECUTE ON FUNCTION common.manage_audit_log() FROM PUBLIC;
 $pgsem__core_0200_audit_log_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0200_audit_log.sql', '99999999999999.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913')
+        VALUES ('_core.0200_audit_log.sql', '20261207112137.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -22272,7 +22272,7 @@ $pgsem__core_0200_audit_log_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0210_computed_validation.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0210_computed_validation.sql';
       EXECUTE $pgsem__core_0210_computed_validation_sql$-- =====================================================
@@ -24405,7 +24405,7 @@ REVOKE EXECUTE ON FUNCTION common.manage_select_rule_policy() FROM PUBLIC;
 $pgsem__core_0210_computed_validation_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0210_computed_validation.sql', '99999999999999.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00')
+        VALUES ('_core.0210_computed_validation.sql', '20261207112137.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -24442,7 +24442,7 @@ $pgsem__core_0210_computed_validation_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0220_entity_insert_defaults.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0220_entity_insert_defaults.sql';
       EXECUTE $pgsem__core_0220_entity_insert_defaults_sql$-- =====================================================
@@ -24705,7 +24705,7 @@ COMMENT ON TRIGGER set_field_searchable_default_trigger ON fields IS
 $pgsem__core_0220_entity_insert_defaults_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0220_entity_insert_defaults.sql', '99999999999999.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9')
+        VALUES ('_core.0220_entity_insert_defaults.sql', '20261207112137.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -24742,7 +24742,7 @@ $pgsem__core_0220_entity_insert_defaults_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0230_entity_order_column.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0230_entity_order_column.sql';
       EXECUTE $pgsem__core_0230_entity_order_column_sql$-- =====================================================
@@ -24942,7 +24942,7 @@ CREATE OR REPLACE TRIGGER a_auto_order_fields
 $pgsem__core_0230_entity_order_column_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0230_entity_order_column.sql', '99999999999999.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac')
+        VALUES ('_core.0230_entity_order_column.sql', '20261207112137.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -25168,7 +25168,7 @@ SELECT common.create_entity_policies(t)
 $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0240_dd_bootstrap_complete.once.sql', '99999999999999.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33')
+        VALUES ('_core.0240_dd_bootstrap_complete.once.sql', '20261207112137.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -25205,7 +25205,7 @@ $pgsem__core_0240_dd_bootstrap_complete_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0250_public_functions.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0250_public_functions.sql';
       EXECUTE $pgsem__core_0250_public_functions_sql$-- =====================================================
@@ -26262,7 +26262,7 @@ GRANT EXECUTE ON FUNCTION public.fix_id_sequence(TEXT) TO semantius_user;
 $pgsem__core_0250_public_functions_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0250_public_functions.sql', '99999999999999.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a')
+        VALUES ('_core.0250_public_functions.sql', '20261207112137.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -26299,7 +26299,7 @@ $pgsem__core_0250_public_functions_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0260_notify_triggers.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0260_notify_triggers.sql';
       EXECUTE $pgsem__core_0260_notify_triggers_sql$-- =====================================================
@@ -26521,7 +26521,7 @@ GRANT USAGE ON SCHEMA common TO semantius_user;
 $pgsem__core_0260_notify_triggers_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0260_notify_triggers.sql', '99999999999999.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851')
+        VALUES ('_core.0260_notify_triggers.sql', '20261207112137.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -26640,7 +26640,7 @@ COMMENT ON COLUMN common.signing_keys.created_at IS 'When the key was added';
 $pgsem__core_0270_apikeys_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0270_apikeys.once.sql', '99999999999999.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c')
+        VALUES ('_core.0270_apikeys.once.sql', '20261207112137.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -26677,7 +26677,7 @@ $pgsem__core_0270_apikeys_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0280_apikeys.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0280_apikeys.sql';
       EXECUTE $pgsem__core_0280_apikeys_sql$-- =====================================================
@@ -26961,7 +26961,7 @@ CREATE OR REPLACE TRIGGER pk_immutable
 $pgsem__core_0280_apikeys_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0280_apikeys.sql', '99999999999999.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832')
+        VALUES ('_core.0280_apikeys.sql', '20261207112137.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -26998,7 +26998,7 @@ $pgsem__core_0280_apikeys_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0290_ensure_entities.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0290_ensure_entities.sql';
       EXECUTE $pgsem__core_0290_ensure_entities_sql$-- =====================================================
@@ -28131,7 +28131,7 @@ REVOKE EXECUTE ON FUNCTION common.ensure_entities(JSONB) FROM PUBLIC;
 $pgsem__core_0290_ensure_entities_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0290_ensure_entities.sql', '99999999999999.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b')
+        VALUES ('_core.0290_ensure_entities.sql', '20261207112137.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -28168,7 +28168,7 @@ $pgsem__core_0290_ensure_entities_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0300_audit_log.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0300_audit_log.jsonc';
       EXECUTE $pgsem__core_0300_audit_log_jsonc$SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$// Audit log entities: registers the audit tables audit_record_logs and
@@ -28295,7 +28295,7 @@ $pgsem_jsonc$));
 $pgsem__core_0300_audit_log_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0300_audit_log.jsonc', '99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8')
+        VALUES ('_core.0300_audit_log.jsonc', '20261207112137.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -30512,7 +30512,7 @@ $pgsem__core_0310_pgmq_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0320_queue.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0320_queue.jsonc';
       EXECUTE $pgsem__core_0320_queue_jsonc$SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$// Queue entities: queues (each row is a pgmq queue) and queue_table_events
@@ -30611,7 +30611,7 @@ $pgsem_jsonc$));
 $pgsem__core_0320_queue_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0320_queue.jsonc', '99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92')
+        VALUES ('_core.0320_queue.jsonc', '20261207112137.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -30669,7 +30669,7 @@ ALTER TABLE queue_table_events ALTER COLUMN table_name SET NOT NULL;
 $pgsem__core_0330_queue_setup_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0330_queue_setup.once.sql', '99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2')
+        VALUES ('_core.0330_queue_setup.once.sql', '20261207112137.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -30706,7 +30706,7 @@ $pgsem__core_0330_queue_setup_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0340_queue.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0340_queue.sql';
       EXECUTE $pgsem__core_0340_queue_sql$-- =====================================================
@@ -31362,7 +31362,7 @@ GRANT EXECUTE ON FUNCTION public.queue_delete(TEXT, BIGINT) TO semantius_user;
 $pgsem__core_0340_queue_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0340_queue.sql', '99999999999999.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2')
+        VALUES ('_core.0340_queue.sql', '20261207112137.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31399,7 +31399,7 @@ $pgsem__core_0340_queue_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0350_raci.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0350_raci.jsonc';
       EXECUTE $pgsem__core_0350_raci_jsonc$SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$// RACI entities (Responsible, Accountable, Consulted, Informed):
@@ -31608,7 +31608,7 @@ $pgsem_jsonc$));
 $pgsem__core_0350_raci_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0350_raci.jsonc', '99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189')
+        VALUES ('_core.0350_raci.jsonc', '20261207112137.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31736,7 +31736,7 @@ FROM   queues WHERE queue_name = 'raci_notify';
 $pgsem__core_0360_raci_setup_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0360_raci_setup.once.sql', '99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274')
+        VALUES ('_core.0360_raci_setup.once.sql', '20261207112137.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -31773,7 +31773,7 @@ $pgsem__core_0360_raci_setup_once_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0370_raci.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0370_raci.sql';
       EXECUTE $pgsem__core_0370_raci_sql$-- =====================================================
@@ -32403,7 +32403,7 @@ CREATE OR REPLACE TRIGGER raci_entity_renamed_trigger
 $pgsem__core_0370_raci_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0370_raci.sql', '99999999999999.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3')
+        VALUES ('_core.0370_raci.sql', '20261207112137.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -32440,7 +32440,7 @@ $pgsem__core_0370_raci_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0380_webhook_receiver.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0380_webhook_receiver.jsonc';
       EXECUTE $pgsem__core_0380_webhook_receiver_jsonc$SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$// Webhook receiver entities: webhook_receivers (configuration of the webhook
@@ -32565,7 +32565,7 @@ $pgsem_jsonc$));
 $pgsem__core_0380_webhook_receiver_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0380_webhook_receiver.jsonc', '99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f')
+        VALUES ('_core.0380_webhook_receiver.jsonc', '20261207112137.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -32617,7 +32617,7 @@ ALTER TABLE webhook_receivers ALTER COLUMN table_name SET NOT NULL;
 $pgsem__core_0390_webhook_receiver_setup_once_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0390_webhook_receiver_setup.once.sql', '99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105')
+        VALUES ('_core.0390_webhook_receiver_setup.once.sql', '20261207112137.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -32735,7 +32735,7 @@ $pgsem__core_0400_dashboard_jsonc$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0410_user_bookmarks.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0410_user_bookmarks.jsonc';
       EXECUTE $pgsem__core_0410_user_bookmarks_jsonc$SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$// User bookmarks: personal bookmarks (favorites) saved by users. Each bookmark
@@ -32815,7 +32815,7 @@ $pgsem_jsonc$));
 $pgsem__core_0410_user_bookmarks_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0410_user_bookmarks.jsonc', '99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f')
+        VALUES ('_core.0410_user_bookmarks.jsonc', '20261207112137.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -32852,7 +32852,7 @@ $pgsem__core_0410_user_bookmarks_jsonc$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0420_module_version.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0420_module_version.sql';
       EXECUTE $pgsem__core_0420_module_version_sql$-- =====================================================
@@ -33037,7 +33037,7 @@ REVOKE EXECUTE ON FUNCTION common.bump_module_version_from_fields() FROM PUBLIC;
 $pgsem__core_0420_module_version_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0420_module_version.sql', '99999999999999.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386')
+        VALUES ('_core.0420_module_version.sql', '20261207112137.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -33074,7 +33074,7 @@ $pgsem__core_0420_module_version_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0440_rollup.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0440_rollup.sql';
       EXECUTE $pgsem__core_0440_rollup_sql$-- =====================================================
@@ -34329,7 +34329,7 @@ REVOKE EXECUTE ON FUNCTION common.zz_rollup_entity_delete() FROM PUBLIC;
 $pgsem__core_0440_rollup_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0440_rollup.sql', '99999999999999.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10')
+        VALUES ('_core.0440_rollup.sql', '20261207112137.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -34366,7 +34366,7 @@ $pgsem__core_0440_rollup_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0450_attachables.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0450_attachables.sql';
       EXECUTE $pgsem__core_0450_attachables_sql$-- =====================================================
@@ -35969,7 +35969,7 @@ END $$;
 $pgsem__core_0450_attachables_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0450_attachables.sql', '99999999999999.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202')
+        VALUES ('_core.0450_attachables.sql', '20261207112137.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -36006,7 +36006,7 @@ $pgsem__core_0450_attachables_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0460_tasks_files_comments.jsonc';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0460_tasks_files_comments.jsonc';
       EXECUTE $pgsem__core_0460_tasks_files_comments_jsonc$SELECT common.ensure_entities(common.jsonc_to_jsonb($pgsem_jsonc$// Tasks, files and comments: three attachable entities (0450_attachables.sql)
@@ -36237,7 +36237,7 @@ $pgsem_jsonc$));
 $pgsem__core_0460_tasks_files_comments_jsonc$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0460_tasks_files_comments.jsonc', '99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b')
+        VALUES ('_core.0460_tasks_files_comments.jsonc', '20261207112137.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -36274,7 +36274,7 @@ $pgsem__core_0460_tasks_files_comments_jsonc$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.0470_tasks_files_comments.sql';
     v_found := FOUND;
-    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850') THEN
+    IF v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850') THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.0470_tasks_files_comments.sql';
       EXECUTE $pgsem__core_0470_tasks_files_comments_sql$-- =====================================================
@@ -36656,7 +36656,7 @@ GRANT EXECUTE ON FUNCTION public.get_file(TEXT, TEXT, TEXT, TEXT, BIGINT, INTEGE
 $pgsem__core_0470_tasks_files_comments_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.0470_tasks_files_comments.sql', '99999999999999.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850')
+        VALUES ('_core.0470_tasks_files_comments.sql', '20261207112137.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -36693,7 +36693,7 @@ $pgsem__core_0470_tasks_files_comments_sql$;
   BEGIN
     SELECT v.checksum INTO v_sum FROM public._versions v WHERE v.name = '_core.9900_owner_hardening.sql';
     v_found := FOUND;
-    IF v_ran OR (v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '99999999999999.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826')) THEN
+    IF v_ran OR (v_failed_file IS NULL AND (NOT v_found OR v_sum IS DISTINCT FROM '20261207112137.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826')) THEN
       v_ran := true;
       RAISE NOTICE 'pg_semantius: applying _core.9900_owner_hardening.sql';
       EXECUTE $pgsem__core_9900_owner_hardening_sql$-- =====================================================
@@ -36958,7 +36958,7 @@ END $$;
 $pgsem__core_9900_owner_hardening_sql$;
       SET CONSTRAINTS ALL IMMEDIATE;
       INSERT INTO public._versions (name, checksum)
-        VALUES ('_core.9900_owner_hardening.sql', '99999999999999.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826')
+        VALUES ('_core.9900_owner_hardening.sql', '20261207112137.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826')
         ON CONFLICT (name) DO UPDATE
         SET checksum = EXCLUDED.checksum, created_at = CURRENT_TIMESTAMP;
       v_applied := v_applied + 1;
@@ -37060,7 +37060,7 @@ LANGUAGE plpgsql STABLE
 SET search_path = public
 AS $pgsem_pending$
 DECLARE
-  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"99999999999999.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"99999999999999.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a","once":false,"final":false},{"app":"_core","name":"_core.0055_jsonlogic_to_sql.sql","checksum":"99999999999999.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"99999999999999.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"99999999999999.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"99999999999999.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"99999999999999.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"99999999999999.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"99999999999999.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"99999999999999.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"99999999999999.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"99999999999999.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"99999999999999.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"99999999999999.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"99999999999999.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"99999999999999.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"99999999999999.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"99999999999999.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"99999999999999.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"99999999999999.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"99999999999999.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"99999999999999.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"99999999999999.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"99999999999999.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"99999999999999.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386","once":false,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"99999999999999.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"99999999999999.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"99999999999999.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850","once":false,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"99999999999999.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826","once":false,"final":true}]'::jsonb;
+  v_files jsonb := '[{"app":"_core","name":"_core.0010_core.sql","checksum":"20261207112137.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76","once":false,"final":false},{"app":"_core","name":"_core.0020_settings.once.sql","checksum":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","once":true,"final":false},{"app":"_core","name":"_core.0030_session_authenticator.sql","checksum":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","once":false,"final":false},{"app":"_core","name":"_core.0040_cache.sql","checksum":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","once":false,"final":false},{"app":"_core","name":"_core.0045_typeid.sql","checksum":"20261207112137.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","once":false,"final":false},{"app":"_core","name":"_core.0046_typeid.once.sql","checksum":"20261207112137.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","once":true,"final":false},{"app":"_core","name":"_core.0050_jsonlogic.sql","checksum":"20261207112137.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a","once":false,"final":false},{"app":"_core","name":"_core.0055_jsonlogic_to_sql.sql","checksum":"20261207112137.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34","once":false,"final":false},{"app":"_core","name":"_core.0060_rbac_schema.once.sql","checksum":"20261207112137.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","once":true,"final":false},{"app":"_core","name":"_core.0070_rbac_schema.sql","checksum":"20261207112137.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a","once":false,"final":false},{"app":"_core","name":"_core.0080_rbac_functions.sql","checksum":"20261207112137.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6","once":false,"final":false},{"app":"_core","name":"_core.0090_rbac_seed.once.sql","checksum":"20261207112137.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","once":true,"final":false},{"app":"_core","name":"_core.0100_rbac_rls.sql","checksum":"20261207112137.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","once":false,"final":false},{"app":"_core","name":"_core.0110_rbac_grants.once.sql","checksum":"20261207112137.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","once":true,"final":false},{"app":"_core","name":"_core.0120_dd_formats.sql","checksum":"20261207112137.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef","once":false,"final":false},{"app":"_core","name":"_core.0130_dd_schema.once.sql","checksum":"20261207112137.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b","once":true,"final":false},{"app":"_core","name":"_core.0140_dd_schema.sql","checksum":"20261207112137.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe","once":false,"final":false},{"app":"_core","name":"_core.0150_dd_bootstrap.once.sql","checksum":"20261207112137.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082","once":true,"final":false},{"app":"_core","name":"_core.0160_dd_functions.sql","checksum":"20261207112137.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396","once":false,"final":false},{"app":"_core","name":"_core.0170_dd_rename.sql","checksum":"20261207112137.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6","once":false,"final":false},{"app":"_core","name":"_core.0180_managed_enable.sql","checksum":"20261207112137.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30","once":false,"final":false},{"app":"_core","name":"_core.0190_audit_log.once.sql","checksum":"20261207112137.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","once":true,"final":false},{"app":"_core","name":"_core.0200_audit_log.sql","checksum":"20261207112137.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913","once":false,"final":false},{"app":"_core","name":"_core.0210_computed_validation.sql","checksum":"20261207112137.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00","once":false,"final":false},{"app":"_core","name":"_core.0220_entity_insert_defaults.sql","checksum":"20261207112137.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9","once":false,"final":false},{"app":"_core","name":"_core.0230_entity_order_column.sql","checksum":"20261207112137.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac","once":false,"final":false},{"app":"_core","name":"_core.0240_dd_bootstrap_complete.once.sql","checksum":"20261207112137.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33","once":true,"final":false},{"app":"_core","name":"_core.0250_public_functions.sql","checksum":"20261207112137.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a","once":false,"final":false},{"app":"_core","name":"_core.0260_notify_triggers.sql","checksum":"20261207112137.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851","once":false,"final":false},{"app":"_core","name":"_core.0270_apikeys.once.sql","checksum":"20261207112137.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c","once":true,"final":false},{"app":"_core","name":"_core.0280_apikeys.sql","checksum":"20261207112137.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832","once":false,"final":false},{"app":"_core","name":"_core.0290_ensure_entities.sql","checksum":"20261207112137.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b","once":false,"final":false},{"app":"_core","name":"_core.0300_audit_log.jsonc","checksum":"20261207112137.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","once":false,"final":false},{"app":"_core","name":"_core.0310_pgmq.once.sql","checksum":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","once":true,"final":false},{"app":"_core","name":"_core.0320_queue.jsonc","checksum":"20261207112137.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","once":false,"final":false},{"app":"_core","name":"_core.0330_queue_setup.once.sql","checksum":"20261207112137.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","once":true,"final":false},{"app":"_core","name":"_core.0340_queue.sql","checksum":"20261207112137.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2","once":false,"final":false},{"app":"_core","name":"_core.0350_raci.jsonc","checksum":"20261207112137.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","once":false,"final":false},{"app":"_core","name":"_core.0360_raci_setup.once.sql","checksum":"20261207112137.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","once":true,"final":false},{"app":"_core","name":"_core.0370_raci.sql","checksum":"20261207112137.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3","once":false,"final":false},{"app":"_core","name":"_core.0380_webhook_receiver.jsonc","checksum":"20261207112137.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","once":false,"final":false},{"app":"_core","name":"_core.0390_webhook_receiver_setup.once.sql","checksum":"20261207112137.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","once":true,"final":false},{"app":"_core","name":"_core.0400_dashboard.jsonc","checksum":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","once":false,"final":false},{"app":"_core","name":"_core.0410_user_bookmarks.jsonc","checksum":"20261207112137.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","once":false,"final":false},{"app":"_core","name":"_core.0420_module_version.sql","checksum":"20261207112137.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386","once":false,"final":false},{"app":"_core","name":"_core.0440_rollup.sql","checksum":"20261207112137.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10","once":false,"final":false},{"app":"_core","name":"_core.0450_attachables.sql","checksum":"20261207112137.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202","once":false,"final":false},{"app":"_core","name":"_core.0460_tasks_files_comments.jsonc","checksum":"20261207112137.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","once":false,"final":false},{"app":"_core","name":"_core.0470_tasks_files_comments.sql","checksum":"20261207112137.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850","once":false,"final":false},{"app":"_core","name":"_core.9900_owner_hardening.sql","checksum":"20261207112137.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826","once":false,"final":true}]'::jsonb;
   f       jsonb;
   v_app   text;
   v_ran   boolean := false;
@@ -37126,7 +37126,7 @@ AS $pgsem_status$
 DECLARE
   v_all text[] := ARRAY['_core.0010_core.sql', '_core.0020_settings.once.sql', '_core.0030_session_authenticator.sql', '_core.0040_cache.sql', '_core.0045_typeid.sql', '_core.0046_typeid.once.sql', '_core.0050_jsonlogic.sql', '_core.0055_jsonlogic_to_sql.sql', '_core.0060_rbac_schema.once.sql', '_core.0070_rbac_schema.sql', '_core.0080_rbac_functions.sql', '_core.0090_rbac_seed.once.sql', '_core.0100_rbac_rls.sql', '_core.0110_rbac_grants.once.sql', '_core.0120_dd_formats.sql', '_core.0130_dd_schema.once.sql', '_core.0140_dd_schema.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0160_dd_functions.sql', '_core.0170_dd_rename.sql', '_core.0180_managed_enable.sql', '_core.0190_audit_log.once.sql', '_core.0200_audit_log.sql', '_core.0210_computed_validation.sql', '_core.0220_entity_insert_defaults.sql', '_core.0230_entity_order_column.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0250_public_functions.sql', '_core.0260_notify_triggers.sql', '_core.0270_apikeys.once.sql', '_core.0280_apikeys.sql', '_core.0290_ensure_entities.sql', '_core.0300_audit_log.jsonc', '_core.0310_pgmq.once.sql', '_core.0320_queue.jsonc', '_core.0330_queue_setup.once.sql', '_core.0340_queue.sql', '_core.0350_raci.jsonc', '_core.0360_raci_setup.once.sql', '_core.0370_raci.sql', '_core.0380_webhook_receiver.jsonc', '_core.0390_webhook_receiver_setup.once.sql', '_core.0400_dashboard.jsonc', '_core.0410_user_bookmarks.jsonc', '_core.0420_module_version.sql', '_core.0440_rollup.sql', '_core.0450_attachables.sql', '_core.0460_tasks_files_comments.jsonc', '_core.0470_tasks_files_comments.sql', '_core.9900_owner_hardening.sql'];
   v_once text[] := ARRAY['_core.0020_settings.once.sql', '_core.0046_typeid.once.sql', '_core.0060_rbac_schema.once.sql', '_core.0090_rbac_seed.once.sql', '_core.0110_rbac_grants.once.sql', '_core.0130_dd_schema.once.sql', '_core.0150_dd_bootstrap.once.sql', '_core.0190_audit_log.once.sql', '_core.0240_dd_bootstrap_complete.once.sql', '_core.0270_apikeys.once.sql', '_core.0310_pgmq.once.sql', '_core.0330_queue_setup.once.sql', '_core.0360_raci_setup.once.sql', '_core.0390_webhook_receiver_setup.once.sql']::text[];
-  v_sums jsonb := '{"_core.0010_core.sql":"99999999999999.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"99999999999999.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","_core.0046_typeid.once.sql":"99999999999999.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","_core.0050_jsonlogic.sql":"99999999999999.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a","_core.0055_jsonlogic_to_sql.sql":"99999999999999.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34","_core.0060_rbac_schema.once.sql":"99999999999999.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","_core.0070_rbac_schema.sql":"99999999999999.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a","_core.0080_rbac_functions.sql":"99999999999999.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6","_core.0090_rbac_seed.once.sql":"99999999999999.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"99999999999999.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","_core.0110_rbac_grants.once.sql":"99999999999999.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"99999999999999.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef","_core.0130_dd_schema.once.sql":"99999999999999.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b","_core.0140_dd_schema.sql":"99999999999999.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe","_core.0150_dd_bootstrap.once.sql":"99999999999999.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082","_core.0160_dd_functions.sql":"99999999999999.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396","_core.0170_dd_rename.sql":"99999999999999.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6","_core.0180_managed_enable.sql":"99999999999999.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30","_core.0190_audit_log.once.sql":"99999999999999.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","_core.0200_audit_log.sql":"99999999999999.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913","_core.0210_computed_validation.sql":"99999999999999.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00","_core.0220_entity_insert_defaults.sql":"99999999999999.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9","_core.0230_entity_order_column.sql":"99999999999999.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac","_core.0240_dd_bootstrap_complete.once.sql":"99999999999999.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33","_core.0250_public_functions.sql":"99999999999999.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a","_core.0260_notify_triggers.sql":"99999999999999.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851","_core.0270_apikeys.once.sql":"99999999999999.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c","_core.0280_apikeys.sql":"99999999999999.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832","_core.0290_ensure_entities.sql":"99999999999999.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b","_core.0300_audit_log.jsonc":"99999999999999.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"99999999999999.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"99999999999999.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"99999999999999.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2","_core.0350_raci.jsonc":"99999999999999.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","_core.0360_raci_setup.once.sql":"99999999999999.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","_core.0370_raci.sql":"99999999999999.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3","_core.0380_webhook_receiver.jsonc":"99999999999999.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","_core.0390_webhook_receiver_setup.once.sql":"99999999999999.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"99999999999999.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","_core.0420_module_version.sql":"99999999999999.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386","_core.0440_rollup.sql":"99999999999999.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10","_core.0450_attachables.sql":"99999999999999.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202","_core.0460_tasks_files_comments.jsonc":"99999999999999.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","_core.0470_tasks_files_comments.sql":"99999999999999.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850","_core.9900_owner_hardening.sql":"99999999999999.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826"}'::jsonb;
+  v_sums jsonb := '{"_core.0010_core.sql":"20261207112137.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76","_core.0020_settings.once.sql":"20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d","_core.0030_session_authenticator.sql":"20261123164322.60a64b0031673f9036110ca3db6cdee97d980e08fa4d4604edb4be264e2a17ee","_core.0040_cache.sql":"20261123164322.5fc8c3562677dfd654d57fcac7da1b98f358db20a70e84b32c8aaf8f0333856f","_core.0045_typeid.sql":"20261207112137.080db5f2409ef7ae70472fbf5bfdeed47c6e2b35e6970fcf323529b9747d8891","_core.0046_typeid.once.sql":"20261207112137.b30f5226856e21a5f6641b456cbbae642d792db64dfecb076ddccd938b711a72","_core.0050_jsonlogic.sql":"20261207112137.4b89c37e7e835527ebd721f240c580f8f41a6704ce23c2f2a50c3b9e0968bb4a","_core.0055_jsonlogic_to_sql.sql":"20261207112137.fb86eeb6a59e073f79e2bcfe1386f75fe65e54974219a54c66109bdef5f4ef34","_core.0060_rbac_schema.once.sql":"20261207112137.f2ae6c5c64e2796099a72ecd2a9cb872ad004179e30d055cbe549229ebf361e8","_core.0070_rbac_schema.sql":"20261207112137.313df19d273a1fc4b0fbddf281755917670d13623faf750aba34071a4101cb1a","_core.0080_rbac_functions.sql":"20261207112137.ac3dc5587c741d60cdb880916d28c40370f24cb41d91c354112cc9370d9c35d6","_core.0090_rbac_seed.once.sql":"20261207112137.e8fbb3ff75d8e7e8cb39a67af43fbbd13f47a8d07c734df5ae1522318ad5e007","_core.0100_rbac_rls.sql":"20261207112137.0fd6bf529c9e7f1a5a340aa22d931fe890e5186d449d74ea8b02452cafc51ce2","_core.0110_rbac_grants.once.sql":"20261207112137.3fd1caa2d610e2184cfc67b31122a40b41c6427c78b81cb5f36170b9a400d50b","_core.0120_dd_formats.sql":"20261207112137.8d0a3de26bde44372a6de16b3c32a2c38b48f87e416616bc469ba149439a1aef","_core.0130_dd_schema.once.sql":"20261207112137.55b02316910c57c56668cb99eec4f879229767618031e3b0b00b1f06848dd21b","_core.0140_dd_schema.sql":"20261207112137.2820df1e145aceb63433fe650dac36169ed00015b00e8a5aef6b27a0860854fe","_core.0150_dd_bootstrap.once.sql":"20261207112137.283f52e7f13b130033b00b0d027c4f5204810c4a92701477c28e4d91a7f92082","_core.0160_dd_functions.sql":"20261207112137.4be732f6c99608f915a73cb8d310d33471ae9f4eab895f507e71eebed2869396","_core.0170_dd_rename.sql":"20261207112137.9e7000fd473f3df075935e1813ccc23a38ee991a16be0c47cf963c96050d54a6","_core.0180_managed_enable.sql":"20261207112137.f228204b4b8309a02cb374cfa8395eb343ff0792db3d3a92d8ef6fa6ed3dcb30","_core.0190_audit_log.once.sql":"20261207112137.091cf1efc3329354cbd4f41a9857f82e361895db9d8e201f28d5b91d26acbd96","_core.0200_audit_log.sql":"20261207112137.b85b93c7f558b43a108554922e1ca91db3532acec5324236a0d7e09fe1eab913","_core.0210_computed_validation.sql":"20261207112137.e3e2a9f02e9f37bf22ac82f4f08f6abfde050829407695d4bfd7e4dfd62e4e00","_core.0220_entity_insert_defaults.sql":"20261207112137.0f80a85c614db6e8300c40f0b525f8222f089488ab888c7295e99f79e4f84ed9","_core.0230_entity_order_column.sql":"20261207112137.82608b1215e5d6918ddbd2c70a4e484633dcc1beafd79b70e8b674a25a0fd4ac","_core.0240_dd_bootstrap_complete.once.sql":"20261207112137.7903d4f4224a9087de6da2c3fa34c76f5a4e2be99dd617108810e6ff33094a33","_core.0250_public_functions.sql":"20261207112137.28503be304a068a77a6c1fcc7129e42411b5d68e80798ea93220ebf826fbe08a","_core.0260_notify_triggers.sql":"20261207112137.6d2de84b2529dda71772079816b484697112c3c2859dc2b223d300d4044f9851","_core.0270_apikeys.once.sql":"20261207112137.117580cd1dedce61475968ab9841b701695a8ef5af51d2b84f7918b30cffa46c","_core.0280_apikeys.sql":"20261207112137.bd29f5f849c5a8c06919c526ce17387b58d97fb0c43e6c2d80415a9abb959832","_core.0290_ensure_entities.sql":"20261207112137.3ae940a6a03f82f7fd67e39d5aa6677c8a88e188193a6f3dc62e3a1d79e64c1b","_core.0300_audit_log.jsonc":"20261207112137.2c6bea7f52085141a93e78584049a0f1c8191e4a4cd3434e5b3f45410f5bcdc8","_core.0310_pgmq.once.sql":"20261123164322.77fa3536e62e5bc67be39268c3e541609e4927e642b38ed044c1a441baf03c85","_core.0320_queue.jsonc":"20261207112137.5f5a7b912f48401de655a746076c29cddf147c05a59da40b28c84c5d1faecd92","_core.0330_queue_setup.once.sql":"20261207112137.b517374fc7cd8dd23b4030d742e09ed1c1c4e900a001e1ecf63f71a781572eb2","_core.0340_queue.sql":"20261207112137.e2c2495afe11bac072346fb83895bf6878f8c87d96be5e22a8f3b4d8e05fcee2","_core.0350_raci.jsonc":"20261207112137.40061cacf5883206d19213aa1e470cdc2e6257ab6642081ebba7ac575ed6f189","_core.0360_raci_setup.once.sql":"20261207112137.b2d855dc5528c238b37b47b149da39c424b07eaefa469725fb9cf1ced5308274","_core.0370_raci.sql":"20261207112137.a8a314c3daec5c0bf68583480a9f69e06f5aef498c9067f0a92f370c0cf272a3","_core.0380_webhook_receiver.jsonc":"20261207112137.ea8955169846d7ebdab660a4c8398a60f465c63df9053ee6b61e8fb0b87cee2f","_core.0390_webhook_receiver_setup.once.sql":"20261207112137.97921bffc4248b39012091f11ad63c6419a8ec782975a3206862f5d4946f9105","_core.0400_dashboard.jsonc":"20261123164322.8fc549d148433584c5187278a65e04cd894de3095ac1087b677290e95cdeb91e","_core.0410_user_bookmarks.jsonc":"20261207112137.46ceedc66c11d3dd114d266f0298040530b28231f9871ab73ec9e6106aa66c1f","_core.0420_module_version.sql":"20261207112137.403e316cc34d8ae625c5d40e0c441c852a11398680773b8a44f78b812902f386","_core.0440_rollup.sql":"20261207112137.ca6d2689925b1c26cb34fb45314a32422c3c9f7415be5c4ea1372db88a810f10","_core.0450_attachables.sql":"20261207112137.b73888da9fa134d3e51bac86f043ab1feb5322d8134e094ab3ddc9d6b25f7202","_core.0460_tasks_files_comments.jsonc":"20261207112137.221161b796fca7049126ab15ee0196a2af548b08d27a66d1f4fb8092d9bcdb7b","_core.0470_tasks_files_comments.sql":"20261207112137.771ca6e2d8fe6ce932444db76e8e4918c9e81be44772000989b103cce37f1850","_core.9900_owner_hardening.sql":"20261207112137.968fab5d71bca1313c084b5f6b9b5bd54145276088359d2dceb528e0f9924826"}'::jsonb;
 BEGIN
   extversion := semantius.version();
   db_version := NULL;
