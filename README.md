@@ -27,6 +27,8 @@ app all pass through the same checks.
   [complete self-hosted stack](https://github.com/semantius/semantius-self-hosted)
   with its [model-driven web app](https://github.com/semantius/semantius-app).
 
+![The Entities catalog in the Semantius web app](docs/app-grid.png)
+
 ## What it is
 
 At its center is the

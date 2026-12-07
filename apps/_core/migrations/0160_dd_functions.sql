@@ -4174,7 +4174,9 @@ BEGIN
                 END
             ),
             ' || '
-            ORDER BY f.field_order
+            -- The same tie-break as v_searchable_fields above, for the same
+            -- reason: the order is part of the expression and its fingerprint.
+            ORDER BY f.field_order, f.field_name
         )
         FROM fields f
         WHERE f.table_name = p_table_name
@@ -4408,26 +4410,34 @@ DECLARE
     v_rebuild TEXT[];
     v_touched TEXT[];
 BEGIN
-    -- Compare the set of searchable field names per table across the whole
-    -- statement instead of pairing old rows with new ones: this catches one
-    -- field being switched off while another is switched on, and needs no join
-    -- key (fields.id is generated from table_name || field_name, so it moves
-    -- when a field is renamed).
+    -- Compare the searchable fields per table, each with its field_order,
+    -- across the whole statement instead of pairing old rows with new ones:
+    -- this catches one field being switched off while another is switched on,
+    -- and needs no join key (fields.id is generated from table_name ||
+    -- field_name, so it moves when a field is renamed). The order is part of
+    -- the comparison because update_search_vector_column concatenates the
+    -- fields in field_order: without it a reordered field leaves the column
+    -- built in the old order, and a fresh install, whose label field is
+    -- created with the entity and moved afterwards, differs from a database
+    -- that rebuilt the column later. update_search_vector_column skips the
+    -- rewrite when the expression comes out the same.
     SELECT array_agg(coalesce(n.table_name, o.table_name))
     INTO v_rebuild
     FROM (
         SELECT table_name,
-               array_agg(field_name ORDER BY field_name) FILTER (WHERE searchable) AS searchable_names
+               array_agg(field_name || ':' || coalesce(field_order::text, '') ORDER BY field_name)
+                   FILTER (WHERE searchable) AS searchable_fields
         FROM new_fields
         GROUP BY table_name
     ) n
     FULL JOIN (
         SELECT table_name,
-               array_agg(field_name ORDER BY field_name) FILTER (WHERE searchable) AS searchable_names
+               array_agg(field_name || ':' || coalesce(field_order::text, '') ORDER BY field_name)
+                   FILTER (WHERE searchable) AS searchable_fields
         FROM old_fields
         GROUP BY table_name
     ) o ON o.table_name = n.table_name
-    WHERE n.searchable_names IS DISTINCT FROM o.searchable_names;
+    WHERE n.searchable_fields IS DISTINCT FROM o.searchable_fields;
 
     SELECT array_agg(DISTINCT table_name) INTO v_touched FROM new_fields;
 

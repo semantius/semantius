@@ -11,7 +11,7 @@
 -- creates its own entities; the transaction is rolled back.
 BEGIN;
 
-SELECT plan(71);
+SELECT plan(74);
 
 SELECT authenticate_as('user3');
 
@@ -388,6 +388,33 @@ SELECT hasnt_column('public', 'fd_plain', 'search_vector', 'and it creates no ve
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_indexes WHERE indexname = 'fd_plain_search_vector_idx'),
     'and no index');
 SELECT authenticate_as('user3');
+
+-- The vector concatenates the searchable fields in field_order, with
+-- field_name breaking a tie, so a field moved to another position rebuilds it.
+-- The label field of a new entity is created with the entity and often moved
+-- afterwards: a vector left in the old order makes a fresh install differ from
+-- a database that rebuilt it later.
+INSERT INTO entities (table_name, singular_label, plural_label, module_id) VALUES ('fd_sorted', 'Sorted', 'Sorteds', 1);
+INSERT INTO fields (table_name, field_name, title, format, field_order, searchable)
+    VALUES ('fd_sorted', 'nick', 'Nick', 'text', 20, TRUE);
+UPDATE fields SET field_order = 10 WHERE table_name = 'fd_sorted' AND field_name = 'label';
+SELECT ok((SELECT strpos(e, 'COALESCE(label,') < strpos(e, 'COALESCE(nick,')
+             FROM (SELECT pg_get_expr(d.adbin, d.adrelid) AS e FROM pg_attrdef d
+                     JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
+                    WHERE d.adrelid = 'public.fd_sorted'::regclass AND a.attname = 'search_vector') x),
+    'the vector takes the searchable fields in field_order');
+UPDATE fields SET field_order = 5 WHERE table_name = 'fd_sorted' AND field_name = 'nick';
+SELECT ok((SELECT strpos(e, 'COALESCE(nick,') < strpos(e, 'COALESCE(label,')
+             FROM (SELECT pg_get_expr(d.adbin, d.adrelid) AS e FROM pg_attrdef d
+                     JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
+                    WHERE d.adrelid = 'public.fd_sorted'::regclass AND a.attname = 'search_vector') x),
+    'moving a searchable field ahead of another rebuilds the vector in the new order');
+UPDATE fields SET field_order = 10 WHERE table_name = 'fd_sorted' AND field_name = 'nick';
+SELECT ok((SELECT strpos(e, 'COALESCE(label,') < strpos(e, 'COALESCE(nick,')
+             FROM (SELECT pg_get_expr(d.adbin, d.adrelid) AS e FROM pg_attrdef d
+                     JOIN pg_attribute a ON a.attrelid = d.adrelid AND a.attnum = d.adnum
+                    WHERE d.adrelid = 'public.fd_sorted'::regclass AND a.attname = 'search_vector') x),
+    'two fields at the same position are taken in field_name order');
 
 SELECT is(common.effective_enum_values('default', NULL::jsonb), NULL::jsonb,
     'the effective values of NULL are NULL');
