@@ -2,7 +2,8 @@
  * Unit pins for generator behavior nothing else can fail on: LF
  * normalization, the hash part of the manifest's values, the ts each build
  * mode stamps, the order in which an upgrade script replaces the read-only
- * functions, and where migrate() checks the database's version.
+ * functions, where migrate() checks the database's version, and which
+ * release_status a regeneration keeps.
  *
  * Why a test and not a byte grep. On a fresh checkout `.gitattributes`
  * (`* text=auto eol=lf`) makes the whole tree LF, so the generator would keep
@@ -24,6 +25,7 @@ import {
   releaseTs,
   releaseValues,
   renderInstaller,
+  resolveReleaseStatus,
   sha256hex,
   toLf,
 } from "./extension.ts";
@@ -200,6 +202,39 @@ Deno.test("release mode: one ts for all unreleased files; restored, kept and pla
     JSON.stringify(values),
     "a restarted release keeps its values",
   );
+});
+
+// CI, release.sh's reproducibility check and pgxn-release.sh regenerate without
+// --release-status and refuse any difference. A recorded status that is not
+// kept turns every stable build into a failed release.
+Deno.test("release_status: the flag wins, a regeneration keeps the recorded one, a new version is testing", () => {
+  assertEquals(
+    resolveReleaseStatus("stable", "testing"),
+    "stable",
+    "the flag wins",
+  );
+  assertEquals(
+    resolveReleaseStatus(undefined, "stable"),
+    "stable",
+    "kept without the flag",
+  );
+  assertEquals(
+    resolveReleaseStatus(undefined, undefined),
+    "testing",
+    "a new version",
+  );
+  assertEquals(
+    resolveReleaseStatus(undefined, "final"),
+    "testing",
+    "an unknown record",
+  );
+  let refused = false;
+  try {
+    resolveReleaseStatus("final", undefined);
+  } catch {
+    refused = true;
+  }
+  assertEquals(refused, true, "an invalid flag is refused");
 });
 
 Deno.test("migrate() checks the database's version inside the ledger block, before the first file", () => {

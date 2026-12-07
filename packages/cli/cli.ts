@@ -58,6 +58,8 @@ interface CliArgs {
   check?: boolean;
   /** `extension --release <path>`: release mode, against the tag's versions.json. */
   release?: string;
+  /** `extension --release-status <status>`: META.json release_status of the version. */
+  "release-status"?: string;
   "coverage-min"?: string;
   env?: string;
   "database-url"?: string;
@@ -289,6 +291,10 @@ ${checkoutCommands}    migrate          Process and validate app folders (requir
                      ts yet gets 99999999999999, which every released
                      pg_semantius refuses as newer than itself. Not with
                      --check.
+                     --release-status stable|testing|unstable sets the
+                     META.json release_status of <VER> and records it in
+                     versions.json. Without it <VER> keeps the recorded
+                     status; a new version starts at testing. Not with --check.
                      Prefer ./release.sh <VER>, which also tests and tags.
     dropall          ⚠️ DROP ALL database objects in public schema (DESTRUCTIVE!)
     reset            ⚠️ Drop all and migrate --apps _core (asks first unless --confirm)
@@ -375,6 +381,7 @@ async function main(): Promise<void> {
       "database-url",
       "coverage-min",
       "release",
+      "release-status",
       "_",
     ],
     alias: {
@@ -508,6 +515,7 @@ async function main(): Promise<void> {
         allowEditedMigrations: args["allow-edited-migrations"] === true,
         check: args.check === true,
         release: args.release,
+        releaseStatus: args["release-status"],
       });
       break;
     }

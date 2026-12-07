@@ -4,6 +4,12 @@
 #   ./release.sh v0.5.0             # check, show the plan, then ask before doing it
 #   ./release.sh v0.5.0 --dry-run   # check and show the plan, then stop
 #   ./release.sh v0.5.0 --confirm   # skip the prompt (non-interactive use)
+#   ./release.sh v0.5.0 --release-status stable
+#                                   # META.json release_status for PGXN:
+#                                   # stable, testing or unstable. Without it
+#                                   # the version keeps the status
+#                                   # extension/versions.json records, and a
+#                                   # new version starts at testing.
 #
 # The argument is the tag: v0.5.0. A bare 0.5.0 is accepted too - it is the same
 # thing, and it is what the extension itself is versioned as (default_version,
@@ -83,9 +89,14 @@ SKIP_TESTS=0
 NO_IMAGE=0
 ALLOW_EDITED=0
 RERUN_CI=0
+RELEASE_STATUS=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
+    --release-status)
+      [ $# -ge 2 ] || die "--release-status needs a value: stable, testing or unstable"
+      RELEASE_STATUS="$2"; shift ;;
+    --release-status=*)         RELEASE_STATUS="${1#--release-status=}" ;;
     --confirm)                  CONFIRM=1 ;;
     --dry-run|-n)               DRY_RUN=1 ;;
     --skip-tests)               SKIP_TESTS=1 ;;
@@ -119,6 +130,11 @@ semver_valid "$TARGET" || die "invalid version \"$TARGET\".
   precedence, which would make two distinct versions compare equal; \"--\" is
   the separator in the upgrade-script filename; a trailing \"-\" is rejected by
   PostgreSQL."
+
+case "$RELEASE_STATUS" in
+  ""|stable|testing|unstable) ;;
+  *) die "invalid --release-status \"$RELEASE_STATUS\"; one of: stable, testing, unstable" ;;
+esac
 
 # ==========================================================================
 # Phase 0 - decide. No side effects: the reject case must be instant.
@@ -482,13 +498,25 @@ elif [ "$ALLOW_EDITED" = "1" ]; then
                           refusal with \"replace\" that changes nothing passes"
 fi
 
+# The status the generator will write (resolveReleaseStatus in
+# packages/cli/commands/extension.ts), shown here because PGXN keeps it forever.
+RECORDED_STATUS="$(jq -r --arg v "$TARGET" '.versions[$v].release_status // empty' "$MANIFEST" | tr -d '\r')"
+if [ -n "$RELEASE_STATUS" ]; then
+  STATUS_NOTE="$RELEASE_STATUS (--release-status)"
+elif [ -n "$RECORDED_STATUS" ]; then
+  STATUS_NOTE="$RECORDED_STATUS (recorded in $MANIFEST)"
+else
+  STATUS_NOTE="testing (the default; --release-status sets another)"
+fi
+
 echo
 cat >&2 <<EOF
 release.sh will release $NAME $TARGET ($MODE), in order:
 
   1. regenerate $EXT_DIR/ at $TARGET$NEW_VERSION_NOTE, in release
      mode against $MANIFEST of v$RELEASED: every file whose text has no
-     released ts gets the ts of this run
+     released ts gets the ts of this run. META.json release_status:
+     $STATUS_NOTE
   2. write $TARGET into packages/cli/deno.json and package.json - the CLI
      reports its version from the first of those, and CI refuses a tag whose
      copy disagrees
@@ -595,12 +623,13 @@ git show "v$RELEASED:$MANIFEST" > "$REL_MANIFEST_FILE" \
   || { rm -f "$REL_MANIFEST_FILE"; die "could not read $MANIFEST of v$RELEASED"; }
 # Deno takes a native path; Git Bash's mktemp gives a POSIX one.
 REL_MANIFEST_ARG="$(cygpath -m "$REL_MANIFEST_FILE" 2>/dev/null || echo "$REL_MANIFEST_FILE")"
+GEN_ARGS=(--release "$REL_MANIFEST_ARG")
+[ "$ALLOW_EDITED" = "1" ] && GEN_ARGS+=(--allow-edited-migrations)
+# Only this run passes the status: it records it in versions.json, and the
+# reproducibility check below, CI and pgxn-release.sh read it back from there.
+[ -n "$RELEASE_STATUS" ] && GEN_ARGS+=(--release-status "$RELEASE_STATUS")
 gen_rc=0
-if [ "$ALLOW_EDITED" = "1" ]; then
-  deno task extension "$TARGET" --release "$REL_MANIFEST_ARG" --allow-edited-migrations || gen_rc=$?
-else
-  deno task extension "$TARGET" --release "$REL_MANIFEST_ARG" || gen_rc=$?
-fi
+deno task extension "$TARGET" "${GEN_ARGS[@]}" || gen_rc=$?
 rm -f "$REL_MANIFEST_FILE"
 [ "$gen_rc" = "0" ] || die "deno task extension $TARGET --release failed (exit $gen_rc, see above)"
 

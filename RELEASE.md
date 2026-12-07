@@ -415,6 +415,16 @@ the build's content. It refuses a `release_status` other than `stable` unless
 hands that archive to `pgxn release` (or tells you to upload it at
 manager.pgxn.org).
 
+The `release_status` is chosen at release time, not at upload:
+`./release.sh <ver> --release-status stable` writes it into `META.json` and
+records it for that version in `extension/versions.json`. The record is what
+keeps it. CI, the reproducibility check and `pgxn-release.sh` regenerate without
+the flag and refuse any difference, so they have to arrive at the same status
+on their own. A version without a record, which includes every new one, is
+`testing`, and a re-release keeps what was recorded unless the flag says
+otherwise. Making a published version stable is therefore a re-release with the
+flag, which rebuilds the archive.
+
 **Publish to PGXN only when the version is final.** Afterwards, stop re-tagging
 it: cut the next version for any further change. `release.sh` enforces that
 for a re-release: it asks `https://api.pgxn.org/dist/pg_semantius.json` and

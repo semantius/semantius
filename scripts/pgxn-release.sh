@@ -181,9 +181,10 @@ RELEASE_STATUS="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))
 if [ "$RELEASE_STATUS" != "stable" ] && [ "$ALLOW_TESTING" != "1" ]; then
   die "META.json release_status is '$RELEASE_STATUS', not 'stable'.
   PGXN keeps whatever you upload forever, so publishing a build you still intend
-  to change is exactly what this channel cannot undo. The generator hardcodes
-  'testing' - change it there first, or pass --allow-testing-release if a
-  testing release is genuinely what you want."
+  to change is exactly what this channel cannot undo. A version starts at
+  'testing'; mark it stable with ./release.sh $VERSION --release-status stable,
+  which rebuilds the archive, or pass --allow-testing-release if a testing
+  release is genuinely what you want."
 fi
 
 # ---------------------------------------------------------------- confirm

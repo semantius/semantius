@@ -164,6 +164,7 @@ deno task [COMMAND] [OPTIONS]
 | `--output <PATH>` | Where to write (for `extension`, default `./extension`; `drizzlegen`, default `./drizzle/schema`; `kyselygen`, default `./kysely/types.ts`) |
 | `--check` | Compare `./extension` with the migrations and write nothing; exit 1 when it is stale (for `extension`) |
 | `--release <PATH>` | Release mode, for `release.sh` (for `extension`, not with `--check`): `PATH` is the `versions.json` of the tag the release follows. A file keeps a real ts that `./extension` or that tag records for its text, and every other file gets the run's UTC time. Without it, such a file gets the ts `99999999999999`, which every released `pg_semantius` refuses as newer than itself |
+| `--release-status <STATUS>` | The `META.json` `release_status` of the version, `stable`, `testing` or `unstable` (for `extension`, not with `--check`). It is recorded in `versions.json`, so a regeneration without the flag keeps it; a new version starts at `testing` |
 | `--allow-edited-migrations` | Waive the check that refuses an edit to a migration an earlier version shipped (for `extension`) |
 | `--env <ENV>` | Load `.env.<ENV>` instead of `.env.local` |
 | `--database-url <URL>` | Database URL — overrides `DATABASE_URL` env var and `.env` file |

@@ -9,7 +9,8 @@
  *   - <name>.control            extension metadata (default_version, schema, ...)
  *   - <name>--<version>.sql      current full install (thin installer)
  *   - <name>--<prev>--<version>.sql  upgrade script (migrations added since prev)
- *   - versions.json             manifest of each version's migration set + values
+ *   - versions.json             manifest of each version's migration set + values,
+ *                               and its PGXN release_status
  *   - META.json                 PGXN distribution manifest
  *   - Makefile                  PGXS makefile so self-hosters can `make install`
  *   - README.md                 install instructions
@@ -114,7 +115,46 @@ export function toLf(text: string): string {
  * last changed each file.
  */
 interface VersionsManifest {
-  versions: Record<string, { files: Record<string, string> }>;
+  versions: Record<
+    string,
+    { release_status?: ReleaseStatus; files: Record<string, string> }
+  >;
+}
+
+/** The release_status values the PGXN Meta Spec accepts. */
+export const RELEASE_STATUSES = ["stable", "testing", "unstable"] as const;
+export type ReleaseStatus = typeof RELEASE_STATUSES[number];
+
+/**
+ * The META.json release_status of a version. An explicit `--release-status`
+ * wins; otherwise the version keeps the status versions.json records for it,
+ * and a version with none is "testing". It has to be READ BACK rather than
+ * passed on every run: CI's porcelain guard, release.sh's reproducibility check
+ * and pgxn-release.sh all regenerate without flags and refuse any difference,
+ * so a status that lived only in the flag would make every stable build fail
+ * them. A new version starts at "testing" because PGXN keeps every upload
+ * forever, and "stable" is a claim worth making on purpose.
+ */
+export function resolveReleaseStatus(
+  requested: string | undefined,
+  recorded: unknown,
+): ReleaseStatus {
+  if (requested !== undefined) {
+    if (!isReleaseStatus(requested)) {
+      throw new Error(
+        `invalid release status "${requested}"; one of: ${
+          RELEASE_STATUSES.join(", ")
+        }`,
+      );
+    }
+    return requested;
+  }
+  return isReleaseStatus(recorded) ? recorded : "testing";
+}
+
+function isReleaseStatus(value: unknown): value is ReleaseStatus {
+  return typeof value === "string" &&
+    (RELEASE_STATUSES as readonly string[]).includes(value);
 }
 
 interface ExtensionOptions {
@@ -152,6 +192,11 @@ interface ExtensionOptions {
    * build, whose changed files carry UNRELEASED_TS (developmentValue).
    */
   release?: string;
+  /**
+   * The META.json release_status to record for `version` (resolveReleaseStatus).
+   * Without it the version keeps the status versions.json records.
+   */
+  releaseStatus?: string;
 }
 
 export async function extensionCommand(
@@ -181,6 +226,20 @@ export async function extensionCommand(
   if (options.check && options.release !== undefined) {
     console.error("Error: --release cannot be combined with --check.");
     Deno.exit(1);
+  }
+  if (options.check && options.releaseStatus !== undefined) {
+    console.error("Error: --release-status cannot be combined with --check.");
+    Deno.exit(1);
+  }
+  // Validated before anything is read or written; the recorded value is
+  // resolved against it once the manifest is loaded.
+  if (options.releaseStatus !== undefined) {
+    try {
+      resolveReleaseStatus(options.releaseStatus, undefined);
+    } catch (error) {
+      console.error(`Error: ${(error as Error).message}.`);
+      Deno.exit(1);
+    }
   }
 
   const action = options.check ? "Checking" : "Generating";
@@ -526,7 +585,11 @@ export async function extensionCommand(
   // Record this version's migration set FIRST, so the prune below sees the
   // version being generated as a known one, then drop everything in the output
   // directory that the manifest does not account for.
-  manifest.versions[version] = { files: values };
+  const releaseStatus = resolveReleaseStatus(
+    options.releaseStatus,
+    manifest.versions[version]?.release_status,
+  );
+  manifest.versions[version] = { release_status: releaseStatus, files: values };
   await Deno.writeTextFile(manifestPath, serializeManifest(manifest));
   const pruned = await pruneStaleScripts(
     outputDir,
@@ -557,7 +620,7 @@ export async function extensionCommand(
   // META.json is the PGXN distribution manifest (https://pgxn.org/meta/spec.txt).
   await Deno.writeTextFile(
     metaPath,
-    toLf(buildMetaJson(name, version, requires)),
+    toLf(buildMetaJson(name, version, requires, releaseStatus)),
   );
 
   const sqlBytes = new TextEncoder().encode(installSql).length;
@@ -572,7 +635,8 @@ export async function extensionCommand(
   console.log(
     `  versions.json  (${Object.keys(manifest.versions).length} version(s))`,
   );
-  console.log(`  Makefile, META.json, README.md`);
+  console.log(`  Makefile, README.md`);
+  console.log(`  META.json  (release_status ${releaseStatus})`);
   for (const f of pruned) {
     console.log(`  (removed ${f}: not accounted for by versions.json)`);
   }
@@ -866,7 +930,12 @@ function serializeManifest(manifest: VersionsManifest): string {
     for (const k of Object.keys(manifest.versions[v].files).sort()) {
       files[k] = manifest.versions[v].files[k];
     }
-    versions[v] = { files };
+    // Ahead of the file list, where a diff shows a status change at a glance.
+    // A version built before the status was recorded keeps having none.
+    const status = manifest.versions[v].release_status;
+    versions[v] = status === undefined
+      ? { files }
+      : { release_status: status, files };
   }
   return JSON.stringify({ versions }, null, 2) + "\n";
 }
@@ -979,6 +1048,7 @@ function buildMetaJson(
   name: string,
   version: string,
   requires: Set<string>,
+  releaseStatus: ReleaseStatus,
 ): string {
   // pgcrypto is a RUNTIME prerequisite but deliberately not a control-file
   // `requires`: CASCADE would install it into the caller's default creation
@@ -1001,9 +1071,9 @@ function buildMetaJson(
     version,
     maintainer: ["adenin TECHNOLOGIES <support@adenin.com>"],
     license: "mit",
-    // "testing" until a version is actually released; PGXN readers use
-    // this to decide whether a build is meant for production.
-    release_status: "testing",
+    // PGXN readers use this to decide whether a build is meant for
+    // production. Recorded per version in versions.json (resolveReleaseStatus).
+    release_status: releaseStatus,
     provides: {
       [name]: {
         abstract:
