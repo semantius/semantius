@@ -615,7 +615,7 @@ export async function extensionCommand(
   await Deno.writeTextFile(makefilePath, toLf(buildMakefile(name)));
   await Deno.writeTextFile(
     readmePath,
-    toLf(buildReadme(name, version, requires)),
+    toLf(buildReadme(name, version, requires, await readRepoIntro())),
   );
   // META.json is the PGXN distribution manifest (https://pgxn.org/meta/spec.txt).
   await Deno.writeTextFile(
@@ -1136,25 +1136,114 @@ function buildMetaJson(
   return JSON.stringify(meta, null, 2) + "\n";
 }
 
+const REPO_URL = "https://github.com/semantius/semantius";
+
+/**
+ * Resolved against this module, not the working directory, so a build started
+ * from a subdirectory still finds it. A compiled CLI carries no README.
+ */
+const REPO_README = new URL("../../../README.md", import.meta.url);
+
+/** The archive README's opening when the repository README is not at hand. */
+const FALLBACK_INTRO =
+  `Semantius core for PostgreSQL: role-based access control, row-level security,
+a semantic data dictionary, and a message queue.`;
+
+const IMAGE_FILE = /\.(png|jpe?g|gif|svg|webp)$/i;
+
+/**
+ * The repository README's opening section, for the top of the archive README,
+ * so PGXN introduces the extension in the same words as GitHub.
+ */
+async function readRepoIntro(): Promise<string> {
+  let readme: string;
+  try {
+    readme = await Deno.readTextFile(REPO_README);
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) throw error;
+    console.warn(
+      `No repository README at ${REPO_README.href}: the archive README opens ` +
+        `with the short summary instead.`,
+    );
+    return FALLBACK_INTRO;
+  }
+  const intro = extractIntro(readme);
+  if (intro === "") {
+    console.warn(
+      `The repository README has no text between its title and its first ` +
+        `"## " heading: the archive README opens with the short summary instead.`,
+    );
+    return FALLBACK_INTRO;
+  }
+  return intro;
+}
+
+/**
+ * The text between a Markdown file's `# ` title and its first `## ` heading,
+ * with trailing spaces and blank-line runs collapsed. Lines inside code fences
+ * are not headings: a `# comment` in a shell block would otherwise end the
+ * section.
+ *
+ * Relative link and image targets are made absolute against `ref` of the
+ * repository, because the archive ships none of the files they point at and
+ * PGXN would resolve them against its own dist URL. An image goes through
+ * GitHub's `raw` path so it renders as an image, not as the blob page.
+ */
+export function extractIntro(
+  readme: string,
+  repoUrl = REPO_URL,
+  ref = "main",
+): string {
+  const lines = toLf(readme).split("\n");
+  let start = -1;
+  let end = lines.length;
+  let inFence = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(```|~~~)/.test(lines[i])) inFence = !inFence;
+    if (inFence) continue;
+    if (start < 0 && /^# /.test(lines[i])) {
+      start = i;
+    } else if (start >= 0 && /^## /.test(lines[i])) {
+      end = i;
+      break;
+    }
+  }
+  if (start < 0) return "";
+  const body = lines.slice(start + 1, end)
+    .map((line) => line.trimEnd())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return body.replace(/\]\(([^)\s]+)\)/g, (match, target: string) => {
+    // A scheme (https:, mailto:) or an in-page anchor is already absolute.
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("#")) {
+      return match;
+    }
+    const path = target.replace(/^\.?\//, "");
+    const kind = IMAGE_FILE.test(path.split(/[?#]/)[0]) ? "raw" : "blob";
+    return `](${repoUrl}/${kind}/${ref}/${path})`;
+  });
+}
+
 /**
  * Builds the CONSUMER README shipped inside the PGXN archive.
  *
- * Consumer-only: it documents installing, upgrading, backing up, restoring and
- * uninstalling a released build. Repo paths, deno tasks and harness scripts
- * belong in the repository README, not here - a reader of the archive has
- * none of them.
+ * Consumer-only: after the repository README's introduction (`intro`), it
+ * documents installing, upgrading, backing up, restoring and uninstalling a
+ * released build. Repo paths, deno tasks and harness scripts belong in the
+ * repository README, not here - a reader of the archive has none of them.
  */
-function buildReadme(
+export function buildReadme(
   name: string,
   version: string,
   requires: Set<string>,
+  intro: string,
 ): string {
   const S = INSTALLER_SCHEMA;
   void requires; // dependencies are documented inline, not via control `requires`
   return `# ${name} ${version}
 
-Semantius core for PostgreSQL: role-based access control, row-level security,
-a semantic data dictionary, and a message queue.
+${intro}
 
 Documentation: [pg_semantius](https://www.semantius.com/docs/pg-semantius) and
 the [data catalog](https://www.semantius.com/docs/data-catalog) it installs.

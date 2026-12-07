@@ -2,8 +2,9 @@
  * Unit pins for generator behavior nothing else can fail on: LF
  * normalization, the hash part of the manifest's values, the ts each build
  * mode stamps, the order in which an upgrade script replaces the read-only
- * functions, where migrate() checks the database's version, and which
- * release_status a regeneration keeps.
+ * functions, where migrate() checks the database's version, which
+ * release_status a regeneration keeps, and the introduction the archive README
+ * copies from the repository README.
  *
  * Why a test and not a byte grep. On a fresh checkout `.gitattributes`
  * (`* text=auto eol=lf`) makes the whole tree LF, so the generator would keep
@@ -19,8 +20,10 @@
 import { dirname, fromFileUrl, join } from "@std/path";
 import { UNRELEASED_TS, versionHash } from "@semantius/core";
 import {
+  buildReadme,
   compareVersions,
   developmentValue,
+  extractIntro,
   latestRealTs,
   releaseTs,
   releaseValues,
@@ -324,5 +327,60 @@ Deno.test("an upgrade drops the read-only functions before creating them", () =>
   const install = renderInstaller("pg_semantius", migs, { upgrade: false });
   if (install.includes("DROP FUNCTION IF EXISTS semantius.status()")) {
     throw new Error("the full install must not drop status()");
+  }
+});
+
+Deno.test("the archive README opens with the repository README's introduction, links made absolute", () => {
+  const readme = [
+    "# Title",
+    "",
+    "Intro with [a doc](docs/a.md), [a site](https://example.com) and [an anchor](#x).",
+    "",
+    "[![Screenshot](./docs/shot.png)](https://example.com/app)",
+    "   ",
+    "",
+    "",
+    "```sh",
+    "## not a heading inside a fence",
+    "```",
+    "",
+    "## Next section",
+    "",
+    "Not part of the intro.",
+  ].join("\r\n");
+  const intro = extractIntro(readme, "https://github.com/o/r", "main");
+  assertEquals(
+    intro,
+    [
+      "Intro with [a doc](https://github.com/o/r/blob/main/docs/a.md), [a site](https://example.com) and [an anchor](#x).",
+      "",
+      "[![Screenshot](https://github.com/o/r/raw/main/docs/shot.png)](https://example.com/app)",
+      "",
+      "```sh",
+      "## not a heading inside a fence",
+      "```",
+    ].join("\n"),
+    "the section between the title and the first ## heading, links absolute",
+  );
+  assertEquals(extractIntro("no title here\n"), "", "no # title: no intro");
+
+  // The repository README itself must yield an intro that the archive can show
+  // without the repository beside it.
+  const real = extractIntro(
+    Deno.readTextFileSync(join(REPO_ROOT, "README.md")),
+  );
+  if (real === "") throw new Error("README.md has no introduction to copy");
+  const relative = [...real.matchAll(/\]\(([^)\s]+)\)/g)]
+    .map((m) => m[1])
+    .filter((t) => !/^[a-z][a-z0-9+.-]*:/i.test(t) && !t.startsWith("#"));
+  assertEquals(
+    relative.join(", "),
+    "",
+    "the copied intro keeps no relative link",
+  );
+
+  const built = buildReadme("pg_semantius", "1.0.0", new Set(), real);
+  if (!built.startsWith(`# pg_semantius 1.0.0\n\n${real}\n\n`)) {
+    throw new Error("the archive README does not open with the intro");
   }
 });
