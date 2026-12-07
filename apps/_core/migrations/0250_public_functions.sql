@@ -361,7 +361,10 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
            OR (f.table_name = p_table_name AND f.field_name <> ent.id_column)
     )
     SELECT
-        field_name,
+        -- A multi-reference has no column of its own name: the client reads the
+        -- computed column <field>_get, and the property carries that name.
+        CASE WHEN format = 'multi-reference' THEN common.dd_computed_column_name(format, field_name)
+             ELSE field_name END,
         (ord::numeric * 1000) AS sort_order,
         (jsonb_build_object(
             'type', json_type,
@@ -429,9 +432,11 @@ RETURNS TABLE (field_name TEXT, sort_order NUMERIC, property JSONB, is_required 
         -- type and shape of one key; the value stored, the junction it reads
         -- through, and in reference_table_name the table its lookup reads, the
         -- named field's own reference_table with the filter of its pick list,
-        -- which a client splits as it splits reference_table. A client reads
-        -- the field by its name and writes the array to <field>_set, which this
-        -- property does not describe; the convention belongs to the format.
+        -- which a client splits as it splits reference_table. The property is
+        -- named <field>_get, the column a client reads; the client writes the
+        -- array to <field>_set, the property's name with _get replaced by _set,
+        -- which this property does not describe: the convention belongs to the
+        -- format.
         CASE
             WHEN format = 'multi-reference' AND junction IS NOT NULL
             THEN jsonb_build_object(

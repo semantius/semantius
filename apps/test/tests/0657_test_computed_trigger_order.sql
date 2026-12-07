@@ -154,7 +154,7 @@ SELECT is(
 INSERT INTO entities (table_name, singular, singular_label, plural_label, module_id,
     view_permission, edit_permission, id_type, type_prefix, computed_fields)
 VALUES
-    ('ctid_label', 'ctid_label', 'Label', 'Labels', 1, 'public:read', 'admin', 'typeid', 'ctlab',
+    ('ctid_lbl', 'ctid_lbl', 'Label', 'Labels', 1, 'public:read', 'admin', 'typeid', 'ctlab',
      '[{"name": "label", "jsonlogic": {"cat": [{"var": "id"}]}}]'),
     ('ctid_prefixed', 'ctid_prefixed', 'Prefixed', 'Prefixeds', 1, 'public:read', 'admin', 'typeid', 'ctpre',
      '[{"name": "label", "jsonlogic": {"cat": ["T-", {"var": "id"}]}}]'),
@@ -172,10 +172,10 @@ UPDATE entities
    SET computed_fields = '[{"name": "ref_code", "jsonlogic": {"cat": ["R-", {"var": "id"}]}}]'::jsonb
  WHERE table_name = 'ctid_sub';
 
-SELECT lives_ok($$INSERT INTO ctid_label DEFAULT VALUES$$,
+SELECT lives_ok($$INSERT INTO ctid_lbl DEFAULT VALUES$$,
     'typeid: a required label computed from the generated id alone is accepted');
 
-SELECT ok((SELECT label = id AND common.typeid_prefix(id) = 'ctlab' FROM ctid_label),
+SELECT ok((SELECT label = id AND common.typeid_prefix(id) = 'ctlab' FROM ctid_lbl),
     'typeid: and the label is the generated id');
 
 INSERT INTO ctid_prefixed DEFAULT VALUES;
@@ -348,7 +348,7 @@ SELECT ok(
     (SELECT count(*) = 2 FROM pg_trigger
       WHERE tgrelid = 'public.ctkey_tid'::regclass AND tgname IN ('zz_key_check_insert', 'zz_key_check_update'))
     AND NOT EXISTS (SELECT 1 FROM pg_trigger
-                     WHERE tgrelid IN ('public.ctid_label'::regclass, 'public.ctid_auto'::regclass)
+                     WHERE tgrelid IN ('public.ctid_lbl'::regclass, 'public.ctid_auto'::regclass)
                        AND tgname LIKE 'zz\_key\_check\_%'),
     'key rule: only a table with a rule naming its key gets the late key checks');
 

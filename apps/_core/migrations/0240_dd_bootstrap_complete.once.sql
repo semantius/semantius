@@ -95,8 +95,8 @@ UPDATE entities e
 -- (0150_dd_bootstrap.once.sql) follow, once every label function exists; later filter fields get
 -- theirs at the end of the statement that writes them. Then the objects of the four core
 -- multi-references, entities.attachables, roles.permission_names, users.roles and
--- permissions.included_permissions: the read functions attachables(entities),
--- permission_names(roles), roles(users) and included_permissions(permissions), the write
+-- permissions.included_permissions: the read functions attachables_get(entities),
+-- permission_names_get(roles), roles_get(users) and included_permissions_get(permissions), the write
 -- columns attachables_set, permission_names_set and included_permissions_set, all TEXT[], and
 -- roles_set, a BIGINT[], and the write triggers on entities, roles, users and permissions. Their
 -- junctions already carry a unique index on the pair of fields, which the rebuild finds. The

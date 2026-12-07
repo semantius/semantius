@@ -148,7 +148,7 @@ once, `9900_*` runs last.
   `<t>_blobs_record_id_fkey`, the policy `<t>_blobs_select_policy` and the
   constraint trigger `zz_blob_check`, the trigger `e_file_blobs` on its
   relation, and per file field the function `<f>_url`, for a multi-reference
-  field the function `<f>(<t>)`, the column `<f>_set` with
+  field the function `<f>_get(<t>)`, the column `<f>_set` with
   `common.multi_reference_write_<t>` and its triggers on the relation, and on
   the junction the unique index on the pair of fields the field reads through,
   unless one exists, and for a target

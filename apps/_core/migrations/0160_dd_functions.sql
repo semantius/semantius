@@ -989,7 +989,7 @@ COMMENT ON FUNCTION common.is_nullable IS
 -- function <field>(<entity>) that rebuild_entity_filter_functions
 -- (0180_managed_enable.sql) generates from its filter definition. Neither has
 -- a field of format multi-reference: its values are the rows of a junction,
--- read through the function <field>(<entity>) and written through the column
+-- read through the function <field>_get(<entity>) and written through the column
 -- <field>_set, which rebuild_entity_multi_references generates and which has
 -- no fields row. Every path that would add, alter or rename a field's column
 -- asks this one predicate, so none of them creates a column that no other
@@ -1027,8 +1027,9 @@ COMMENT ON FUNCTION common.dd_is_filter_function(OID) IS
 
 -- The read function of a multi-reference (rebuild_entity_multi_references,
 -- 0180_managed_enable.sql): a function in public of one unnamed argument
--- that returns an array, named after a field of format multi-reference. Told
--- apart from somebody else's function the same way as a filter function.
+-- that returns an array, named <field>_get after a field of format
+-- multi-reference (dd_computed_column_name). Told apart from somebody else's
+-- function the same way as a filter function.
 CREATE OR REPLACE FUNCTION common.dd_is_multi_reference_function(p_oid OID)
 RETURNS BOOLEAN
 LANGUAGE sql STABLE SET search_path = public, pg_temp
@@ -1041,11 +1042,13 @@ AS $$
            AND p.pronargs = 1
            AND coalesce(p.proargnames[1], '') = ''
            AND t.typcategory = 'A'
-           AND EXISTS (SELECT 1 FROM fields f WHERE f.format = 'multi-reference' AND f.field_name = p.proname))
+           AND EXISTS (SELECT 1 FROM fields f
+                        WHERE f.format = 'multi-reference'
+                          AND common.dd_computed_column_name(f.format, f.field_name) = p.proname))
 $$;
 
 COMMENT ON FUNCTION common.dd_is_multi_reference_function(OID) IS
-'TRUE for a generated multi-reference read function: a function in public of one unnamed argument that returns an array, named after a field of format multi-reference.';
+'TRUE for a generated multi-reference read function: a function in public of one unnamed argument that returns an array, named <field>_get after a field of format multi-reference.';
 
 -- =====================================================
 -- UNIQUE VALUE PREDICATE

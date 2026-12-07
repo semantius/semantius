@@ -331,7 +331,7 @@ VALUES
 -- A multi-reference of entities: the attachable entities switched on for an
 -- entity, as a TEXT[] of table names. It has no column; its values are the
 -- entity_attachables rows whose target is the entity, read as the computed
--- column attachables and written through the column attachables_set, which
+-- column attachables_get and written through the column attachables_set, which
 -- the database turns into rows of entity_attachables in the same statement.
 -- Both fields of entity_attachables point at entities, so the field that holds
 -- the values is named (attachable), and target is the one that points back.
@@ -454,13 +454,11 @@ VALUES
     ('user_roles', 'assigned_by', 'Assigned By', 'The user who made the assignment. The database records the caller; a client cannot set or change it.', 'reference', FALSE, 40, 'disabled', 'default', 'core', FALSE, 'users', 'clear',   'has assigned', '', '');
 
 -- A multi-reference of users: the roles assigned to a user, as a BIGINT[] of
--- role ids, read as the computed column roles and written through roles_set,
--- as entities.attachables above. Given as the junction alone: of the two
+-- role ids, read as the computed column roles_get and written through
+-- roles_set, as entities.attachables above. Given as the junction alone: of the two
 -- parent fields of user_roles, the one that does not point at users holds the
 -- values, and the row is stored as user_roles:role_id. It comes after the
 -- fields of user_roles, which validate_reference_table resolves it through.
--- The embedding of roles through user_roles has the same name
--- (users?select=*,roles(*)); a request that selects both renames one of them.
 -- user_roles is admin-only, so a reader without admin reads an empty array for
 -- every user, and a writer without admin is refused when roles_set inserts a
 -- pair. The rules of user_roles apply to the write as to any other
@@ -483,7 +481,7 @@ VALUES
     ('role_permissions', 'granted_by',    'Granted By',    'The user who made the grant. The database records the caller; a client cannot set or change it.', 'reference', FALSE, 40, 'disabled', 'default', 'core', FALSE, 'users',        'clear',   'has granted', '', '');
 
 -- A multi-reference of roles: the permissions granted to a role, as a TEXT[]
--- of permission names, read as the computed column permission_names and
+-- of permission names, read as the computed column permission_names_get and
 -- written through permission_names_set, as entities.attachables above. Given
 -- as the junction alone: of the two parent fields of role_permissions, the one
 -- that does not point at roles holds the values, and the row is stored as
@@ -515,7 +513,7 @@ VALUES
 
 -- A multi-reference of permissions: the narrower permissions a permission
 -- includes, as a TEXT[] of permission names, read as the computed column
--- included_permissions and written through included_permissions_set, as
+-- included_permissions_get and written through included_permissions_set, as
 -- entities.attachables above. Both fields of permission_hierarchy point at
 -- permissions, so the field that holds the values is named
 -- (included_permission_name), and including_permission_name is the one that

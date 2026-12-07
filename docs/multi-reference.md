@@ -1,11 +1,12 @@
 # Multi-reference fields
 
 A field of format `multi-reference` holds several keys of one entity, its
-target, and reads like an array column:
+target. It is read as `<field>_get` and written as `<field>_set`, both like an
+array column:
 
 ```
-GET /roles?select=id,role_name,permission_names
-  -> [{"id": 10001, "role_name": "Northwind Sales", "permission_names": ["nwind:manage", "nwind:view"]}]
+GET /roles?select=id,role_name,permission_names_get
+  -> [{"id": 10001, "role_name": "Northwind Sales", "permission_names_get": ["nwind:manage", "nwind:view"]}]
 ```
 
 Its values are the rows of a junction entity. `fields.reference_table` names
@@ -51,10 +52,19 @@ for the design:
 - **The junction's read rules apply.** The read function runs as the caller,
   so the junction's row-level security decides which values a reader sees.
 
-The read is the function `<field>(<entity>)`, which PostgREST serves as a
+The read is the function `<field>_get(<entity>)`, which PostgREST serves as a
 computed column. It returns the values sorted, and `[]`, never NULL, for a
 record without any. PostgREST leaves computed columns out of `select=*`, so a
-client names the field.
+client names it. `get_schema` reports the field under the same name,
+`<field>_get`, so the name a client reads is the name it finds there; the field
+itself is stored as `<field>`. A client tells a multi-reference by its
+`format`, not by the suffix.
+
+The read function carries the suffix because a function in `public` that
+shares a table's name takes over that table: Neon's Data API serves
+`GET /<name>` from a function of that name whatever its parameters, so
+`users.roles` read as `roles(users)` would answer `GET /roles`. A table name
+cannot end in `_get` (90208), so no read function shares one.
 
 ## Writing: the column `<field>_set`
 
@@ -74,11 +84,12 @@ the target does not have like any foreign key violation (23503).
 
 Writes go through a column of another name because PostgREST cannot write a
 computed column, and a column and a function of one name resolve to the
-column, which would hide the read. `get_schema` describes the field, not
-`<field>_set`: writing through it is a convention of the format, which the
-multi-select of the UI and agents know. The column has no `fields` row, as
-`search_vector` has none, and names ending in `_set` are refused for fields
-(91105), so no field can take one.
+column, which would hide the read. `get_schema` names the read, not
+`<field>_set`: a client writes by replacing the `_get` of the property's name
+with `_set`, a convention of the format, which the multi-select of the UI and
+agents know. The column has no `fields` row, as `search_vector` has none, and
+names ending in `_get` or `_set` are refused for fields (91105), so no field
+can take the name of a read function or a write column.
 
 - **NULL means "not sent", `[]` removes every value.** `<field>_set` is NULL in
   storage, and a write of NULL changes nothing. A client that saves a whole
@@ -146,7 +157,7 @@ its label is not required.
   `origin` `user` among them.
 
 `roles` is `public:read`, but `role_permissions` is admin-only, so a reader
-without `admin` reads `permission_names` as `[]` for every role. That is the
+without `admin` reads `permission_names_get` as `[]` for every role. That is the
 junction's read rule applying, not a missing value. The same holds for
 `users.roles`: `users` is read with `user:read` and written with
 `user:manage`, but `user_roles` is admin-only, so a holder of `user:manage`
@@ -206,7 +217,11 @@ It has no column, so everything that describes a column's value is refused on
 it (91104): the key, required, a default, searchable, unique, a rollup, a
 computed rule writing it or its write column, `label_parent` naming it, and a
 delete mode, which the junction's parent fields decide; the `assignee` marker
-is refused by its own check (91029). `relationship_label` stays.
+is refused by its own check (91029). `relationship_label` stays. A name is
+refused (91104) when its read function `<field>_get` would take the name of a
+function in `pg_catalog`, such as `lo` for `lo_get`, or of a function in
+`public` other than another multi-reference's read: fields of one name on
+several entities are overloads of one read function.
 The format is set when the field is created, and so is the whole
 `reference_table`, the field part included: another field is another target
 with another key type. Renaming the junction or its named field rewrites it.

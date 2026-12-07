@@ -25,10 +25,11 @@
 --   4. no role but the owners can create objects in public or common
 --   5. no role but the owners can use the schema pgcrypto is in
 --   6. every computed column takes its row as an unnamed parameter, so
---      PostgREST serves none of them as an RPC
+--      PostgREST serves them as columns and not as RPCs
+--   7. no table or view in public shares its name with a function there
 BEGIN;
 
-SELECT plan(6);
+SELECT plan(7);
 
 -- Signatures as proname(oidvectortypes(proargtypes)): argument types only, no
 -- parameter names, so renaming a parameter does not touch the list. grantees
@@ -94,8 +95,9 @@ VALUES ('rpcs_party_notes', 'Party Note', 'Party Notes', 1, 'has_a', 'rpcs_parti
 -- of its body says (dd_generated_body), under a name and on a row type the
 -- data dictionary's rows call for: one argument of the row type of an
 -- entity's relation, named _label, <f>_label for a reference or parent field,
--- attached_to_label for the attached_to field, <f>_url for a file field, or
--- <f> for a filter or multi-reference field. Fields are read through
+-- attached_to_label for the attached_to field, <f>_url for a file field, <f>
+-- for a filter, or <f>_get for a multi-reference (dd_computed_column_name, the
+-- generators' own naming). Fields are read through
 -- dd_family_fields, as the generators read them, so the inherited fields of an
 -- is_a or has_a entity count. A hand-written function of such a name is no
 -- computed column.
@@ -113,16 +115,11 @@ WITH computed AS (
      CROSS JOIN LATERAL (
            SELECT '_label'
            UNION ALL
-           SELECT CASE
-                    WHEN common.dd_is_fk_format(f.format) OR f.ctype = 'attached_to'
-                        THEN f.field_name || '_label'
-                    WHEN f.format = 'file' THEN f.field_name || '_url'
-                    ELSE f.field_name
-                  END
+           SELECT CASE WHEN f.ctype = 'attached_to' THEN 'attached_to_label'
+                       ELSE common.dd_computed_column_name(f.format, f.field_name) END
              FROM common.dd_family_fields(e.table_name) f
-            WHERE common.dd_is_fk_format(f.format)
-               OR f.ctype = 'attached_to'
-               OR f.format IN ('file', 'filter', 'multi-reference')
+            WHERE f.ctype = 'attached_to'
+               OR common.dd_computed_column_name(f.format, f.field_name) IS NOT NULL
          ) AS x(name)
 )
 SELECT p.proname || '(' || oidvectortypes(p.proargtypes) || ')' AS sig,
@@ -237,9 +234,9 @@ SELECT is(
 -- =====================================================
 -- PostgREST serves a function of one row-type parameter as a computed column
 -- either way, and also under /rpc when the parameter has a name. Without one,
--- a client selects _label, <fk>_label, attached_to_label, <f>_url and the
--- filter and multi-reference functions as columns and cannot call them with a
--- row of its own making.
+-- a client selects _label, <fk>_label, attached_to_label, <f>_url, a filter
+-- and a multi-reference's <f>_get as columns and cannot call them with a row
+-- of its own making.
 
 SELECT is(
     (SELECT string_agg(sig, ', ' ORDER BY sig)
@@ -247,6 +244,28 @@ SELECT is(
       WHERE computed_column AND NOT unnamed_parameter),
     NULL,
     'every computed column takes its row as an unnamed parameter, so PostgREST serves none of them as an RPC'
+);
+
+-- =====================================================
+-- TEST 7: no table or view shares its name with a function
+-- =====================================================
+-- The Neon Data API routes GET /<name> to a function of that name in public,
+-- whatever its arguments, and the table or view of the same name is then no
+-- longer readable. The data dictionary names its computed columns so that no
+-- table can carry their names (dd_computed_column_name), and
+-- reserve_table_namespace (0180_managed_enable.sql) refuses an entity named
+-- like any function in public; this pins the catalog as a whole, the
+-- functions a migration defines included.
+
+SELECT is(
+    (SELECT string_agg(DISTINCT p.proname, ', ' ORDER BY p.proname)
+       FROM pg_proc p
+       JOIN pg_class c ON c.relname = p.proname
+                      AND c.relnamespace = 'public'::regnamespace
+                      AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
+      WHERE p.pronamespace = 'public'::regnamespace),
+    NULL,
+    'no table or view in public shares its name with a function there'
 );
 
 SELECT * FROM finish();

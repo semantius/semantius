@@ -1,6 +1,6 @@
 -- Multi-reference fields (docs/multi-reference.md): a field that holds several
 -- keys of one entity, its target, as the rows of a junction entity. It has no
--- column: the generated function <field>(<entity>) reads the values, and the
+-- column: the generated function <field>_get(<entity>) reads the values, and the
 -- generated column <field>_set takes a write, which its triggers turn into the
 -- junction's rows in the same statement, with the caller's rights.
 --   PART 1   resolving reference_table: the junction, its named and back field,
@@ -28,7 +28,7 @@
 -- prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(110);
+SELECT plan(112);
 
 SELECT authenticate_as('user3');
 
@@ -206,20 +206,20 @@ SELECT is(
        FROM pg_proc p
       WHERE p.pronamespace = 'public'::regnamespace AND p.pronargs = 1
         AND p.proargtypes[0] = 'public.mr_types'::regtype
-        AND p.proname IN ('tags', 'codes', 'uuids', 'tids', 'nums')),
-    'codes text[] invoker, nums common.typenumber[] invoker, tags bigint[] invoker, tids common.typeid[] invoker, uuids uuid[] invoker',
-    'the read function <field>(<entity>) returns the same array, as the caller');
+        AND p.proname IN ('tags_get', 'codes_get', 'uuids_get', 'tids_get', 'nums_get')),
+    'codes_get text[] invoker, nums_get common.typenumber[] invoker, tags_get bigint[] invoker, tids_get common.typeid[] invoker, uuids_get uuid[] invoker',
+    'the read function <field>_get(<entity>) returns the same array, as the caller');
 
 SELECT is(
     (SELECT string_agg(k || ' ' || (p -> k -> 'items' ->> 'type') || CASE WHEN p -> k -> 'items' ? 'pattern' THEN ' pattern' ELSE '' END,
                        ', ' ORDER BY k)
        FROM (SELECT get_schema('mr_types')::jsonb -> 'properties' AS p) s,
-            unnest(ARRAY['tags', 'codes', 'uuids', 'tids', 'nums']) AS k),
-    'codes string, nums string pattern, tags integer, tids string pattern, uuids string',
-    'get_schema types the items after the target''s key, with the pattern of a Typed Id or Typed Number');
+            unnest(ARRAY['tags_get', 'codes_get', 'uuids_get', 'tids_get', 'nums_get']) AS k),
+    'codes_get string, nums_get string pattern, tags_get integer, tids_get string pattern, uuids_get string',
+    'get_schema names each <field>_get and types the items after the target''s key, with the pattern of a Typed Id or Typed Number');
 
 SELECT is(
-    (SELECT (p -> 'tags') - ARRAY['title', 'description', 'inputMode', 'width', 'field_order', 'is_core', 'searchable',
+    (SELECT (p -> 'tags_get') - ARRAY['title', 'description', 'inputMode', 'width', 'field_order', 'is_core', 'searchable',
                                   'cube_type', 'unique_value', 'relationship_label']
        FROM (SELECT get_schema('mr_types')::jsonb -> 'properties' AS p) s),
     jsonb_build_object(
@@ -229,14 +229,15 @@ SELECT is(
         'reference_table_name', 'mr_tags',
         'reference_table_id_column', 'id', 'reference_table_label_column', 'label',
         'reference_table_singular_label', 'Tag', 'reference_table_plural_label', 'Tags'),
-    'get_schema describes the field: an array, the stored value, the junction, the table its lookup reads, the target''s columns; no default, no delete mode, no write column');
+    'get_schema describes the field under its read name: an array, the stored value, the junction, the table its lookup reads, the target''s columns; no default, no delete mode, no write column');
 
 SELECT ok(
-    NOT (get_schema('mr_types')::jsonb -> 'required') ? 'tags'
+    NOT (get_schema('mr_types')::jsonb -> 'required') ? 'tags_get'
+    AND NOT (get_schema('mr_types')::jsonb -> 'properties') ? 'tags'
     AND get_schema('mr_types')::text NOT LIKE '%tags\_set%'
-    AND obj_description('public.tags(public.mr_types)'::regprocedure, 'pg_proc') = 'The tags of the type'
-    AND obj_description('public.codes(public.mr_types)'::regprocedure, 'pg_proc') = 'Codes',
-    'it is never required, the write column appears nowhere in the schema, and the function carries the field''s description, or its title');
+    AND obj_description('public.tags_get(public.mr_types)'::regprocedure, 'pg_proc') = 'The tags of the type'
+    AND obj_description('public.codes_get(public.mr_types)'::regprocedure, 'pg_proc') = 'Codes',
+    'it is never required, neither the stored name nor the write column appears in the schema, and the function carries the field''s description, or its title');
 
 -- =====================================================
 -- PART 4: reading
@@ -246,12 +247,12 @@ SELECT o.id, t.id FROM mr_owners o, mr_tags t
  WHERE o.label = 'o1' AND t.label IN ('t3', 't1', 't2');
 
 SELECT is(
-    (SELECT string_agg(o.label || ' ' || pg_temp.tags(tags(o)), ', ' ORDER BY o.label) FROM mr_owners o),
+    (SELECT string_agg(o.label || ' ' || pg_temp.tags(tags_get(o)), ', ' ORDER BY o.label) FROM mr_owners o),
     'o1 {t1,t2,t3}, o2 {}, o3 {}',
     'the read function returns the junction''s values of the record, sorted, and an empty array, never NULL');
 
 SELECT is(
-    (SELECT string_agg(t.label || ' ' || cardinality(owners(t)), ', ' ORDER BY t.label) FROM mr_tags t),
+    (SELECT string_agg(t.label || ' ' || cardinality(owners_get(t)), ', ' ORDER BY t.label) FROM mr_tags t),
     't1 1, t2 1, t3 1, t4 0',
     'and the other side reads the same junction');
 
@@ -261,7 +262,7 @@ UPDATE mr_owner_tags SET label = 'hidden' WHERE tag_id = pg_temp.tag('t2');
 UPDATE entities SET select_rule = '{"!=": [{"var": "label"}, "hidden"]}' WHERE table_name = 'mr_owner_tags';
 SELECT authenticate_as('user1');
 SELECT is(
-    (SELECT pg_temp.tags(tags(o)) FROM mr_owners o WHERE o.label = 'o1'),
+    (SELECT pg_temp.tags(tags_get(o)) FROM mr_owners o WHERE o.label = 'o1'),
     '{t1,t3}',
     'a reader reads the values whose junction rows it sees');
 SELECT authenticate_as('user3');
@@ -276,7 +277,7 @@ DECLARE
     v TEXT;
 BEGIN
     INSERT INTO public.mr_owners (label, tags_set) VALUES ('w1', ARRAY[pg_temp.tag('t1'), pg_temp.tag('t2')])
-    RETURNING tags(mr_owners.*)::text || ' ' || coalesce(tags_set::text, 'NULL') INTO v;
+    RETURNING tags_get(mr_owners.*)::text || ' ' || coalesce(tags_set::text, 'NULL') INTO v;
     RETURN v;
 END
 $fn$;
@@ -284,24 +285,24 @@ $fn$;
 SELECT is(pg_temp.mr_insert_returning(), '{} NULL',
     'the response of the write shows the values from before it, and NULL for the write column');
 SELECT is(
-    (SELECT pg_temp.tags(tags(o)) || ' ' || coalesce(o.tags_set::text, 'NULL') FROM mr_owners o WHERE o.label = 'w1'),
+    (SELECT pg_temp.tags(tags_get(o)) || ' ' || coalesce(o.tags_set::text, 'NULL') FROM mr_owners o WHERE o.label = 'w1'),
     '{t1,t2} NULL',
     'an INSERT with <field>_set creates the junction rows, and the column stays NULL in storage');
 
 UPDATE mr_owners SET label = 'w1' WHERE label = 'w1';
 UPDATE mr_owners SET tags_set = NULL WHERE label = 'w1';
-SELECT is((SELECT pg_temp.tags(tags(o)) FROM mr_owners o WHERE o.label = 'w1'), '{t1,t2}',
+SELECT is((SELECT pg_temp.tags(tags_get(o)) FROM mr_owners o WHERE o.label = 'w1'), '{t1,t2}',
     'an UPDATE that leaves the column out, or writes NULL, changes nothing');
 
 UPDATE mr_owners SET tags_set = ARRAY[pg_temp.tag('t3'), pg_temp.tag('t2'), pg_temp.tag('t3')] WHERE label = 'w1';
 SELECT is(
-    (SELECT pg_temp.tags(tags(o)) || ' ' || (SELECT count(*) FROM mr_owner_tags j WHERE j.owner_id = o.id)
+    (SELECT pg_temp.tags(tags_get(o)) || ' ' || (SELECT count(*) FROM mr_owner_tags j WHERE j.owner_id = o.id)
        FROM mr_owners o WHERE o.label = 'w1'),
     '{t2,t3} 2',
     'a write replaces the values: t1 goes, t3 comes, t2 stays, and a value given twice is one row');
 
 UPDATE mr_owners SET tags_set = '{}' WHERE label = 'w1';
-SELECT is((SELECT pg_temp.tags(tags(o)) FROM mr_owners o WHERE o.label = 'w1'), '{}',
+SELECT is((SELECT pg_temp.tags(tags_get(o)) FROM mr_owners o WHERE o.label = 'w1'), '{}',
     'an empty array removes every value');
 
 SELECT is(
@@ -318,7 +319,7 @@ VALUES ('m1', ARRAY[pg_temp.tag('t1')]),
        ('m3', NULL),
        ('m4', '{}');
 SELECT is(
-    (SELECT string_agg(o.label || ' ' || pg_temp.tags(tags(o)), ', ' ORDER BY o.label) FROM mr_owners o WHERE o.label LIKE 'm_'),
+    (SELECT string_agg(o.label || ' ' || pg_temp.tags(tags_get(o)), ', ' ORDER BY o.label) FROM mr_owners o WHERE o.label LIKE 'm_'),
     'm1 {t1}, m2 {t2,t3}, m3 {}, m4 {}',
     'a multi-row INSERT gives each record its own values');
 
@@ -328,8 +329,8 @@ INSERT INTO fields (table_name, field_name, title, format, field_order, referenc
 VALUES ('mr_tnums', 'tags', 'Tags', 'multi-reference', 50, 'mr_tnum_tags');
 INSERT INTO mr_tnums (label, tags_set) VALUES ('n1', ARRAY[pg_temp.tag('t1'), pg_temp.tag('t4')]);
 SELECT is(
-    (SELECT pg_temp.tags(tags(r)) FROM mr_roots r WHERE r.label = 'r1')
-    || ' ' || (SELECT pg_temp.tags(tags(n)) || ' ' || (n.id LIKE 'MRT-%')::text FROM mr_tnums n WHERE n.label = 'n1'),
+    (SELECT pg_temp.tags(tags_get(r)) FROM mr_roots r WHERE r.label = 'r1')
+    || ' ' || (SELECT pg_temp.tags(tags_get(n)) || ' ' || (n.id LIKE 'MRT-%')::text FROM mr_tnums n WHERE n.label = 'n1'),
     '{t4} {t1,t4} true',
     'an entity with a Typed Id or Typed Number key takes the values under the key its trigger assigns');
 
@@ -343,10 +344,10 @@ INSERT INTO mr_types (label, codes_set, uuids_set, tids_set, nums_set)
 VALUES ('ty1', ARRAY['c2', 'c1'],
         (SELECT array_agg(id) FROM mr_uuids), (SELECT array_agg(id) FROM mr_tids), (SELECT array_agg(id) FROM mr_nums));
 SELECT is(
-    (SELECT concat_ws(' ', codes(t)::text,
-                      (uuids(t) = (SELECT array_agg(id ORDER BY id) FROM mr_uuids))::text,
-                      (tids(t) = (SELECT array_agg(id ORDER BY id) FROM mr_tids))::text,
-                      (nums(t) = (SELECT array_agg(id ORDER BY id) FROM mr_nums))::text,
+    (SELECT concat_ws(' ', codes_get(t)::text,
+                      (uuids_get(t) = (SELECT array_agg(id ORDER BY id) FROM mr_uuids))::text,
+                      (tids_get(t) = (SELECT array_agg(id ORDER BY id) FROM mr_tids))::text,
+                      (nums_get(t) = (SELECT array_agg(id ORDER BY id) FROM mr_nums))::text,
                       (SELECT count(*) FROM mr_types_uuids) + (SELECT count(*) FROM mr_types_tids) + (SELECT count(*) FROM mr_types_nums))
        FROM mr_types t WHERE t.label = 'ty1'),
     '{c1,c2} true true true 6',
@@ -385,7 +386,7 @@ SELECT is(
                              WHERE l.table_name = 'mr_owners' AND l.record ->> 'id' = o.id::text
                              ORDER BY l.id DESC LIMIT 1),
                            (get_record_by_id('mr_owners', o.id::text) -> 'tags_set')::text,
-                           pg_temp.tags(tags(o)))
+                           pg_temp.tags(tags_get(o)))
        FROM mr_owners o WHERE o.label = 'w2'),
     'null null {t3}',
     'the audit log and the record reader see the write column NULL, as it is stored');
@@ -408,7 +409,7 @@ UPDATE mr_owners SET code = 'C1' WHERE label = 'o3';
 INSERT INTO mr_owners (id, label, tags_set)
 SELECT o.id, 'o3', ARRAY[pg_temp.tag('t2')] FROM mr_owners o WHERE o.label = 'o3'
     ON CONFLICT (id) DO UPDATE SET tags_set = EXCLUDED.tags_set, label = EXCLUDED.label;
-SELECT is((SELECT pg_temp.tags(tags(o)) FROM mr_owners o WHERE o.label = 'o3'), '{t2}',
+SELECT is((SELECT pg_temp.tags(tags_get(o)) FROM mr_owners o WHERE o.label = 'o3'), '{t2}',
     'an upsert on the key applies the values to the record that exists');
 
 SELECT is(
@@ -428,7 +429,7 @@ SELECT is(
     '91107',
     'and so does DO NOTHING on a record that exists');
 
-SELECT is((SELECT pg_temp.tags(tags(o)) FROM mr_owners o WHERE o.label = 'o3'), '{t2}',
+SELECT is((SELECT pg_temp.tags(tags_get(o)) FROM mr_owners o WHERE o.label = 'o3'), '{t2}',
     'neither changed the values');
 
 -- =====================================================
@@ -469,7 +470,7 @@ SELECT is(
 
 UPDATE mr_docs SET notes_set = (SELECT array_agg(id) FROM mr_marks WHERE label IN ('k2', 'k3')) WHERE label = 'd1';
 SELECT is((SELECT string_agg(k.label, ',' ORDER BY k.label) FROM mr_docs d, mr_marks k
-            WHERE d.label = 'd1' AND k.id = ANY (notes(d))),
+            WHERE d.label = 'd1' AND k.id = ANY (notes_get(d))),
     'k3',
     'a pair that exists but is hidden from the caller is not written again and raises nothing; the caller reads what it sees');
 
@@ -498,7 +499,7 @@ SELECT is(
 
 DELETE FROM mr_tags WHERE label = 't1';
 SELECT is(
-    (SELECT string_agg(o.label || ' ' || pg_temp.tags(tags(o)), ', ' ORDER BY o.label) FROM mr_owners o WHERE o.label IN ('m1', 'o2')),
+    (SELECT string_agg(o.label || ' ' || pg_temp.tags(tags_get(o)), ', ' ORDER BY o.label) FROM mr_owners o WHERE o.label IN ('m1', 'o2')),
     'm1 {}, o2 {}',
     'deleting a target removes it from every record''s values');
 
@@ -624,37 +625,59 @@ SELECT is(
     pg_temp.mr_codes(ARRAY[
         $$INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('mr_people', 'reset', 'Reset', 'text', 80)$$,
         $$INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('mr_people', 'reset_set', 'Reset', 'text', 80)$$,
+        $$INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('mr_people', 'reset_get', 'Reset', 'text', 80)$$,
         $$UPDATE fields SET field_name = 'note_set' WHERE table_name = 'mr_people' AND field_name = 'note'$$,
+        $$UPDATE fields SET field_name = 'note_get' WHERE table_name = 'mr_people' AND field_name = 'note'$$,
         $$UPDATE fields SET field_name = 'friend_set' WHERE table_name = 'mr_people' AND field_name = 'friends'$$]),
-    'none, 91105, 91105, 91105',
-    'a field name ending in _set is refused on insert and on rename (91105)');
+    'none, 91105, 91105, 91105, 91105, 91105',
+    'a field name ending in _get or _set is refused on insert and on rename (91105)');
 
 SELECT is(
     (SELECT (e ->> 'message') || ' ' || (e ->> 'hint')
        FROM catch_error($$INSERT INTO fields (table_name, field_name, title, format, field_order)
-                          VALUES ('mr_people', 'x_set', 'X', 'text', 80)$$) AS e),
-    'Field name ${field_name} is reserved: a name ending in "_set" is the write column of a multi-reference '
-    || jsonb_build_object('field_name', 'x_set', 'table', 'mr_people')::text,
-    '91105 names the field and its entity');
+                          VALUES ('mr_people', 'x_get', 'X', 'text', 80)$$) AS e),
+    'Field name ${field_name} is reserved: a name ending in "_get" or "_set" is the read or write column of a multi-reference '
+    || jsonb_build_object(
+           'hint', 'Name the field ${base}: a multi-reference ${base} is read as ${base}_get and written as ${base}_set.',
+           'field_name', 'x_get', 'table', 'mr_people', 'base', 'x')::text,
+    '91105 names the field, its entity and the name to use instead');
 
--- A filter and a multi-reference cannot take each other's function name.
+-- A filter's function is named <field>, a multi-reference's <field>_get, and
+-- no field name ends in _get: the two never share a function. The read
+-- function's name is checked like a filter's, and multi-references of one
+-- name are overloads.
 SELECT pg_temp.mr_junction('mr_people_tags', 'person_id', 'mr_people', 'tag_id', 'mr_tags');
 SELECT is(
     pg_temp.mr_codes(ARRAY[
         $$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-          VALUES ('mr_people', 'tags', 'Tags', 'filter', 90, '{"filter": true}')$$,
+          VALUES ('mr_people', 'is_tagged', 'Tagged', 'filter', 90, '{"filter": true}')$$,
+        $$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
+          VALUES ('mr_people', 'is_tagged_get', 'Tagged', 'filter', 90, '{"filter": true}')$$,
         $$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
-          VALUES ('mr_people', 'is_active', 'Active', 'multi-reference', 90, 'mr_people_tags')$$,
+          VALUES ('mr_tags', 'is_tagged', 'Tagged', 'multi-reference', 90, 'mr_people_tags:person_id')$$,
         $$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
-          VALUES ('mr_people', 'to_jsonb', 'To Jsonb', 'multi-reference', 90, 'mr_people_tags')$$,
+          VALUES ('mr_people', 'lo', 'Lo', 'multi-reference', 90, 'mr_people_tags')$$,
         $$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
           VALUES ('mr_people', 'tags', 'Tags', 'multi-reference', 90, 'mr_people_tags')$$]),
-    '90925, 91104, 91104, none',
-    'a filter and a multi-reference cannot take each other''s name, nor a function''s; multi-references of one name are overloads');
+    'none, 91105, none, 91104, none',
+    'a filter and a multi-reference of one name keep apart, a read function cannot take a function''s name (lo_get), multi-references of one name are overloads');
+SELECT is(
+    (SELECT string_agg(p.oid::regprocedure::text, ', ' ORDER BY p.proname)
+       FROM pg_catalog.pg_proc p
+      WHERE p.pronamespace = 'public'::regnamespace AND p.proname IN ('is_tagged', 'is_tagged_get')),
+    'is_tagged(mr_people), is_tagged_get(mr_tags)',
+    'the filter is_tagged and the multi-reference is_tagged generate is_tagged and is_tagged_get');
 
 RESET ROLE;
 ALTER TABLE public.mr_people ADD COLUMN extra_set TEXT;
+CREATE FUNCTION public.probe_get() RETURNS INT LANGUAGE sql AS 'SELECT 1';
 SELECT authenticate_as('user3');
+SELECT is(
+    (SELECT (e ->> 'code') || ' ' || ((e ->> 'hint')::jsonb ->> 'problem')
+       FROM catch_error($$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
+                          VALUES ('mr_people', 'probe', 'Probe', 'multi-reference', 90, 'mr_people_tags')$$) AS e),
+    '91104 the name probe_get is taken by a function, or reserved for one the data dictionary generates',
+    'nor the name of a function in public that is no multi-reference''s read');
 SELECT is(
     (SELECT (e ->> 'code') || ' ' || ((e ->> 'hint')::jsonb ->> 'problem')
        FROM catch_error($$INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
@@ -694,7 +717,7 @@ CREATE TEMP TABLE mr_doc ON COMMIT DROP AS SELECT '{
 SELECT lives_ok($$SELECT common.ensure_entities(doc) FROM mr_doc$$,
     'ensure_entities: a multi-reference whose junction comes later in the document applies');
 SELECT is(
-    (SELECT reference_table || ' ' || (to_regprocedure('public.tags(public.mr_ee_owners)') IS NOT NULL)::text
+    (SELECT reference_table || ' ' || (to_regprocedure('public.tags_get(public.mr_ee_owners)') IS NOT NULL)::text
        FROM fields WHERE table_name = 'mr_ee_owners' AND field_name = 'tags'),
     'mr_ee_pairs:tag_id true',
     'and its value is stored with the field it resolves to, its function generated');
@@ -741,14 +764,14 @@ SELECT is(
     'entities.attachables reads through entity_attachables, its field named: both fields point at entities');
 
 SELECT is(
-    (SELECT attachables(e)::text || ' ' || pg_typeof(attachables(e))::text FROM entities e WHERE e.table_name = 'orders'),
+    (SELECT attachables_get(e)::text || ' ' || pg_typeof(attachables_get(e))::text FROM entities e WHERE e.table_name = 'orders'),
     '{comments,files,tasks} text[]',
     'it reads the attachable entities switched on for an entity as a TEXT[]');
 
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, attachables_set)
 VALUES ('mr_cases', 'Case', 'Cases', 1, 'public:read', 'admin', ARRAY['comments']);
 SELECT is(
-    (SELECT attachables(e)::text || ' ' || (to_regclass('public.mr_cases') IS NOT NULL)::text
+    (SELECT attachables_get(e)::text || ' ' || (to_regclass('public.mr_cases') IS NOT NULL)::text
        FROM entities e WHERE e.table_name = 'mr_cases'),
     '{comments} true',
     'an INSERT of a new entity with attachables_set switches attachables on for it, its table already created');
@@ -763,7 +786,7 @@ SELECT set_config('mr.module_version',
 SELECT authenticate_as('user3');
 UPDATE entities SET attachables_set = ARRAY['tasks', 'files'] WHERE table_name = 'mr_cases';
 SELECT is(
-    (SELECT attachables(e)::text FROM entities e WHERE e.table_name = 'mr_cases')
+    (SELECT attachables_get(e)::text FROM entities e WHERE e.table_name = 'mr_cases')
     || ' ' || (SELECT string_agg(attachable, ',' ORDER BY attachable) FROM entity_attachables WHERE target = 'mr_cases'),
     '{files,tasks} files,tasks',
     'writing attachables_set switches attachables on and off');
@@ -789,15 +812,15 @@ INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_
                       attachable, attach_permission, attach_on_target_delete, attachables_set)
 VALUES ('mr_notes', 'Note', 'Notes', 1, 'public:read', 'admin', TRUE, 'view', 'cascade', ARRAY['comments']);
 SELECT is(
-    (SELECT attachables(e)::text || ' ' || (to_regclass('public.mr_notes_links') IS NOT NULL)::text
+    (SELECT attachables_get(e)::text || ' ' || (to_regclass('public.mr_notes_links') IS NOT NULL)::text
        FROM entities e WHERE e.table_name = 'mr_notes'),
     '{comments} true',
     'an entity created attachable with attachables_set gets its link entity, written in a nested statement, and its values');
 
 SELECT is(
-    (SELECT jsonb_build_object('reference_table_name', p -> 'attachables' ->> 'reference_table_name',
-                               'items', p -> 'attachables' -> 'items',
-                               'junction', p -> 'attachables' -> 'junction')
+    (SELECT jsonb_build_object('reference_table_name', p -> 'attachables_get' ->> 'reference_table_name',
+                               'items', p -> 'attachables_get' -> 'items',
+                               'junction', p -> 'attachables_get' -> 'junction')
        FROM (SELECT get_schema('entities')::jsonb -> 'properties' AS p) s),
     jsonb_build_object('reference_table_name', 'entities:is_attachable', 'items', jsonb_build_object('type', 'string'),
                        'junction', jsonb_build_object('table', 'entity_attachables', 'field', 'attachable', 'back_field', 'target')),
@@ -820,7 +843,7 @@ SELECT is(
 INSERT INTO permissions (permission_name, description, module_id) VALUES ('mrtest:read', '', 1), ('mrtest:write', '', 1);
 INSERT INTO roles (role_name, permission_names_set) VALUES ('MR Role', ARRAY['mrtest:read', 'mrtest:write']);
 SELECT is(
-    (SELECT permission_names(r)::text || ' ' || pg_typeof(permission_names(r))::text || ' ' || pg_typeof(r.id)::text
+    (SELECT permission_names_get(r)::text || ' ' || pg_typeof(permission_names_get(r))::text || ' ' || pg_typeof(r.id)::text
             || ' ' || format_type(a.atttypid, a.atttypmod)
        FROM roles r, pg_attribute a
       WHERE r.slug = 'mr_role' AND a.attrelid = 'public.roles'::regclass AND a.attname = 'permission_names_set'),
@@ -835,7 +858,7 @@ SELECT is(
     'writing permission_names_set grants, and role_permissions records the caller in granted_by');
 
 UPDATE roles SET permission_names_set = ARRAY['mrtest:write'] WHERE slug = 'mr_role';
-SELECT is((SELECT permission_names(r)::text FROM roles r WHERE r.slug = 'mr_role'), '{mrtest:write}',
+SELECT is((SELECT permission_names_get(r)::text FROM roles r WHERE r.slug = 'mr_role'), '{mrtest:write}',
     'and revokes');
 
 -- roles is admin's to write: row-level security leaves a non-admin no row to
@@ -845,25 +868,25 @@ WITH u AS (UPDATE roles SET permission_names_set = ARRAY['admin'] WHERE slug = '
 SELECT is((SELECT count(*)::int FROM u), 0,
     'a non-admin''s write of permission_names_set updates no role');
 SELECT is(
-    (SELECT permission_names(r)::text FROM roles r WHERE r.slug = 'mr_role'),
+    (SELECT permission_names_get(r)::text FROM roles r WHERE r.slug = 'mr_role'),
     '{}',
     'a reader without admin reads no permission of any role: role_permissions is admin''s');
 SELECT authenticate_as('user3');
 SELECT is(
-    (SELECT permission_names(r)::text || ' ' || (SELECT count(*) FROM role_permissions rp WHERE rp.role_id = r.id)
+    (SELECT permission_names_get(r)::text || ' ' || (SELECT count(*) FROM role_permissions rp WHERE rp.role_id = r.id)
        FROM roles r WHERE r.slug = 'mr_role'),
     '{mrtest:write} 1',
     'and the junction is as it was');
 
 UPDATE permissions SET permission_name = 'mrtest:edit' WHERE permission_name = 'mrtest:write';
-SELECT is((SELECT permission_names(r)::text FROM roles r WHERE r.slug = 'mr_role'), '{mrtest:edit}',
+SELECT is((SELECT permission_names_get(r)::text FROM roles r WHERE r.slug = 'mr_role'), '{mrtest:edit}',
     'a renamed permission shows its new name on the next read');
 DELETE FROM permissions WHERE permission_name = 'mrtest:edit';
-SELECT is((SELECT permission_names(r)::text FROM roles r WHERE r.slug = 'mr_role'), '{}',
+SELECT is((SELECT permission_names_get(r)::text FROM roles r WHERE r.slug = 'mr_role'), '{}',
     'and a deleted one is gone from the values');
 
 SELECT is(
-    (SELECT (p -> 'permission_names' -> 'items' ->> 'type') || ' ' || (p -> 'permission_names' ->> 'reference_table_name')
+    (SELECT (p -> 'permission_names_get' -> 'items' ->> 'type') || ' ' || (p -> 'permission_names_get' ->> 'reference_table_name')
        FROM (SELECT get_schema('roles')::jsonb -> 'properties' AS p) s),
     'string permissions',
     'get_schema(''roles'') types the items as strings, the type of a permission''s key, and offers the permissions as the pick list');
@@ -883,21 +906,21 @@ SELECT is(
 -- =====================================================
 UPDATE fields SET field_name = 'tag_list' WHERE table_name = 'mr_owners' AND field_name = 'tags';
 SELECT is(
-    concat_ws(' ', (to_regprocedure('public.tags(public.mr_owners)') IS NULL)::text,
-                   (to_regprocedure('public.tag_list(public.mr_owners)') IS NOT NULL)::text,
+    concat_ws(' ', (to_regprocedure('public.tags_get(public.mr_owners)') IS NULL)::text,
+                   (to_regprocedure('public.tag_list_get(public.mr_owners)') IS NOT NULL)::text,
                    (SELECT count(*) FROM pg_attribute WHERE attrelid = 'public.mr_owners'::regclass AND attname = 'tags_set' AND NOT attisdropped),
                    (SELECT count(*) FROM pg_attribute WHERE attrelid = 'public.mr_owners'::regclass AND attname = 'tag_list_set' AND NOT attisdropped)),
     'true true 0 1',
     'renaming the field renames its function and its write column');
 UPDATE mr_owners SET tag_list_set = ARRAY[pg_temp.tag('t3')] WHERE label = 'o1';
-SELECT is((SELECT pg_temp.tags(tag_list(o)) FROM mr_owners o WHERE o.label = 'o1'), '{t3}',
+SELECT is((SELECT pg_temp.tags(tag_list_get(o)) FROM mr_owners o WHERE o.label = 'o1'), '{t3}',
     'and the field is written and read under its new name');
 
 UPDATE entities SET table_name = 'mr_holders' WHERE table_name = 'mr_owners';
 UPDATE mr_holders SET tag_list_set = (SELECT array_agg(id) FROM mr_tags WHERE label IN ('t3', 't4')) WHERE label = 'o1';
 SELECT is(
     concat_ws(' ', (SELECT string_agg(t.label, ',' ORDER BY t.label) FROM mr_holders o, mr_tags t
-                     WHERE o.label = 'o1' AND t.id = ANY (tag_list(o))),
+                     WHERE o.label = 'o1' AND t.id = ANY (tag_list_get(o))),
                    (to_regprocedure('common.multi_reference_write_mr_holders()') IS NOT NULL)::text,
                    (to_regprocedure('common.multi_reference_write_mr_owners()') IS NULL)::text),
     't3,t4 true true',
@@ -913,7 +936,7 @@ SELECT is(
     'renaming the junction and its fields rewrites the value of the multi-references on both sides');
 UPDATE mr_holders SET tag_list_set = (SELECT array_agg(id) FROM mr_tags WHERE label = 't4') WHERE label = 'o1';
 SELECT is(
-    (SELECT string_agg(t.label || ' ' || (SELECT string_agg(o.label, ',') FROM mr_holders o WHERE o.id = ANY (owners(t))), ', ' ORDER BY t.label)
+    (SELECT string_agg(t.label || ' ' || (SELECT string_agg(o.label, ',') FROM mr_holders o WHERE o.id = ANY (owners_get(t))), ', ' ORDER BY t.label)
        FROM mr_tags t WHERE t.label IN ('t3', 't4')),
     't4 o1',
     'and both still read and write through it');
@@ -940,7 +963,7 @@ SELECT is(
 
 DELETE FROM fields WHERE table_name = 'mr_types' AND field_name = 'nums';
 SELECT is(
-    concat_ws(' ', (to_regprocedure('public.nums(public.mr_types)') IS NULL)::text,
+    concat_ws(' ', (to_regprocedure('public.nums_get(public.mr_types)') IS NULL)::text,
                    (SELECT count(*) FROM pg_attribute WHERE attrelid = 'public.mr_types'::regclass AND attname = 'nums_set' AND NOT attisdropped),
                    (SELECT string_agg(DISTINCT a.attname, ',' ORDER BY a.attname)
                       FROM pg_trigger t, unnest(t.tgattr::int2[]) x, pg_attribute a
@@ -969,7 +992,7 @@ UPDATE entities SET module_id = (SELECT id FROM modules WHERE module_slug = 'mrm
 INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table)
 VALUES ('mr_m_owners', 'tags', 'Tags', 'multi-reference', 50, 'mr_m_pairs');
 SELECT ok(
-    (SELECT c::jsonb -> 'properties' -> 'tags' ->> 'format' FROM get_module_cubes('mrmod') c
+    (SELECT c::jsonb -> 'properties' -> 'tags_get' ->> 'format' FROM get_module_cubes('mrmod') c
       WHERE c::jsonb -> 'table' ->> 'table_name' = 'mr_m_owners') = 'multi-reference'
     AND NOT EXISTS (SELECT 1 FROM get_module_cubes('mrmod') c WHERE c::text LIKE '%\_set"%'),
     'get_module_cubes describes the multi-reference of the module''s entity, and no cube carries a write column');
@@ -996,7 +1019,7 @@ INSERT INTO roles (role_name, permission_names_set) VALUES ('MR Managers', ARRAY
 INSERT INTO users (external_id, email, display_name, roles_set)
 VALUES ('mr_staff', 'mr_staff@test.com', 'MR Staff', ARRAY[1, (SELECT id FROM roles WHERE slug = 'mr_staff')]);
 SELECT is(
-    (SELECT (roles(u) = ARRAY[1, r.id])::text || ' ' || pg_typeof(roles(u))::text || ' ' || format_type(a.atttypid, a.atttypmod)
+    (SELECT (roles_get(u) = ARRAY[1, r.id])::text || ' ' || pg_typeof(roles_get(u))::text || ' ' || format_type(a.atttypid, a.atttypmod)
             || ' ' || (SELECT (ur.assigned_by = 1003)::text FROM user_roles ur WHERE ur.user_id = u.id AND ur.role_id = r.id)
        FROM users u, roles r, pg_attribute a
       WHERE u.external_id = 'mr_staff' AND r.slug = 'mr_staff'
@@ -1013,15 +1036,15 @@ SELECT is(
     'an array without the User role is refused: user_roles keeps role 1, which a new user is given before the array applies');
 
 SELECT is(
-    catch_error($$UPDATE users u SET roles_set = array_remove(roles(u), 2::bigint) WHERE external_id = 'user3'$$) ->> 'message',
+    catch_error($$UPDATE users u SET roles_set = array_remove(roles_get(u), 2::bigint) WHERE external_id = 'user3'$$) ->> 'message',
     'This would leave the system without an enabled Administrator',
     'and the last enabled Administrator keeps role 2');
 
 -- user1 gets user:manage, so it may write users but not user_roles.
-UPDATE users u SET roles_set = roles(u) || (SELECT id FROM roles WHERE slug = 'mr_managers') WHERE u.external_id = 'user1';
+UPDATE users u SET roles_set = roles_get(u) || (SELECT id FROM roles WHERE slug = 'mr_managers') WHERE u.external_id = 'user1';
 SELECT authenticate_as('user1');
 SELECT is(
-    (SELECT roles(u)::text FROM users u WHERE u.external_id = 'mr_staff') || ' '
+    (SELECT roles_get(u)::text FROM users u WHERE u.external_id = 'mr_staff') || ' '
     || pg_temp.mr_codes(ARRAY[
         $$UPDATE users SET roles_set = ARRAY[1, (SELECT id FROM roles WHERE slug = 'mr_managers')] WHERE external_id = 'mr_staff'$$]),
     '{} 42501',
@@ -1029,7 +1052,7 @@ SELECT is(
 SELECT authenticate_as('user3');
 
 SELECT is(
-    (SELECT (p -> 'roles' -> 'items' ->> 'type') || ' ' || (p -> 'roles' ->> 'reference_table_name')
+    (SELECT (p -> 'roles_get' -> 'items' ->> 'type') || ' ' || (p -> 'roles_get' ->> 'reference_table_name')
        FROM (SELECT get_schema('users')::jsonb -> 'properties' AS p) s),
     'integer roles',
     'get_schema(''users'') types the items as integers, the type of a role''s key, and offers the roles as the pick list');
@@ -1046,7 +1069,7 @@ INSERT INTO permissions (permission_name, description, module_id) VALUES ('mrp:r
 INSERT INTO permissions (permission_name, description, module_id, included_permissions_set)
 VALUES ('mrp:manage', '', 1, ARRAY['mrp:read', 'mrp:write']);
 SELECT is(
-    (SELECT included_permissions(p)::text || ' ' || pg_typeof(included_permissions(p))::text || ' '
+    (SELECT included_permissions_get(p)::text || ' ' || pg_typeof(included_permissions_get(p))::text || ' '
             || (SELECT string_agg(DISTINCT ph.origin, ',') FROM permission_hierarchy ph
                  WHERE ph.including_permission_name = p.permission_name)
        FROM permissions p WHERE p.permission_name = 'mrp:manage'),
@@ -1061,7 +1084,7 @@ SELECT is(
     'the junction''s checks apply: a cycle is refused (90210), and so is a permission that includes itself');
 
 UPDATE permissions SET included_permissions_set = ARRAY['mrp:read'] WHERE permission_name = 'mrp:manage';
-SELECT is((SELECT included_permissions(p)::text FROM permissions p WHERE p.permission_name = 'mrp:manage'), '{mrp:read}',
+SELECT is((SELECT included_permissions_get(p)::text FROM permissions p WHERE p.permission_name = 'mrp:manage'), '{mrp:read}',
     'a write removes a pair it leaves out that an administrator added');
 
 -- A system pair is kept from the write (keep_system_permission_hierarchy,
@@ -1094,7 +1117,7 @@ SELECT is((SELECT count(*)::int FROM permission_hierarchy WHERE id = 'mrp:manage
     'deleting a permission still takes its system pairs along');
 
 SELECT is(
-    (SELECT (p -> 'included_permissions' -> 'items' ->> 'type') || ' ' || (p -> 'included_permissions' ->> 'reference_table_name')
+    (SELECT (p -> 'included_permissions_get' -> 'items' ->> 'type') || ' ' || (p -> 'included_permissions_get' ->> 'reference_table_name')
        FROM (SELECT get_schema('permissions')::jsonb -> 'properties' AS p) s),
     'string permissions',
     'get_schema(''permissions'') types the items as strings, the type of a permission''s key, and offers the permissions as the pick list');
@@ -1117,12 +1140,12 @@ SELECT is(
         $$UPDATE mr_holders SET label = 'o1' WHERE label = 'o1'$$]),
     '91109, 91109, none',
     'a value stored before the statement refuses every INSERT and every UPDATE of the write column, whether it writes values or not; an UPDATE that leaves the column out never reads it');
-SELECT is((SELECT pg_temp.tags(tag_list(o)) FROM mr_holders o WHERE o.label = 'o1'), '{t4}',
+SELECT is((SELECT pg_temp.tags(tag_list_get(o)) FROM mr_holders o WHERE o.label = 'o1'), '{t4}',
     'and the stored value never reaches the junction');
 
 SELECT set_config('app.multi_reference_' || 'public.mr_holders'::regclass::oid || '_tag_list_1', '', true);
 UPDATE mr_holders SET tag_list_set = ARRAY[pg_temp.tag('t2')] WHERE label = 'o1';
-SELECT is((SELECT pg_temp.tags(tag_list(o)) FROM mr_holders o WHERE o.label = 'o1'), '{t2}',
+SELECT is((SELECT pg_temp.tags(tag_list_get(o)) FROM mr_holders o WHERE o.label = 'o1'), '{t2}',
     'with the setting empty the same write goes through');
 
 -- The first login of a new principal: get_userinfo, SECURITY DEFINER, inserts

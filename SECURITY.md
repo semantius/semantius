@@ -258,7 +258,13 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   holds only the RPCs clients call and the computed columns the data
   dictionary generates, pinned by `0965_test_rpc_surface.sql`. A computed
   column takes its row as an unnamed parameter, so PostgREST serves it as a
-  column and not under `/rpc`. Every other
+  column and not under `/rpc`. The Neon Data API serves `GET /<name>` from a
+  function of that name in `public` whatever its parameters, so no function
+  there may share a table's name: the computed columns are named so that none
+  can (`is_`, `has_` or `filter_` before a filter, `_label`, `_url` or `_get`
+  after the others, which no table name may carry, 90208), a table may not
+  take the name of an RPC (90209), and the test checks that no table or view
+  shares a name with a function. Every other
   function lives in `common`, which PostgREST does not expose; a helper that a
   policy, a trigger or a SECURITY INVOKER function needs keeps its grant to
   `semantius_user` there. pgcrypto lives in the schema `extensions`, which no

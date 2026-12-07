@@ -569,19 +569,14 @@ SELECT is((SELECT last_value || ' ' || is_called FROM public.s1_hits), '1 true',
 SELECT authenticate_as('user3');
 
 -- The functions that label a record are found by their name ending in _label.
--- The one-argument rule predicate of an entity whose own name ends in _label
--- is select_rule_<entity>, and must not be taken for one of them.
-INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, select_rule)
-VALUES ('s1_ship_label', 'Ship Label', 'Ship Labels', 1, 'public:read', 'admin', '{"==": [1, 1]}'::jsonb);
-INSERT INTO s1_ship_label (label) VALUES ('kept');
-SELECT set_config('test.s1_label_id', (SELECT id::text FROM s1_ship_label), true);
-
-SELECT authenticate_as('user1');
-SELECT is(
-    pg_temp.s1_value(format($q$SELECT get_record_by_id('s1_ship_label', %L) ->> 'label'$q$,
-                            current_setting('test.s1_label_id'))),
-    'kept',
-    'an entity whose name ends in _label keeps its rule predicate: a plain user reads a record of it by id');
+-- No entity can carry such a name (90208, reserve_table_namespace), so no other
+-- function on an entity's row, its rule predicate common.select_rule_<entity>
+-- among them, is ever taken for one.
+SELECT throws_ok(
+    $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, select_rule)
+      VALUES ('s1_ship_label', 'Ship Label', 'Ship Labels', 1, 'public:read', 'admin', '{"==": [1, 1]}'::jsonb)$$,
+    '90208', NULL,
+    'an entity whose name ends in _label is refused, so its rule predicate cannot be taken for a label function');
 
 -- A rollup's maintenance function is named rollup_<child>_<link field>, and
 -- the function that keeps the rollup columns of a parent from being written
@@ -802,7 +797,7 @@ SELECT isnt(
 SELECT isnt(
     pg_temp.s1_outcome(format(
         $q$INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, label_column)
-           VALUES ('s1_long_label', 'Long', 'Longs', 1, 'public:read', 'admin', %L)$q$, 'l' || repeat('a', 63))),
+           VALUES ('s1_long_lbl', 'Long', 'Longs', 1, 'public:read', 'admin', %L)$q$, 'l' || repeat('a', 63))),
     'accepted',
     'a label_column of 64 bytes is refused');
 SELECT isnt(

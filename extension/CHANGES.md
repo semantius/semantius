@@ -687,6 +687,21 @@ installs the core schema as ordinary objects.
   the key as text), and `dd_record_ref_canonical()` is called as
   `record_ref_canonical()`. Direct SQL that names an internal
   function writes `common.<name>`, as `common.validate_api_key()`.
+- **No function in `public` shares a table's name.** The Neon Data API serves
+  `GET /<name>` from a function of that name in `public` whatever its
+  parameters, so `users.roles`, read as `roles(users)`, answered `GET /roles`.
+  The names are now chosen so that this cannot happen:
+  - A multi-reference `<field>` is read as `<field>_get`, and `get_schema`
+    reports the property under that name. A client writes it by replacing the
+    `_get` with `_set` (it appended `_set` before), and tells a
+    multi-reference by its `format`. `GET /users?select=roles` becomes
+    `select=roles_get`.
+  - A filter's name starts with `is_`, `has_` or `filter_` (90928); the core
+    filters already do.
+  - A field name may not end in `_get` (91105, which refused `_set` alone).
+  - A table name may not start with `is_`, `has_` or `filter_`, nor end in
+    `_label`, `_url` or `_get` (90208), nor be the name of a function in
+    `public` (90209).
 - **pgcrypto moves to the schema `extensions`.** In `public` its functions
   were RPCs that every role could call, the anonymous one included, and only
   their owner can revoke them, which on Neon is the bootstrap superuser.

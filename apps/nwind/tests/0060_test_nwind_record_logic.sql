@@ -3,7 +3,8 @@
 -- =====================================================
 -- The rules the Northwind metadata ships on orders and order_details, through
 -- the functions the data dictionary generates from them: the computed label and
--- total of an order, the computed label and amount of a line, and the
+-- total of an order, the computed label and amount of a line, the discount
+-- rule of a line (0 to 100 percent), and the
 -- subtotal rollup from the lines to their order (common.rollup_order_details_order_id
 -- with its insert, update, delete and truncate triggers and the guard on orders).
 -- Each trigger arm is fired and the parent total is asserted every time:
@@ -17,7 +18,7 @@
 
 BEGIN;
 
-SELECT plan(39);
+SELECT plan(42);
 
 -- Look-ups by name, so no id of the seed is written into a test.
 CREATE FUNCTION pg_temp.ord(p_ship_name TEXT) RETURNS BIGINT LANGUAGE sql AS $fn$
@@ -106,6 +107,24 @@ SELECT is(
     (SELECT amount FROM order_details WHERE order_id = pg_temp.ord('RL Order A')),
     45.00,
     'order_details: an update that writes amount gets the derived value back');
+
+-- The discount rule: a percentage from 0 to 100 inclusive.
+SELECT throws_ok(
+    $$INSERT INTO order_details (order_id, product_id, unit_price, quantity, discount)
+      VALUES (pg_temp.ord('RL Order A'), pg_temp.prod('Queso Cabrales'), 10.00, 1, 100.01)$$,
+    '99001', 'Discount must be between 0 and 100 percent',
+    'order_details: an insert with a discount above 100 is refused');
+
+SELECT throws_ok(
+    $$UPDATE order_details SET discount = -1 WHERE order_id = pg_temp.ord('RL Order A')$$,
+    '99001', 'Discount must be between 0 and 100 percent',
+    'order_details: an update to a negative discount is refused');
+
+SELECT lives_ok(
+    $$UPDATE order_details SET discount = 100 WHERE order_id = pg_temp.ord('RL Order A')$$,
+    'order_details: a discount of 100 is accepted');
+
+UPDATE order_details SET discount = 10 WHERE order_id = pg_temp.ord('RL Order A');
 
 -- =====================================================
 -- The subtotal rollup: the parent total after every kind of write

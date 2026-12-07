@@ -159,11 +159,11 @@ COMMENT ON FUNCTION common.jsonlogic_to_sql_condition_column_check(TEXT, TEXT) I
 'Checks a var of a condition against pg_attribute of the relation without raising: its name, catalog type and kind, or the problem that keeps it from being read as SQL (a request variable, not a plain name, no such column, a type outside the allow-list).';
 
 -- A column reference of a compiled condition, or 90927 naming what is wrong
--- with it (jsonlogic_to_sql_condition_column_check). p_alias is the row as
--- SQL and is spliced as written: an alias such as c in a rollup filter, or
--- ($1) in a filter function, whose row parameter has no name so that
--- PostgREST serves it as a computed column and not as an RPC. Only the
--- migrations pass it, never metadata.
+-- with it (jsonlogic_to_sql_condition_column_check). p_alias names the row:
+-- an alias such as c in a rollup filter, quoted with %I, or the fixed ($1) of
+-- a filter function, whose row parameter has no name so that PostgREST serves
+-- it as a computed column and not as an RPC. Only ($1) is written as it is;
+-- only the migrations pass p_alias, never metadata.
 CREATE OR REPLACE FUNCTION common.jsonlogic_to_sql_condition_column(p_name TEXT, p_rel TEXT, p_alias TEXT)
 RETURNS JSONB AS $fn$
 DECLARE
@@ -173,7 +173,8 @@ BEGIN
         PERFORM common.jsonlogic_to_sql_condition_problem(v_col ->> 'problem');
     END IF;
     RETURN jsonb_build_object(
-        'sql',    format('%s.%I', p_alias, p_name),
+        'sql',    CASE p_alias WHEN '($1)' THEN format('($1).%I', p_name)
+                                    ELSE format('%I.%I', p_alias, p_name) END,
         'type',   v_col ->> 'type',
         'kind',   v_col ->> 'kind',
         'is_var', TRUE);
@@ -799,7 +800,8 @@ BEGIN
     IF v_term ? 'problem' THEN
         PERFORM common.jsonlogic_to_sql_condition_problem(v_term ->> 'problem');
     END IF;
-    v_col := format('%s.%I', p_alias, v_term ->> 'column');
+    v_col := CASE p_alias WHEN '($1)' THEN format('($1).%I', v_term ->> 'column')
+                          ELSE format('%I.%I', p_alias, v_term ->> 'column') END;
 
     IF p_op = 'in' THEN
         RETURN format('(%1$s = ANY (rbac.caller_role_ids()) AND %1$s IS NOT NULL)', v_col);

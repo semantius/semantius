@@ -22,7 +22,7 @@
 -- administrator, makes the data dictionary changes. Everything is rolled back.
 BEGIN;
 
-SELECT plan(256);
+SELECT plan(269);
 
 -- =====================================================
 -- Helpers
@@ -266,6 +266,43 @@ SELECT is(pg_temp.idh_entity_outcome('idh_twin_' || repeat('a', 54) || 'y'), 're
 SELECT is((SELECT count(*)::int FROM pg_class c
             WHERE c.relname::text IN ('idh_long_' || repeat('a', 54), 'idh_twin_' || repeat('a', 54))), 0,
     'no table is left under the 63 bytes a longer name is cut to');
+
+-- A table may not share its name with a function in public: the Neon Data
+-- API would route GET /<table> to the function (reserve_table_namespace). The
+-- data dictionary's computed columns are named so that no table can carry
+-- their names: <f>_label, <f>_url, a multi-reference's <f>_get, and a filter
+-- named is_, has_ or filter_ (90208). The RPCs are refused by name (90209).
+SELECT is(pg_temp.idh_entity_outcome('idh_owner_label'), 'refused 90208',
+    'a table name ending in _label is refused: it is the name of a generated label column');
+SELECT is(pg_temp.idh_entity_outcome('idh_photo_url'), 'refused 90208',
+    'a table name ending in _url is refused: it is the name of a generated file URL column');
+SELECT is(pg_temp.idh_entity_outcome('idh_tags_get'), 'refused 90208',
+    'a table name ending in _get is refused: it is the name of a multi-reference''s read column');
+SELECT is(pg_temp.idh_entity_outcome('is_idh'), 'refused 90208',
+    'a table name starting with is_ is refused: it is the name of a filter');
+SELECT is(pg_temp.idh_entity_outcome('has_idh'), 'refused 90208',
+    'and so is one starting with has_');
+SELECT is(pg_temp.idh_entity_outcome('filter_idh'), 'refused 90208',
+    'and so is one starting with filter_');
+SELECT is(pg_temp.idh_entity_outcome('my_tasks'), 'refused 90209',
+    'a table named like an RPC without arguments is refused');
+SELECT is(pg_temp.idh_entity_outcome('get_schema'), 'refused 90209',
+    'and so is one named like an RPC with arguments');
+SELECT is(pg_temp.idh_entity_outcome('idh_plain'), 'usable',
+    'a plain table name builds a usable entity');
+SELECT throws_ok($$UPDATE entities SET table_name = 'idh_plain_url' WHERE table_name = 'idh_plain'$$, '90208', NULL,
+    'and a rename to a name ending in _url is refused');
+SELECT throws_ok($$UPDATE entities SET table_name = 'has_idh_plain' WHERE table_name = 'idh_plain'$$, '90208', NULL,
+    'and so is a rename to a name starting like a filter');
+SELECT throws_ok($$UPDATE entities SET table_name = 'get_user_cubes' WHERE table_name = 'idh_plain'$$, '90209', NULL,
+    'and so is a rename to the name of an RPC');
+SELECT is(
+    (SELECT string_agg(n || '=' || coalesce(catch_error(format(
+               $q$UPDATE entities SET table_name = %L WHERE table_name = 'idh_plain'$q$, n)) ->> 'code', 'none'),
+               ',' ORDER BY n)
+       FROM unnest(ARRAY['filter_idh_plain', 'idh_plain_get', 'idh_plain_label', 'is_idh_plain']) n),
+    'filter_idh_plain=90208,idh_plain_get=90208,idh_plain_label=90208,is_idh_plain=90208',
+    'and so is a rename to any other reserved form');
 
 -- =====================================================
 -- PART 3: generated index names that two entities share

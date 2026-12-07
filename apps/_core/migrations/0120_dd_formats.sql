@@ -355,6 +355,40 @@ AS $$ SELECT p_format IN ('reference', 'parent') $$;
 COMMENT ON FUNCTION common.dd_is_fk_format(TEXT) IS
 'TRUE when a field format denotes a foreign-key relationship (reference or parent): the field names its entity in reference_table and gets a foreign key and a <fk>_label companion.';
 
+-- The one place that spells the name of the computed column a field gets.
+-- PostgREST serves a function of one row-type argument in public as a column
+-- of that name, and the Neon Data API routes GET /<name> to a function of that
+-- name whatever its arguments, so no table may share it. The names are chosen
+-- so that none can: a table may not end in _label, _url or _get, nor start
+-- like a filter (dd_is_filter_name), which reserve_table_namespace
+-- (0180_managed_enable.sql) enforces.
+CREATE OR REPLACE FUNCTION common.dd_computed_column_name(p_format TEXT, p_field_name TEXT)
+RETURNS TEXT
+LANGUAGE sql IMMUTABLE
+SET search_path = public, pg_temp
+AS $$
+    SELECT CASE
+             WHEN common.dd_is_fk_format(p_format) THEN p_field_name || '_label'
+             WHEN p_format = 'file' THEN p_field_name || '_url'
+             WHEN p_format = 'filter' THEN p_field_name
+             WHEN p_format = 'multi-reference' THEN p_field_name || '_get'
+           END
+$$;
+
+COMMENT ON FUNCTION common.dd_computed_column_name(TEXT, TEXT) IS
+'The name of the computed column the data dictionary generates for a field of the given format: <f>_label for a reference or parent, <f>_url for a file, <f> for a filter (whose name dd_is_filter_name admits), <f>_get for a multi-reference, which is written as <f>_set. NULL for a format without one.';
+
+-- A filter is named like a yes/no question about the record, and only so:
+-- the prefix is what keeps a filter from ever sharing a table's name.
+CREATE OR REPLACE FUNCTION common.dd_is_filter_name(p_name TEXT)
+RETURNS BOOLEAN
+LANGUAGE sql IMMUTABLE
+SET search_path = public, pg_temp
+AS $$ SELECT p_name ~ '^(is|has|filter)_' $$;
+
+COMMENT ON FUNCTION common.dd_is_filter_name(TEXT) IS
+'TRUE for a name a filter field may carry, and no table may: one starting with is_, has_ or filter_.';
+
 -- reference_table holds <table> or <table>:<field>. On a reference or parent
 -- field the field narrows the records a lookup offers to those where that
 -- boolean or filter field of the entity is true; everything that reaches the
@@ -381,10 +415,15 @@ AS $$ SELECT split_part(p_reference_table, ':', 2) $$;
 COMMENT ON FUNCTION common.dd_reference_filter(TEXT) IS
 'The field part of a reference_table value: the part after the colon of <table>:<field>, or '''' when there is none. For a reference or parent, the field its entity is filtered by; for a multi-reference, the parent field of the junction whose entity holds the values.';
 
--- Pure predicates: off PUBLIC but available to the request role.
+-- Pure functions of their arguments: off PUBLIC but available to the request
+-- role, whose triggers call them.
 REVOKE EXECUTE ON FUNCTION common.dd_is_fk_format(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION common.dd_reference_target(TEXT) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION common.dd_reference_filter(TEXT) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION common.dd_is_fk_format(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION common.dd_reference_target(TEXT) TO semantius_user;
 GRANT EXECUTE ON FUNCTION common.dd_reference_filter(TEXT) TO semantius_user;
+REVOKE EXECUTE ON FUNCTION common.dd_computed_column_name(TEXT, TEXT) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION common.dd_is_filter_name(TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION common.dd_computed_column_name(TEXT, TEXT) TO semantius_user;
+GRANT EXECUTE ON FUNCTION common.dd_is_filter_name(TEXT) TO semantius_user;

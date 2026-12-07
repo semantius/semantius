@@ -21,7 +21,7 @@
 --      too; nothing raises without claims)
 BEGIN;
 
-SELECT plan(90);
+SELECT plan(93);
 
 -- The plan of a statement, one line per row, for the inlining checks.
 CREATE FUNCTION pg_temp.ft_plan(p_sql TEXT) RETURNS TEXT LANGUAGE plpgsql AS $fn$
@@ -177,7 +177,7 @@ SELECT ok(
 -- =====================================================
 SELECT authenticate_as('user3');
 INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-VALUES ('ft_accounts', 'signed_today', 'Signed today', 'filter', 130,
+VALUES ('ft_accounts', 'is_signed_today', 'Signed today', 'filter', 130,
         '{"filter": {">=": [{"var": "signed_at"}, {"var": "$today"}]}}');
 
 SELECT authenticate_as('user2');
@@ -188,20 +188,20 @@ INSERT INTO ft_accounts (label, signed_at) VALUES
 
 SET LOCAL timezone = 'Pacific/Kiritimati';
 SELECT is(
-    (SELECT string_agg(label, ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 't%' AND signed_today(a))
+    (SELECT string_agg(label, ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 't%' AND is_signed_today(a))
     || ' / ' || (SELECT string_agg(label || ':' || is_new(a), ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 'a%'),
     't1 / a1:true,a2:false,a3:false,a4:false',
     'at UTC+14, $today is the UTC date and a date against a date-time is midnight UTC; $now is the same moment');
 
 SET LOCAL timezone = 'America/Los_Angeles';
 SELECT is(
-    (SELECT string_agg(label, ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 't%' AND signed_today(a))
+    (SELECT string_agg(label, ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 't%' AND is_signed_today(a))
     || ' / ' || (SELECT string_agg(label || ':' || is_new(a), ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 'a%'),
     't1 / a1:true,a2:false,a3:false,a4:false',
     'and so at UTC-8');
 
 SELECT is(
-    (SELECT string_agg(label, ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 't%' AND signed_today(a)),
+    (SELECT string_agg(label, ',' ORDER BY label) FROM ft_accounts a WHERE label LIKE 't%' AND is_signed_today(a)),
     't1',
     'the same with the plan inlined into a WHERE alone');
 
@@ -221,39 +221,39 @@ VALUES ('ft_other', 'vip', 'VIP', 'boolean', 10),
        ('ft_other', 'note', 'Note', 'text', 20);
 
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"rule": true}')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"rule": true}')$$),
     '90925: the definition holds exactly the key filter, a JsonLogic rule',
     'a definition without the key filter');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": true, "other": 1}')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": true, "other": 1}')$$),
     '90925: the definition holds exactly the key filter, a JsonLogic rule',
     'a definition with another key');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100)$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100)$$),
     '90925: the definition holds exactly the key filter, a JsonLogic rule',
     'a filter field without a definition');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-    VALUES ('ft_other', 'f1', 'F1', 'text', 100, '{"filter": true}')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'text', 100, '{"filter": true}')$$),
     '90925: a filter definition needs the format filter',
     'a definition on a field of another format');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter, is_pk)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": true}', TRUE)$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": true}', TRUE)$$),
     '90925: a filter field cannot be the key',
     'a filter field as the key');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter, input_type)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": true}', 'required')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": true}', 'required')$$),
     '90925: a filter field cannot be required: its value is computed',
     'a required filter field');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter, searchable)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": true}', TRUE)$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": true}', TRUE)$$),
     '90925: a filter field cannot be searchable: it has no column',
     'a searchable filter field');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter, unique_value)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": true}', TRUE)$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": true}', TRUE)$$),
     '90925: a filter field cannot be unique',
     'a unique filter field');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter, rollup)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": true}', '{"function": "count"}')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": true}', '{"function": "count"}')$$),
     '90925: a filter field cannot be a rollup',
     'a filter field with a rollup definition');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
@@ -278,14 +278,15 @@ SELECT is(pg_temp.ft_err($$UPDATE fields SET format = 'boolean', filter = '{}'
     'and a filter field cannot become a boolean');
 
 -- The function is named after the field: the names the data dictionary gives
--- other functions, and those of existing functions, are refused.
+-- other functions, and those of existing functions, are refused, a filter's
+-- prefix notwithstanding.
 SELECT is(
     (SELECT string_agg(n || '=' || split_part(pg_temp.ft_err(format(
                $q$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
                   VALUES ('ft_other', %L, 'X', 'filter', 100, '{"filter": true}')$q$, n)), ':', 1), ',' ORDER BY n)
-       FROM unnest(ARRAY['get_schema', 'note_label', 'photo_url', 'select_rule_x', 'to_jsonb']) n),
-    'get_schema=90925,note_label=90925,photo_url=90925,select_rule_x=90925,to_jsonb=90925',
-    'a name ending in _label or _url, starting with select_rule_, or taken by a function is refused');
+       FROM unnest(ARRAY['has_permission', 'has_photo_url', 'has_table_privilege', 'is_note_label']) n),
+    'has_permission=90925,has_photo_url=90925,has_table_privilege=90925,is_note_label=90925',
+    'a name ending in _label or _url, or taken by a function in public or pg_catalog, is refused');
 
 SELECT lives_ok(
     $$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
@@ -293,15 +294,15 @@ SELECT lives_ok(
     'another entity''s filter of the same name is an overload, and accepted');
 
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": {"==": [{"var": "nope"}, "x"]}}')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": {"==": [{"var": "nope"}, "x"]}}')$$),
     '90925: column nope does not exist on ft_other',
     'a rule naming a column the entity does not have');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": {"==": [{"var": "$mode"}, "insert"]}}')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": {"==": [{"var": "$mode"}, "insert"]}}')$$),
     '90925: $mode is a request variable; a filter field can use only $now, $today, $user_id and $role_ids',
     'a request variable other than $now, $today, $user_id and $role_ids');
 SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-    VALUES ('ft_other', 'f1', 'F1', 'filter', 100, '{"filter": {"if": [true, true, false]}}')$$),
+    VALUES ('ft_other', 'is_f1', 'F1', 'filter', 100, '{"filter": {"if": [true, true, false]}}')$$),
     '90925: operator if is not supported in a filter',
     'an operator outside the compiled subset');
 
@@ -323,13 +324,13 @@ SELECT is(
 -- PART 5: A value a date operator cannot read
 -- =====================================================
 INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-VALUES ('ft_accounts', 'renews_soon', 'Renews soon', 'filter', 140,
+VALUES ('ft_accounts', 'is_renewing_soon', 'Renews soon', 'filter', 140,
         '{"filter": {"<=": [{"date_add": [{"var": "renew_on"}, 1, "day"]}, "2030-01-01"]}}');
 SELECT authenticate_as('user2');
 INSERT INTO ft_accounts (label, renew_on) VALUES ('endless', 'infinity');
 
 SELECT is(
-    pg_temp.ft_err($$SELECT count(*) FROM ft_accounts a WHERE renews_soon(a)$$),
+    pg_temp.ft_err($$SELECT count(*) FROM ft_accounts a WHERE is_renewing_soon(a)$$),
     '90926',
     'a read that meets a date the operator cannot read is refused (90926), as a rollup refuses the write');
 DELETE FROM ft_accounts WHERE label = 'endless';
@@ -421,25 +422,25 @@ INSERT INTO fields (table_name, field_name, title, format, field_order)
 VALUES ('ft_orgs', 'vat', 'VAT', 'text', 30);
 
 INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-VALUES ('ft_parties', 'in_berlin', 'In Berlin', 'filter', 100, '{"filter": {"==": [{"var": "city"}, "Berlin"]}}');
+VALUES ('ft_parties', 'is_in_berlin', 'In Berlin', 'filter', 100, '{"filter": {"==": [{"var": "city"}, "Berlin"]}}');
 INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
 VALUES ('ft_orgs', 'has_vat', 'Has VAT', 'filter', 100, '{"filter": {"!=": [{"var": "vat"}, ""]}}');
 
 INSERT INTO ft_orgs (label, city, vat) VALUES ('O1', 'Berlin', 'DE1'), ('O2', 'Rome', '');
 
 SELECT ok(
-    to_regprocedure('public.in_berlin(public.ft_parties)') IS NOT NULL
-    AND to_regprocedure('public.in_berlin(public.ft_orgs)') IS NOT NULL
+    to_regprocedure('public.is_in_berlin(public.ft_parties)') IS NOT NULL
+    AND to_regprocedure('public.is_in_berlin(public.ft_orgs)') IS NOT NULL
     AND to_regprocedure('public.has_vat(public.ft_orgs)') IS NOT NULL,
     'a filter of the root is generated on the root and on the subtype''s view, a filter of the subtype on its view');
 
 SELECT is(
-    (SELECT string_agg(city || ':' || in_berlin(o) || ':' || has_vat(o), ',' ORDER BY city) FROM ft_orgs o),
+    (SELECT string_agg(city || ':' || is_in_berlin(o) || ':' || has_vat(o), ',' ORDER BY city) FROM ft_orgs o),
     'Berlin:true:true,Rome:false:false',
     'both answer through the subtype''s view');
 
 SELECT ok(
-    public.get_schema('ft_orgs')::jsonb -> 'properties' ?& ARRAY['in_berlin', 'has_vat'],
+    public.get_schema('ft_orgs')::jsonb -> 'properties' ?& ARRAY['is_in_berlin', 'has_vat'],
     'get_schema of the subtype lists the inherited filter with its own');
 
 SELECT lives_ok(
@@ -447,15 +448,15 @@ SELECT lives_ok(
       VALUES ('ft_orgs', 'size', 'Size', 'int32', 40)$$,
     'a family change that drops the views is not refused for the filter functions on them (90256)');
 SELECT ok(
-    to_regprocedure('public.in_berlin(public.ft_orgs)') IS NOT NULL
+    to_regprocedure('public.is_in_berlin(public.ft_orgs)') IS NOT NULL
     AND to_regprocedure('public.has_vat(public.ft_orgs)') IS NOT NULL,
     'and the subtype has both filter functions again');
 
-UPDATE fields SET field_name = 'in_capital' WHERE table_name = 'ft_parties' AND field_name = 'in_berlin';
+UPDATE fields SET field_name = 'is_in_capital' WHERE table_name = 'ft_parties' AND field_name = 'is_in_berlin';
 SELECT ok(
-    to_regprocedure('public.in_capital(public.ft_orgs)') IS NOT NULL
-    AND to_regprocedure('public.in_berlin(public.ft_orgs)') IS NULL
-    AND to_regprocedure('public.in_berlin(public.ft_parties)') IS NULL,
+    to_regprocedure('public.is_in_capital(public.ft_orgs)') IS NOT NULL
+    AND to_regprocedure('public.is_in_berlin(public.ft_orgs)') IS NULL
+    AND to_regprocedure('public.is_in_berlin(public.ft_parties)') IS NULL,
     'renaming the root''s filter field renames it on the root and on the subtype');
 
 SELECT lives_ok(
@@ -464,9 +465,9 @@ SELECT lives_ok(
         ('ft_orgs', 'is_taxed', 'Is taxed', 'filter', 60, '{"filter": {"!=": [{"var": "tax_class"}, ""]}}')$$,
     'a subtype filter may read a column created in the same statement');
 
-DELETE FROM fields WHERE table_name = 'ft_parties' AND field_name = 'in_capital';
+DELETE FROM fields WHERE table_name = 'ft_parties' AND field_name = 'is_in_capital';
 SELECT ok(
-    to_regprocedure('public.in_capital(public.ft_orgs)') IS NULL
+    to_regprocedure('public.is_in_capital(public.ft_orgs)') IS NULL
     AND to_regprocedure('public.is_taxed(public.ft_orgs)') IS NOT NULL,
     'deleting the root''s filter field drops it on the subtype too, and leaves the subtype''s own');
 
@@ -661,19 +662,19 @@ INSERT INTO fields (table_name, field_name, title, format, field_order, referenc
      '{"filter": {"==": [{"var": "owner_user"}, {"var": "$user_id"}]}}'),
     ('ft_tickets', 'is_mine_rev', 'Is mine rev', 'filter', 110, '',
      '{"filter": {"==": [{"var": "$user_id"}, {"var": "owner_user"}]}}'),
-    ('ft_tickets', 'not_mine',    'Not mine',    'filter', 120, '',
+    ('ft_tickets', 'is_not_mine',    'Not mine',    'filter', 120, '',
      '{"filter": {"!=": [{"var": "owner_user"}, {"var": "$user_id"}]}}'),
-    ('ft_tickets', 'not_mine_bang', 'Not mine bang', 'filter', 130, '',
+    ('ft_tickets', 'is_not_mine_bang', 'Not mine bang', 'filter', 130, '',
      '{"filter": {"!": {"==": [{"var": "owner_user"}, {"var": "$user_id"}]}}}'),
-    ('ft_tickets', 'my_role',     'My role',     'filter', 140, '',
+    ('ft_tickets', 'is_my_role',     'My role',     'filter', 140, '',
      '{"filter": {"in": [{"var": "owner_role"}, {"var": "$role_ids"}]}}'),
-    ('ft_tickets', 'mine_any',    'Mine any',    'filter', 150, '',
+    ('ft_tickets', 'is_mine_any',    'Mine any',    'filter', 150, '',
      '{"filter": {"or": [{"==": [{"var": "owner_user"}, {"var": "$user_id"}]}, {"==": [{"var": "created_by"}, {"var": "$user_id"}]}, {"in": [{"var": "owner_role"}, {"var": "$role_ids"}]}]}}'),
-    ('ft_tickets', 'mine_due',    'Mine due',    'filter', 160, '',
+    ('ft_tickets', 'is_mine_due',    'Mine due',    'filter', 160, '',
      '{"filter": {"and": [{"==": [{"var": "owner_user"}, {"var": "$user_id"}]}, {"<": [{"var": "due_at"}, {"var": "$now"}]}]}}'),
-    ('ft_tickets', 'mine_open',   'Mine open',   'filter', 170, '',
+    ('ft_tickets', 'is_mine_open',   'Mine open',   'filter', 170, '',
      '{"filter": {"and": [{"==": [{"var": "owner_user"}, {"var": "$user_id"}]}, {"in": [{"var": "status"}, ["open"]]}]}}'),
-    ('ft_tickets', 'not_due',     'Not due',     'filter', 180, '',
+    ('ft_tickets', 'is_not_due',     'Not due',     'filter', 180, '',
      '{"filter": {"!": {"<": [{"var": "due_at"}, {"var": "$now"}]}}}');
 
 -- Sixty tickets that hold every case: rows of user1, user2 and user3, of the
@@ -717,7 +718,7 @@ BEGIN
     FOR v_field, v_rule IN
         SELECT f.field_name, f.filter -> 'filter' FROM fields f
          WHERE f.table_name = 'ft_tickets'
-           AND f.field_name IN ('is_mine', 'is_mine_rev', 'not_mine', 'not_mine_bang', 'my_role', 'mine_any')
+           AND f.field_name IN ('is_mine', 'is_mine_rev', 'is_not_mine', 'is_not_mine_bang', 'is_my_role', 'is_mine_any')
          ORDER BY f.field_order
     LOOP
         EXECUTE format(
@@ -745,14 +746,14 @@ SELECT is(
     (SELECT jsonb_build_object(
                 'is_mine',     count(*) FILTER (WHERE t.is_mine),
                 'is_mine_rev', count(*) FILTER (WHERE t.is_mine_rev),
-                'my_role',     count(*) FILTER (WHERE t.my_role),
-                'mine_any',    count(*) FILTER (WHERE t.mine_any),
-                'not_mine',    count(*) FILTER (WHERE t.not_mine),
-                'unowned_not_mine', count(*) FILTER (WHERE t.owner_user IS NULL AND t.not_mine AND t.not_mine_bang),
+                'is_my_role',     count(*) FILTER (WHERE t.is_my_role),
+                'is_mine_any',    count(*) FILTER (WHERE t.is_mine_any),
+                'is_not_mine',    count(*) FILTER (WHERE t.is_not_mine),
+                'unowned_not_mine', count(*) FILTER (WHERE t.owner_user IS NULL AND t.is_not_mine AND t.is_not_mine_bang),
                 'unowned',     count(*) FILTER (WHERE t.owner_user IS NULL))
        FROM ft_tickets t),
-    (SELECT jsonb_build_object('is_mine', 10, 'is_mine_rev', 10, 'my_role', 15, 'mine_any', 35,
-                               'not_mine', 50, 'unowned_not_mine', u, 'unowned', u)
+    (SELECT jsonb_build_object('is_mine', 10, 'is_mine_rev', 10, 'is_my_role', 15, 'is_mine_any', 35,
+                               'is_not_mine', 50, 'unowned_not_mine', u, 'unowned', u)
        FROM (SELECT count(*) AS u FROM ft_tickets WHERE owner_user IS NULL) s),
     'user2 owns 10, its roles 15 (Northwind Sales and User), all three ways 35; ! and != include every unowned record');
 
@@ -763,8 +764,8 @@ SELECT set_config('app.context_initialized', '', true);
 SELECT set_config('app.current_external_id', '', true);
 RESET ROLE;
 SELECT is(
-    (SELECT count(*) FILTER (WHERE t.is_mine OR t.is_mine_rev OR t.my_role OR t.mine_any OR t.mine_due OR t.mine_open)
-            || '/' || count(*) FILTER (WHERE t.not_mine AND t.not_mine_bang) || '/' || count(*)
+    (SELECT count(*) FILTER (WHERE t.is_mine OR t.is_mine_rev OR t.is_my_role OR t.is_mine_any OR t.is_mine_due OR t.is_mine_open)
+            || '/' || count(*) FILTER (WHERE t.is_not_mine AND t.is_not_mine_bang) || '/' || count(*)
        FROM ft_tickets t),
     '0/60/60',
     'without a user, "mine" is false for every record and "not mine" true');
@@ -774,7 +775,7 @@ SELECT authenticate_as('user3');
 SELECT is(
     (SELECT string_agg(pg_temp.ft_err(format(
                 $q$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
-                   VALUES ('ft_tickets', 'bad', 'Bad', 'filter', 900, %L)$q$,
+                   VALUES ('ft_tickets', 'is_bad', 'Bad', 'filter', 900, %L)$q$,
                 jsonb_build_object('filter', r::jsonb))), E'\n' ORDER BY n)
        FROM unnest(ARRAY[
                 '{"<": [{"var": "owner_user"}, {"var": "$user_id"}]}',
@@ -819,13 +820,13 @@ SELECT is(
     (SELECT string_agg(f.field_name || ': ' || common.dd_filter_function_sql('ft_tickets', 'ft_tickets', f.field_name, f.filter -> 'filter'),
                        E'\n' ORDER BY f.field_order)
        FROM fields f
-      WHERE f.table_name = 'ft_tickets' AND f.field_name IN ('is_mine', 'not_mine', 'my_role', 'mine_due', 'mine_open', 'not_due')),
+      WHERE f.table_name = 'ft_tickets' AND f.field_name IN ('is_mine', 'is_not_mine', 'is_my_role', 'is_mine_due', 'is_mine_open', 'is_not_due')),
     'is_mine: SELECT (($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL)' || E'\n' ||
-    'not_mine: SELECT NOT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL))' || E'\n' ||
-    'my_role: SELECT (($1).owner_role = ANY (rbac.caller_role_ids()) AND ($1).owner_role IS NOT NULL)' || E'\n' ||
-    'mine_due: SELECT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND ((($1).due_at < CURRENT_TIMESTAMP)) IS TRUE)' || E'\n' ||
-    'mine_open: SELECT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND (($1).status IN (''open''::pg_catalog.text)))' || E'\n' ||
-    'not_due: SELECT (NOT ((($1).due_at < CURRENT_TIMESTAMP))) IS TRUE',
+    'is_not_mine: SELECT NOT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL))' || E'\n' ||
+    'is_my_role: SELECT (($1).owner_role = ANY (rbac.caller_role_ids()) AND ($1).owner_role IS NOT NULL)' || E'\n' ||
+    'is_mine_due: SELECT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND ((($1).due_at < CURRENT_TIMESTAMP)) IS TRUE)' || E'\n' ||
+    'is_mine_open: SELECT ((($1).owner_user = rbac.caller_id() AND ($1).owner_user IS NOT NULL AND rbac.caller_id() IS NOT NULL) AND (($1).status IN (''open''::pg_catalog.text)))' || E'\n' ||
+    'is_not_due: SELECT (NOT ((($1).due_at < CURRENT_TIMESTAMP))) IS TRUE',
     'IS TRUE only at a condition that can be NULL: the date comparison beside "mine", and the ! over it');
 
 SELECT is_empty(
@@ -891,12 +892,12 @@ RESET plan_cache_mode;
 SELECT ok(pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine IS TRUE') !~ 'Index Cond',
     'is.true is no index condition');
 
-SELECT ok(pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_any = true') ~ 'BitmapOr',
+SELECT ok(pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine_any = true') ~ 'BitmapOr',
     'three "mine" arms are a BitmapOr');
 SELECT ok(
-    pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_due = true') ~ 'Index Cond: [^
+    pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine_due = true') ~ 'Index Cond: [^
 ]*owner_user = '
-    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_open = true') ~ 'Index Cond: [^
+    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine_open = true') ~ 'Index Cond: [^
 ]*owner_user = ',
     '"mine" next to a condition in IS TRUE, and next to status in [...], keeps the index');
 
@@ -905,9 +906,9 @@ SELECT authenticate_as('user2');
 SELECT ok(
     pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine = true') ~ 'Index Cond: [^
 ]*owner_user = '
-    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_due = true') ~ 'Index Cond: [^
+    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine_due = true') ~ 'Index Cond: [^
 ]*owner_user = '
-    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.mine_any = true') ~ 'BitmapOr',
+    AND pg_temp.ft_plan('SELECT id FROM ft_tickets t WHERE t.is_mine_any = true') ~ 'BitmapOr',
     'under row-level security "mine" is still an index condition, also next to a condition in IS TRUE, and three arms a BitmapOr');
 PREPARE ft_mine_eq_rls AS SELECT id FROM ft_tickets WHERE "public"."ft_tickets"."is_mine" = $1;
 SELECT ok(pg_temp.ft_plan('EXECUTE ft_mine_eq_rls(''true'')') ~ 'Index Cond: [^
@@ -919,11 +920,29 @@ SELECT set_config('request.jwt.claim.sub', '', true);
 SELECT set_config('request.jwt.claim.role', '', true);
 SELECT set_config('app.context_initialized', '', true);
 SELECT set_config('app.current_external_id', '', true);
-SELECT lives_ok($$ EXPLAIN (COSTS OFF) SELECT id FROM ft_tickets t WHERE t.mine_any = true $$,
+SELECT lives_ok($$ EXPLAIN (COSTS OFF) SELECT id FROM ft_tickets t WHERE t.is_mine_any = true $$,
     'EXPLAIN of a "mine" filter in a session without claims does not raise');
 RESET ROLE;
 DEALLOCATE ft_mine_eq;
 DEALLOCATE ft_mine_eq_rls;
+
+-- A filter is named like a yes/no question about the record: is_, has_ or
+-- filter_. No table may carry such a name (reserve_table_namespace), so no
+-- filter shares a table's name, which the Neon Data API would serve the
+-- function under.
+SELECT is(pg_temp.ft_err($$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
+    VALUES ('ft_tickets', 'overdue', 'Overdue', 'filter', 910, '{"filter": true}')$$),
+    '90928',
+    'a filter named otherwise is refused');
+SELECT lives_ok(
+    $$INSERT INTO fields (table_name, field_name, title, format, field_order, filter)
+      VALUES ('ft_tickets', 'has_note', 'Has note', 'filter', 911, '{"filter": true}'),
+             ('ft_tickets', 'filter_any', 'Any', 'filter', 912, '{"filter": true}')$$,
+    'has_ and filter_ are accepted as well as is_');
+SELECT is(pg_temp.ft_err($$UPDATE fields SET field_name = 'with_note'
+    WHERE table_name = 'ft_tickets' AND field_name = 'has_note'$$),
+    '90928',
+    'and so is a rename to a name without the prefix');
 
 SELECT * FROM finish();
 ROLLBACK;

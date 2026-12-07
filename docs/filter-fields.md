@@ -183,13 +183,22 @@ the inverted rule, `is_not_mine` next to `is_mine`, and check that one for true.
 
 ## Names
 
-The function is named after the field. A name is refused that ends in `_label`
-or `_url` (the data dictionary gives those to the function columns of
-reference and file fields), that starts with `select_rule_`, or that a function
-in `pg_catalog` or `public` already has. A filter named `to_jsonb` would be an
-exact-match overload of `pg_catalog.to_jsonb` for the entity's rows, which
-every generated trigger calling `to_jsonb(NEW)` would pick up. Filters of the
-same name on several entities are overloads of one another and are allowed.
+The function is named after the field, and a filter's name starts with `is_`,
+`has_` or `filter_` (90928, on create and on rename): `is_key`, `has_open_orders`,
+`filter_overdue`. Its title stays free. The prefix is what keeps a filter's
+function from sharing a table's name, which no table name may start with
+(90208): Neon's Data API serves `GET /<name>` from a function of that name in
+`public` whatever its parameters, so a filter named like a table would take
+that table over.
+
+A name is also refused that ends in `_label` or `_url` (the data dictionary
+gives those to the function columns of reference and file fields) or that a
+function in `pg_catalog` or `public` already has (90925), and one that ends in
+`_get`, the read of a multi-reference (91105). A filter named `has_table_privilege`
+would be an exact-match overload of `pg_catalog.has_table_privilege` for the
+entity's rows, and answer that call wherever the search_path reaches `public`.
+Filters of the same name on several entities are overloads of one another and
+are allowed.
 
 ## Lifecycle
 

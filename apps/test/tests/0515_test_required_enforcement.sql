@@ -272,14 +272,14 @@ SELECT is(current_setting('rq.hint')::jsonb ->> 'table', 'rq_old2', 'the error n
 -- =====================================================
 -- GROUP 10: labels follow the same rule
 -- =====================================================
-INSERT INTO entities (table_name, singular_label, plural_label, module_id) VALUES ('rq_label', 'L', 'L', 1);
+INSERT INTO entities (table_name, singular_label, plural_label, module_id) VALUES ('rq_lbl', 'L', 'L', 1);
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, entity_type) VALUES ('rq_link', 'J', 'J', 1, 'junction');
 INSERT INTO fields (table_name, field_name, title, format, input_type, reference_table, reference_delete_mode)
 VALUES ('rq_link', 'left_id', 'Left', 'parent', 'required', 'rq_target', 'cascade'),
        ('rq_link', 'right_id', 'Right', 'parent', 'required', 'rq_target', 'cascade');
 
-SELECT is((SELECT input_type FROM fields WHERE table_name = 'rq_label' AND field_name = 'label'), 'required', 'an auto-generated label is required');
-SELECT throws_ok($$INSERT INTO rq_label DEFAULT VALUES$$, '90258', NULL, 'so a record with no label is refused');
+SELECT is((SELECT input_type FROM fields WHERE table_name = 'rq_lbl' AND field_name = 'label'), 'required', 'an auto-generated label is required');
+SELECT throws_ok($$INSERT INTO rq_lbl DEFAULT VALUES$$, '90258', NULL, 'so a record with no label is refused');
 SELECT throws_ok($$INSERT INTO rq_link (left_id, right_id) SELECT id, id FROM rq_target$$, '90258', NULL, 'on a junction too, because nothing about a label is special');
 UPDATE fields SET input_type = 'default' WHERE table_name = 'rq_link' AND field_name = 'label';
 SELECT lives_ok($$INSERT INTO rq_link (left_id, right_id) SELECT id, id FROM rq_target$$, 'a junction that does not require its label says so in its metadata');

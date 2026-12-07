@@ -388,6 +388,14 @@
           {"name": "label", "jsonlogic": {"set_record": ["p", "products", {"var": "product_id"}, {"cat": [{"var": "quantity"}, " × ", {"var": "p.product_name"}]}]}},
           {"name": "amount", "jsonlogic": {"*": [{"var": "quantity"}, {"var": "unit_price"}, {"-": [1, {"/": [{"var": "discount"}, 100]}]}]}}
         ],
+        // discount is a percentage, so 0 to 100 inclusive; above 100 the amount
+        // turns negative. A null discount compares as 0 and passes. A delete
+        // is let through, so a line written before the rule existed can still
+        // be removed.
+        "validation_rules": [
+          {"code": "99001", "message": "Discount must be between 0 and 100 percent",
+           "jsonlogic": {"or": [{"==": [{"var": "$mode"}, "delete"]}, {"<=": [0, {"var": "discount"}, 100]}]}}
+        ],
         "fields": [
           {"field_name": "order_id", "title": "Order", "format": "parent", "field_order": 10, "input_type": "required", "width": "default", "description": "", "reference_table": "orders", "reference_delete_mode": "restrict", "searchable": false, "relationship_label": "contains"},
           {"field_name": "product_id", "title": "Product", "format": "reference", "field_order": 20, "input_type": "required", "width": "default", "description": "", "reference_table": "products", "reference_delete_mode": "restrict", "searchable": false, "relationship_label": "ordered in"},
