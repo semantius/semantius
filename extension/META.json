@@ -7,7 +7,7 @@
     "adenin TECHNOLOGIES <support@adenin.com>"
   ],
   "license": "mit",
-  "release_status": "testing",
+  "release_status": "stable",
   "provides": {
     "pg_semantius": {
       "abstract": "Configurable data model: runtime custom objects, fields, permissions, and business rules.",

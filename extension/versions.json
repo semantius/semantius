@@ -52,6 +52,7 @@
       }
     },
     "0.5.0": {
+      "release_status": "stable",
       "files": {
         "_core/0010_core.sql": "20261207112137.cab1ac3f7bb088fa4efc34d098d050a6fdc38c7ecac94b738513413ce642ed76",
         "_core/0020_settings.once.sql": "20261123164322.546c25957d62627135adbda5220735a239886404f2743146b107338ac4ad231d",
