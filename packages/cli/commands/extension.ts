@@ -991,12 +991,13 @@ function buildMetaJson(
   const meta = {
     name,
     abstract:
-      "Database-first RBAC, RLS, data dictionary, and message queue for PostgreSQL",
+      "Configurable data model: runtime custom objects, fields, permissions, and business rules.",
     description:
-      "Semantius core packaged as a PostgreSQL extension: role-based access " +
-      "control, row-level security, a semantic data dictionary, and a message " +
-      "queue. Hosts that do not allow custom extensions get the same schema " +
-      "from the pg_semantius CLI.",
+      "pg_semantius brings the configurable data model of platforms like " +
+      "Salesforce or ServiceNow into your own PostgreSQL: custom objects, " +
+      "fields, permissions and validation rules, defined at runtime and " +
+      "enforced by Postgres itself. Hosts that do not allow custom extensions " +
+      "get the same schema from the pg_semantius CLI.",
     version,
     maintainer: ["adenin TECHNOLOGIES <support@adenin.com>"],
     license: "mit",
@@ -1006,7 +1007,7 @@ function buildMetaJson(
     provides: {
       [name]: {
         abstract:
-          "Semantius core: RBAC, RLS, data dictionary, and message queue",
+          "Configurable data model: runtime custom objects, fields, permissions, and business rules.",
         file: `${name}--${version}.sql`,
         docfile: "README.md",
         version,
@@ -1041,12 +1042,19 @@ function buildMetaJson(
       url: "https://pgxn.org/meta/spec.txt",
     },
     tags: [
+      "data model",
+      "custom fields",
+      "permissions",
+      "business rules",
+      "schema",
+      "metadata",
       "rbac",
       "rls",
       "row level security",
       "data dictionary",
-      "queue",
       "security",
+      "postgrest",
+      "JsonLogic",
     ],
   };
 
