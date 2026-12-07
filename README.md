@@ -1,9 +1,31 @@
-# Semantius Core
+# Semantius Postgres Extension
 
-The core of [Semantius](https://www.semantius.com): a database-first backend in
-which permissions and business logic are enforced inside PostgreSQL, through Row
-Level Security (RLS) and custom RBAC, so an agent, a script, a SQL client and the
-web app all pass through the same checks.
+pg_semantius brings the configurable data model of platforms like Salesforce or
+ServiceNow into your own PostgreSQL: custom objects, fields, permissions and
+validation rules, defined at runtime and enforced by Postgres itself.
+It is the core of [Semantius](https://www.semantius.com), a database-first
+backend: permissions and business logic run inside PostgreSQL, through Row Level
+Security (RLS) and custom RBAC, so an agent, a script, a SQL client and the web
+app all pass through the same checks.
+
+- **A model, not just tables:** entities and fields carry labels, descriptions
+  and relationships; saving one creates or changes the real table at once.
+- **Business rules in JsonLogic:** validation, computed fields, row visibility
+  and named filters, written as JSON and enforced by the database.
+- **Permissions inside PostgreSQL:** roles and permissions become row-level
+  security on every table, with per-row rules such as owner or assignee.
+- **Audit trail:** who created and last changed each record, an optional full
+  change history, and a log of schema changes.
+- **Tasks, comments and files on any record:** built in, and attachable to the
+  entities you choose.
+- **Users from the API's JWT:** behind PostgREST or the Neon Data API, which
+  verify the token, the caller gets a user record on the first call and can be
+  disabled at once.
+- **Three ways to run it:** written in pure SQL and PL/pgSQL, it runs as a
+  Postgres extension, as a schema the CLI deploys to Neon and other managed
+  hosts, or as the
+  [complete self-hosted stack](https://github.com/semantius/semantius-self-hosted)
+  with its [model-driven web app](https://github.com/semantius/semantius-app).
 
 ## What it is
 
@@ -29,6 +51,26 @@ This repository ships the core two ways, both documented under
 Semantius Cloud and the
 [self-hosting stack](https://www.semantius.com/docs/self-hosted) are built on
 this core.
+
+## Features
+
+At the center is the semantic model: the entities and fields of your domain,
+what they mean, how they relate, who may see them and which rules apply. It is
+kept as rows inside PostgreSQL, and the database enforces it for every client.
+
+- **A model, not just tables:** entities and fields carry labels, descriptions
+  and relationships; saving one creates or changes the real table at once.
+- **Business rules in JsonLogic:** validation, computed fields, row visibility
+  and named filters, written as JSON and enforced by the database.
+- **Permissions inside PostgreSQL:** roles and permissions become row-level
+  security on every table, with per-row rules such as owner or assignee.
+- **Users from the API's JWT:** behind PostgREST or the Neon Data API, which
+  verify the token, the caller gets a user record on the first call and can be
+  disabled at once.
+- **Audit trail:** who created and last changed each record, an optional full
+  change history, and a log of schema changes.
+- **Tasks, comments and files on any record:** built in, and attachable to the
+  entities you choose.
 
 ## Repository structure
 
