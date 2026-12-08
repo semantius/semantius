@@ -12,9 +12,37 @@
  * the @semantius/core package (runMigrations), including the run rules.
  */
 
-import { Pool } from "@neondatabase/serverless";
+import { Pool, type PoolClient } from "@neondatabase/serverless";
 import { type AppMigrations, runMigrations } from "@semantius/core";
 import { getBundledMigrations } from "./migrations-bundle.js";
+import { errorMessage } from "./errors.js";
+
+/**
+ * Core's executeSQL reads a Postgres error's fields from `error.fields`, the
+ * shape deno-postgres throws; the neon driver sets them on the error itself.
+ * Without this copy, core reports a failing migration with no code, detail,
+ * hint or line, and the error it throws does not name the file.
+ */
+function withPostgresFields(error: unknown): unknown {
+  if (!(error instanceof Error) || "fields" in error) return error;
+  const e = error as Error & Record<string, unknown>;
+  if (typeof e.code !== "string" || typeof e.severity !== "string") return error;
+  Object.assign(e, {
+    fields: {
+      severity: e.severity,
+      code: e.code,
+      message: e.message,
+      position: e.position,
+      detail: e.detail,
+      hint: e.hint,
+      where: e.where,
+      file: e.file,
+      line: e.line,
+      routine: e.routine,
+    },
+  });
+  return error;
+}
 
 export interface MigrateOptions {
   /** If true, enables verbose logging. Defaults to false. */
@@ -68,7 +96,15 @@ export async function migrate(
   // different pooled connection, so BEGIN / file / COMMIT would not be one
   // transaction and the session lock would be held by some other connection.
   const pool = new Pool({ connectionString: databaseUrl });
-  const client = await pool.connect();
+  let client: PoolClient;
+  try {
+    client = await pool.connect();
+  } catch (error) {
+    await pool.end().catch(() => {});
+    throw new Error(`Could not connect to the database to migrate: ${errorMessage(error)}`, {
+      cause: error,
+    });
+  }
 
   // Wrap the client to match the DatabaseClient interface expected by core
   const dbClient = {
@@ -76,10 +112,14 @@ export async function migrate(
       query: string,
       params?: unknown[],
     ): Promise<{ rows: Record<string, unknown>[] }> => {
-      const result = params && params.length > 0
-        ? await client.query(query, params as unknown[])
-        : await client.query(query);
-      return { rows: result.rows as Record<string, unknown>[] };
+      try {
+        const result = params && params.length > 0
+          ? await client.query(query, params as unknown[])
+          : await client.query(query);
+        return { rows: result.rows as Record<string, unknown>[] };
+      } catch (error) {
+        throw withPostgresFields(error);
+      }
     },
   };
 

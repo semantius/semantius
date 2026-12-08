@@ -56,7 +56,9 @@ NEON_PROVISIONER_API_KEY=your-shared-secret
 
 Runs the full provisioning workflow:
 
-1. Find the project by name, or create it if it doesn't exist.
+1. Find the project by its exact name, or create it if it doesn't exist. Two
+   projects with the name are refused (`step: "find project"`) rather than
+   picking one.
 2. Add the JWKS entry for external JWT auth (if not already present).
 3. Recreate the `authenticator` / `authenticated` / `anonymous` roles.
 4. Create the Neon Data API with external auth.
@@ -99,6 +101,35 @@ curl -X POST https://<worker-host>/neon-provisioner \
 }
 ```
 
+### Error response
+
+```json
+{
+  "success": false,
+  "error": "Failed to create data API (HTTP 423): ...",
+  "step": "create Data API",
+  "project_id": "...",
+  "project_created": true,
+  "ray_id": "a66ed54d6bd572fb"
+}
+```
+
+`step` is the step that was running: `find project`, `read existing project`,
+`create project`, `add JWKS`, `find main branch`, `delete Data API roles`,
+`create Data API`, `migrate`, `save settings` or `save slug`.
+`project_created: true` means this call created the Neon project, and the
+project was not removed.
+
+## Logs
+
+Every route logs a failure once to Workers Logs as a structured line, under the
+message `<route> failed at <step>: <error>`. The line includes the error's
+stack, its Postgres fields (`code`, `detail`, `hint`, `where`, ...) and its
+cause. `/neon-provisioner` also logs each step it starts, with `elapsed_ms`,
+which shows where a slow run spent its time. To find every line for one
+request, filter on its `ray_id`. Passwords in connection strings are logged
+as `***`.
+
 ## `POST /migrate`
 
 Runs migrations against an existing database.
@@ -130,3 +161,26 @@ pnpm dev      # wrangler dev (local)
 pnpm build    # tsc
 pnpm deploy   # wrangler deploy
 ```
+
+### Triggering a provisioning run from the command line
+
+`scripts/trigger.ts` (Deno) sends `POST /neon-provisioner` and prints the
+response, the time it took, and the failed step on a failure. From the
+repository root:
+
+```bash
+pnpm neon-provisioner:dev        # in one terminal: the worker on localhost:8787
+
+pnpm neon-provisioner:trigger --project-name zz-test-1 \
+  --jwks-url https://<org-id>.semantius.cloud/api/auth/jwks --org free
+```
+
+Add `--url https://capi.semantius.cloud` to call the deployed worker instead.
+The bearer token comes from `$NEON_PROVISIONER_API_KEY`, or else from
+`.dev.vars`. `--dry-run` prints the request without sending it, and `--help`
+lists the other options (region, modules, slug).
+
+The run acts on the real Neon org, even when the worker runs locally. A new
+project name creates a Neon project that nothing removes. The name of an
+existing project deletes and recreates its Data API roles and migrates its
+database. Use a throwaway name, and delete the project in Neon afterward.

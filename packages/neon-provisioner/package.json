@@ -6,7 +6,8 @@
   "scripts": {
     "build": "pnpm -w run bundle-sql && tsc",
     "dev": "pnpm -w run bundle-sql && wrangler dev",
-    "deploy": "pnpm -w run bundle-sql && wrangler deploy"
+    "deploy": "pnpm -w run bundle-sql && wrangler deploy",
+    "trigger": "deno run --no-config --no-lock --allow-net --allow-env=NEON_PROVISIONER_API_KEY,NEON_PROVISIONER_URL --allow-read=.dev.vars scripts/trigger.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",

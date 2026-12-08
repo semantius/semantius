@@ -7,6 +7,8 @@
  * All functions take the Neon API key (NEON_API_KEY_<NEON_ORG_ID>) via options.
  */
 
+import { errorMessage } from "./errors.js";
+
 const NEON_API_BASE = "https://console.neon.tech/api/v2";
 
 interface NeonApiOptions {
@@ -32,37 +34,109 @@ async function neonFetch(
     },
   };
 
+  const method = init?.method ?? "GET";
+
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    const res = await fetch(url, fetchInit);
+    let res: Response;
+    try {
+      res = await fetch(url, fetchInit);
+    } catch (error) {
+      // A network failure names neither the call nor the attempt by itself.
+      throw new Error(
+        `Neon API ${method} ${path} got no response (attempt ${attempt + 1}): ${errorMessage(error)}`,
+        { cause: error },
+      );
+    }
     if (res.status !== 423 || attempt === MAX_RETRIES) {
       return res;
     }
     const delay = RETRY_BASE_MS * Math.pow(2, attempt);
-    console.log(`[neon-api] 423 Locked on ${path}, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES})`);
+    console.warn(`[neon-api] 423 Locked on ${method} ${path}, retrying in ${delay}ms (attempt ${attempt + 1}/${MAX_RETRIES})`);
     await new Promise((r) => setTimeout(r, delay));
   }
 
   throw new Error("Unreachable");
 }
 
+/** The largest page GET /projects returns; without `limit` it returns 10. */
+const PROJECTS_PAGE_SIZE = 400;
+
+/** A bound on the pages read, so that a cursor that never ends cannot loop. */
+const MAX_PROJECT_PAGES = 25;
+
 /**
- * Find a project by name from the list of projects.
- * Returns the project object if found, or null.
+ * Find a project by its exact name. Returns the project, or null when the org
+ * has none of that name.
+ *
+ * A project that exists but is missed here gets a duplicate from the caller,
+ * which creates the project when this returns null. Hence every page is read,
+ * and every project the list names as unavailable (one Neon did not fetch in
+ * time) is fetched on its own. `search` only narrows the list: it matches a
+ * part of a name or an id, so a name must still match exactly. Two projects
+ * with the name are an error rather than a pick: which one holds the tenant's
+ * data is known to the caller only.
  */
 export async function findProjectByName(
   projectName: string,
   options: NeonApiOptions,
 ): Promise<Record<string, unknown> | null> {
-  const res = await neonFetch("/projects", options);
+  const matches: Array<Record<string, unknown>> = [];
+  const unavailableIds: string[] = [];
+  let cursor: string | undefined;
+
+  for (let page = 1; ; page++) {
+    if (page > MAX_PROJECT_PAGES) {
+      throw new Error(
+        `Listing projects named "${projectName}" did not end after ${MAX_PROJECT_PAGES} pages`,
+      );
+    }
+    const params = new URLSearchParams({ search: projectName, limit: String(PROJECTS_PAGE_SIZE) });
+    if (cursor) params.set("cursor", cursor);
+    const res = await neonFetch(`/projects?${params}`, options);
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`Failed to list projects (HTTP ${res.status}): ${body}`);
+    }
+    const data = (await res.json()) as {
+      projects: Array<Record<string, unknown>>;
+      unavailable_project_ids?: string[];
+      pagination?: { cursor?: string };
+    };
+    matches.push(...data.projects.filter((p) => p.name === projectName));
+    unavailableIds.push(...(data.unavailable_project_ids ?? []));
+
+    const next = data.pagination?.cursor;
+    if (data.projects.length < PROJECTS_PAGE_SIZE || !next || next === cursor) break;
+    cursor = next;
+  }
+
+  for (const id of unavailableIds) {
+    const project = await getProject(id, options);
+    if (project.name === projectName) matches.push(project);
+  }
+
+  if (matches.length > 1) {
+    const ids = matches.map((p) => p.id).join(", ");
+    throw new Error(
+      `${matches.length} Neon projects are named "${projectName}" (${ids}); ` +
+        `remove or rename all but the tenant's own before provisioning again`,
+    );
+  }
+  return matches[0] ?? null;
+}
+
+/** Get one project by id. */
+export async function getProject(
+  projectId: string,
+  options: NeonApiOptions,
+): Promise<Record<string, unknown>> {
+  const res = await neonFetch(`/projects/${projectId}`, options);
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(`Failed to list projects (HTTP ${res.status}): ${body}`);
+    throw new Error(`Failed to get project ${projectId} (HTTP ${res.status}): ${body}`);
   }
-  const data = (await res.json()) as { projects: Array<Record<string, unknown>> };
-  const project = data.projects.find(
-    (p: Record<string, unknown>) => p.name === projectName,
-  );
-  return project ?? null;
+  const data = (await res.json()) as { project: Record<string, unknown> };
+  return data.project;
 }
 
 /**

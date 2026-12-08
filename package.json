@@ -20,7 +20,8 @@
     "bundle-sql": "deno task bundle-sql",
     "triggerdev:build": "pnpm --filter @semantius/core build && deno task bundle-sql && pnpm --filter @semantius/triggerdev build",
     "neon-provisioner:dev": "pnpm --filter @semantius/core build && deno task bundle-sql && pnpm --filter @semantius/neon-provisioner dev",
-    "neon-provisioner:deploy": "pnpm --filter @semantius/core build && deno task bundle-sql && pnpm --filter @semantius/neon-provisioner run deploy"
+    "neon-provisioner:deploy": "pnpm --filter @semantius/core build && deno task bundle-sql && pnpm --filter @semantius/neon-provisioner run deploy",
+    "neon-provisioner:trigger": "pnpm --filter @semantius/neon-provisioner run trigger"
   },
   "engines": {
     "pnpm": ">=10.26"

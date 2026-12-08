@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Bindings } from "../types.js";
 import { patchDataApi } from "../neon-api.js";
 import { resolveNeonApiKey } from "../neon-org.js";
+import { logFailure } from "../errors.js";
 import { Pool } from "@neondatabase/serverless";
 
 const route = new Hono<{ Bindings: Bindings }>();
@@ -59,11 +60,14 @@ route.post("/", async (c) => {
 
   const cache_reset_ts = new Date().toISOString().replace(/(\.\d{3})Z$/, "$1000+00:00");
 
+  const rayId = c.req.header("cf-ray");
+  let step = "patch Data API";
   try {
     // Step 1: PATCH the Neon Data API to trigger cache reset
     await patchDataApi(project_id, branch_id, database_name, { apiKey });
 
     // Step 2: Connect to the database and update _settings cache_version
+    step = "save cache_version";
     const pool = new Pool({ connectionString: database_url });
     try {
       await pool.query(
@@ -77,8 +81,20 @@ route.post("/", async (c) => {
 
     return c.json({ success: true, cache_reset_ts });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return c.json({ success: false, error: message }, 500);
+    // database_url holds a password: it is not part of what is logged.
+    const details = logFailure(
+      {
+        route: "/refresh_cache",
+        step,
+        ray_id: rayId,
+        project_id,
+        branch_id,
+        database_name,
+        neon_org_id: body.neon_org_id,
+      },
+      error,
+    );
+    return c.json({ success: false, error: details.message, step, ray_id: rayId ?? null }, 500);
   }
 });
 

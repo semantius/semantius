@@ -14,7 +14,10 @@ import {
   createDataApi,
 } from "../neon-api.js";
 import { resolveNeonApiKey } from "../neon-org.js";
+import { logFailure } from "../errors.js";
 import { Pool } from "@neondatabase/serverless";
+
+const ROUTE = "/neon-provisioner";
 
 const route = new Hono<{ Bindings: Bindings }>();
 
@@ -22,7 +25,7 @@ const route = new Hono<{ Bindings: Bindings }>();
  * POST /neon-provisioner
  *
  * Full Neon provisioning workflow:
- *   1. Check if project exists by name, create if not
+ *   1. Check if project exists by name (every page of the list), create if not
  *   2. Check/create JWKS entry
  *   3. Run _core migrations using the project's connection URI
  *   4. Get branch_id for "main" branch
@@ -37,9 +40,14 @@ const route = new Hono<{ Bindings: Bindings }>();
  *   - modules: string[]     (optional, defaults to ["_core"])
  *   - neon_org_id: string   (required, "free" | "paid" — selects NEON_API_KEY_<ALIAS>)
  *
- * Returns JSON with project_id and connection on success.
+ * Returns JSON with project_id and connection on success. A failure returns
+ * 500 with `error`, the `step` that failed, `project_id` and `project_created`
+ * (a project this call created stays behind), and `ray_id`, which finds the
+ * request's log lines in Workers Logs.
  */
 route.post("/", async (c) => {
+  const rayId = c.req.header("cf-ray");
+
   let body: {
     project_name?: string;
     jwks_url?: string;
@@ -53,93 +61,110 @@ route.post("/", async (c) => {
   try {
     body = await c.req.json();
   } catch {
+    console.warn({ message: `${ROUTE} rejected: invalid JSON body`, route: ROUTE, ray_id: rayId });
     return c.json({ success: false, error: "Invalid JSON body" }, 400);
   }
 
   const { project_name, jwks_url, jwt_audience, region_id, name } = body;
+  const modules = body.modules && body.modules.length > 0 ? body.modules : ["_core"];
+  const requestContext = {
+    route: ROUTE,
+    ray_id: rayId,
+    project_name,
+    neon_org_id: body.neon_org_id,
+    region_id,
+    modules,
+  };
 
   if (!project_name || !jwks_url || !jwt_audience || !region_id) {
-    return c.json(
-      {
-        success: false,
-        error: "project_name, jwks_url, jwt_audience, and region_id are all required",
-      },
-      400,
-    );
+    const error = "project_name, jwks_url, jwt_audience, and region_id are all required";
+    console.warn({ message: `${ROUTE} rejected: ${error}`, ...requestContext });
+    return c.json({ success: false, error }, 400);
   }
 
   const keyResult = resolveNeonApiKey(c.env, body.neon_org_id);
 
   if (!keyResult.ok) {
+    const log = keyResult.status >= 500 ? console.error : console.warn;
+    log({ message: `${ROUTE} rejected: ${keyResult.error}`, ...requestContext });
     return c.json({ success: false, error: keyResult.error }, keyResult.status);
   }
 
   const apiOptions = { apiKey: keyResult.apiKey };
 
+  // What a failure reports: the step that was running, and what the run had
+  // done by then. A project created before the failure is not removed; a
+  // retry finds it by name and continues on it.
+  const started = Date.now();
+  let step = "";
+  let projectId: string | undefined;
+  let projectCreated = false;
+  const enterStep = (next: string) => {
+    step = next;
+    console.log({
+      message: `${ROUTE}: ${next}`,
+      route: ROUTE,
+      ray_id: rayId,
+      step: next,
+      project_name,
+      project_id: projectId,
+      elapsed_ms: Date.now() - started,
+    });
+  };
+
   try {
     // Step 1: Check if project already exists, create if not
-    let projectId: string;
     let connection: Record<string, unknown>;
 
+    enterStep("find project");
     const existingProject = await findProjectByName(project_name, apiOptions);
 
     if (existingProject) {
       projectId = existingProject.id as string;
 
       // Discover the database name, then get connection URI
+      enterStep("read existing project");
       const existingBranches = await listBranches(projectId, apiOptions);
       const existingMainBranch = existingBranches.find(
         (b: Record<string, unknown>) => b.name === "main",
       );
       if (!existingMainBranch) {
-        return c.json(
-          { success: false, error: "Could not find 'main' branch on existing project" },
-          500,
-        );
+        throw new Error("Could not find 'main' branch on existing project");
       }
       const existingDatabases = await listDatabases(projectId, existingMainBranch.id as string, apiOptions);
       if (!existingDatabases || existingDatabases.length === 0) {
-        return c.json(
-          { success: false, error: "No databases found on existing project's main branch" },
-          500,
-        );
+        throw new Error("No databases found on existing project's main branch");
       }
       const existingDbName = existingDatabases[0].name as string;
       const existingBranchId = existingMainBranch.id as string;
 
       const existingRoles = await listRoles(projectId, existingBranchId, apiOptions);
       if (!existingRoles || existingRoles.length === 0) {
-        return c.json(
-          { success: false, error: "No roles found on existing project's main branch" },
-          500,
-        );
+        throw new Error("No roles found on existing project's main branch");
       }
       const existingRoleName = existingRoles[0].name as string;
 
       const connDetails = await getProjectConnectionUri(projectId, existingDbName, existingRoleName, apiOptions);
       connection = connDetails;
     } else {
+      enterStep("create project");
       const createResult = await createProject(project_name, region_id, apiOptions);
 
       const project = createResult.project as Record<string, unknown>;
       projectId = project.id as string;
+      projectCreated = true;
 
       const connectionUris = createResult.connection_uris as Array<Record<string, unknown>>;
 
       if (!connectionUris || connectionUris.length === 0) {
-        return c.json(
-          {
-            success: false,
-            error: "No connection URIs returned from project creation",
-          },
-          500,
-        );
+        throw new Error("No connection URIs returned from project creation");
       }
 
       connection = connectionUris[0];
     }
 
     // Step 2: Check if JWKS URL already exists, create if not
+    enterStep("add JWKS");
     const existingJwks = await listProjectJwks(projectId, apiOptions);
     const jwksExists = existingJwks.some(
       (j: Record<string, unknown>) => j.jwks_url === jwks_url,
@@ -150,16 +175,14 @@ route.post("/", async (c) => {
     }
 
     // Step 3: Get branch_id for "main" branch
+    enterStep("find main branch");
     const branches = await listBranches(projectId, apiOptions);
     const mainBranch = branches.find(
       (b: Record<string, unknown>) => b.name === "main",
     );
 
     if (!mainBranch) {
-      return c.json(
-        { success: false, error: "Could not find 'main' branch" },
-        500,
-      );
+      throw new Error("Could not find 'main' branch");
     }
 
     const branchId = mainBranch.id as string;
@@ -168,15 +191,13 @@ route.post("/", async (c) => {
     const databases = await listDatabases(projectId, branchId, apiOptions);
 
     if (!databases || databases.length === 0) {
-      return c.json(
-        { success: false, error: "No databases found on main branch" },
-        500,
-      );
+      throw new Error("No databases found on main branch");
     }
 
     const databaseName = databases[0].name as string;
 
     // Step 5: Delete existing authenticator role if present, then create data API
+    enterStep("delete Data API roles");
     const roles = await listRoles(projectId, branchId, apiOptions);
     for (const name of ["authenticator", "authenticated", "anonymous"]) {
       if (roles.some((r: Record<string, unknown>) => r.name === name)) {
@@ -193,6 +214,7 @@ route.post("/", async (c) => {
       }
     }
 
+    enterStep("create Data API");
     const dataApiResult = await createDataApi(
       projectId,
       branchId,
@@ -203,11 +225,12 @@ route.post("/", async (c) => {
     );
 
     // Step 6: Run migrations using the connection URI (defaults to _core only)
+    enterStep("migrate");
     const connectionUri = (connection.connection_uri ?? connection.uri) as string;
-    const modules = body.modules && body.modules.length > 0 ? body.modules : ["_core"];
     await migrate(connectionUri, modules, { verbose: true });
 
     // Step 7: Save jwt_aud to _settings so PostgREST can verify token audience
+    enterStep("save settings");
     const pool = new Pool({ connectionString: connectionUri });
     try {
       await pool.query(
@@ -227,6 +250,7 @@ route.post("/", async (c) => {
 
     // Step 8: Save slug to _settings if provided
     if (name) {
+      enterStep("save slug");
       const slugPool = new Pool({ connectionString: connectionUri });
       try {
         await slugPool.query(
@@ -250,6 +274,16 @@ route.post("/", async (c) => {
       ? `postgresql://${params.role}:${params.password}@${directHost}/${params.database}?sslmode=require`
       : connectionUri;
 
+    console.log({
+      message: `${ROUTE} succeeded`,
+      route: ROUTE,
+      ray_id: rayId,
+      project_name,
+      project_id: projectId,
+      project_created: projectCreated,
+      elapsed_ms: Date.now() - started,
+    });
+
     // Success response
     return c.json({
       success: true,
@@ -262,8 +296,27 @@ route.post("/", async (c) => {
       data_api: dataApiResult,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return c.json({ success: false, error: message }, 500);
+    const details = logFailure(
+      {
+        ...requestContext,
+        step,
+        project_id: projectId,
+        project_created: projectCreated,
+        elapsed_ms: Date.now() - started,
+      },
+      error,
+    );
+    return c.json(
+      {
+        success: false,
+        error: details.message,
+        step,
+        project_id: projectId ?? null,
+        project_created: projectCreated,
+        ray_id: rayId ?? null,
+      },
+      500,
+    );
   }
 });
 
