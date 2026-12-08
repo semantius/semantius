@@ -422,10 +422,27 @@ jobs:
             echo "::notice::publishing the version-pinned image only ($WHY); :latest stays where it is"
           fi
 
+      # Two platforms, because the runner only builds its own (amd64) by default,
+      # and a host whose platform is missing from the image index cannot pull
+      # the image at all: Docker refuses with "no matching manifest" instead of
+      # falling back to emulation. ARM64 is one target for every OS - Docker
+      # Desktop on Apple Silicon and Windows on ARM runs a Linux VM, as do
+      # Graviton and Ampere servers - so these two cover Mac, Windows and Linux
+      # hosts on either CPU.
+      # QEMU is needed only for the Dockerfile's RUN step on the arm64 leg; the
+      # base postgres image is already published for both.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      # The runner's default `docker` driver cannot build a multi-platform image.
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Build and push DB image
         uses: docker/build-push-action@v7
         with:
           context: .
           file: docker-postgres/Dockerfile
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.imgtags.outputs.tags }}
