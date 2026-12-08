@@ -1,0 +1,96 @@
+name: Rebuild DB image
+
+# Rebuilds and republishes ghcr.io/<owner>/postgres for a tag that is already
+# released, and touches nothing else: not the tag, not the GitHub Release, not
+# PGXN. It is for an image that has to change while the release does not, such
+# as a platform added to the build.
+#
+# Re-running the tag's release run cannot do this. A re-run uses the workflow
+# file as it was at the tag, so it rebuilds exactly what it built before, and
+# the release job also deletes and recreates the GitHub Release.
+#
+# The extension in the image is the build committed at the tag. The release run
+# of that tag already proved it equal to a clean regeneration, so the rebuilt
+# image installs the same pg_semantius. The base postgres:<major> is pulled
+# fresh, so the rebuild also picks up its latest patch release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Released tag whose image to rebuild, e.g. v0.5.0"
+        required: true
+
+permissions:
+  contents: read
+  packages: write   # push the DB image to GHCR
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      # Only a release tag: a branch name would publish an image of unreleased
+      # code under a version-pinned name.
+      - name: Check the tag
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$TAG" in
+            v*) ;;
+            *) echo "::error::'$TAG' is not a release tag (v<version>)"; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@v5
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+
+      # The same tag names the release job publishes, decided the same way, so
+      # a rebuild replaces exactly the names its release pushed and can never
+      # move :latest onto a version that is no longer the highest.
+      - name: Resolve image tags
+        id: imgtags
+        env:
+          OWNER: ${{ github.repository_owner }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          . scripts/semver.sh
+          git fetch --tags --force --quiet
+          V="${TAG#v}"
+          M="$(sed -nE 's|^FROM postgres:([0-9]+).*|\1|p' docker-postgres/Dockerfile | head -1)"
+          [ -n "$M" ] || { echo "::error::could not parse the Postgres major from docker-postgres/Dockerfile"; exit 1; }
+          TOP="$(git tag -l 'v*' | semver_max_of)"
+          {
+            echo "tags<<TAGS_EOF"
+            echo "ghcr.io/$OWNER/postgres:$V-pg$M"
+            if [ "$(semver_cmp "$V" "$TOP")" != "-1" ]; then
+              echo "ghcr.io/$OWNER/postgres:latest-pg$M"
+              echo "ghcr.io/$OWNER/postgres:latest"
+            fi
+            echo "TAGS_EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo "Rebuilding $V on PostgreSQL $M (highest released: $TOP)"
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      # Both platforms, for the reason given at the same step in
+      # extension-release.yml: a host whose platform is missing from the image
+      # index cannot pull the image at all.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build and push DB image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: docker-postgres/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.imgtags.outputs.tags }}
