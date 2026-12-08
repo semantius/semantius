@@ -4,7 +4,13 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-01-01",
   "compatibility_flags": [
-    "nodejs_compat"
+    "nodejs_compat",
+    // The JWKS check (src/jwks-check.ts) fetches <org>.semantius.cloud, this
+    // Worker's own zone. Without this flag such a fetch goes straight to the
+    // zone's origin and never reaches semantius-auth, which serves the URL.
+    // It changes only fetches to this zone; Neon's API and databases are not
+    // in it.
+    "global_fetch_strictly_public"
   ],
   "assets": {
     "directory": "./public",

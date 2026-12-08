@@ -14,7 +14,8 @@ import {
   createDataApi,
 } from "../neon-api.js";
 import { resolveNeonApiKey } from "../neon-org.js";
-import { logFailure } from "../errors.js";
+import { errorMessage, logFailure } from "../errors.js";
+import { checkJwksUrl } from "../jwks-check.js";
 import { Pool } from "@neondatabase/serverless";
 
 const ROUTE = "/neon-provisioner";
@@ -113,6 +114,18 @@ route.post("/", async (c) => {
   };
 
   try {
+    // Step 0: The JWKS URL must answer with a key set before anything is
+    // created: a broken URL then leaves no project behind.
+    enterStep("check JWKS URL");
+    const jwksCheck = await checkJwksUrl(jwks_url);
+    console.log({
+      message: `${ROUTE}: JWKS URL answered`,
+      route: ROUTE,
+      ray_id: rayId,
+      jwks_url,
+      jwks_check: jwksCheck,
+    });
+
     // Step 1: Check if project already exists, create if not
     let connection: Record<string, unknown>;
 
@@ -171,7 +184,19 @@ route.post("/", async (c) => {
     );
 
     if (!jwksExists) {
-      await addProjectJwks(projectId, jwks_url, jwt_audience, apiOptions);
+      try {
+        await addProjectJwks(projectId, jwks_url, jwt_audience, apiOptions);
+      } catch (error) {
+        // Neon fetches the URL from its own network. Said next to Neon's
+        // error, the check's result tells a URL that is down from a path
+        // that Neon alone cannot take.
+        throw new Error(
+          `${errorMessage(error)} (the JWKS URL answered this worker ` +
+            `${Math.round((Date.now() - started) / 1000)} s earlier: HTTP ${jwksCheck.status}, ` +
+            `${jwksCheck.keys} key(s), ${jwksCheck.ms} ms)`,
+          { cause: error },
+        );
+      }
     }
 
     // Step 3: Get branch_id for "main" branch
