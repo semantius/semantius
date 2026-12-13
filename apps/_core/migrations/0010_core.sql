@@ -81,6 +81,27 @@ END $$;
 
 GRANT USAGE ON SCHEMA public TO semantius_anonymous;
 
+-- Let the installing role switch to semantius_anonymous, as it can to
+-- semantius_user, so a test can act as a request without a token
+-- (0507_test_file_downloads.sql). Since PostgreSQL 16 a non-superuser that
+-- creates a role holds it only WITH ADMIN, and SET ROLE needs SET: without
+-- this, neondb_owner on Neon and postgres on Supabase are refused (42501).
+-- INHERIT FALSE: the installing role gains none of its privileges. Never a
+-- superuser, which may switch to any role. Outside the creation above, so a
+-- database whose role already exists gets it too (dropall keeps roles). A role
+-- created by another role, which the installing one holds no ADMIN on, is
+-- skipped with a NOTICE, as 0030_session_authenticator.sql does.
+DO $$
+BEGIN
+    IF NOT (SELECT rolsuper FROM pg_catalog.pg_roles WHERE rolname = current_user) THEN
+        BEGIN
+            EXECUTE format('GRANT semantius_anonymous TO %I WITH INHERIT FALSE, SET TRUE', current_user);
+        EXCEPTION WHEN insufficient_privilege THEN
+            RAISE NOTICE 'Skipped GRANT semantius_anonymous TO %: it holds no ADMIN OPTION on semantius_anonymous, so a test cannot act as the anonymous role here; grant it as a privileged role if needed.', current_user;
+        END;
+    END IF;
+END $$;
+
 -- Create the common schema
 CREATE SCHEMA IF NOT EXISTS common;
 
