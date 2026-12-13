@@ -42,6 +42,9 @@ REVOKE EXECUTE ON FUNCTION common.get_user_modules() FROM PUBLIC;
 -- A disabled user is refused (42501, hint code 90013, raised by
 -- rbac.upsert_user_from_jwt) before anything is written: the token is valid,
 -- but the principal may not use the system, so a sign-in must not succeed.
+-- The semantius_admin claim of a Semantius Cloud token assigns or removes the
+-- Administrator role here (rbac.semantius_admin_claim), the one place a
+-- request may write it.
 CREATE OR REPLACE FUNCTION public.get_userinfo()
 RETURNS JSONB AS $$
 DECLARE
@@ -51,6 +54,7 @@ DECLARE
     v_first_name TEXT;
     v_last_name TEXT;
     v_user_id BIGINT;
+    v_semantius_admin BOOLEAN;
     v_result JSONB;
     v_roles JSONB;
     v_permissions JSONB;
@@ -88,6 +92,34 @@ BEGIN
         RAISE EXCEPTION 'Failed to create or find user: external_id = ${external_id}'
             USING ERRCODE = '90008',
                   HINT = jsonb_build_object('external_id', v_external_id)::text;
+    END IF;
+
+    -- The organization decides role 2 for its members (rbac.semantius_admin_claim):
+    -- true assigns it, any other value removes it, and no claim leaves it alone.
+    -- Each write is tested for first, so a sign-in that changes nothing stays a
+    -- read: the statement-level triggers on user_roles fire even for a
+    -- statement that touches no row.
+    --
+    -- The claim wins over two things on purpose. On a first sign-in, the users
+    -- trigger (rbac.auto_assign_user_role) may just have elected this user the
+    -- bootstrap administrator, and a false claim takes that back. And
+    -- rbac.assert_administrator_remains does not refuse removing the last
+    -- Administrator, because this function runs as the owner, which has
+    -- BYPASSRLS. A demotion made in the organization is never kept here; the
+    -- organization always has an owner, whose token says true and restores an
+    -- Administrator at their next sign-in.
+    v_semantius_admin := rbac.semantius_admin_claim();
+    IF v_semantius_admin THEN
+        IF NOT EXISTS (SELECT 1 FROM user_roles WHERE user_id = v_user_id AND role_id = 2) THEN
+            -- ON CONFLICT for two sign-ins of the same user racing past the test.
+            INSERT INTO user_roles (user_id, role_id)
+            VALUES (v_user_id, 2)
+            ON CONFLICT (user_id, role_id) DO NOTHING;
+        END IF;
+    ELSIF NOT v_semantius_admin THEN
+        IF EXISTS (SELECT 1 FROM user_roles WHERE user_id = v_user_id AND role_id = 2) THEN
+            DELETE FROM user_roles WHERE user_id = v_user_id AND role_id = 2;
+        END IF;
     END IF;
 
     -- Build roles array with role details

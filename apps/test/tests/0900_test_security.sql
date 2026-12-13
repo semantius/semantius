@@ -385,12 +385,13 @@ SELECT is(
 -- TEST 2.8: The request role's EXECUTE on rbac functions
 -- =====================================================
 -- Each rbac function is granted to semantius_user next to its definition, so
--- the grant does not depend on the role that runs migrate(). The four below
+-- the grant does not depend on the role that runs migrate(). The five below
 -- are revoked instead: upsert_user_from_jwt and get_user_permissions_by_id take
 -- a subject or an internal id with no guard of their own, and the two scope
--- helpers are correct only inside the definer permission checkers. One set, so
--- a function without its grant shows up as an extra row and a grant that comes
--- back on one of the four as a missing one, each by name.
+-- helpers and semantius_admin_claim are correct only inside the definer
+-- permission checkers. One set, so a function without its grant shows up as an
+-- extra row and a grant that comes back on one of the five as a missing one,
+-- each by name.
 
 SELECT set_eq(
     $$SELECT n.nspname || '.' || p.proname || '(' || pg_catalog.oidvectortypes(p.proargtypes) || ')'
@@ -401,8 +402,9 @@ SELECT set_eq(
     ARRAY['rbac.expand_scopes(text)',
           'rbac.get_user_permissions_by_id(bigint)',
           'rbac.scope_closure()',
+          'rbac.semantius_admin_claim()',
           'rbac.upsert_user_from_jwt(text, text, text, text, text)'],
-    'semantius_user can execute every rbac function except the four it must not reach'
+    'semantius_user can execute every rbac function except the five it must not reach'
 );
 
 SELECT * FROM finish();

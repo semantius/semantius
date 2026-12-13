@@ -95,6 +95,17 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   token from the trusted issuer is accepted, which is also what Neon does when
   the provider's audience is left blank. `semantius.status()` reports
   `jwt_aud_set = false` until the row is written with a non-empty value.
+- **A Semantius Cloud token decides the Administrator role of its user.**
+  semantius-auth sets a `semantius_admin` claim on the token of every member
+  of the token's organization. `get_userinfo()` assigns role 2 when it is
+  `true` and removes it on any other value, and until then every check of the
+  caller's own roles and permissions leaves role 2 out. The removal goes
+  through even for the last Administrator. The claim is honored only from an
+  issuer of the form `https://<host>.semantius.cloud/api/auth`, only when
+  `jwt_aud` is set, because the audience is what ties the claim to this
+  database's organization, and never in an OAuth bearer session, where the
+  client writes the claim settings itself. A token without the claim leaves
+  the role as the database has it.
 - **The transaction-scoped context cache is client-writable, and it stays
   that way.** The `app.*` settings written by
   `rbac.ensure_context_initialized()` are ordinary settings. Behind PostgREST

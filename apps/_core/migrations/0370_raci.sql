@@ -67,6 +67,8 @@ REVOKE EXECUTE ON FUNCTION common.assign_agent_external_id() FROM PUBLIC;
 -- every definer the request role can execute; the user's id comes from
 -- rbac.user_id(), the one place that resolves it, which raises rather than
 -- answer for a session without a user. Joins user_roles ⋈ raci_assignments.
+-- Role 2 does not count for a caller whose token says it is not an
+-- Administrator (rbac.semantius_admin_claim), as in the caller's permissions.
 
 CREATE OR REPLACE FUNCTION is_raci_actor(
     p_entity   TEXT,
@@ -81,9 +83,11 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_user_id BIGINT;
+    v_withhold_admin BOOLEAN;
 BEGIN
     PERFORM rbac.uid();
     v_user_id := rbac.user_id();
+    v_withhold_admin := rbac.semantius_admin_claim() IS FALSE;
     RETURN EXISTS (
         SELECT 1
         FROM   process_gates pg
@@ -93,6 +97,7 @@ BEGIN
           AND  pg.to_state  = p_to_state
           AND  ra.raci      = p_letter
           AND  ur.user_id   = v_user_id
+          AND  (ur.role_id <> 2 OR NOT v_withhold_admin)
     );
 END;
 $$;
@@ -120,6 +125,7 @@ SET search_path = public, pg_temp
 AS $$
 DECLARE
     v_user_id BIGINT;
+    v_withhold_admin BOOLEAN;
 BEGIN
     PERFORM rbac.uid();
 
@@ -130,7 +136,10 @@ BEGIN
     -- governs (entity, to_state). A consulted-gate is always evaluated by an actor who is a RACI
     -- participant (R/A initiating the transition), so legitimate use is unaffected; a non-
     -- participant probe fails closed (FALSE), indistinguishable from "not yet consulted".
+    -- Role 2 does not make a participant of a caller whose token says it is not an
+    -- Administrator (rbac.semantius_admin_claim), as in is_raci_actor.
     v_user_id := rbac.user_id();
+    v_withhold_admin := rbac.semantius_admin_claim() IS FALSE;
 
     IF NOT EXISTS (
         SELECT 1
@@ -140,6 +149,7 @@ BEGIN
         WHERE  pg.entity   = p_entity
           AND  pg.to_state = p_to_state
           AND  ur.user_id  = v_user_id
+          AND  (ur.role_id <> 2 OR NOT v_withhold_admin)
     ) THEN
         RETURN FALSE;
     END IF;

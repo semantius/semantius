@@ -358,6 +358,105 @@ COMMENT ON FUNCTION rbac.uid IS
 'JWT validation gate + user identity. Checks role=authenticated, returns sub. A token with NO role claim is accepted when its roles claim contains authenticated - the shape Microsoft Entra ID emits, where role and roles are both restricted claims and an app role is the only way to say it; a role claim holding any other value is still refused. A token whose iss is a Microsoft Entra ID issuer returns entra.<tid>.<oid> instead of sub (Entra sub differs per app registration), written back into request.jwt.claim.sub; such a token without tid or oid is refused. Auto-detects and normalizes Neon/Supabase JWT formats. When _settings contains a jwt_aud entry the JWT aud claim must match. STABLE, but that never memoizes a PL/pgSQL call - every textual call runs the full validation and a _settings read; the hot paths (rbac.has_permission, has_any_permission, user_id, ensure_context_initialized) carry their own warm test instead of calling this on every check.';
 
 -- =====================================================
+-- THE semantius_admin CLAIM
+-- =====================================================
+-- semantius-auth, the authorization server of Semantius Cloud, puts
+-- semantius_admin on the token of every member of the organization the token
+-- is for: true when the member's role there is at admin level, false below it.
+-- A token for anybody else carries no such claim. For the members of the
+-- organization, the claim makes the organization the source of the
+-- Administrator role (role 2):
+--   * true: public.get_userinfo() assigns role 2 when the user lacks it. A
+--     promotion waits for that call, the next sign-in, because get_userinfo
+--     is the one function a request may write a row through.
+--   * any other value: get_userinfo() removes role 2, and until it has, every
+--     reader of the caller's own roles and permissions leaves role 2 out
+--     (rbac.get_user_permissions_by_id, user_role_ids, user_has_permission,
+--     is_raci_actor, has_consultation). A demotion takes effect with the first
+--     token that carries it, a refreshed token included, without a write.
+--   * absent: nothing. A user outside the organization, such as a service user
+--     behind an API key, keeps the role 2 the database gives them.
+--
+-- Returns TRUE, FALSE, or NULL when the claim does not apply, which is:
+--   * an OAuth bearer session. There the client runs SQL itself and can write
+--     every request.jwt.claim.* setting, the issuer and this claim included.
+--     rbac.uid() takes only the subject from system_user, which the client
+--     cannot forge; no other claim of such a session is the issuer's word.
+--   * a token from another issuer. The claim name is ours, but nothing stops
+--     another identity provider from emitting it, and only semantius-auth
+--     scopes it to one organization. semantius-auth serves every tenant under
+--     *.semantius.cloud and signs with iss = https://<host>/api/auth, so the
+--     issuer has to have exactly that shape: one DNS label, no port, the fixed
+--     path. As with the Entra issuers in rbac.uid(), the token layer has
+--     already refused a signature from an issuer it does not trust; iss tells
+--     the trusted ones apart.
+--   * a database without a jwt_aud setting. The claim speaks of one
+--     organization, and only the audience ties the token to this one:
+--     semantius-auth always adds tenant://<org id>, provisioning stores that as
+--     jwt_aud, and rbac.uid() enforces it. Without the row, a token minted for
+--     another organization would pass rbac.uid() and bring that
+--     organization's verdict here.
+--
+-- Reads the request.jwt.claim.* settings, which rbac.uid() has filled from a
+-- request.jwt.claims blob by the time anyone calls this: every caller has
+-- authenticated first. A JSON true arrives as 'true'. An unset or empty
+-- setting is an absent claim.
+--
+-- SECURITY INVOKER and not executable by the request role: every caller is a
+-- definer running as the owner, which may read _settings, and the answer means
+-- something only inside the checks that use it.
+CREATE OR REPLACE FUNCTION rbac.semantius_admin_claim()
+RETURNS BOOLEAN AS $$
+DECLARE
+    v_claim TEXT;
+BEGIN
+    IF system_user LIKE 'oauth:%' THEN
+        RETURN NULL;
+    END IF;
+
+    -- First, because absent is the common case: every token of every other
+    -- issuer, and every non-member's token from this one.
+    v_claim := current_setting('request.jwt.claim.semantius_admin', true);
+    IF v_claim IS NULL OR v_claim = '' THEN
+        RETURN NULL;
+    END IF;
+
+    -- IS NOT TRUE, not a negated match: a missing iss gives a NULL match,
+    -- which a plain IF would read as "not refused".
+    IF (current_setting('request.jwt.claim.iss', true)
+            ~ '^https://[a-z0-9-]+\.semantius\.cloud/api/auth$') IS NOT TRUE THEN
+        RETURN NULL;
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM _settings WHERE name = 'jwt_aud' AND value <> '') THEN
+        RETURN NULL;
+    END IF;
+
+    RETURN v_claim = 'true';
+END;
+$$ LANGUAGE plpgsql STABLE SET search_path = rbac, public, pg_temp;
+
+-- The explicit revoke from semantius_user is needed: the ALTER DEFAULT
+-- PRIVILEGES in 0060_rbac_schema.once.sql grants EXECUTE on every function
+-- created in this schema.
+REVOKE EXECUTE ON FUNCTION rbac.semantius_admin_claim() FROM PUBLIC, semantius_user;
+
+COMMENT ON FUNCTION rbac.semantius_admin_claim IS
+'The semantius_admin claim of a Semantius Cloud token: TRUE or FALSE, or NULL when it does not apply - no claim, an issuer other than https://<host>.semantius.cloud/api/auth, no jwt_aud setting, or an OAuth bearer session. TRUE makes get_userinfo() assign the Administrator role (role 2); FALSE makes it remove role 2, and makes the readers of the caller''s own roles and permissions leave role 2 out until then.';
+
+-- On an upgrade the definers that reach this (ensure_context_initialized
+-- through get_user_permissions_by_id, user_role_ids, user_has_permission,
+-- get_userinfo and the RACI checks) already run as semantius_owner, while this
+-- function stays owned by the installer until 9900_owner_hardening.sql runs
+-- last, and without the grant they could not call it in between.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'semantius_owner') THEN
+        GRANT EXECUTE ON FUNCTION rbac.semantius_admin_claim() TO semantius_owner;
+    END IF;
+END $$;
+
+-- =====================================================
 -- USER MANAGEMENT
 -- =====================================================
 
@@ -712,6 +811,7 @@ RETURNS BOOLEAN AS $$
 DECLARE
     v_scope_closure TEXT;
     v_has_permission BOOLEAN;
+    v_withhold_admin BOOLEAN;
 BEGIN
     -- Self-or-admin, as at rbac.get_user_by_external_id, where the rule is
     -- explained. Note that the admin test runs through rbac.has_permission and
@@ -721,6 +821,13 @@ BEGIN
     IF p_external_id IS DISTINCT FROM rbac.uid() THEN
         PERFORM rbac.require_permission('admin');
     END IF;
+
+    -- Asked about itself by a caller whose token says it is not an
+    -- Administrator, role 2 does not count (rbac.semantius_admin_claim). The
+    -- subject is compared with the setting rbac.uid() has just resolved, so a
+    -- second full validation is not needed.
+    v_withhold_admin := (p_external_id = current_setting('request.jwt.claim.sub', true)) IS TRUE
+                        AND rbac.semantius_admin_claim() IS FALSE;
 
     -- Validate inputs
     IF p_external_id IS NULL OR trim(p_external_id) = '' THEN
@@ -745,6 +852,7 @@ BEGIN
         WHERE u.external_id = p_external_id
           AND u.external_id <> ''
           AND u.is_disabled = FALSE
+          AND (ur.role_id <> 2 OR NOT v_withhold_admin)
 
         UNION
 
@@ -1182,15 +1290,35 @@ COMMENT ON FUNCTION rbac.require_any_permission IS
 -- outside guard test 0900_test_security.sql's rule that every definer calls
 -- rbac.uid(): an internal helper with no identity of its own to authenticate
 -- should not satisfy that rule by pretense.
+--
+-- The one thing it reads from the request: when the user is the subject of the
+-- request's token, and that token says the user is not an Administrator
+-- (rbac.semantius_admin_claim), role 2 does not count. The test is on the user
+-- and not on the caller, because ensure_context_initialized builds the
+-- caller's permission cache through here before the context names anyone, and
+-- an administrator asking about another user must still see that user's
+-- stored roles. The subject is the setting rbac.uid() resolved, as in the warm
+-- tests of this file; every caller authenticates before it gets here, and a
+-- direct call without claims reads no claim and withholds nothing.
 CREATE OR REPLACE FUNCTION rbac.get_user_permissions_by_id(p_user_id BIGINT)
 RETURNS TABLE (permission_name TEXT) AS $$
+DECLARE
+    v_external_id    TEXT;
+    v_withhold_admin BOOLEAN;
 BEGIN
-    -- A disabled user has no permissions.
-    IF p_user_id IS NULL OR NOT EXISTS (
-        SELECT 1 FROM users WHERE id = p_user_id AND is_disabled = FALSE
-    ) THEN
+    IF p_user_id IS NULL THEN
         RETURN;
     END IF;
+
+    -- A disabled user has no permissions.
+    SELECT external_id INTO v_external_id
+      FROM users WHERE id = p_user_id AND is_disabled = FALSE;
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+
+    v_withhold_admin := (v_external_id = current_setting('request.jwt.claim.sub', true)) IS TRUE
+                        AND rbac.semantius_admin_claim() IS FALSE;
 
     RETURN QUERY
     WITH RECURSIVE permission_tree AS (
@@ -1198,6 +1326,7 @@ BEGIN
         FROM user_roles ur
         JOIN role_permissions rp ON rp.role_id = ur.role_id
         WHERE ur.user_id = p_user_id
+          AND (ur.role_id <> 2 OR NOT v_withhold_admin)
         UNION
         SELECT up.permission_name
         FROM user_permissions up
@@ -1215,8 +1344,10 @@ COMMENT ON FUNCTION rbac.get_user_permissions_by_id IS
 'Returns all effective permissions for an already-resolved internal user id:
 role grants, direct per-user grants, and their hierarchy closure (UNION already
 de-duplicates, so no DISTINCT is needed per branch). A disabled or unknown id
-returns no rows. Has no subject to authenticate, so it carries no guard of its
-own - see the comment above this function for why that is safe.';
+returns no rows. Role 2 (Administrator) does not count for the subject of the
+request''s token when its semantius_admin claim is not true
+(rbac.semantius_admin_claim). Has no subject to authenticate, so it carries no
+guard of its own - see the comment above this function for why that is safe.';
 
 -- Not a request-role capability: it takes an internal id directly, with no
 -- self-or-admin guard, because it has no subject of its own to check against
@@ -1448,20 +1579,26 @@ CREATE OR REPLACE FUNCTION rbac.user_role_ids()
 RETURNS BIGINT[] AS $$
 DECLARE
     v_user BIGINT := rbac.user_id_or_null();
+    v_withhold_admin BOOLEAN;
 BEGIN
     IF v_user IS NULL THEN
         RETURN ARRAY[]::BIGINT[];
     END IF;
     PERFORM rbac.uid();
+    -- Role 2 is left out for a caller whose token says it is not an
+    -- Administrator (rbac.semantius_admin_claim), as it is from the permission
+    -- cache, so $role_ids and the role queues of my_tasks agree with it.
+    v_withhold_admin := rbac.semantius_admin_claim() IS FALSE;
     RETURN (SELECT coalesce(array_agg(ur.role_id ORDER BY ur.role_id), ARRAY[]::BIGINT[])
               FROM user_roles ur
-             WHERE ur.user_id = v_user);
+             WHERE ur.user_id = v_user
+               AND (ur.role_id <> 2 OR NOT v_withhold_admin));
 END;
 $$ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = rbac, public, pg_temp;
 GRANT EXECUTE ON FUNCTION rbac.user_role_ids() TO semantius_user;
 
 COMMENT ON FUNCTION rbac.user_role_ids IS
-'The ids of the roles the current user holds, ascending; empty for a user without roles and for a session without a user.';
+'The ids of the roles the current user holds, ascending; empty for a user without roles and for a session without a user. Leaves out role 2 (Administrator) when the token''s semantius_admin claim is not true (rbac.semantius_admin_claim).';
 
 -- =====================================================
 -- THE CALLER, READ INSIDE AN INLINED FILTER
