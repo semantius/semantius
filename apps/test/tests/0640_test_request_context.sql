@@ -58,8 +58,8 @@ INSERT INTO fields (table_name, field_name, title, format) VALUES ('ctx_backfill
 INSERT INTO ctx_backfill (label) VALUES ('before the rule');
 
 -- A disabled principal: its claims are valid, its row is not enabled.
-INSERT INTO users (external_id, email, is_disabled)
-VALUES ('ctx-disabled', 'ctx-disabled@test.com', TRUE);
+INSERT INTO users (external_id, email, display_name, is_disabled)
+VALUES ('ctx-disabled', 'ctx-disabled@test.com', 'Ctx Disabled', TRUE);
 
 -- =====================================================
 -- GROUP 1: the authentication gate

@@ -569,10 +569,31 @@ DECLARE
     v_first_name   TEXT;
     v_last_name    TEXT;
     v_is_disabled  BOOLEAN;
+    v_name_claim   TEXT;
+    v_name_default TEXT;
 BEGIN
     IF p_external_id IS NULL OR trim(p_external_id) = '' THEN
         RAISE EXCEPTION 'external_id cannot be null or empty' USING ERRCODE = '90007';
     END IF;
+
+    -- display_name is required (0480_users_display_name_required.once.sql): its
+    -- check refuses, with 90258, a row whose display_name has no visible
+    -- character, on INSERT and on every UPDATE of the row. Many tokens carry no
+    -- name claim (machine tokens, Entra app tokens, providers that send it only
+    -- for a profile scope), and writing '' for them would refuse the sign-in
+    -- itself. So a missing name falls back to the given and family name, then
+    -- the email, then the external id, which the guard above has made non-empty.
+    -- The same value fills a stored display_name that is blank, as on a row from
+    -- before the field was required, because the check refuses the last_seen
+    -- refresh of such a row too. A claim is tested with the check's own pattern,
+    -- so a name of white space alone counts as none.
+    v_name_claim := CASE WHEN p_display_name ~ '[^[:space:]]' THEN p_display_name END;
+    v_name_default := COALESCE(
+        v_name_claim,
+        CASE WHEN concat_ws(' ', p_first_name, p_last_name) ~ '[^[:space:]]'
+             THEN btrim(concat_ws(' ', p_first_name, p_last_name)) END,
+        CASE WHEN p_email ~ '[^[:space:]]' THEN p_email END,
+        p_external_id);
 
     SELECT id, last_seen, email, display_name, first_name, last_name, is_disabled
       INTO v_id, v_last_seen, v_email, v_display_name, v_first_name, v_last_name, v_is_disabled
@@ -597,14 +618,18 @@ BEGIN
         IF v_last_seen IS NULL
            OR v_last_seen < CURRENT_TIMESTAMP - INTERVAL '5 minutes'
            OR v_email        IS DISTINCT FROM COALESCE(p_email, v_email)
-           OR v_display_name IS DISTINCT FROM COALESCE(NULLIF(p_display_name, ''), v_display_name)
+           OR v_display_name IS DISTINCT FROM COALESCE(v_name_claim,
+                                                       CASE WHEN v_display_name ~ '[^[:space:]]' THEN v_display_name END,
+                                                       v_name_default)
            OR v_first_name   IS DISTINCT FROM COALESCE(NULLIF(p_first_name, ''), v_first_name)
            OR v_last_name    IS DISTINCT FROM COALESCE(NULLIF(p_last_name, ''), v_last_name)
         THEN
             UPDATE users
                SET last_seen    = CURRENT_TIMESTAMP,
                    email        = COALESCE(p_email, email),
-                   display_name = COALESCE(NULLIF(p_display_name, ''), display_name),
+                   display_name = COALESCE(v_name_claim,
+                                           CASE WHEN display_name ~ '[^[:space:]]' THEN display_name END,
+                                           v_name_default),
                    first_name   = COALESCE(NULLIF(p_first_name, ''), first_name),
                    last_name    = COALESCE(NULLIF(p_last_name, ''), last_name)
              WHERE id = v_id;
@@ -613,15 +638,19 @@ BEGIN
     END IF;
 
     -- First login. ON CONFLICT covers two first logins racing: the loser
-    -- updates the winner's row once, unthrottled, which is harmless.
+    -- updates the winner's row once, unthrottled, which is harmless. Its
+    -- display_name reads the claim, not EXCLUDED: EXCLUDED holds the fallback,
+    -- which would overwrite a name an administrator gave the row.
     INSERT INTO users (external_id, email, display_name, first_name, last_name, last_seen)
-    VALUES (p_external_id, p_email, COALESCE(p_display_name, ''), COALESCE(p_first_name, ''), COALESCE(p_last_name, ''), CURRENT_TIMESTAMP)
+    VALUES (p_external_id, p_email, v_name_default, COALESCE(p_first_name, ''), COALESCE(p_last_name, ''), CURRENT_TIMESTAMP)
     -- The arbiter is the data dictionary's partial unique index, so the predicate
     -- has to be repeated for inference to work.
     ON CONFLICT (external_id) WHERE external_id IS NOT NULL AND external_id <> '' DO UPDATE
     SET last_seen    = CURRENT_TIMESTAMP,
         email        = COALESCE(EXCLUDED.email, users.email),
-        display_name = COALESCE(NULLIF(EXCLUDED.display_name, ''), users.display_name),
+        display_name = COALESCE(v_name_claim,
+                                CASE WHEN users.display_name ~ '[^[:space:]]' THEN users.display_name END,
+                                v_name_default),
         first_name   = COALESCE(NULLIF(EXCLUDED.first_name, ''), users.first_name),
         last_name    = COALESCE(NULLIF(EXCLUDED.last_name, ''), users.last_name)
     RETURNING id, is_disabled INTO v_id, v_is_disabled;
@@ -639,7 +668,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY INVOKER SET search_path = rbac, public, pg_temp;
 
 COMMENT ON FUNCTION rbac.upsert_user_from_jwt IS
-'Creates or updates user record from JWT claims. Stores name as display_name, given_name as first_name, family_name as last_name. A repeat call within five minutes of the stored last_seen, with claims that match the stored values, writes nothing at all - not even last_seen - so a heartbeat login costs one indexed SELECT. A disabled user is refused with 42501 (hint code 90013) and nothing is written. Called by get_userinfo().';
+'Creates or updates user record from JWT claims. Stores name as display_name, given_name as first_name, family_name as last_name. display_name is required, so a token without a name gives it given_name and family_name, else email, else the external id, both at the first sign-in and when the stored display_name is blank; a stored name is never replaced by that fallback. A repeat call within five minutes of the stored last_seen, with claims that match the stored values, writes nothing at all - not even last_seen - so a heartbeat login costs one indexed SELECT. A disabled user is refused with 42501 (hint code 90013) and nothing is written. Called by get_userinfo().';
 
 -- Provisioning is not a request-role capability. This function takes the subject
 -- as a parameter and writes to users, so a caller that could reach it could

@@ -3,7 +3,7 @@
 -- updated when a user calls get_userinfo() with new JWT claims
 BEGIN;
 
-SELECT plan(13);
+SELECT plan(24);
 
 -- =====================================================
 -- TEST: Claims are stored on first call
@@ -158,6 +158,128 @@ SELECT ok(
     )),
     'the table declares no competing UNIQUE constraint on external_id'
 );
+
+-- =====================================================
+-- TEST: display_name is required, and a sign-in never writes it blank
+-- =====================================================
+-- The required check refuses a blank display_name on INSERT and on every UPDATE
+-- of a row, the sign-in's own included. Many tokens carry no name claim, so
+-- rbac.upsert_user_from_jwt falls back to the given and family name, the email,
+-- then the external id. A stored name is never replaced by that fallback: the
+-- empty-claims login above keeps 'Updated Full Name'.
+
+-- A request carrying exactly these claims, from a clean request context.
+CREATE FUNCTION pg_temp.sign_in_with(p_sub TEXT, p_email TEXT, p_name TEXT, p_given TEXT, p_family TEXT)
+RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    RESET ROLE;
+    PERFORM set_config('request.jwt.claims', '', true);
+    PERFORM set_config('request.jwt.claim.role', 'authenticated', true);
+    PERFORM set_config('request.jwt.claim.aud', '', true);
+    PERFORM set_config('request.jwt.claim.sub', p_sub, true);
+    PERFORM set_config('request.jwt.claim.email', p_email, true);
+    PERFORM set_config('request.jwt.claim.name', p_name, true);
+    PERFORM set_config('request.jwt.claim.given_name', p_given, true);
+    PERFORM set_config('request.jwt.claim.family_name', p_family, true);
+    PERFORM set_config('app.current_user_id', NULL, false);
+    PERFORM set_config('app.current_external_id', NULL, false);
+    PERFORM set_config('app.user_permissions', NULL, false);
+    PERFORM set_config('app.context_initialized', NULL, false);
+    PERFORM set_config('app.current_role_ids', NULL, false);
+    PERFORM set_config('app.oauth_scopes', NULL, false);
+    SET ROLE semantius_user;
+    PERFORM set_config('search_path', 'pgtap, public', true);
+END
+$$;
+
+SELECT is(
+    (SELECT input_type FROM fields WHERE table_name = 'users' AND field_name = 'display_name'),
+    'required',
+    'users.display_name is required'
+);
+
+SELECT ok(
+    EXISTS (SELECT 1 FROM pg_constraint
+             WHERE conrelid = 'public.users'::regclass AND conname = 'users_display_name_assert'),
+    'the required check of users.display_name is on the table'
+);
+
+SELECT authenticate_as('user3');
+
+SELECT throws_ok(
+    $$ INSERT INTO users (external_id, email) VALUES ('dn-none', 'dn-none@test.com') $$,
+    '90258',
+    NULL,
+    'an administrator cannot create a user without a display_name'
+);
+
+SELECT throws_ok(
+    $$ INSERT INTO users (external_id, email, display_name) VALUES ('dn-spaces', 'dn-spaces@test.com', '   ') $$,
+    '90258',
+    NULL,
+    'a display_name of white space alone counts as missing'
+);
+
+SELECT pg_temp.sign_in_with('dn-given', 'dn-given@test.com', '', 'Grace', 'Hopper');
+SELECT is(
+    public.get_userinfo()->>'display_name',
+    'Grace Hopper',
+    'a first sign-in without a name claim takes the given and family name'
+);
+
+SELECT pg_temp.sign_in_with('dn-email', 'dn-email@test.com', '', '', '');
+SELECT is(
+    public.get_userinfo()->>'display_name',
+    'dn-email@test.com',
+    'a first sign-in without any name takes the email'
+);
+
+SELECT pg_temp.sign_in_with('dn-sub', '', '', '', '');
+SELECT is(
+    public.get_userinfo()->>'display_name',
+    'dn-sub',
+    'a first sign-in without a name or an email takes the external id'
+);
+
+SELECT pg_temp.sign_in_with('dn-blank-claim', 'dn-blank-claim@test.com', '   ', '', '');
+SELECT is(
+    public.get_userinfo()->>'display_name',
+    'dn-blank-claim@test.com',
+    'a name claim of white space alone counts as no name'
+);
+
+-- A row that was blank before the field became required, as on an upgraded
+-- database: the field is made optional, the row is written, and the field is
+-- made required again, which is the path 0480_users_display_name_required.once.sql
+-- takes on such a database.
+SELECT authenticate_as('user3');
+RESET ROLE;
+UPDATE fields SET input_type = 'default' WHERE table_name = 'users' AND field_name = 'display_name';
+INSERT INTO users (external_id, email, display_name, last_seen)
+VALUES ('dn-legacy', 'dn-legacy@test.com', '', '2000-01-01 00:00:00+00');
+UPDATE fields SET input_type = 'required' WHERE table_name = 'users' AND field_name = 'display_name';
+
+SELECT is(
+    (SELECT display_name FROM users WHERE external_id = 'dn-legacy'),
+    '',
+    'making display_name required leaves a row that is already blank as it is'
+);
+
+SELECT throws_ok(
+    $$ UPDATE users SET first_name = 'Legacy' WHERE external_id = 'dn-legacy' $$,
+    '90258',
+    NULL,
+    'every update of a blank row is refused until a name is filled in'
+);
+
+SELECT pg_temp.sign_in_with('dn-legacy', 'dn-legacy@test.com', '', '', '');
+SELECT is(
+    public.get_userinfo()->>'display_name',
+    'dn-legacy@test.com',
+    'the sign-in of a user whose stored display_name is blank fills it instead of being refused'
+);
+
+RESET ROLE;
 
 SELECT * FROM finish();
 ROLLBACK;

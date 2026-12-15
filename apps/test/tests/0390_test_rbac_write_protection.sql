@@ -29,7 +29,7 @@ SELECT authenticate_as('user1');
 
 -- 1. INSERT is rejected by the RLS WITH CHECK (insufficient_privilege).
 SELECT throws_ok(
-    $$ INSERT INTO users (external_id, email) VALUES ('attacker_injected', 'evil@example.com') $$,
+    $$ INSERT INTO users (external_id, email, display_name) VALUES ('attacker_injected', 'evil@example.com', 'Attacker') $$,
     '42501',
     NULL,
     'regular user cannot INSERT into users (RLS WITH CHECK)'

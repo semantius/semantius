@@ -217,14 +217,14 @@ SELECT authenticate_as('user3');
 -- GROUP 3: a user must bring an identity, an agent is given one
 -- =====================================================
 SELECT throws_ok(
-    $$ INSERT INTO users (external_id, email) VALUES ('', 'blank@example.com') $$,
+    $$ INSERT INTO users (external_id, email, display_name) VALUES ('', 'blank@example.com', 'Blank') $$,
     '23514',
     NULL,
     'a user with an empty external_id is refused'
 );
 
 SELECT throws_ok(
-    $$ INSERT INTO users (email) VALUES ('nobody@example.com') $$,
+    $$ INSERT INTO users (email, display_name) VALUES ('nobody@example.com', 'Nobody') $$,
     '23502',
     NULL,
     'a user without an external_id is refused: nothing generates one'
@@ -237,9 +237,9 @@ SELECT throws_ok(
     'an existing identity cannot be blanked'
 );
 
-INSERT INTO users (email, is_agent) VALUES ('agent_a@example.com', TRUE), ('agent_b@example.com', TRUE);
-INSERT INTO users (external_id, email, is_agent) VALUES ('', 'agent_c@example.com', TRUE);
-INSERT INTO users (external_id, email, is_agent) VALUES ('bot-7', 'agent_d@example.com', TRUE);
+INSERT INTO users (email, display_name, is_agent) VALUES ('agent_a@example.com', 'Agent A', TRUE), ('agent_b@example.com', 'Agent B', TRUE);
+INSERT INTO users (external_id, email, display_name, is_agent) VALUES ('', 'agent_c@example.com', 'Agent C', TRUE);
+INSERT INTO users (external_id, email, display_name, is_agent) VALUES ('bot-7', 'agent_d@example.com', 'Agent D', TRUE);
 
 SELECT is(
     (SELECT count(*)::int FROM users
@@ -263,7 +263,7 @@ SELECT is(
 );
 
 SELECT throws_ok(
-    $$ INSERT INTO users (external_id, email) VALUES ('user3', 'clash@example.com') $$,
+    $$ INSERT INTO users (external_id, email, display_name) VALUES ('user3', 'clash@example.com', 'Clash') $$,
     '23505',
     NULL,
     'a non-empty external_id is still unique'

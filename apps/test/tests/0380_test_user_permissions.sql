@@ -135,7 +135,7 @@ SELECT is(
 -- delete the user, verify user_permissions record is cascade-deleted
 -- =====================================================
 
-INSERT INTO users (external_id, email) VALUES ('TEST', 'test_user@test.com');
+INSERT INTO users (external_id, email, display_name) VALUES ('TEST', 'test_user@test.com', 'Test User');
 
 INSERT INTO user_permissions (user_id, permission_name)
 SELECT u.id, p.permission_name
@@ -218,11 +218,11 @@ VALUES ('Hotpath Sweep Role', 'equivalence sweep: grants the top of the chain', 
 INSERT INTO role_permissions (role_id, permission_name)
 SELECT id, 'hotpath:a' FROM roles WHERE role_name = 'Hotpath Sweep Role';
 
-INSERT INTO users (external_id, email) VALUES
-    ('hotpath-direct-grant', 'hotpath-direct-grant@test.com'),
-    ('hotpath-hierarchy',    'hotpath-hierarchy@test.com'),
-    ('hotpath-disabled',     'hotpath-disabled@test.com'),
-    ('hotpath-no-roles',     'hotpath-no-roles@test.com');
+INSERT INTO users (external_id, email, display_name) VALUES
+    ('hotpath-direct-grant', 'hotpath-direct-grant@test.com', 'Hotpath Direct Grant'),
+    ('hotpath-hierarchy',    'hotpath-hierarchy@test.com',    'Hotpath Hierarchy'),
+    ('hotpath-disabled',     'hotpath-disabled@test.com',     'Hotpath Disabled'),
+    ('hotpath-no-roles',     'hotpath-no-roles@test.com',     'Hotpath No Roles');
 
 INSERT INTO user_permissions (user_id, permission_name)
 SELECT id, 'hotpath:c' FROM users WHERE external_id = 'hotpath-direct-grant';

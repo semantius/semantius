@@ -158,8 +158,8 @@ RESET ROLE;
 SELECT authenticate_as('firstuser_ui');
 
 -- Test 15/16: a second user created WITH last_seen gets role 1 but NOT role 2
-INSERT INTO users (id, external_id, email, last_seen)
-VALUES (9902, 'seconduser', 'second@test.com', CURRENT_TIMESTAMP);
+INSERT INTO users (id, external_id, email, display_name, last_seen)
+VALUES (9902, 'seconduser', 'second@test.com', 'Second User', CURRENT_TIMESTAMP);
 
 SELECT ok(
     (SELECT COUNT(*) FROM user_roles WHERE user_id = 9902 AND role_id = 1) = 1,
@@ -172,8 +172,8 @@ SELECT ok(
 );
 
 -- Test 17/18: a user created WITHOUT last_seen gets role 1 but NOT role 2
-INSERT INTO users (id, external_id, email, last_seen)
-VALUES (9903, 'thirduser', 'third@test.com', NULL);
+INSERT INTO users (id, external_id, email, display_name, last_seen)
+VALUES (9903, 'thirduser', 'third@test.com', 'Third User', NULL);
 
 SELECT ok(
     (SELECT COUNT(*) FROM user_roles WHERE user_id = 9903 AND role_id = 1) = 1,

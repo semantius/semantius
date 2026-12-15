@@ -203,8 +203,8 @@ SELECT is(rbac.uid(), 'user2', 'uid: a look-alike Entra host is not treated as E
 -- End to end: the warm-path caches compare against request.jwt.claim.sub, so
 -- the rewritten subject must find the user and stay warm on the next call.
 RESET ROLE;
-INSERT INTO users (id, external_id, email)
-VALUES (9410, 'entra.tenant-1.object-1', 'entra-user@test.com');
+INSERT INTO users (id, external_id, email, display_name)
+VALUES (9410, 'entra.tenant-1.object-1', 'entra-user@test.com', 'Entra User');
 SET ROLE semantius_user;
 SELECT set_config('search_path', 'pgtap, public', true);
 SELECT pg_temp.blank_neon_claims();

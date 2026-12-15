@@ -25,8 +25,8 @@ SELECT plan(34);
 SELECT authenticate_as('user3'); -- user3 is the admin user with user:manage permission
 
 -- Insert a new test user
-INSERT INTO users (id, external_id, email) 
-VALUES (9001, 'testuser1', 'testuser1@test.com');
+INSERT INTO users (id, external_id, email, display_name)
+VALUES (9001, 'testuser1', 'testuser1@test.com', 'Test User 1');
 
 -- Verify the user was created
 SELECT ok(
@@ -41,8 +41,8 @@ SELECT ok(
 );
 
 -- Test 2: Create another user and verify role 1 is auto-assigned
-INSERT INTO users (id, external_id, email) 
-VALUES (9002, 'testuser2', 'testuser2@test.com');
+INSERT INTO users (id, external_id, email, display_name)
+VALUES (9002, 'testuser2', 'testuser2@test.com', 'Test User 2');
 
 SELECT ok(
     (SELECT COUNT(*) FROM user_roles WHERE user_id = 9002 AND role_id = 1) = 1,
@@ -376,7 +376,7 @@ SELECT is(
 RESET ROLE;
 SET LOCAL search_path TO public, pgtap;
 
-INSERT INTO users (id, external_id, email) VALUES (9101, 'by_probe', 'by_probe@test.com');
+INSERT INTO users (id, external_id, email, display_name) VALUES (9101, 'by_probe', 'by_probe@test.com', 'By Probe');
 INSERT INTO roles (role_name, slug, description) VALUES ('By Probe Role', 'by_probe_role', 'Assigned and granted by the probe user');
 INSERT INTO user_roles (user_id, role_id, assigned_by)
 SELECT 1001, id, 9101 FROM roles WHERE slug = 'by_probe_role';
