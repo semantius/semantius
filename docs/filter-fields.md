@@ -29,10 +29,11 @@ row as `($1)`. PostgREST leaves computed columns out of `select=*`,
 so a client names the field. `get_schema` reports it as a boolean property with
 `writable: false` and its definition.
 
-The core entities carry four (`0150_dd_bootstrap.once.sql`):
+The bootstrap entities carry four (`0150_dd_bootstrap.once.sql`):
 `users.is_active`, every user that is not disabled, `users.is_active_user` and
 `users.is_active_agent`, the people and the agents among them, and
-`entities.is_attachable`.
+`entities.is_attachable`. `tasks.is_open`, every task still to do, comes with
+its entity (`0460_tasks_files_comments.jsonc`).
 
 ## The rule
 

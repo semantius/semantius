@@ -5,9 +5,9 @@
 --   PART 2  tasks without a parent: who sees them, claiming, delegating,
 --           reassigning, changing, deleting
 --   PART 3  tasks with a parent: one call, the parent decides
---   PART 4  my_tasks(), the inbox
+--   PART 4  my_tasks(), the inbox, and is_open, the open tasks
 --   PART 5  files: the file in content, its bytes in files_blobs, the size, the
---           uploader, a personal file and its download
+--           description, the uploader, a personal file and its download
 --   PART 6  comments: the label, the author, editing with the parent, notes
 --   PART 7  links and the delete of a parent, held to the task's rules
 --
@@ -19,7 +19,7 @@
 -- Fixture entities use the 'tfc' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(76);
+SELECT plan(83);
 
 -- A grant of one permission to one test user, as the owner.
 CREATE FUNCTION pg_temp.grant_to(p_user text, p_permission text) RETURNS void LANGUAGE sql AS $$
@@ -250,7 +250,7 @@ DELETE FROM tasks WHERE title = 'tfc on case';
 SELECT ok(NOT EXISTS (SELECT 1 FROM tasks WHERE title = 'tfc on case'), 'and deletes them');
 
 -- =====================================================
--- PART 4: my_tasks()
+-- PART 4: my_tasks() and is_open
 -- =====================================================
 SELECT authenticate_as('user1');
 INSERT INTO tasks (title, assigned_user, due_at, priority) VALUES
@@ -279,6 +279,43 @@ SELECT authenticate_as('user2');
 SELECT is((SELECT count(*)::int FROM my_tasks() WHERE title LIKE 'tfc mt %'), 1,
     'another user''s inbox holds only the queue task they share a role for');
 
+-- A task its creator gave to nobody is in the creator's inbox, with or without
+-- a parent. One given to another user, or to a role the creator does not hold,
+-- is not.
+RESET ROLE;
+SELECT set_config('tfc.other_role', (SELECT id::text FROM roles WHERE slug = 'northwind_sales'), true);
+SELECT authenticate_as('user1');
+INSERT INTO tasks (title) VALUES ('tfc own');
+INSERT INTO tasks (title, attached_to) VALUES ('tfc own on case', current_setting('tfc.case'));
+INSERT INTO tasks (title, snoozed_until) VALUES ('tfc own snoozed', '2999-01-01 00:00:00+00');
+INSERT INTO tasks (title, status) VALUES ('tfc own done', '50');
+INSERT INTO tasks (title, assigned_user) VALUES ('tfc own for user2', 1002);
+INSERT INTO tasks (title, assigned_role) VALUES ('tfc own for sales', current_setting('tfc.other_role')::bigint);
+SELECT is((SELECT string_agg(title, ', ' ORDER BY title) FROM my_tasks() WHERE title LIKE 'tfc own%'),
+    'tfc own, tfc own on case',
+    'the inbox holds the open tasks the caller created and gave to nobody, not the ones given to another user or role, snoozed or done');
+SELECT authenticate_as('user2');
+SELECT is((SELECT string_agg(title, ', ' ORDER BY title) FROM my_tasks() WHERE title LIKE 'tfc own%'),
+    'tfc own for sales, tfc own for user2',
+    'those are in the inbox of the user and of the members of the role, and a visible task given to nobody is in its creator''s alone');
+SELECT authenticate_as('user1');
+UPDATE tasks SET assigned_user = 1002 WHERE title = 'tfc own';
+SELECT ok(NOT EXISTS (SELECT 1 FROM my_tasks() WHERE title = 'tfc own'),
+    'a task leaves its creator''s inbox once it is given to someone else');
+
+SELECT is(
+    (SELECT concat_ws(' ', title, format, ctype, input_type) FROM fields WHERE table_name = 'tasks' AND field_name = 'is_open'),
+    'Open tasks filter filter disabled',
+    'tasks carry the filter field Open tasks');
+SELECT is((SELECT string_agg(title, ', ' ORDER BY title) FROM tasks t WHERE t.is_open = true AND title LIKE 'tfc own%'),
+    'tfc own, tfc own for sales, tfc own for user2, tfc own on case, tfc own snoozed',
+    'is_open is every task still to do, whoever it is for, snoozed ones included');
+SELECT ok(NOT EXISTS (SELECT 1 FROM my_tasks() m WHERE m.is_open IS DISTINCT FROM true)
+          AND (SELECT string_agg(v ->> 'value' || ':' || is_open(jsonb_populate_record(NULL::tasks, jsonb_build_object('status', v ->> 'value'))), ' ' ORDER BY v ->> 'value')
+                 FROM fields f, jsonb_array_elements(f.enum_values) v
+                WHERE f.table_name = 'tasks' AND f.field_name = 'status') = '10:true 30:true 50:false 90:false',
+    'it is true for Open and In Progress only, and for every task of the inbox');
+
 -- =====================================================
 -- PART 5: files
 -- =====================================================
@@ -303,6 +340,12 @@ SELECT is((SELECT b.content FROM files f JOIN files_blobs b ON b.record_id = f.i
 SELECT ok(NOT EXISTS (SELECT 1 FROM information_schema.columns
                        WHERE table_schema = 'public' AND table_name = 'files' AND column_name = 'content_type'),
     'files has no content_type column: the media type is part of content');
+UPDATE files SET description = 'The **zymurgy** report' WHERE name = 'tfc a.bin';
+SELECT is((SELECT f.description || ' ' || (f.search_vector @@ to_tsquery('simple', 'zymurgy'))::text
+                  || ' ' || (SELECT d.format FROM fields d WHERE d.table_name = 'files' AND d.field_name = 'description')
+             FROM files f WHERE f.name = 'tfc a.bin'),
+    'The **zymurgy** report true markdown',
+    'a file has a markdown description, which is part of its full-text search');
 
 SELECT authenticate_as('user2');
 UPDATE files SET size = 99 WHERE name = 'tfc a.bin';
