@@ -30,6 +30,10 @@ DECLARE
     v_has_files BOOLEAN := FALSE;
 BEGIN
     IF OLD.table_name IS DISTINCT FROM NEW.table_name THEN
+        -- The records whose rollups over attached_to are still to be
+        -- recomputed are noted under the entity's name (common.rollup_pending).
+        PERFORM common.rollup_flush();
+
         -- Mark that a cascade rename is in progress (transaction-local)
         PERFORM set_config('dd.table_rename', OLD.table_name || ':' || NEW.table_name, TRUE);
 

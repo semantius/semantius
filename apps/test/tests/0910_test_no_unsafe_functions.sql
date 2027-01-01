@@ -33,6 +33,11 @@
 -- are LANGUAGE sql and SECURITY INVOKER without SET, the shape that makes the
 -- argument; their bodies name every function with its schema.
 --
+-- The relationship functions <type>_links (rebuild_entity_function_columns) are
+-- exempt on the same terms: pg_temp.is_generated_links_function accepts one
+-- only with exactly the body dd_type_links_sql gives for the is_a type whose
+-- row it takes.
+--
 -- Also test that every user-defined function carries a COMMENT (documentation
 -- invariant). Third-party extension functions (pgmq, pgcrypto, …) are excluded:
 -- they are extension-owned (pg_depend deptype='e') or live in an excluded schema.
@@ -44,7 +49,7 @@
 -- request role gains SELECT on a queue table.
 BEGIN;
 
-SELECT plan(7);
+SELECT plan(9);
 
 CREATE FUNCTION pg_temp.is_generated_filter_function(p_oid OID)
 RETURNS BOOLEAN
@@ -76,6 +81,41 @@ $$;
 
 COMMENT ON FUNCTION pg_temp.is_generated_filter_function(OID) IS
 'TRUE for a function that is exactly the filter function common.rebuild_entity_filter_functions writes for a filter field of the entity whose row it takes.';
+
+CREATE FUNCTION pg_temp.is_generated_links_function(p_oid OID)
+RETURNS BOOLEAN
+LANGUAGE sql STABLE
+SET search_path = pg_catalog, public
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+          FROM pg_catalog.pg_proc p
+          JOIN pg_catalog.pg_type t ON t.oid = p.proargtypes[0]
+          JOIN pg_catalog.pg_class c ON c.oid = t.typrelid AND c.relnamespace = 'public'::regnamespace
+         WHERE p.oid = p_oid
+           AND p.pronamespace = 'public'::regnamespace
+           AND p.pronargs = 1
+           AND p.proargnames IS NULL
+           AND p.proname = c.relname || '_links'
+           AND p.prolang = (SELECT l.oid FROM pg_catalog.pg_language l WHERE l.lanname = 'sql')
+           AND p.provolatile = 's'
+           AND NOT p.prosecdef
+           AND p.proconfig IS NULL
+           AND common.dd_dollar_quote(p.prosrc)
+               = common.dd_generated_body('rebuild_entity_function_columns', common.dd_type_links_sql(c.relname)))
+$$;
+
+COMMENT ON FUNCTION pg_temp.is_generated_links_function(OID) IS
+'TRUE for a function that is exactly the relationship <type>_links common.rebuild_entity_function_columns writes for the is_a type whose row it takes.';
+
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+VALUES ('unsafe_step', 'Step', 'Steps', 1, 'is_a', 'UNSAFE', 'tasks');
+SELECT ok(pg_temp.is_generated_links_function('public.unsafe_step_links(public.unsafe_step)'::regprocedure),
+    'the exemption recognizes a generated <type>_links');
+ALTER FUNCTION public.unsafe_step_links(public.unsafe_step) SECURITY DEFINER;
+SELECT ok(NOT pg_temp.is_generated_links_function('public.unsafe_step_links(public.unsafe_step)'::regprocedure),
+    'one made SECURITY DEFINER is not exempt');
+ALTER FUNCTION public.unsafe_step_links(public.unsafe_step) SECURITY INVOKER;
 
 SELECT ok(
     pg_temp.is_generated_filter_function('public.is_active(public.users)'::regprocedure)
@@ -129,6 +169,7 @@ SELECT is_empty(
         )
         AND dep.objid IS NULL
         AND NOT pg_temp.is_generated_filter_function(p.oid)
+        AND NOT pg_temp.is_generated_links_function(p.oid)
         AND NOT (p.oid IN ('rbac.context_is_warm()'::regprocedure, 'rbac.caller_id()'::regprocedure,
                            'rbac.caller_role_ids()'::regprocedure)
                  AND p.prolang = (SELECT l.oid FROM pg_catalog.pg_language l WHERE l.lanname = 'sql')

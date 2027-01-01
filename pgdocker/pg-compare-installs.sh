@@ -67,7 +67,10 @@
 # Ignored: the audit log tables and their sequences (the DDL history of two
 # different installs differs by design), _versions (file names), _apikeys
 # and common.signing_keys (random keys), and two rows of _settings: db_version (an install timestamp)
-# and row_move_secret (random per install).
+# and row_move_secret (random per install). On an update from 0.5.0 also the
+# search column of employees (nwind): 0.5.0 did not rebuild a search column when
+# its fields were reordered, so an updated database keeps the words in another
+# order. It finds the same records, so existing columns are not rebuilt.
 #
 # Environment: APPS (default _core,nwind), CONTAINER (default postgres18-cli,
 # postgres18-ext with --upgrade-ext), KEEP=1 to keep both databases and the
@@ -233,6 +236,9 @@ else
   git -C "$REPO_ROOT" worktree add --detach "$WORKTREE" "$REF" >/dev/null
 fi
 
+ext_version() { sed -nE "s/^default_version = '(.*)'/\1/p" "$1/pg_semantius.control" 2>/dev/null | tr -d '\r'; }
+REF_VERSION="$(ext_version "$WORKTREE/extension" || true)"
+
 newdb "$DB_A"
 newdb "$DB_B"
 if [ "$MODE" = fresh ]; then
@@ -247,8 +253,6 @@ elif [ "$MODE" = upgrade ]; then
   migrate_with "$WORKTREE" "$DB_B"
   update_with "$DB_B" "$WORK/migrate-$DB_B-update.log" migrate_cmd "$REPO_ROOT" "$DB_B"
 else
-  ext_version() { sed -nE "s/^default_version = '(.*)'/\1/p" "$1/pg_semantius.control" 2>/dev/null | tr -d '\r'; }
-  REF_VERSION="$(ext_version "$WORKTREE/extension")"
   WT_VERSION="$(ext_version "$REPO_ROOT/extension")"
   [ -n "$REF_VERSION" ] && [ -f "$WORKTREE/extension/pg_semantius--$REF_VERSION.sql" ] \
     || { echo "$REF has no extension build in extension/" >&2; exit 1; }
@@ -338,13 +342,26 @@ else
   snapshot "$DB_A" "$WORK/a"
   snapshot "$DB_B" "$WORK/b"
 
+  # Copies, because the re-run checks below compare the untouched snapshots.
+  mkdir -p "$WORK/cmp/a" "$WORK/cmp/b"
+  for side in a b; do
+    cp "$WORK/$side"/*.txt "$WORK/$side/schema.sql" "$WORK/cmp/$side/"
+    if [ "$MODE" != fresh ] && [ "$REF_VERSION" = 0.5.0 ]; then
+      sed -E -e '/^CREATE TABLE public\.employees \(/,/^\);/ s/^( *search_vector tsvector GENERATED ALWAYS AS ).*( STORED,?)$/\1(ignored)\2/' \
+             -e "s/^(COMMENT ON COLUMN public\.employees\.search_vector IS ).*/\1'ignored';/" \
+             "$WORK/$side/schema.sql" > "$WORK/cmp/$side/schema.sql"
+      sed -E '/^public\.employees\t/ s/"search_vector": "([^"\\]|\\.)*"/"search_vector": "ignored"/' \
+             "$WORK/$side/rows.txt" > "$WORK/cmp/$side/rows.txt"
+    fi
+  done
+
   fail=0
   for f in schema.sql rows.txt pgmq.txt sequences.txt; do
-    if diff -q "$WORK/a/$f" "$WORK/b/$f" >/dev/null; then
+    if diff -q "$WORK/cmp/a/$f" "$WORK/cmp/b/$f" >/dev/null; then
       echo "   same  $f ($(wc -l < "$WORK/a/$f" | tr -d ' ') lines)"
     else
       echo "   DIFF  $f"
-      diff -u "$WORK/a/$f" "$WORK/b/$f" | head -"${DIFF_LINES:-80}" || true
+      diff -u "$WORK/cmp/a/$f" "$WORK/cmp/b/$f" | head -"${DIFF_LINES:-80}" || true
       fail=1
     fi
   done

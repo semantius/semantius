@@ -718,6 +718,10 @@ BEGIN
         IF coalesce(v_current.id_type, v_entity ->> 'id_type') IN ('is_a', 'has_a') THEN
             v_row := v_row - 'label_column' - 'label_column_label';
         END IF;
+        -- So are the two attach settings of an is_a entity (91030).
+        IF coalesce(v_current.id_type, v_entity ->> 'id_type') = 'is_a' THEN
+            v_row := v_row - 'attach_permission' - 'attach_on_target_delete';
+        END IF;
         IF v_entity ? 'module_name' THEN
             SELECT id INTO v_module_id FROM modules WHERE module_name = v_entity ->> 'module_name';
             IF v_module_id IS NULL THEN
@@ -730,6 +734,12 @@ BEGIN
         v_status := common.ensure_entities_row('entities',
             jsonb_build_object('table_name', v_table), v_row,
             c_entity_create_only, 'entity ' || v_table);
+        -- A new is_a entity takes attachable from its base, whatever the insert
+        -- says. A file that says false is applied by an update, or only its
+        -- second run would do it.
+        IF v_status = 'created' AND v_entity ->> 'id_type' = 'is_a' AND v_entity ->> 'attachable' = 'false' THEN
+            UPDATE entities SET attachable = FALSE WHERE table_name = v_table AND attachable;
+        END IF;
         IF v_status <> 'unchanged' THEN
             v_summary := jsonb_insert(v_summary, ARRAY['entities', v_status, '-1'], to_jsonb(v_table), true);
         END IF;

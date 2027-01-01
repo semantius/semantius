@@ -7,12 +7,21 @@
 --   PART 3  turning attachable on and off
 --   PART 4  deleting, truncating, switching off and dropping a target
 --   PART 5  renames of a target and of an attachable entity, ensure_entities
+-- and for an is_a entity of an attachable one, which is attachable on its own:
+--   PART 6  what it copies from its base, and what stays its own
+--   PART 7  attaching asks for the entity itself, for the parent and for links
+--   PART 8  a link needs its rights and its rules
+--   PART 9  switching off for a target, the entity and the base
+--   PART 10 the delete of a target
+--   PART 11 an is_a entity of comments, loops, ensure_entities
+--   PART 12 entity_name, the entity of a task in the inbox
+--   PART 13 <entity>_links, its links as a relationship
 -- The attach step and the policies are 0625_test_attach_policies.sql.
 --
 -- Fixture entities use the 'atx' prefix; everything is rolled back.
 BEGIN;
 
-SELECT plan(134);
+SELECT plan(197);
 
 SELECT authenticate_as('user3');
 
@@ -167,7 +176,7 @@ SELECT throws_ok(
     $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity,
                             attachable, attach_permission, attach_on_target_delete)
       VALUES ('atx_sub', 'Sub', 'Subs', 1, 'is_a', 'atxsub', 'atx_case', TRUE, 'view', 'cascade')$$,
-    '91002', NULL, 'an is_a entity is attachable through its root only');
+    '91002', NULL, 'an is_a entity is not attachable while its base is not');
 
 SELECT throws_ok(
     $$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, id_refentity, attachable,
@@ -700,7 +709,7 @@ INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_
 VALUES ('atx_memo', 'Memo', 'Memos', 1, 'public:read', 'admin', 'typeid', 'atxmemo', TRUE, 'view', 'cascade');
 INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
 VALUES ('atx_voice_memo', 'Voice Memo', 'Voice Memos', 1, 'is_a', 'atxvmemo', 'atx_memo');
-INSERT INTO entity_attachables (target, attachable) VALUES ('atx_order', 'atx_memo');
+INSERT INTO entity_attachables (target, attachable) VALUES ('atx_order', 'atx_memo'), ('atx_order', 'atx_voice_memo');
 INSERT INTO atx_order (label) VALUES ('o7');
 INSERT INTO atx_voice_memo (label, attached_to) VALUES ('vm', pg_temp.oref('o7'));
 SELECT is((SELECT l.attached_to FROM atx_memo_links l JOIN atx_memo m ON m.id = l.atx_memo_id WHERE m.label = 'vm' AND l.is_parent),
@@ -839,6 +848,281 @@ DELETE FROM entities WHERE table_name = 'atx_todo';
 SELECT ok(NOT EXISTS (SELECT 1 FROM entities WHERE table_name = 'atx_todo_links')
           AND NOT EXISTS (SELECT 1 FROM permissions WHERE permission_name LIKE 'atx\_todo:%'),
     'deleting an attachable entity deletes its link entity and its permissions');
+
+-- The parts below: att_emp and att_proj are targets. att_task is attachable,
+-- att_onb is_a att_task, att_it is_a att_onb. user3 is an administrator, user1
+-- holds public:read and public:write.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+SELECT authenticate_as('user3');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission)
+VALUES ('att_emp', 'Employee', 'Employees', 1, 'public:read', 'admin'),
+       ('att_proj', 'Project', 'Projects', 1, 'public:read', 'admin');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
+                      id_type, type_prefix, attachable, attach_permission, attach_on_target_delete)
+VALUES ('att_task', 'Task', 'Tasks', 1, 'public:read', 'public:read', 'typeid', 'atttask', TRUE, 'view', 'cascade');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('att_onb', 'Onboarding', 'Onboardings', 1, 'public:read', 'public:read', 'is_a', 'attonb', 'att_task');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('att_it', 'IT setup', 'IT setups', 1, 'public:read', 'public:read', 'is_a', 'attit', 'att_onb');
+INSERT INTO att_emp (label) VALUES ('e1'), ('e2'), ('e3');
+INSERT INTO att_proj (label) VALUES ('p1');
+
+CREATE FUNCTION pg_temp.emp(p_label text) RETURNS text LANGUAGE sql AS $$ SELECT 'att_emp:' || id FROM att_emp WHERE label = p_label $$;
+CREATE FUNCTION pg_temp.proj() RETURNS text LANGUAGE sql AS $$ SELECT 'att_proj:' || id FROM att_proj WHERE label = 'p1' $$;
+-- The settings of the entities of this file that are attachable.
+CREATE FUNCTION pg_temp.settings() RETURNS text LANGUAGE sql AS $$
+    SELECT string_agg(format('%s:%s:%s', table_name, attach_permission, attach_on_target_delete), ' ' ORDER BY table_name)
+      FROM entities WHERE table_name IN ('att_task', 'att_onb', 'att_it') AND attachable $$;
+
+-- =====================================================
+-- PART 6: Copied once, then its own
+-- =====================================================
+SELECT is(pg_temp.settings(), 'att_it:view:cascade att_onb:view:cascade att_task:view:cascade',
+    'a new is_a type copies attachable and its two settings from its base, at every level');
+SELECT is((SELECT string_agg(e.table_name, ' ' ORDER BY e.table_name) FROM entities e WHERE e.is_attachable AND e.table_name LIKE 'att\_%'),
+    'att_it att_onb att_task', 'and is in the list of attachable entities');
+SELECT ok(NOT EXISTS (SELECT 1 FROM entities WHERE table_name IN ('att_onb_links', 'att_it_links'))
+      AND NOT EXISTS (SELECT 1 FROM permissions WHERE permission_name LIKE 'att\_onb:%' OR permission_name LIKE 'att\_it:%')
+      AND NOT EXISTS (SELECT 1 FROM fields WHERE table_name IN ('att_onb', 'att_it') AND field_name = 'attached_to')
+      AND NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'att_onb_ext'::regclass AND tgname LIKE 'd\_attach%'),
+    'it gets no attached_to, link entity, permissions or triggers of its own');
+SELECT is((SELECT select_rule FROM entities WHERE table_name = 'att_onb'), '{}'::jsonb, 'nor a select_rule');
+SELECT lives_ok($$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+                  VALUES ('att_a_name_of_more_than_22', 'Long', 'Longs', 1, 'is_a', 'attlong', 'att_task')$$,
+    'nor the name limit of the link entity it does not have');
+
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix)
+VALUES ('att_asset', 'Asset', 'Assets', 1, 'typeid', 'attasset');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+VALUES ('att_laptop', 'Laptop', 'Laptops', 1, 'is_a', 'attlap', 'att_asset');
+SELECT is((SELECT attachable FROM entities WHERE table_name = 'att_laptop'), FALSE, 'a type of a base that is not attachable is not');
+SELECT throws_ok($$UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade' WHERE table_name = 'att_laptop'$$,
+    '91002', NULL, 'and cannot become so');
+SELECT throws_ok($$INSERT INTO entity_attachables (target, attachable) VALUES ('att_emp', 'att_laptop')$$,
+    '91009', NULL, 'nor be switched on for a target');
+
+SELECT throws_ok($$UPDATE entities SET attach_permission = 'edit' WHERE table_name = 'att_onb'$$,
+    '91030', NULL, 'the two settings are the base''s');
+UPDATE entities SET attach_permission = 'edit', attach_on_target_delete = 'restrict' WHERE table_name = 'att_task';
+SELECT is(pg_temp.settings(), 'att_it:edit:restrict att_onb:edit:restrict att_task:edit:restrict', 'whose change reaches every level');
+UPDATE entities SET attach_permission = 'view', attach_on_target_delete = 'cascade' WHERE table_name = 'att_task';
+
+UPDATE entities SET attachable = FALSE WHERE table_name = 'att_it';
+SELECT is(pg_temp.settings(), 'att_onb:view:cascade att_task:view:cascade', 'a type is switched off on its own');
+UPDATE entities SET attachable = TRUE WHERE table_name = 'att_it';
+SELECT is(pg_temp.settings(), 'att_it:view:cascade att_onb:view:cascade att_task:view:cascade', 'and on again');
+
+-- =====================================================
+-- PART 7: Attaching asks for the type
+-- =====================================================
+INSERT INTO entity_attachables (target, attachable) VALUES ('att_emp', 'att_onb'), ('att_proj', 'att_task');
+SELECT lives_ok($$INSERT INTO att_onb (label, attached_to) VALUES ('onb1', pg_temp.emp('e1'))$$, 'a type is attached where it is listed');
+SELECT throws_ok($$INSERT INTO att_onb (label, attached_to) VALUES ('x', pg_temp.proj())$$,
+    '91019', NULL, 'and not where only its base is');
+SELECT lives_ok($$INSERT INTO att_task (label, attached_to) VALUES ('task1', pg_temp.proj())$$, 'the base is attached where it is listed');
+SELECT throws_ok($$INSERT INTO att_task (label, attached_to) VALUES ('x', pg_temp.emp('e1'))$$,
+    '91019', NULL, 'and not where only its type is');
+SELECT throws_ok($$INSERT INTO att_it (label, attached_to) VALUES ('x', pg_temp.emp('e1'))$$,
+    '91019', NULL, 'nor is a type one level further down');
+
+SELECT is((get_schema('att_onb')::jsonb) -> 'attach_targets', '["att_emp"]'::jsonb, 'get_schema names the targets of the type');
+SELECT is(jsonb_path_query_array((get_schema('att_emp')::jsonb) -> 'attachables', '$[*].entity_name'), '["att_onb"]'::jsonb,
+    'and the type on the target');
+
+SELECT throws_ok($$INSERT INTO att_task_links (att_task_id, attached_to) SELECT id, pg_temp.proj() FROM att_onb WHERE label = 'onb1'$$,
+    '91019', NULL, 'a further link asks for the type too');
+INSERT INTO entity_attachables (target, attachable) VALUES ('att_proj', 'att_onb');
+SELECT lives_ok($$INSERT INTO att_task_links (att_task_id, attached_to) SELECT id, pg_temp.proj() FROM att_onb WHERE label = 'onb1'$$,
+    'and is written once the type is listed');
+
+SELECT authenticate_as('user1');
+SELECT is((SELECT string_agg(label, ' ' ORDER BY label) FROM att_task), 'onb1 task1',
+    'who sees the parent sees the record, also where only the type is listed');
+SELECT is((SELECT count(*)::int FROM att_task_links), 3, 'and its links');
+SELECT isnt((SELECT get_record_by_id('att_onb', id) FROM att_onb WHERE label = 'onb1'), NULL, 'and get_record_by_id answers the same');
+
+-- =====================================================
+-- PART 8: A link needs the rights and rules of the type
+-- =====================================================
+SELECT authenticate_as('user3');
+INSERT INTO att_onb (label, attached_to) VALUES ('onb2', pg_temp.emp('e2'));
+RESET ROLE;
+INSERT INTO user_permissions (user_id, permission_name)
+SELECT u.id, 'att_task:manage_all' FROM users u WHERE u.external_id = 'user1';
+SELECT authenticate_as('user1');
+SELECT lives_ok($$INSERT INTO att_task_links (att_task_id, attached_to) SELECT id, pg_temp.proj() FROM att_onb WHERE label = 'onb2'$$,
+    'who may change the record may link it');
+SELECT authenticate_as('user3');
+UPDATE entities SET edit_permission = 'admin' WHERE table_name = 'att_onb';
+SELECT authenticate_as('user1');
+SELECT throws_ok($$DELETE FROM att_task_links l USING att_onb o WHERE l.att_task_id = o.id AND o.label = 'onb2' AND NOT l.is_parent$$,
+    '91023', NULL, 'without the edit permission of the type a link is not removed');
+SELECT throws_ok($$INSERT INTO att_task_links (att_task_id, attached_to) SELECT id, pg_temp.emp('e3') FROM att_onb WHERE label = 'onb2'$$,
+    '91023', NULL, 'nor written, though the caller may change records of the base');
+SELECT authenticate_as('user3');
+SELECT lives_ok($$DELETE FROM att_task_links l USING att_onb o WHERE l.att_task_id = o.id AND o.label = 'onb2' AND NOT l.is_parent$$,
+    'with it, it is');
+UPDATE entities SET edit_permission = 'public:read',
+       validation_rules = '[{"code": "99021", "message": "closed", "jsonlogic": {"!=": [{"var": "label"}, "onb2"]}}]'::jsonb
+ WHERE table_name = 'att_onb';
+SELECT throws_ok($$INSERT INTO att_task_links (att_task_id, attached_to) SELECT id, pg_temp.emp('e3') FROM att_onb WHERE label = 'onb2'$$,
+    '99021', NULL, 'a rule of the type refuses a link as it refuses an update');
+UPDATE entities SET validation_rules = '[]'::jsonb WHERE table_name = 'att_onb';
+
+-- =====================================================
+-- PART 9: Switching off
+-- =====================================================
+SELECT throws_ok($$DELETE FROM entity_attachables WHERE target = 'att_proj' AND attachable = 'att_task'$$,
+    '91015', NULL, 'a target is not switched off while records of the entity are attached there');
+DELETE FROM att_task WHERE label = 'task1';
+SELECT lives_ok($$DELETE FROM entity_attachables WHERE target = 'att_proj' AND attachable = 'att_task'$$,
+    'records of its types, linked there on a row of their own, do not count');
+SELECT throws_ok($$DELETE FROM entity_attachables WHERE target = 'att_proj' AND attachable = 'att_onb'$$,
+    '91015', NULL, 'for the type they do, a link included');
+SELECT throws_ok($$UPDATE entities SET attachable = FALSE WHERE table_name = 'att_onb'$$,
+    '91015', NULL, 'nor is a type switched off while records of it are attached');
+
+-- =====================================================
+-- PART 10: The delete of a target
+-- =====================================================
+-- Created and renamed after the delete step of att_emp was built.
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('att_late', 'Late', 'Lates', 1, 'public:read', 'public:read', 'is_a', 'attlate', 'att_task'),
+       ('att_gone', 'Gone', 'Gones', 1, 'public:read', 'public:read', 'is_a', 'attgone', 'att_task');
+INSERT INTO entity_attachables (target, attachable) VALUES ('att_emp', 'att_late'), ('att_emp', 'att_gone'), ('att_emp', 'att_it');
+INSERT INTO att_late (label, attached_to) VALUES ('late', pg_temp.emp('e3'));
+INSERT INTO att_it (label, attached_to) VALUES ('it', pg_temp.emp('e3'));
+UPDATE entities SET table_name = 'att_later' WHERE table_name = 'att_late';
+DELETE FROM entities WHERE table_name = 'att_gone';
+SELECT lives_ok($$DELETE FROM att_emp WHERE label = 'e3'$$,
+    'a target is deleted with records of types created or renamed later, and after a type was deleted');
+SELECT is((SELECT count(*)::int FROM att_task WHERE label IN ('late', 'it')), 0, 'which go with it');
+SELECT is((SELECT (SELECT count(*) FROM att_later) + (SELECT count(*) FROM att_it))::int, 0, 'every part of them');
+SELECT ok(EXISTS (SELECT 1 FROM entity_attachables WHERE target = 'att_emp' AND attachable = 'att_later'),
+    'a renamed type keeps its targets');
+
+UPDATE entities SET attach_on_target_delete = 'restrict' WHERE table_name = 'att_task';
+SELECT throws_ok($$DELETE FROM att_emp WHERE label = 'e1'$$, '91016', NULL, 'restrict holds for a type as well');
+UPDATE entities SET attach_on_target_delete = 'cascade' WHERE table_name = 'att_task';
+DELETE FROM att_emp;
+SELECT is((SELECT count(*)::int FROM att_task), 0, 'and cascade takes the rest');
+
+UPDATE entities SET attachable = FALSE WHERE table_name = 'att_onb';
+SELECT is(pg_temp.settings(), 'att_task:view:cascade', 'a type that is switched off takes the types based on it along');
+SELECT is((SELECT string_agg(attachable, ' ') FROM entity_attachables WHERE target IN ('att_emp', 'att_proj')), 'att_later',
+    'and they lose their targets');
+UPDATE entities SET attachable = FALSE WHERE table_name = 'att_task';
+SELECT ok(NOT EXISTS (SELECT 1 FROM entities e WHERE e.table_name LIKE 'att\_%' AND e.attachable)
+      AND NOT EXISTS (SELECT 1 FROM entity_attachables WHERE target = 'att_emp'), 'so does the root');
+UPDATE entities SET attachable = TRUE WHERE table_name = 'att_task';
+SELECT is(pg_temp.settings(), 'att_task:view:cascade', 'switching it on again leaves its types as they are');
+UPDATE entities SET attachable = TRUE WHERE table_name = 'att_onb';
+
+-- =====================================================
+-- PART 11: A type of comments, loops, ensure_entities
+-- =====================================================
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('att_review', 'Review comment', 'Review comments', 1, 'public:read', 'public:write', 'is_a', 'attreview', 'comments');
+INSERT INTO entity_attachables (target, attachable) VALUES ('att_proj', 'att_review');
+SELECT is((SELECT count(*)::int FROM entities WHERE table_name = 'att_review' AND attachable), 1, 'a type of comments is attachable');
+SELECT throws_ok($$INSERT INTO comments (label, attached_to) VALUES ('plain', pg_temp.proj())$$,
+    '91019', NULL, 'and listed without comments themselves');
+
+INSERT INTO entity_attachables (target, attachable) VALUES ('att_review', 'att_onb');
+SELECT throws_ok($$INSERT INTO entity_attachables (target, attachable) VALUES ('att_task', 'att_review')$$,
+    '91024', NULL, 'a loop is found through the rows of a type');
+
+RESET ROLE;
+CREATE TEMP TABLE att_def AS
+SELECT '{"version": 1, "entities": [{"entity": {"table_name": "att_file_type", "module_name": "_core", "singular_label": "Off", "plural_label": "Offs",
+         "id_type": "is_a", "id_refentity": "att_task", "type_prefix": "attoff", "attachable": false,
+         "attach_permission": "", "attach_on_target_delete": "", "fields": []}}]}'::jsonb AS def;
+SELECT common.ensure_entities(def) FROM att_def;
+SELECT is((SELECT attachable FROM entities WHERE table_name = 'att_file_type'), FALSE, 'ensure_entities applies a false of the file at once');
+SELECT is((SELECT common.ensure_entities(def) -> 'entities' FROM att_def), '{"created": [], "updated": []}'::jsonb, 'and a second run changes nothing');
+
+-- =====================================================
+-- PART 12: entity_name
+-- =====================================================
+SELECT authenticate_as('user3');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('att_step', 'Step', 'Steps', 1, 'public:read', 'public:write', 'is_a', 'ATTSTEP', 'tasks');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('att_substep', 'Substep', 'Substeps', 1, 'public:read', 'public:write', 'is_a', 'ATTSUB', 'att_step');
+SELECT authenticate_as('user1');
+INSERT INTO tasks (title) VALUES ('att en task');
+INSERT INTO att_step (title) VALUES ('att en step');
+INSERT INTO att_substep (title) VALUES ('att en substep');
+SELECT is((SELECT string_agg(m.title || '=' || m.entity_name, ', ' ORDER BY m.title) FROM my_tasks() m WHERE m.title LIKE 'att en %'),
+    'att en step=att_step, att en substep=att_substep, att en task=tasks',
+    'my_tasks names the entity of each task, its is_a type at any depth');
+SELECT is((SELECT string_agg(t.entity_name, ', ' ORDER BY t.title) FROM tasks t WHERE t.title LIKE 'att en %'),
+    'att_step, att_substep, tasks', 'and so does a read of tasks');
+SELECT authenticate_as('user3');
+UPDATE entities SET table_name = 'att_stage' WHERE table_name = 'att_step';
+SELECT authenticate_as('user1');
+SELECT is((SELECT m.entity_name FROM my_tasks() m WHERE m.title = 'att en step'), 'att_stage', 'under its present name');
+
+-- =====================================================
+-- PART 13: <type>_links
+-- =====================================================
+-- The links of a record as PostgREST embeds them, each as type:number of rows.
+SELECT authenticate_as('user3');
+CREATE FUNCTION pg_temp.links(p_type text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE r text;
+BEGIN
+    EXECUTE format('SELECT string_agg(t.label || %L || (SELECT count(*) FROM public.%I(t)), %L ORDER BY t.label) FROM %I t',
+                   ':', p_type || '_links', ' ', p_type) INTO r;
+    RETURN r;
+END $$;
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission)
+VALUES ('atl_case', 'Case', 'Cases', 1, 'public:read', 'admin'), ('atl_secret', 'Secret', 'Secrets', 1, 'admin', 'admin');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix)
+VALUES ('atl_memo', 'Memo', 'Memos', 1, 'public:read', 'public:read', 'typeid', 'atlmemo');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('atl_note', 'Note', 'Notes', 1, 'public:read', 'public:read', 'is_a', 'atlnote', 'atl_memo');
+SELECT hasnt_function('public', 'atl_note_links', 'a type of a base that is not attachable has no links');
+UPDATE entities SET attachable = TRUE, attach_permission = 'view', attach_on_target_delete = 'cascade' WHERE table_name = 'atl_memo';
+SELECT has_function('public', 'atl_note_links', 'it has them once the base is switched on');
+UPDATE entities SET attachable = TRUE WHERE table_name = 'atl_note';
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('atl_sub', 'Sub', 'Subs', 1, 'public:read', 'public:read', 'is_a', 'atlsub', 'atl_note');
+INSERT INTO entity_attachables (target, attachable) SELECT t, a FROM unnest(ARRAY['atl_case', 'atl_secret']) t, unnest(ARRAY['atl_note', 'atl_sub']) a;
+INSERT INTO atl_case (label) VALUES ('c');
+INSERT INTO atl_secret (label) VALUES ('s');
+INSERT INTO atl_note (label, attached_to) SELECT 'n', 'atl_case:' || id FROM atl_case;
+INSERT INTO atl_note (label) VALUES ('none');
+INSERT INTO atl_sub (label, attached_to) SELECT 'sub', 'atl_case:' || id FROM atl_case;
+INSERT INTO atl_memo_links (atl_memo_id, attached_to) SELECT n.id, 'atl_secret:' || s.id FROM atl_note n, atl_secret s WHERE n.label = 'n';
+SELECT is(pg_temp.links('atl_note'), 'n:2 none:0 sub:1', 'a type reads its links, those of the type below it included');
+SELECT is(pg_temp.links('atl_sub'), 'sub:1', 'and so does that type');
+SELECT authenticate_as('user1');
+SELECT is((SELECT count(*)::int FROM atl_note n, LATERAL atl_note_links(n) l WHERE n.label = 'n'), 1,
+    'a link to a record the caller cannot see is not among them');
+SELECT authenticate_as('user3');
+INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('atl_note', 'extra', 'Extra', 'text', 90);
+SELECT is(pg_temp.links('atl_note'), 'n:2 none:0 sub:1', 'after a field change of the type');
+UPDATE entities SET table_name = 'atl_remark' WHERE table_name = 'atl_note';
+SELECT is(pg_temp.links('atl_remark'), 'n:2 none:0 sub:1', 'after a rename of the type');
+SELECT hasnt_function('public', 'atl_note_links', 'without the old name');
+UPDATE entities SET table_name = 'atl_paper' WHERE table_name = 'atl_memo';
+SELECT is(pg_temp.links('atl_remark') || ' | ' || pg_temp.links('atl_sub'), 'n:2 none:0 sub:1 | sub:1', 'after a rename of the base');
+UPDATE entities SET attachable = TRUE WHERE table_name = 'atl_remark';
+DELETE FROM atl_paper;
+UPDATE entities SET attachable = FALSE WHERE table_name = 'atl_paper';
+SELECT hasnt_function('public', 'atl_remark_links', 'they go when the base is switched off');
+UPDATE entities SET attachable = TRUE WHERE table_name = 'atl_paper';
+SELECT has_function('public', 'atl_remark_links', 'and come back with it');
+RESET ROLE;
+SELECT lives_ok($$
+    WITH m AS (INSERT INTO modules (module_name, module_slug, description, view_permission) VALUES ('Atl', 'atlmod', 'x', 'user:read') RETURNING id),
+         r AS (INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, attachable, attach_permission, attach_on_target_delete)
+               SELECT 'atm_root', 'R', 'Rs', id, 'public:read', 'admin', 'typeid', 'atmroot', TRUE, 'view', 'cascade' FROM m RETURNING module_id)
+    SELECT 1 FROM r;
+    INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+    SELECT t, 'T', 'Ts', m.id, 'is_a', p, 'atm_root' FROM modules m, (VALUES ('atm_a', 'atma'), ('atm_b', 'atmb')) v(t, p) WHERE m.module_slug = 'atlmod';
+    DELETE FROM modules WHERE module_slug = 'atlmod'$$, 'a module with a base and its types is deleted');
 
 SELECT * FROM finish();
 ROLLBACK;

@@ -64,6 +64,27 @@ COMMENT ON FUNCTION public.my_tasks() IS
 REVOKE EXECUTE ON FUNCTION public.my_tasks() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.my_tasks() TO semantius_user;
 
+-- The entity a task belongs to: the is_a type its key names (onboarding_tasks
+-- for ONB-1, at any depth), else tasks. tasks and my_tasks() list the tasks of
+-- every type with the columns of tasks alone, so a client that opens one needs
+-- this to show the form of its type. A PostgREST computed column, which a client
+-- selects by name: my_tasks?select=*,entity_name. The parameter has no name, or
+-- PostgREST would serve it under /rpc as well.
+-- SECURITY INVOKER: it reads the types as the caller, so for a type whose entity
+-- the caller may not see it says tasks. A type may still hide the record by a
+-- select_rule of its own; the client then finds no record there and shows the
+-- one of tasks.
+CREATE OR REPLACE FUNCTION public.entity_name(public.tasks)
+RETURNS TEXT AS $$
+    SELECT (common.dd_record_ref_split(common.dd_record_ref('tasks', $1.id))).table_name;
+$$ LANGUAGE sql STABLE SECURITY INVOKER SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION public.entity_name(public.tasks) IS
+'The entity of a task as the caller sees it: its is_a type, read from its key, or tasks (PostgREST computed column of tasks and my_tasks()).';
+
+REVOKE EXECUTE ON FUNCTION public.entity_name(public.tasks) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.entity_name(public.tasks) TO semantius_user;
+
 -- =====================================================
 -- FILE DOWNLOADS
 -- =====================================================

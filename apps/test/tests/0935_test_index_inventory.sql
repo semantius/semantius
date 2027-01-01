@@ -235,6 +235,7 @@ SELECT set_eq(
         'CREATE UNIQUE INDEX _cache_key_key ON common._cache USING btree (key)',
         'CREATE UNIQUE INDEX _cache_pkey ON common._cache USING btree (id)',
         'CREATE INDEX idx_cache_expires ON common._cache USING btree (expires_at)',
+        'CREATE UNIQUE INDEX rollup_pending_pkey ON common.rollup_pending USING btree (id)',
         'CREATE UNIQUE INDEX signing_keys_pkey ON common.signing_keys USING btree (key_id)'
     ],
     'common: the core tables carry exactly these indexes'

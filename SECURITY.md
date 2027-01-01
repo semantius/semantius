@@ -316,11 +316,20 @@ is wrong, say so, but they will not be treated as vulnerabilities.
   reader may not see.** A rollup aggregates child records as the owner and
   stores the result on the parent, where every holder of the parent's view
   permission reads it. When the child entity is more restricted than the parent
-  (its own select rule, or another view permission) the data dictionary refuses the
+  (its own select rule, or another view permission), and always for records
+  attached to the parent (`attached_to`), the data dictionary refuses the
   rollup (90269) unless its definition carries `"include_hidden_rows": true`;
   with the flag, the administrator has decided that readers of the parent may
   learn the sum, count, average, minimum or maximum over child rows their row
   security hides. The flag is in the definition, so the decision is on record.
+- **Attaching a record can move a total on a record the writer may only view.**
+  With a rollup over `attached_to`, writing a task moves the totals of its
+  parent, runs the parent's rules and sends its queue messages and RACI events,
+  as any child write does. Attaching needs only view access to the parent,
+  unless the attachable entity's `attach_permission` is `edit`. The writer
+  chooses no value: the total is computed. A rule of the parent that depends on
+  such a total should test the state, not the change, so that it is checked again
+  for a record attached later (`docs/rollup-fields.md`).
 - **Saving a computed rule or a rollup definition rewrites stored values with no
   record audit row.** Applying it to existing records is a recalculation, so it
   moves no `updated_at` or `updated_by` and writes no audit row, queue message or RACI event. An

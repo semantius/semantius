@@ -106,6 +106,14 @@ of `has_permission(view_permission)` (the catalog, below).
   database's, written with the record and gone only with it or the parent. A row shown on
   a further record is therefore visible there only to those who can also read the row
   itself, through its parent.
+
+  An `is_a` type of such an entity is attachable on its own: `entity_attachables` lists it
+  for each target entity, and a row of its base does not admit it (`91019`). The pattern
+  and its two permissions stay those of the root, on whose table the policies are, and the
+  type's own policies apply on top, as for every `is_a` entity. So a link row of a record of
+  such a type is written or removed only by a caller who sees the record on every level and
+  holds the edit permission of every level, and only if the rules of every level pass
+  (`common.attach_check`).
 - **The catalog follows the same model.** An entity's row in `entities`, and every row of
   that entity in `fields`, is visible to a holder of the entity's `view_permission`, its
   `edit_permission` or `admin`, and to no one else: an editor has to find the entity to
@@ -232,7 +240,8 @@ Each holds across all of A1-A8, except for the privileged connections D4 puts ou
     has to be replaced: it is never rotated, so a secret read once stays valid.
   - A rollup field aggregates over child rows that a reader of the parent may not see only
     when its definition carries `"include_hidden_rows": true`, the administrator's decision
-    on record; without the flag such a rollup is refused (`90269`). The rule is in
+    on record; without the flag such a rollup is refused (`90269`). Records counted through
+    `attached_to` always need the flag. The rule is in
     `rollup-fields.md`.
   - A table mapped to a queue puts the id of every row written to it into the queue, and a
     holder of the queue's `view_permission` reads them through `queue_read` whatever the

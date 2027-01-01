@@ -1,5 +1,48 @@
 # Changes
 
+## 0.6.0
+
+- **Rollups over attached records.** A rollup may name the `attached_to` of an
+  attachable entity, or of an `is_a` subtype of one at any depth, as its
+  `link_field`: `{"link_field": "approval_tasks.attached_to", "function":
+  "count", "include_hidden_rows": true}` on a request counts its approval
+  tasks. Such a total moves once, **at the end of the transaction**, so a rule
+  of the parent only ever judges the final value and refuses at `COMMIT`; an
+  update of the parent recomputes it first. `include_hidden_rows` is always
+  required. The parent cannot be an `is_a` or `has_a` entity or have `is_a`
+  subtypes (`90249`). `90262` has a new message text.
+  `docs/rollup-fields.md`.
+- **Attachable `is_a` types.** An `is_a` type of an attachable entity, such as
+  `onboarding_tasks` based on `tasks`, is attachable on its own. A new type copies
+  `attachable` from its base, is listed by `entities?is_attachable=eq.true`, and
+  is switched on per target entity by rows of its own in `entity_attachables`:
+  onboarding tasks for employees and not for projects. It can be switched off
+  and on again while its base is attachable (`91002`, new text).
+  `attach_permission` and `attach_on_target_delete` stay those of the base
+  (`91030`). Deleting a target no longer fails when a type was created or renamed
+  after its base was switched on.
+  **Changes to act on:** a row of the base no longer admits records of its types
+  (`91019`), and a link of a record of a type also needs the rights and rules of
+  the type (`91023`). Before you update a 0.5.0 database, list its types:
+  `SELECT a.table_name, s.table_name FROM entities a CROSS JOIN LATERAL
+  common.dd_is_a_subtypes(a.table_name) s WHERE a.attachable`. The update leaves
+  them as they are, not attachable. After it, set `attachable` on each and add a row
+  for every target its records are attached to or should be. Do this before you
+  switch the base off for a target: records of a type without a row there are not
+  counted, and nobody but a role that bypasses row-level security would see them
+  any more.
+- **Open tasks.** `public.my_tasks()` lists the caller's tasks still to do,
+  open or in progress: assigned to the caller, unassigned in the queue of one
+  of the caller's roles, or created by the caller and given to no user and no
+  role. The new filter field `tasks.is_open` (Open tasks) is true for every
+  task still to do. The computed column `entity_name` of `tasks` and
+  `my_tasks()` names the entity of a task, its `is_a` type at any depth, so a
+  client can open the form of the type: `my_tasks?select=*,entity_name`.
+- **`files.description`** is a searchable markdown field.
+- **Enum presentation.** An edit of an enum value's label, description, color or
+  icon no longer replaces the CHECK constraint of the column, which locked the
+  table and left the constraint `NOT VALID`.
+
 ## 0.5.0
 
 First early-access release, and the first release of the rebuilt packaging.

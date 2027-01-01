@@ -69,10 +69,15 @@
 -- dd_attach_refresh rebuilds what depends on the targets and settings
 -- whenever they change.
 --
--- An is_a family is attachable through its root: the root is attachable,
--- attached_to lives on the root table, whose triggers fire for every subtype
--- record, and the link entity references the root. A target listed as a base
--- admits the records of its is_a subtypes.
+-- An is_a type of an attachable entity is an attachable entity of its own: it
+-- has the flag, and its own rows in entity_attachables say where its records
+-- can be attached, whatever its base lists. What it shares with its base is the
+-- storage: attached_to is a field of the root, so the field, the link entity,
+-- the two permissions, the policies and the triggers exist once, on the root,
+-- whose triggers fire for every record of the family and read its type from
+-- the key. On the other side a target listed as a base admits the records of
+-- its is_a subtypes: this is a choice, since a subtype's record is a row of the
+-- base's list as well, where the base's attachments are offered.
 --
 -- An attach and the changes that would leave it without a target or a setting
 -- are kept apart by locks, at READ COMMITTED, the default and PostgREST's
@@ -88,9 +93,10 @@
 -- The settings of an attachable entity
 -- =====================================================
 -- What an entity may be, checked before anything is built. An attachable
--- entity is a managed entity whose table the data dictionary builds (91001), not
--- is_a or has_a, which keep their records in a base: the root is attachable
--- for its family (91002), and without a computed key (91003). Its name
+-- entity is a managed entity whose table the data dictionary builds (91001),
+-- and without a computed key (91003). A has_a entity is not attachable
+-- (91002): its record is its base's record, which is attached or not as a
+-- whole. Its name
 -- has at most 22 bytes, so its link field <entity>_id on <entity>_links stays
 -- within the field-name limit (reserve_field_name_length, 91004). A link
 -- entity is refused by protect_link_entity below. attachable changes only
@@ -101,7 +107,21 @@
 -- the data dictionary, so a field of that name it already has is refused
 -- (91022). A change of attachable first locks the entity's table ACCESS
 -- EXCLUSIVE, so a record being inserted concurrently is either committed and
--- counted, or waits for the new setting. The link table needs no lock of its
+-- counted, or waits for the new setting.
+--
+-- An is_a entity copies attachable from its base when it is created. From then
+-- on the value is its own, to switch off and on, with one limit: it can be on
+-- only while its base is (91002). That is a technical limit, attached_to being
+-- a field of the base, and for the same reason a base that is switched off
+-- takes its is_a entities along (dd_attach_entity_changed). 91003, 91004,
+-- 91005 and 91022 are about the field and the link entity, which such an
+-- entity does not get, so they are not asked of it. What guards its records is
+-- 91015: switching it off deletes its rows of entity_attachables. Its
+-- attach_permission and attach_on_target_delete are those of its base (91030).
+-- That is a choice: the policies and the delete step read them once for the
+-- family.
+--
+-- The link table needs no lock of its
 -- own: a link row names a record of the table (a NOT NULL foreign key), and
 -- the rebuild of the policies that follows takes ACCESS EXCLUSIVE anyway, so
 -- taking it first leaves no lock to upgrade.
@@ -177,7 +197,7 @@ REVOKE EXECUTE ON FUNCTION common.dd_attach_default_rule(TEXT, JSONB) FROM PUBLI
 -- record reads its parent, and the parent's own policy reads its own parent
 -- in turn (the policy of a link row reads its record as well), so the
 -- policies of both would read each other without end. A family counts by its
--- root, which is attachable and holds the records.
+-- root, whose policies read the targets of every type.
 CREATE OR REPLACE FUNCTION common.dd_attach_cycle_check(p_target TEXT, p_attachable TEXT)
 RETURNS VOID AS $$
 BEGIN
@@ -187,7 +207,10 @@ BEGIN
                    SELECT t.table_name
                      FROM reach r
                      JOIN entities e ON e.table_name = r.root AND e.attachable
-                     JOIN entity_attachables ea ON ea.attachable = e.table_name
+                     JOIN entity_attachables ea
+                       ON ea.attachable = ANY (ARRAY(SELECT e.table_name
+                                                     UNION ALL
+                                                     SELECT s.table_name FROM common.dd_is_a_subtypes(e.table_name) s))
                     CROSS JOIN LATERAL common.dd_ancestors(ea.target) t
                     WHERE t.depth = 0)
                SELECT 1 FROM reach r
@@ -210,31 +233,64 @@ RETURNS TRIGGER AS $$
 DECLARE
     v_rows   BOOLEAN := FALSE;
     v_listed TEXT;
+    v_type   BOOLEAN := NEW.id_type = 'is_a';
+    v_base   entities%ROWTYPE;
 BEGIN
+    IF v_type THEN
+        -- Shared, so a base being switched off at the same time is either
+        -- seen here or waits and then finds this row.
+        IF TG_OP = 'INSERT' OR (NEW.attachable AND NOT OLD.attachable) THEN
+            SELECT * INTO v_base FROM entities WHERE table_name = NEW.id_refentity FOR SHARE;
+        ELSE
+            SELECT * INTO v_base FROM entities WHERE table_name = NEW.id_refentity;
+        END IF;
+        -- An unknown base is left to check_entity_family and the foreign key.
+        IF FOUND THEN
+            IF NEW.attachable AND NOT v_base.attachable AND (TG_OP = 'INSERT' OR NOT OLD.attachable) THEN
+                RAISE EXCEPTION 'Entity ${table} cannot be attachable while its base ${base} is not'
+                    USING ERRCODE = '91002',
+                          HINT = jsonb_build_object('table', NEW.table_name, 'base', NEW.id_refentity,
+                                                    'hint', 'Make the base attachable first.')::text;
+            END IF;
+            IF TG_OP = 'INSERT' THEN
+                NEW.attachable := v_base.attachable AND NEW.managed;
+                NEW.attach_permission := v_base.attach_permission;
+                NEW.attach_on_target_delete := v_base.attach_on_target_delete;
+            ELSIF (NEW.attach_permission, NEW.attach_on_target_delete)
+                  IS DISTINCT FROM (OLD.attach_permission, OLD.attach_on_target_delete)
+              AND (NEW.attach_permission, NEW.attach_on_target_delete)
+                  IS DISTINCT FROM (v_base.attach_permission, v_base.attach_on_target_delete) THEN
+                RAISE EXCEPTION 'attach_permission and attach_on_target_delete of ${table} come from its base ${base}'
+                    USING ERRCODE = '91030',
+                          HINT = jsonb_build_object('table', NEW.table_name, 'base', NEW.id_refentity)::text;
+            END IF;
+        END IF;
+    END IF;
+
     IF NEW.attachable THEN
         IF NOT NEW.managed THEN
             RAISE EXCEPTION 'Entity ${table} is not managed and cannot be attachable'
                 USING ERRCODE = '91001',
                       HINT = jsonb_build_object('table', NEW.table_name)::text;
         END IF;
-        IF NEW.id_type IN ('is_a', 'has_a') THEN
+        IF NEW.id_type = 'has_a' THEN
             RAISE EXCEPTION 'Entity ${table} keeps its records in a base and cannot be attachable'
                 USING ERRCODE = '91002',
                       HINT = jsonb_build_object('table', NEW.table_name,
-                                                'hint', 'An is_a family is attachable through its root.')::text;
+                                                'hint', 'Attach the record of its base.')::text;
         END IF;
         IF NEW.id_type = 'computed' THEN
             RAISE EXCEPTION 'Entity ${table} has a computed key and cannot be attachable'
                 USING ERRCODE = '91003',
                       HINT = jsonb_build_object('table', NEW.table_name)::text;
         END IF;
-        IF octet_length(NEW.table_name) > common.dd_attach_name_max() THEN
+        IF NOT v_type AND octet_length(NEW.table_name) > common.dd_attach_name_max() THEN
             RAISE EXCEPTION 'Entity name ${table} is ${length} bytes long: the name of an attachable entity fits only up to ${max} bytes'
                 USING ERRCODE = '91004',
                       HINT = jsonb_build_object('table', NEW.table_name, 'length', octet_length(NEW.table_name),
                                                 'max', common.dd_attach_name_max())::text;
         END IF;
-        IF EXISTS (SELECT 1 FROM fields f
+        IF NOT v_type AND EXISTS (SELECT 1 FROM fields f
                     WHERE f.table_name = NEW.table_name AND f.field_name = 'attached_to'
                       AND f.ctype <> 'attached_to') THEN
             RAISE EXCEPTION 'Entity ${table} has a field attached_to of its own, which an attachable entity keeps for its parent'
@@ -245,7 +301,7 @@ BEGIN
     END IF;
 
     IF TG_OP = 'UPDATE' THEN
-        IF OLD.attachable IS DISTINCT FROM NEW.attachable AND OLD.managed
+        IF NOT v_type AND OLD.attachable IS DISTINCT FROM NEW.attachable AND OLD.managed
            AND to_regclass(format('public.%I', common.dd_relation(OLD.table_name, OLD.id_type))) IS NOT NULL THEN
             EXECUTE format('LOCK TABLE public.%I IN ACCESS EXCLUSIVE MODE', common.dd_relation(OLD.table_name, OLD.id_type));
             EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I)', common.dd_relation(OLD.table_name, OLD.id_type))
@@ -272,7 +328,7 @@ BEGIN
         -- entity that leaves attachable leaves it, while it is still the
         -- default. The fields rows carry the old name until the rename's
         -- cascade.
-        IF OLD.attachable
+        IF OLD.attachable AND NOT v_type
            AND NEW.select_rule = common.dd_attach_default_rule(OLD.table_name, common.dd_attach_assignees(OLD.table_name)) THEN
             IF NOT NEW.attachable THEN
                 NEW.select_rule := '{}'::jsonb;
@@ -282,7 +338,7 @@ BEGIN
         END IF;
     END IF;
 
-    IF NEW.attachable AND NEW.select_rule = '{}'::jsonb THEN
+    IF NEW.attachable AND NOT v_type AND NEW.select_rule = '{}'::jsonb THEN
         NEW.select_rule := common.dd_attach_default_rule(NEW.table_name,
                                CASE WHEN TG_OP = 'UPDATE' THEN common.dd_attach_assignees(OLD.table_name) ELSE '{}'::jsonb END);
     END IF;
@@ -291,7 +347,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION common.check_entity_attach() IS
-'BEFORE INSERT OR UPDATE trigger on entities: refuses attachable on an entity that is not managed (91001), is_a or has_a (91002), has a computed key (91003), a name longer than 22 bytes (91004) or a field attached_to of its own (91022), a change of attachable while the entity has records (91005), and unmanaging an entity that is a listed target (91006). Gives an attachable entity without a select_rule the default one (dd_attach_default_rule), renames the default with the entity and clears it when the entity leaves attachable.';
+'BEFORE INSERT OR UPDATE trigger on entities: refuses attachable on an entity that is not managed (91001), is has_a, or is_a with a base that is not attachable (91002), has a computed key (91003), a name longer than 22 bytes (91004) or a field attached_to of its own (91022), a change of attachable while the entity has records (91005), and unmanaging an entity that is a listed target (91006). Gives a new is_a entity the attachable, attach_permission and attach_on_target_delete of its base, and refuses other values of the last two later (91030). Gives an attachable entity without a select_rule the default one (dd_attach_default_rule), renames the default with the entity and clears it when the entity leaves attachable.';
 
 REVOKE EXECUTE ON FUNCTION common.check_entity_attach() FROM PUBLIC;
 
@@ -454,6 +510,12 @@ CREATE OR REPLACE TRIGGER protect_link_entity_trigger
 -- (pk_immutable): neither a computed system table nor permissions or
 -- entities, whose keys are renamed with ON UPDATE CASCADE (91014). An entity
 -- that does not exist is left to the foreign keys.
+--
+-- 91009 is a technical limit: the records of an entity that is not attachable
+-- have no attached_to to name the target in. An is_a type of an attachable
+-- entity is listed like any other attachable entity, and a row of its base does
+-- not list it: with tasks alone listed for projects, no other type of task can
+-- be attached to a project.
 CREATE OR REPLACE FUNCTION common.check_entity_attachable_row()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -521,17 +583,26 @@ CREATE OR REPLACE TRIGGER check_entity_attachable_row_trigger
     EXECUTE FUNCTION common.check_entity_attachable_row();
 
 -- Whether records of an attachable entity are attached to records of one of
--- the given tables, in attached_to or in its link entity. The patterns are
+-- the given tables, in attached_to or in its link entity. Both are the root's
+-- and hold the records of the whole family, so those of other types are told
+-- apart by the prefix of their key, as dd_record_ref does: a root's own records
+-- are the ones that carry the prefix of no is_a type. The patterns are
 -- constant prefixes, so the text_pattern_ops index of attached_to serves them.
 -- SECURITY INVOKER: its callers are definer triggers and run as the owner, so
 -- an attachment the caller cannot see still counts.
 CREATE OR REPLACE FUNCTION common.dd_attachments_exist(p_attachable TEXT, p_tables TEXT[])
 RETURNS BOOLEAN AS $$
 DECLARE
-    v_found BOOLEAN;
-    v_match TEXT;
-    r       RECORD;
+    v_found    BOOLEAN;
+    v_match    TEXT;
+    v_root     TEXT;
+    v_prefix   TEXT;
+    v_prefixes TEXT[];
+    r          RECORD;
 BEGIN
+    SELECT a.table_name INTO v_root FROM common.dd_ancestors(p_attachable) a WHERE a.depth = 0;
+    SELECT e.type_prefix INTO v_prefix FROM entities e WHERE e.table_name = p_attachable AND e.id_type = 'is_a';
+    SELECT array_agg(s.type_prefix) INTO v_prefixes FROM common.dd_is_a_subtypes(p_attachable) s;
     SELECT string_agg(format('x.attached_to LIKE %L', common.dd_ref_like(t)), ' OR ')
       INTO v_match
       FROM unnest(p_tables) AS t;
@@ -539,14 +610,21 @@ BEGIN
         RETURN FALSE;
     END IF;
     FOR r IN
-        SELECT common.dd_relation(e.table_name, e.id_type) AS rel
+        SELECT common.dd_relation(e.table_name, e.id_type) AS rel,
+               CASE WHEN e.link_of IS NULL THEN e.id_column ELSE e.link_of || '_id' END AS key
           FROM fields f
           JOIN entities e ON e.table_name = f.table_name
          WHERE f.ctype = 'attached_to'
-           AND (e.table_name = p_attachable OR e.link_of = p_attachable)
+           AND (e.table_name = v_root OR e.link_of = v_root)
     LOOP
         CONTINUE WHEN to_regclass(format('public.%I', r.rel)) IS NULL;
-        EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I x WHERE %s)', r.rel, v_match) INTO v_found;
+        EXECUTE format('SELECT EXISTS (SELECT 1 FROM public.%I x WHERE (%s)%s)', r.rel, v_match,
+                       CASE WHEN v_prefix IS NOT NULL
+                                THEN format(' AND common.type_prefix(x.%I::text) = %L', r.key, v_prefix)
+                            WHEN v_prefixes IS NOT NULL
+                                THEN format(' AND common.type_prefix(x.%I::text) <> ALL (%L::text[])', r.key, v_prefixes)
+                            ELSE ''
+                       END) INTO v_found;
         IF v_found THEN
             RETURN TRUE;
         END IF;
@@ -556,14 +634,15 @@ END;
 $$ LANGUAGE plpgsql STABLE SECURITY INVOKER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION common.dd_attachments_exist(TEXT, TEXT[]) IS
-'TRUE when records of the attachable entity are attached to a record of one of the tables, in attached_to or in its link entity, whether or not the caller can see them.';
+'TRUE when records of the attachable entity itself, not of its is_a types, are attached to a record of one of the tables, in attached_to or in the link entity, whether or not the caller can see them.';
 
 REVOKE EXECUTE ON FUNCTION common.dd_attachments_exist(TEXT, TEXT[]) FROM PUBLIC;
 
 -- Switching an attachable entity off for a target, by a delete of the row or
 -- by the cascade of deleting the target entity, is refused while its records
 -- are attached there (91015): they would keep a target nothing admits any
--- more, and whose delete step is gone. The records of the target's is_a
+-- more, and whose delete step is gone. Only records of that very entity count:
+-- those of its is_a types stand on rows of their own. The records of the target's is_a
 -- subtypes count, since a base admits them. An attachable entity or module
 -- deleted in the same statement takes its records along, and does not count.
 CREATE OR REPLACE FUNCTION common.check_entity_attachable_delete()
@@ -628,7 +707,9 @@ CREATE OR REPLACE TRIGGER zz_entity_attachables_changed_trigger
 -- caller cannot see, so the one refusal for all of them (91018) tells nothing
 -- about records the caller cannot see. The target's table must be one the
 -- attachable entity admits (dd_attach_targets: a listed target or an is_a
--- subtype of one, 91019); the row of entity_attachables that admits it is
+-- subtype of one, 91019). The attachable entity asked is the record's own type,
+-- read from its key (dd_record_ref), not the root whose table the trigger is
+-- on; the row of entity_attachables that admits it is
 -- locked FOR KEY SHARE first, so a switch-off waits for this attach to commit
 -- and then finds its record (91015), and one that committed while this waited
 -- admits nothing any more. With the attach permission edit the caller must
@@ -662,7 +743,11 @@ CREATE OR REPLACE TRIGGER zz_entity_attachables_changed_trigger
 -- caller (91021), the caller may change it (the change side of the pattern,
 -- dd_attach_change_sql, 91023), and the target meets the attach permission
 -- (common.attach_target); the link entity's own policy holds the record's edit
--- permission. Then, on insert and on delete, the record's own rules are asked,
+-- permission. All of these are the root's. A record of an is_a type is also
+-- held to its type, on insert and on delete, as an update through the type's
+-- view would be: visible on every level, and the edit permission of every
+-- level (common.attach_may_change, 91023). Then, on insert and on delete, the
+-- record's own rules are asked on every level,
 -- as for an update of it that changes nothing (common.attach_record_rules): a
 -- task's rule 90279 limits a member of its role to claiming it. A link whose
 -- target record is gone passes (dd_attach_target_exists): the delete step of a
@@ -785,10 +870,29 @@ COMMENT ON FUNCTION common.dd_attach_target_exists(TEXT) IS
 
 REVOKE EXECUTE ON FUNCTION common.dd_attach_target_exists(TEXT) FROM PUBLIC;
 
+-- Whether the caller may change a record of the given type: sees it, and holds
+-- the edit permission of every level it is stored in. The policies on the
+-- link entity ask this of the root alone.
+CREATE OR REPLACE FUNCTION common.attach_may_change(p_type TEXT, p_key TEXT)
+RETURNS BOOLEAN AS $$
+    SELECT common.dd_privileged_session()
+        OR (public.get_record_by_id(p_type, p_key) IS NOT NULL
+            AND common.dd_attach_may_edit((SELECT array_agg(DISTINCT e.edit_permission)
+                                             FROM common.dd_ancestors(p_type) a
+                                             JOIN entities e ON e.table_name = a.table_name)));
+$$ LANGUAGE sql STABLE SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.attach_may_change(TEXT, TEXT) IS
+'TRUE when the caller sees the record and holds the edit permission of every level of its type, or runs a privileged direct session.';
+
+REVOKE EXECUTE ON FUNCTION common.attach_may_change(TEXT, TEXT) FROM PUBLIC;
+
 -- The rules of an attachable record asked as for an update that changes
 -- nothing (mode update, the record as $old and as the new record), the record
--- read as the owner. A record that is gone, an entity without rules and a
--- privileged direct session pass.
+-- read as the owner. Every level of its type is asked, root first: the root
+-- with its own row, as its table's trigger does, and the others with the whole
+-- record, as the type's write routine does. A record that is gone, a level
+-- without rules and a privileged direct session pass.
 CREATE OR REPLACE FUNCTION common.attach_record_rules(p_attachable TEXT, p_key TEXT)
 RETURNS VOID
 LANGUAGE plpgsql
@@ -796,26 +900,34 @@ SECURITY DEFINER
 SET search_path = public, pg_temp
 AS $$
 DECLARE
-    v_rules TEXT := 'record_rules_' || p_attachable;
-    v_row   JSONB;
+    v_row JSONB;
+    r     RECORD;
 BEGIN
-    IF common.dd_privileged_session()
-       OR to_regprocedure(format('common.%I(text, jsonb, jsonb)', v_rules)) IS NULL THEN
+    IF common.dd_privileged_session() THEN
         RETURN;
     END IF;
-    EXECUTE format('SELECT to_jsonb(t) FROM public.%I t WHERE t.%I = $1::%s',
-                   p_attachable, (SELECT e.id_column FROM entities e WHERE e.table_name = p_attachable),
-                   common.dd_key_type(p_attachable))
-       INTO v_row
-      USING p_key;
-    IF v_row IS NOT NULL THEN
-        EXECUTE format('SELECT common.%I(''update'', $1, $1)', v_rules) USING v_row;
-    END IF;
+    FOR r IN
+        SELECT 'record_rules_' || e.table_name AS rules,
+               CASE WHEN a.depth = 0 THEN e.table_name ELSE p_attachable END AS source,
+               e.id_column
+          FROM common.dd_ancestors(p_attachable) a
+          JOIN entities e ON e.table_name = a.table_name
+         WHERE to_regprocedure(format('common.%I(text, jsonb, jsonb)', 'record_rules_' || e.table_name)) IS NOT NULL
+         ORDER BY a.depth
+    LOOP
+        EXECUTE format('SELECT to_jsonb(t) FROM public.%I t WHERE t.%I = $1::%s',
+                       r.source, r.id_column, common.dd_key_type(p_attachable))
+           INTO v_row
+          USING p_key;
+        IF v_row IS NOT NULL THEN
+            EXECUTE format('SELECT common.%I(''update'', $1, $1)', r.rules) USING v_row;
+        END IF;
+    END LOOP;
 END;
 $$;
 
 COMMENT ON FUNCTION common.attach_record_rules(TEXT, TEXT) IS
-'Evaluates the rules of an attachable record as for an update that changes nothing, so a failing validation rule refuses; a record that is gone, an entity without rules and a privileged direct session pass.';
+'Evaluates the rules of an attachable record, those of every level of its type, as for an update that changes nothing, so a failing validation rule refuses; a record that is gone, a level without rules and a privileged direct session pass.';
 
 REVOKE EXECUTE ON FUNCTION common.attach_record_rules(TEXT, TEXT) FROM PUBLIC;
 
@@ -833,6 +945,7 @@ DECLARE
     v_key_type   TEXT;
     v_ref        TEXT;
     v_record     TEXT;
+    v_type       TEXT;
     v_row        JSONB;
     v_found      BOOLEAN;
 BEGIN
@@ -854,11 +967,18 @@ BEGIN
         RETURN NULL;
     END IF;
 
+    -- The type of the record: the is_a type its key's prefix names, else the
+    -- entity itself. The key is there already, given by a default or by a
+    -- trigger that sorts before this one.
+    v_record := CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE to_jsonb(NEW) END
+                ->> coalesce(v_link_field, v_attachable.id_column);
+    v_type := coalesce((common.dd_record_ref_split(common.dd_record_ref(v_attachable.table_name, v_record))).table_name,
+                       v_attachable.table_name);
+
     -- Only a link table has the trigger on delete. A link to a record that is
     -- gone is removed without the rules, and so is the parent link of a record
     -- that is gone.
     IF TG_OP = 'DELETE' THEN
-        v_record := to_jsonb(OLD) ->> v_link_field;
         IF common.dd_attach_target_exists(to_jsonb(OLD) ->> 'attached_to') THEN
             IF (to_jsonb(OLD) ->> 'is_parent')::boolean
                AND common.dd_attach_target_exists(common.dd_record_ref(v_attachable.table_name, v_record)) THEN
@@ -868,7 +988,15 @@ BEGIN
                                                     'parent', to_jsonb(OLD) ->> 'attached_to',
                                                     'hint', 'Delete the record instead.')::text;
             END IF;
-            PERFORM common.attach_record_rules(v_attachable.table_name, v_record);
+            IF v_type <> v_attachable.table_name
+               AND common.dd_attach_target_exists(common.dd_record_ref(v_type, v_record))
+               AND NOT common.attach_may_change(v_type, v_record) THEN
+                RAISE EXCEPTION 'Linking ${reference} needs the right to change it'
+                    USING ERRCODE = '91023',
+                          HINT = jsonb_build_object('reference', common.dd_record_ref(v_type, v_record),
+                                                    'target', to_jsonb(OLD) ->> 'attached_to')::text;
+            END IF;
+            PERFORM common.attach_record_rules(v_type, v_record);
         END IF;
         RETURN OLD;
     END IF;
@@ -894,7 +1022,6 @@ BEGIN
     END IF;
 
     IF TG_OP = 'INSERT' AND v_link_field IS NOT NULL THEN
-        v_record := to_jsonb(NEW) ->> v_link_field;
         -- The parent link d_attach_parent writes: it names its record's
         -- attached_to, and the record has none yet. Every other one is a
         -- client's.
@@ -919,11 +1046,11 @@ BEGIN
     -- without a parent, or of a link without a target, which the required
     -- check of attached_to refuses, has nothing to check.
     IF TG_OP = 'INSERT' AND v_ref <> '' THEN
-        v_ref := common.attach_target(v_attachable.table_name, v_ref, v_attachable.attach_permission = 'edit');
+        v_ref := common.attach_target(v_type, v_ref, v_attachable.attach_permission = 'edit');
     END IF;
 
     IF TG_OP = 'INSERT' AND v_ref <> '' AND v_link_field IS NOT NULL THEN
-        v_row := get_record_by_id(v_attachable.table_name, v_record);
+        v_row := get_record_by_id(v_type, v_record);
         IF v_row IS NULL THEN
             RAISE EXCEPTION 'No record ${reference} to link to ${target}'
                 USING ERRCODE = '91021',
@@ -946,14 +1073,15 @@ BEGIN
                            v_attachable.table_name, v_attachable.id_column, v_key_type)
                INTO v_found
               USING v_record;
-            IF NOT coalesce(v_found, FALSE) THEN
+            IF NOT coalesce(v_found, FALSE)
+               OR (v_type <> v_attachable.table_name AND NOT common.attach_may_change(v_type, v_record)) THEN
                 RAISE EXCEPTION 'Linking ${reference} needs the right to change it'
                     USING ERRCODE = '91023',
                           HINT = jsonb_build_object('reference', common.dd_record_ref(v_attachable.table_name, v_record),
                                                     'target', v_ref)::text;
             END IF;
         END IF;
-        PERFORM common.attach_record_rules(v_attachable.table_name, v_record);
+        PERFORM common.attach_record_rules(v_type, v_record);
     END IF;
 
     -- The canonical reference, when it is not the one sent. The row is
@@ -970,7 +1098,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION common.attach_check() IS
-'Trigger function of an attachable entity''s table (d_attach_check BEFORE INSERT OR UPDATE, d_attach_parent AFTER INSERT of a record with a parent) and of its link table (d_attach_check BEFORE INSERT OR UPDATE OR DELETE). On insert checks a parent or link target through common.attach_target and writes its canonical reference; after the insert of a record with a parent writes its parent link (is_parent). A link row''s record must be visible (91021) and changeable by the caller (91023), its target must not be the record''s parent (91027), and the record''s rules pass, on insert and on the delete of a link whose target still exists (common.attach_record_rules); a parent link is accepted only as the database writes it and is not deleted while its record and parent exist (91028). On update refuses a changed attached_to (91025) and a changed link row (91026).';
+'Trigger function of an attachable entity''s table (d_attach_check BEFORE INSERT OR UPDATE, d_attach_parent AFTER INSERT of a record with a parent) and of its link table (d_attach_check BEFORE INSERT OR UPDATE OR DELETE). On insert checks a parent or link target through common.attach_target, for the record''s own is_a type, and writes its canonical reference; after the insert of a record with a parent writes its parent link (is_parent). A link row''s record must be visible (91021) and changeable by the caller (91023), its target must not be the record''s parent (91027), and the record''s rules pass, on insert and on the delete of a link whose target still exists (common.attach_record_rules); a parent link is accepted only as the database writes it and is not deleted while its record and parent exist (91028). On update refuses a changed attached_to (91025) and a changed link row (91026).';
 
 REVOKE EXECUTE ON FUNCTION common.attach_check() FROM PUBLIC;
 
@@ -1000,7 +1128,10 @@ REVOKE EXECUTE ON FUNCTION common.attach_check() FROM PUBLIC;
 -- rules among them, run as they do for one. A record of an is_a attachable
 -- entity is deleted through the view of its subtype, whose write routine
 -- removes every part: a delete of the root row alone would be refused by the
--- parts that reference it.
+-- parts that reference it. The step names the types that are listed for the
+-- target and no others. A type has to be listed before a record of it can be
+-- attached, and every change of the list rebuilds the step, a rename included,
+-- so a type created or renamed after the step was built is not missed.
 CREATE OR REPLACE FUNCTION common.attached_step()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -1078,15 +1209,23 @@ BEGIN
            AND to_regclass(format('public.%I', a.table_name)) IS NOT NULL
            -- One whose module a module delete is taking takes its records along.
            AND EXISTS (SELECT 1 FROM modules m WHERE m.id = a.module_id)
-           AND EXISTS (SELECT 1 FROM entity_attachables ea
-                        WHERE ea.attachable = a.table_name AND ea.target = ANY (v_names))
+           -- One round per family: the types share the root's tables.
+           AND a.id_type <> 'is_a'
          ORDER BY a.table_name
     LOOP
+        -- The listed types, the furthest from the root first and the root last,
+        -- when it is listed itself. Not the types that are not listed: they
+        -- have no records here, and their names would go stale unnoticed.
+        v_rels := ARRAY(SELECT f.table_name
+                          FROM (SELECT r.table_name, 0 AS depth
+                                UNION ALL
+                                SELECT s.table_name, s.depth FROM common.dd_is_a_subtypes(r.table_name) s) f
+                         WHERE to_regclass(format('public.%I', f.table_name)) IS NOT NULL
+                           AND EXISTS (SELECT 1 FROM entity_attachables ea
+                                        WHERE ea.attachable = f.table_name AND ea.target = ANY (v_names))
+                         ORDER BY f.depth DESC, f.table_name);
+        CONTINUE WHEN cardinality(v_rels) = 0;
         SELECT l.table_name INTO v_link FROM entities l WHERE l.link_of = r.table_name;
-        -- Where its records are deleted: the view of each direct is_a subtype
-        -- first, then the table.
-        v_rels := ARRAY(SELECT s.table_name FROM common.dd_is_a_subtypes(r.table_name) s WHERE s.depth = 1
-                         ORDER BY s.table_name) || r.table_name;
 
         IF r.attach_on_target_delete = 'restrict' THEN
             v_hit := TRUE;
@@ -1152,11 +1291,16 @@ REVOKE EXECUTE ON FUNCTION common.dd_build_attached_triggers(TEXT) FROM PUBLIC;
 -- along, and the cascade that would rebuild it runs only at the end of the
 -- statement. A target entity deleted on its own is refused while records are
 -- attached (91015). Runs before delete_table_trigger drops the table.
+-- The function behind the entity's rollups over attached_to goes first
+-- (rollup_build_guard, 0440_rollup.sql): the deleted attachments would move the
+-- totals of records that are about to go as well, and a rule of theirs could
+-- refuse the module delete.
 CREATE OR REPLACE FUNCTION common.dd_attach_target_purge()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM modules m WHERE m.id = OLD.module_id)
        AND to_regprocedure(format('common.%I(text[])', 'attached_' || OLD.table_name)) IS NOT NULL THEN
+        EXECUTE format('DROP FUNCTION IF EXISTS common.%I(text[])', common.rollup_attached_name(OLD.table_name));
         PERFORM common.dd_build_attached_triggers(OLD.table_name);
         IF to_regprocedure(format('common.%I(text[])', 'attached_' || OLD.table_name)) IS NOT NULL THEN
             EXECUTE format('SELECT common.%I(ARRAY(SELECT t.%I::text FROM public.%I t))',
@@ -1182,7 +1326,9 @@ CREATE OR REPLACE TRIGGER b_attach_target_purge_trigger
 -- =====================================================
 -- What depends on an attachable entity's targets and settings, rebuilt for
 -- the attachable entities concerned by a change of the given entities: those
--- named, and those that list one of their families as a target. For each, its
+-- named, and those that list one of their families as a target. An is_a type
+-- of an attachable entity stands for its root, which has the tables, and the
+-- rows of every type of the family count. For each, its
 -- policies and those of its link entity (build_select_rule_policy, which
 -- reads dd_attach_policy_terms), their label functions (attached_to_label),
 -- and the attach step on both tables; then the delete step of every target
@@ -1191,6 +1337,7 @@ CREATE OR REPLACE FUNCTION common.dd_attach_refresh(p_tables TEXT[])
 RETURNS VOID AS $$
 DECLARE
     v_family TEXT[];
+    v_owners TEXT[];
     v_roots  TEXT[];
     v_link   TEXT;
     v_rel    TEXT;
@@ -1202,6 +1349,14 @@ BEGIN
      CROSS JOIN LATERAL (SELECT t.name AS table_name
                          UNION SELECT x.table_name FROM common.dd_family(t.name) x) f;
 
+    -- The roots of the entities listed for one of them.
+    SELECT array_agg(DISTINCT x.table_name)
+      INTO v_owners
+      FROM entity_attachables ea
+     CROSS JOIN LATERAL common.dd_ancestors(ea.attachable) x
+     WHERE ea.target = ANY (v_family)
+       AND x.depth = 0;
+
     -- The attachable entities concerned, and a named entity that has left
     -- attachable: its attached_to went with the policies, the label function
     -- and d_attach_parent that read it, and d_attach_check stays behind.
@@ -1209,10 +1364,9 @@ BEGIN
         SELECT a.*
           FROM entities a
          WHERE a.managed
+           AND a.id_type <> 'is_a'
            AND ((a.attachable
-                 AND (a.table_name = ANY (p_tables)
-                      OR EXISTS (SELECT 1 FROM entity_attachables ea
-                                  WHERE ea.attachable = a.table_name AND ea.target = ANY (v_family))))
+                 AND (a.table_name = ANY (v_family) OR a.table_name = ANY (v_owners)))
                 OR (a.table_name = ANY (p_tables)
                     AND EXISTS (SELECT 1 FROM pg_trigger t
                                  WHERE t.tgrelid = to_regclass(format('public.%I', common.dd_relation(a.table_name, a.id_type)))
@@ -1240,7 +1394,12 @@ BEGIN
                                 FOR EACH ROW EXECUTE FUNCTION common.attach_check()', v_link);
         END IF;
 
-        v_family := v_family || ARRAY(SELECT ea.target FROM entity_attachables ea WHERE ea.attachable = r.table_name);
+        v_family := v_family || ARRAY(
+            SELECT ea.target
+              FROM entity_attachables ea
+             WHERE ea.attachable = ANY (ARRAY(SELECT r.table_name
+                                              UNION ALL
+                                              SELECT s.table_name FROM common.dd_is_a_subtypes(r.table_name) s)));
     END LOOP;
 
     SELECT array_agg(DISTINCT a.table_name)
@@ -1260,6 +1419,13 @@ COMMENT ON FUNCTION common.dd_attach_refresh(TEXT[]) IS
 REVOKE EXECUTE ON FUNCTION common.dd_attach_refresh(TEXT[]) FROM PUBLIC;
 
 -- An entity's attach settings, name, permissions, rule or family changed.
+--   * An is_a type gets none of what follows, its root has it. Switched off, it
+--     loses its rows of entity_attachables, which 91015 refuses while records
+--     of it are attached.
+--   * An entity that is switched off takes the is_a entities based on it
+--     along, level by level, and its attach_permission and
+--     attach_on_target_delete reach them the same way. Switching it on does
+--     not: attachable is a type's own once it exists.
 --   * Becoming attachable: the entity gets the field attached_to, inserted by
 --     the data dictionary as create_dd_table inserts the label field, the
 --     link entity <entity>_links, and the permissions <entity>:view_all and
@@ -1287,13 +1453,35 @@ RETURNS TRIGGER AS $$
 DECLARE
     v_link TEXT;
 BEGIN
+    IF TG_OP = 'UPDATE' THEN
+        UPDATE entities e
+           SET attachable = e.attachable AND NEW.attachable,
+               attach_permission = NEW.attach_permission,
+               attach_on_target_delete = NEW.attach_on_target_delete
+         WHERE e.id_refentity IN (OLD.table_name, NEW.table_name)
+           AND e.id_type = 'is_a'
+           AND ((e.attachable AND NOT NEW.attachable)
+                OR (e.attach_permission, e.attach_on_target_delete)
+                   IS DISTINCT FROM (NEW.attach_permission, NEW.attach_on_target_delete));
+
+        -- The two settings of an is_a type are read from its root, so their
+        -- arrival rebuilds nothing. It must not: a base that is just being
+        -- switched on has no attached_to yet for the triggers to name.
+        IF NEW.id_type = 'is_a'
+           AND (OLD.attachable, OLD.table_name, OLD.view_permission, OLD.edit_permission, OLD.select_rule, OLD.managed, OLD.module_id)
+               IS NOT DISTINCT FROM
+               (NEW.attachable, NEW.table_name, NEW.view_permission, NEW.edit_permission, NEW.select_rule, NEW.managed, NEW.module_id) THEN
+            RETURN NULL;
+        END IF;
+    END IF;
+
     -- Only a target has a delete step to drop, only an attachable entity
     -- permissions, and only an is_a subtype a family whose targets change.
     IF TG_OP = 'DELETE' THEN
         IF to_regprocedure(format('common.%I(text[])', 'attached_' || OLD.table_name)) IS NOT NULL THEN
             EXECUTE format('DROP FUNCTION common.%I(text[])', 'attached_' || OLD.table_name);
         END IF;
-        IF OLD.attachable THEN
+        IF OLD.attachable AND OLD.id_type <> 'is_a' THEN
             DELETE FROM permissions
              WHERE permission_name IN (OLD.table_name || ':view_all', OLD.table_name || ':manage_all');
         END IF;
@@ -1316,7 +1504,7 @@ BEGIN
 
     IF TG_OP = 'UPDATE' AND OLD.table_name IS DISTINCT FROM NEW.table_name THEN
         EXECUTE format('DROP FUNCTION IF EXISTS common.%I(text[])', 'attached_' || OLD.table_name);
-        IF OLD.attachable THEN
+        IF OLD.attachable AND OLD.id_type <> 'is_a' THEN
             UPDATE permissions SET permission_name = NEW.table_name || ':view_all'
              WHERE permission_name = OLD.table_name || ':view_all';
             UPDATE permissions SET permission_name = NEW.table_name || ':manage_all'
@@ -1326,7 +1514,11 @@ BEGIN
 
     SELECT l.table_name INTO v_link FROM entities l WHERE l.link_of = NEW.table_name;
 
-    IF NEW.attachable AND (TG_OP = 'INSERT' OR NOT OLD.attachable) THEN
+    IF NEW.id_type = 'is_a' THEN
+        IF NOT NEW.attachable THEN
+            DELETE FROM entity_attachables WHERE attachable = NEW.table_name;
+        END IF;
+    ELSIF NEW.attachable AND (TG_OP = 'INSERT' OR NOT OLD.attachable) THEN
         IF NOT EXISTS (SELECT 1 FROM fields f
                         WHERE f.table_name = NEW.table_name AND f.field_name = 'attached_to') THEN
             INSERT INTO fields (table_name, field_name, title, description, format, field_order, input_type, ctype)
@@ -1378,6 +1570,9 @@ BEGIN
             PERFORM common.dd_index_name_free(v_link, v_link, NEW.table_name || '_id', v_link || '_is_parent_unique');
             EXECUTE format('CREATE UNIQUE INDEX %I ON public.%I (%I) WHERE is_parent',
                            v_link || '_is_parent_unique', v_link, NEW.table_name || '_id');
+            -- The types that exist already were last built before there was a
+            -- link table for their <type>_links to read.
+            PERFORM common.rebuild_entity_function_columns(s.table_name) FROM common.dd_is_a_subtypes(NEW.table_name) s;
         END IF;
 
         INSERT INTO permissions (permission_name, description, module_id)
@@ -1408,7 +1603,7 @@ BEGIN
      WHERE table_name = v_link
        AND (view_permission, edit_permission, module_id)
            IS DISTINCT FROM (NEW.view_permission, NEW.edit_permission, NEW.module_id);
-    IF NEW.attachable THEN
+    IF NEW.attachable AND NEW.id_type <> 'is_a' THEN
         UPDATE permissions SET module_id = NEW.module_id
          WHERE permission_name IN (NEW.table_name || ':view_all', NEW.table_name || ':manage_all')
            AND module_id IS DISTINCT FROM NEW.module_id;
@@ -1420,7 +1615,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION common.dd_attach_entity_changed() IS
-'AFTER INSERT, UPDATE and DELETE trigger on entities: gives an entity that becomes attachable the attached_to field, the link entity and the permissions <entity>:view_all and <entity>:manage_all with their hierarchy row, and removes them and its targets when it leaves attachable, keeping its assignee markers; renames the permissions with the entity and drops them with it; gives the link entity the attachable entity''s permissions and module and the two permissions its module; drops the delete step of a deleted or renamed target; and rebuilds what depends on targets and settings (dd_attach_refresh).';
+'AFTER INSERT, UPDATE and DELETE trigger on entities: gives an entity that becomes attachable the attached_to field, the link entity and the permissions <entity>:view_all and <entity>:manage_all with their hierarchy row, and removes them and its targets when it leaves attachable, keeping its assignee markers; renames the permissions with the entity and drops them with it; gives the link entity the attachable entity''s permissions and module and the two permissions its module; drops the delete step of a deleted or renamed target; switches the is_a entities based on an entity off with it, carries its other two settings to them, and removes the targets of an is_a entity that is switched off; and rebuilds what depends on targets and settings (dd_attach_refresh).';
 
 REVOKE EXECUTE ON FUNCTION common.dd_attach_entity_changed() FROM PUBLIC;
 
@@ -1453,7 +1648,7 @@ REVOKE EXECUTE ON FUNCTION common.dd_attach_link_rename() FROM PUBLIC;
 CREATE OR REPLACE TRIGGER b_attach_link_rename_trigger
     BEFORE UPDATE ON entities
     FOR EACH ROW
-    WHEN (OLD.table_name IS DISTINCT FROM NEW.table_name AND OLD.attachable
+    WHEN (OLD.table_name IS DISTINCT FROM NEW.table_name AND OLD.attachable AND OLD.id_type <> 'is_a'
           AND octet_length(NEW.table_name) <= common.dd_attach_name_max())
     EXECUTE FUNCTION common.dd_attach_link_rename();
 

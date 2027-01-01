@@ -26,7 +26,7 @@
 -- A change that existing rows would violate is refused.
 BEGIN;
 
-SELECT plan(52);
+SELECT plan(55);
 
 -- Authenticate as admin user so we can create entities/fields
 SELECT authenticate_as('user3');
@@ -408,6 +408,33 @@ SELECT is(
     (public.get_schema('enum_default_test')::jsonb)->'properties'->'mood'->'enum',
     '[{"value": "calm", "label": "Calm", "description": "No rush", "color": "green", "icon": "circle-check"}, "busy", ""]'::jsonb,
     'get_schema() returns entries with a description, color and icon as stored'
+);
+
+-- A label, description, color or icon is not part of the CHECK, so an edit of one
+-- must not replace it: that locks the table and leaves the new one NOT VALID.
+CREATE TEMP TABLE mood_check AS
+SELECT oid FROM pg_constraint WHERE conname = 'enum_default_test_mood_check';
+UPDATE fields
+   SET enum_values = '[{"value": "calm", "label": "Relaxed", "description": "Later", "color": "blue", "icon": "circle"}, {"value": "busy", "label": "Busy"}]'::jsonb
+ WHERE table_name = 'enum_default_test' AND field_name = 'mood';
+SELECT is(
+    (SELECT oid FROM pg_constraint WHERE conname = 'enum_default_test_mood_check'),
+    (SELECT oid FROM mood_check),
+    'an edit of labels, descriptions, colors and icons keeps the CHECK'
+);
+UPDATE fields SET enum_values = enum_values || '[{"value": "idle", "label": "Idle"}]'::jsonb
+ WHERE table_name = 'enum_default_test' AND field_name = 'mood';
+SELECT is(
+    pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'enum_default_test_mood_check')),
+    $$CHECK ((mood = ANY (ARRAY['calm'::text, 'busy'::text, 'idle'::text, ''::text]))) NOT VALID$$,
+    'a new value replaces it'
+);
+UPDATE fields SET input_type = 'required', default_value = 'calm'
+ WHERE table_name = 'enum_default_test' AND field_name = 'mood';
+SELECT is(
+    pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'enum_default_test_mood_check')),
+    $$CHECK ((mood = ANY (ARRAY['calm'::text, 'busy'::text, 'idle'::text]))) NOT VALID$$,
+    'and so does becoming required, which takes the empty value away'
 );
 
 -- The core enums whose values are codes carry labels, and their migration-declared

@@ -19,9 +19,21 @@
 --  13. A restricted child, and the managed flag of an entity with rollups
 --  14. The compiled filter and the interpreter, operator by operator
 --  15. Values a filter meets when a child is written
+-- Rollups over attached_to (0495_rollup_attached.sql), which move once at the
+-- end of the transaction:
+--  17. What is generated, and the values
+--  18. Every key type, and the index
+--  19. One move per transaction: both levels, bulk, through the root
+--  20. The parent's rules, a parent saved in the same transaction, clients
+--  21. Refusals and cycles
+--  22. Deleting a parent, and renames
+--  23. Backfills
+--  24. A module delete, and the triggers going away
+--  25. Totals of totals, and an ordinary field named attached_to
+--  26. A chain of four is_a levels
 BEGIN;
 
-SELECT plan(379);
+SELECT plan(462);
 
 SELECT authenticate_as('user3');
 
@@ -1839,6 +1851,507 @@ SELECT is(
                 (SELECT total::text FROM rp_parent))),
     '[1, "numeric(18,1)", "2.5"]'::jsonb,
     'a rollup saved again with a precision of its own takes the value field''s, and its column follows');
+
+-- Rollups over attached_to, parts 17 to 26. A pgTAP file never commits:
+-- pg_temp.settle() stands for the commit. It fires the deferred trigger with
+-- SET CONSTRAINTS, which is how PostgreSQL would run it there.
+-- pgdocker/pg-rollup-race.sh repeats the main cases with real commits.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+SELECT authenticate_as('user3');
+
+CREATE FUNCTION pg_temp.settle() RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+    SET CONSTRAINTS ALL IMMEDIATE;
+    SET CONSTRAINTS ALL DEFERRED;
+END $$;
+
+-- rta_req and rta_case are requests, rta_todo a task with the subtype rta_appr,
+-- an approval, which has a subtype of its own; rta_note is attachable and plain.
+INSERT INTO modules (module_name, module_slug) VALUES ('RTA Requests', 'rta_requests');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, audit_log)
+VALUES ('rta_req', 'Request', 'Requests', 1, 'public:read', 'admin', TRUE);
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission)
+SELECT 'rta_trip', 'Trip', 'Trips', m.id, 'public:read', 'admin' FROM modules m WHERE m.module_slug = 'rta_requests';
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix)
+VALUES ('rta_typed', 'Typed', 'Typeds', 1, 'public:read', 'admin', 'typeid', 'rtatyped'),
+       ('rta_numbered', 'Numbered', 'Numbereds', 1, 'public:read', 'admin', 'typenumber', 'RTN'),
+       ('rta_uuid', 'Uuid', 'Uuids', 1, 'public:read', 'admin', 'uuid', ''),
+       ('rta_text', 'Text', 'Texts', 1, 'public:read', 'admin', 'text', '');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
+                      id_type, type_prefix, attachable, attach_permission, attach_on_target_delete)
+VALUES ('rta_todo', 'Todo', 'Todos', 1, 'public:read', 'public:read', 'typeid', 'rtatodo', TRUE, 'view', 'cascade');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
+                      attachable, attach_permission, attach_on_target_delete)
+VALUES ('rta_note', 'Note', 'Notes', 1, 'public:read', 'public:read', TRUE, 'view', 'cascade');
+INSERT INTO fields (table_name, field_name, title, format, field_order, default_value)
+VALUES ('rta_todo', 'effort', 'Effort', 'int32', 40, '1');
+INSERT INTO fields (table_name, field_name, title, format, field_order, enum_values, default_value)
+VALUES ('rta_todo', 'status', 'Status', 'enum', 50, '["open", "done"]', 'open');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('rta_appr', 'Approval', 'Approvals', 1, 'public:read', 'public:read', 'is_a', 'rtaappr', 'rta_todo');
+INSERT INTO fields (table_name, field_name, title, format, field_order, enum_values, default_value)
+VALUES ('rta_appr', 'decision', 'Decision', 'enum', 60, '["none", "approved", "rejected"]', 'none');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('rta_budget', 'Budget approval', 'Budget approvals', 1, 'public:read', 'public:read', 'is_a', 'rtabudget', 'rta_appr');
+INSERT INTO entity_attachables (target, attachable)
+SELECT t, a FROM unnest(ARRAY['rta_req', 'rta_trip', 'rta_typed', 'rta_numbered', 'rta_uuid', 'rta_text']) t,
+                 unnest(ARRAY['rta_todo', 'rta_appr', 'rta_budget', 'rta_note']) a;
+
+INSERT INTO rta_req (label) VALUES ('r1'), ('r2'), ('r3');
+
+CREATE FUNCTION pg_temp.ref(p_label text) RETURNS text LANGUAGE sql AS
+$$ SELECT 'rta_req:' || id FROM rta_req WHERE label = p_label $$;
+
+-- =====================================================
+-- PART 17: What is generated, and the values
+-- =====================================================
+INSERT INTO rta_note (label, attached_to) VALUES ('before', pg_temp.ref('r2'));
+
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
+VALUES ('rta_req', 'notes', 'Notes', 'int64', 100, '{"link_field": "rta_note.attached_to", "function": "count", "include_hidden_rows": true}');
+
+SELECT is((SELECT string_agg(label || '=' || notes, ' ' ORDER BY label) FROM rta_req), 'r1=0 r2=1 r3=0',
+    'creating a rollup over attached_to counts the records that are attached already');
+SELECT is((SELECT ctype FROM fields WHERE table_name = 'rta_req' AND field_name = 'notes'), 'rollup',
+    'and the field is marked as any other rollup');
+SELECT has_function('common', 'rollup_attached_rta_req', ARRAY['text[]'], 'the parent gets one function for its rollups over attached_to');
+SELECT is(
+    (SELECT string_agg(t.tgname || ':' || replace(encode(t.tgargs, 'escape'), '\000', ','), ' ' ORDER BY t.tgname)
+       FROM pg_trigger t WHERE t.tgrelid = 'rta_note'::regclass AND t.tgname LIKE 'rollup_note%'),
+    'rollup_note_del:id,,rta_req, rollup_note_ins:id,,rta_req, rollup_note_trc:id,,rta_req, rollup_note_upd:id,,rta_req,',
+    'and the attachable table the four triggers that note the parent');
+SELECT is((SELECT count(*)::int FROM pg_trigger WHERE tgrelid = 'rta_todo'::regclass AND tgname LIKE 'rollup_note%'), 0,
+    'an attachable family no rollup counts has none');
+
+INSERT INTO rta_note (label, attached_to) VALUES ('n1', pg_temp.ref('r1')), ('n2', pg_temp.ref('r1')), ('n3', ''), ('n4', pg_temp.ref('r2'));
+SELECT is((SELECT notes FROM rta_req WHERE label = 'r1'), 0::bigint, 'the total does not move with the statement');
+SELECT pg_temp.settle();
+SELECT is((SELECT string_agg(label || '=' || notes, ' ' ORDER BY label) FROM rta_req), 'r1=2 r2=2 r3=0',
+    'at the end of the transaction every parent the transaction touched is right');
+DELETE FROM rta_note WHERE label = 'n1';
+SELECT pg_temp.settle();
+SELECT is((SELECT notes FROM rta_req WHERE label = 'r1'), 1::bigint, 'a delete counts down');
+
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup) VALUES
+    ('rta_req', 'open_appr', 'Open', 'int64', 110,
+     '{"link_field": "rta_appr.attached_to", "function": "count", "filter": {"==": [{"var": "status"}, "open"]}, "include_hidden_rows": true}'),
+    ('rta_req', 'approved', 'Approved', 'int64', 120,
+     '{"link_field": "rta_appr.attached_to", "function": "count", "filter": {"==": [{"var": "decision"}, "approved"]}, "include_hidden_rows": true}'),
+    ('rta_req', 'effort_sum', 'Effort', 'int64', 130,
+     '{"link_field": "rta_todo.attached_to", "function": "sum", "value_field": "effort", "include_hidden_rows": true}'),
+    ('rta_req', 'appr_effort', 'Approval effort', 'int32', 140,
+     '{"link_field": "rta_appr.attached_to", "function": "max", "value_field": "effort", "include_hidden_rows": true}');
+
+CREATE FUNCTION pg_temp.req(p_label text) RETURNS text LANGUAGE sql AS
+$$ SELECT format('open=%s approved=%s effort=%s max=%s', open_appr, approved, effort_sum, appr_effort) FROM rta_req WHERE label = p_label $$;
+
+SELECT is(
+    (SELECT string_agg(c.relname || ':' || replace(encode(t.tgargs, 'escape'), '\000', ','), ' ' ORDER BY c.relname)
+       FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+      WHERE t.tgname = 'rollup_note_ins' AND c.relname LIKE 'rta\_%'),
+    'rta_appr_ext:id,rta_todo,rta_req, rta_note:id,,rta_req, rta_todo:id,,rta_req,',
+    'for a subtype the triggers sit on its own table and on those it is based on, not on the subtype below it');
+
+INSERT INTO rta_todo (label, attached_to, effort) VALUES ('plain', pg_temp.ref('r1'), 5);
+INSERT INTO rta_appr (label, attached_to, effort) VALUES ('a1', pg_temp.ref('r1'), 2), ('a2', pg_temp.ref('r1'), 3);
+INSERT INTO rta_budget (label, attached_to, effort) VALUES ('b1', pg_temp.ref('r1'), 7);
+SELECT pg_temp.settle();
+SELECT is(pg_temp.req('r1'), 'open=3 approved=0 effort=17 max=7',
+    'a rollup over the root counts every subtype, one over a subtype itself and those below it, over inherited fields too');
+UPDATE rta_appr SET decision = 'approved' WHERE label = 'a1';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.req('r1'), 'open=3 approved=1 effort=17 max=7', 'an edit of the subtype''s own field alone reaches the parent');
+UPDATE rta_budget SET decision = 'approved', status = 'done' WHERE label = 'b1';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.req('r1'), 'open=2 approved=2 effort=17 max=7', 'and so does an edit one level further down');
+UPDATE rta_todo SET status = 'done' WHERE label = 'a2';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.req('r1'), 'open=1 approved=2 effort=17 max=7', 'and an edit through the root');
+DELETE FROM rta_todo WHERE label = 'b1';
+DELETE FROM rta_appr WHERE label = 'a2';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.req('r1'), 'open=1 approved=1 effort=7 max=2', 'deletes through the root and through the subtype');
+
+-- A further link is no parent: only attached_to counts.
+INSERT INTO rta_note_links (rta_note_id, attached_to) SELECT id, pg_temp.ref('r3') FROM rta_note WHERE label = 'n2';
+SELECT pg_temp.settle();
+SELECT is((SELECT notes FROM rta_req WHERE label = 'r3'), 0::bigint, 'a further link in <entity>_links is not counted');
+
+SELECT is((SELECT count(*)::int FROM audit_record_logs WHERE table_name = 'rta_req' AND op = 'UPDATE'), 0,
+    'a moved total is no edit of the parent: no audit row');
+
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+SELECT is((SELECT count(*)::int FROM common.rollup_pending), 0, 'nothing stays pending');
+INSERT INTO rta_note (label, attached_to) SELECT 'bulk ' || g, pg_temp.ref('r3') FROM generate_series(1, 50) g;
+SELECT is((SELECT string_agg(parent || ':' || parent_key, ' ') FROM common.rollup_pending), pg_temp.ref('r3'),
+    'a statement notes a parent once, however many records it wrote');
+SELECT pg_temp.settle();
+SELECT is((SELECT notes FROM rta_req WHERE label = 'r3'), 50::bigint, 'and the total is right');
+TRUNCATE rta_note CASCADE;
+SELECT pg_temp.settle();
+SELECT is((SELECT string_agg(label || '=' || notes, ' ' ORDER BY label) FROM rta_req), 'r1=0 r2=0 r3=0',
+    'TRUNCATE recomputes every parent');
+SELECT authenticate_as('user3');
+
+-- =====================================================
+-- PART 18: Every key type, and the index
+-- =====================================================
+INSERT INTO rta_text (id, label) VALUES ('a:b', 'k');
+INSERT INTO rta_typed (label) VALUES ('k');
+INSERT INTO rta_numbered (label) VALUES ('k');
+INSERT INTO rta_uuid (label) VALUES ('k');
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
+SELECT t, 'open_appr', 'Open', 'int64', 100,
+       '{"link_field": "rta_appr.attached_to", "function": "count", "include_hidden_rows": true}'
+  FROM unnest(ARRAY['rta_typed', 'rta_numbered', 'rta_uuid', 'rta_text']) t;
+INSERT INTO rta_appr (label, attached_to)
+SELECT 'typed', 'rta_typed:' || id FROM rta_typed UNION ALL
+SELECT 'numbered', 'rta_numbered:' || id FROM rta_numbered UNION ALL
+SELECT 'uuid', 'rta_uuid:' || id FROM rta_uuid UNION ALL
+SELECT 'text', 'rta_text:' || id FROM rta_text;
+SELECT pg_temp.settle();
+SELECT is((SELECT open_appr FROM rta_typed), 1::bigint, 'a Typed Id parent');
+SELECT is((SELECT open_appr FROM rta_numbered), 1::bigint, 'a Typed Number parent');
+SELECT is((SELECT open_appr FROM rta_uuid), 1::bigint, 'a uuid parent');
+SELECT is((SELECT open_appr FROM rta_text), 1::bigint, 'a text parent whose key holds a colon');
+
+-- The comparison the generated functions make, for each key type: the index of
+-- attached_to has to serve it, or every commit would read the whole table.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+SET LOCAL enable_seqscan = off;
+CREATE FUNCTION pg_temp.uses_index(p_parent text) RETURNS boolean LANGUAGE plpgsql AS $$
+DECLARE
+    v_def  jsonb;
+    v_line text;
+    v_hit  boolean := false;
+BEGIN
+    SELECT common.rollup_definition(f) INTO v_def FROM fields f WHERE f.table_name = p_parent AND f.field_name = 'open_appr';
+    FOR v_line IN EXECUTE format('EXPLAIN (COSTS OFF) SELECT %s FROM public.%I p2', common.rollup_value_sql(v_def, 'p2.id'), p_parent) LOOP
+        v_hit := v_hit OR v_line LIKE '%Index Cond: (l0.attached_to = %' OR v_line LIKE '%Index Cond: (attached_to = %';
+    END LOOP;
+    RETURN v_hit;
+END $$;
+SELECT ok(pg_temp.uses_index(t), t || ': the index of attached_to serves the lookup')
+  FROM unnest(ARRAY['rta_req', 'rta_typed', 'rta_numbered', 'rta_uuid', 'rta_text']) t;
+SET LOCAL enable_seqscan = on;
+SELECT authenticate_as('user3');
+
+-- =====================================================
+-- PART 19: One move per transaction
+-- =====================================================
+-- A queue message per write of the parent counts the moves.
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+INSERT INTO queues (queue_name) VALUES ('rta_q');
+INSERT INTO queue_table_events (queue_id, event_name, table_name, event_handler)
+SELECT id, 'rta parent update', 'rta_req', 'update' FROM queues WHERE queue_name = 'rta_q';
+CREATE FUNCTION pg_temp.moves() RETURNS int LANGUAGE sql AS
+$$ SELECT count(*)::int FROM pgmq.read('rta_q', 0, 1000) WHERE message ->> 'table' = 'rta_req' $$;
+
+DELETE FROM rta_appr;
+SELECT pg_temp.settle();
+INSERT INTO rta_appr (label, attached_to) SELECT 'm' || g, pg_temp.ref('r2') FROM generate_series(1, 3) g;
+SELECT pg_temp.settle();
+-- Every approval is either open or approved. Seen after only one of the two
+-- tables was written, the counts would not add up.
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
+VALUES ('rta_req', 'appr_count', 'Approvals', 'int64', 150, '{"link_field": "rta_appr.attached_to", "function": "count", "include_hidden_rows": true}');
+UPDATE entities SET validation_rules = '[{"code": "99001", "message": "the counts add up", "jsonlogic":
+    {"==": [{"+": [{"var": "open_appr"}, {"var": "approved"}]}, {"var": "appr_count"}]}}]'::jsonb
+ WHERE table_name = 'rta_req';
+SELECT pgmq.purge_queue('rta_q');
+
+UPDATE rta_appr SET status = 'done', decision = 'approved' WHERE label = 'm1';
+SELECT lives_ok('SELECT pg_temp.settle()', 'one edit of both levels passes a rule that would refuse either half');
+SELECT is(pg_temp.moves(), 1, 'and moves the parent once');
+UPDATE rta_appr SET status = 'done', decision = 'approved';
+SELECT lives_ok('SELECT pg_temp.settle()', 'so does a bulk edit');
+SELECT is(pg_temp.moves(), 2, 'which moves the parent once more, not once per record');
+UPDATE rta_todo SET status = 'open' WHERE label = 'm2';
+UPDATE rta_appr SET decision = 'none' WHERE label = 'm2';
+SELECT lives_ok('SELECT pg_temp.settle()', 'and two statements, one through the root');
+SELECT is(pg_temp.moves(), 3, 'again one move');
+UPDATE rta_appr SET label = 'm2 renamed' WHERE label = 'm2';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.moves(), 3, 'an edit that moves no total does not write the parent');
+
+SELECT is(
+    catch_error($q$DO $d$ BEGIN UPDATE rta_appr SET decision = 'approved' WHERE label = 'm2 renamed'; PERFORM pg_temp.settle(); END $d$ $q$) ->> 'code',
+    '99001', 'an edit whose final totals break the rule is refused at the end of the transaction');
+SELECT is((SELECT decision FROM rta_appr WHERE label = 'm2 renamed'), 'none', 'and undone');
+UPDATE entities SET validation_rules = '[]'::jsonb WHERE table_name = 'rta_req';
+
+-- =====================================================
+-- PART 20: The approvals example
+-- =====================================================
+SELECT authenticate_as('user3');
+INSERT INTO fields (table_name, field_name, title, format, field_order, enum_values, default_value)
+VALUES ('rta_req', 'state', 'State', 'enum', 200, '["draft", "approved"]', 'draft');
+UPDATE entities SET validation_rules = '[{"code": "99002", "message": "an approved request has no open and at least one approved task", "jsonlogic":
+    {"or": [{"!=": [{"var": "state"}, "approved"]},
+            {"and": [{"==": [{"var": "open_appr"}, 0]}, {">": [{"var": "approved"}, 0]}]}]}}]'::jsonb
+ WHERE table_name = 'rta_req';
+INSERT INTO rta_req (label) VALUES ('r4');
+
+-- user1 may only view requests.
+SELECT authenticate_as('user1');
+UPDATE rta_req SET label = 'nope' WHERE label = 'r4';
+SELECT is((SELECT count(*)::int FROM rta_req WHERE label = 'nope'), 0, 'the approver cannot edit the request');
+INSERT INTO rta_appr (label, attached_to) VALUES ('user1 approves', pg_temp.ref('r4'));
+SELECT pg_temp.settle();
+SELECT is((SELECT open_appr FROM rta_req WHERE label = 'r4'), 1::bigint, 'but the approval task counts on it');
+
+SELECT authenticate_as('user3');
+SELECT throws_ok($$UPDATE rta_req SET state = 'approved' WHERE label = 'r4'$$, '99002', NULL,
+    'the request cannot be approved while a task is open');
+SELECT authenticate_as('user1');
+UPDATE rta_appr SET status = 'done', decision = 'approved' WHERE label = 'user1 approves';
+SELECT authenticate_as('user3');
+-- The total is still pending here, and the guard computes it for the rule.
+SELECT is((SELECT open_appr FROM rta_req WHERE label = 'r4'), 1::bigint, 'before the end of the transaction the stored total is the old one');
+SELECT lives_ok($$UPDATE rta_req SET state = 'approved' WHERE label = 'r4'$$,
+    'a request saved in the same transaction is judged on the current total');
+SELECT is((SELECT open_appr || '/' || approved FROM rta_req WHERE label = 'r4'), '0/1', 'which that write stores');
+SELECT is(
+    catch_error($q$DO $d$ BEGIN INSERT INTO rta_appr (label, attached_to) VALUES ('late', pg_temp.ref('r4')); PERFORM pg_temp.settle(); END $d$ $q$) ->> 'code',
+    '99002', 'a rule on the state refuses a new open task on an approved request');
+INSERT INTO rta_appr (label, attached_to) VALUES ('late', pg_temp.ref('r4'));
+SELECT throws_ok($$UPDATE rta_req SET label = 'r4 saved' WHERE label = 'r4'$$, '99002', NULL,
+    'and an unrelated save after that insert is judged with the task counted');
+DELETE FROM rta_appr WHERE label = 'late';
+SELECT pg_temp.settle();
+UPDATE rta_req SET open_appr = 42 WHERE label = 'r4';
+SELECT is((SELECT open_appr FROM rta_req WHERE label = 'r4'), 0::bigint, 'no client can write the total');
+
+SELECT throws_ok('SELECT * FROM common.rollup_pending', '42501', NULL, 'a client cannot read the pending table');
+SELECT throws_ok('DELETE FROM common.rollup_pending', '42501', NULL, 'or take a parent out of it');
+SET CONSTRAINTS ALL IMMEDIATE;
+INSERT INTO rta_note (label, attached_to) VALUES ('immediate', pg_temp.ref('r1'));
+SELECT is((SELECT notes FROM rta_req WHERE label = 'r1'), 1::bigint, 'SET CONSTRAINTS ALL IMMEDIATE only makes it run earlier');
+SET CONSTRAINTS ALL DEFERRED;
+
+-- =====================================================
+-- PART 21: Refusals and cycles
+-- =====================================================
+CREATE FUNCTION pg_temp.def(p_def text, p_table text DEFAULT 'rta_req') RETURNS text LANGUAGE sql AS $$
+    SELECT format('INSERT INTO fields (table_name, field_name, title, format, field_order, rollup) VALUES (%L, ''probe'', ''Probe'', ''int64'', 900, %L)', p_table, p_def) $$;
+
+SELECT throws_ok(pg_temp.def('{"link_field": "rta_appr.attached_to", "function": "count"}'), '90269', NULL,
+    'include_hidden_rows is always needed, also for a subtype without a rule of its own');
+SELECT throws_ok(pg_temp.def('{"link_field": "rta_note_links.attached_to", "function": "count", "include_hidden_rows": true}'), '90262', NULL,
+    'the attached_to of a link entity is no link field');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, id_refentity)
+VALUES ('rta_extra', 'Extra', 'Extras', 1, 'public:read', 'public:read', 'has_a', 'rta_todo');
+SELECT throws_ok(pg_temp.def('{"link_field": "rta_extra.attached_to", "function": "count", "include_hidden_rows": true}'), '90249', NULL,
+    'a has_a child is refused');
+SELECT throws_ok($$INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+                   VALUES ('rta_typed_sub', 'Sub', 'Subs', 1, 'is_a', 'rtatsub', 'rta_typed')$$, '90249', NULL,
+    'an entity with such a rollup takes no is_a subtype');
+DELETE FROM fields WHERE table_name = 'rta_typed' AND field_name = 'open_appr';
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, id_type, type_prefix, id_refentity)
+VALUES ('rta_typed_sub', 'Sub', 'Subs', 1, 'is_a', 'rtatsub', 'rta_typed');
+SELECT is(catch_error_hint(pg_temp.def('{"link_field": "rta_appr.attached_to", "function": "count", "include_hidden_rows": true}', 'rta_typed')) ->> 'table',
+    'rta_typed_sub', 'and one with a subtype takes no such rollup');
+
+-- A loop: a task counts the requests it is named on, a request the tasks
+-- attached to it, each filtered by the other's count.
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('rta_req', 'note_ref', 'Note', 'reference', 300, 'rta_note', 'clear');
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
+VALUES ('rta_note', 'req_count', 'Requests', 'int64', 300,
+        '{"link_field": "rta_req.note_ref", "function": "count", "filter": {">": [{"var": "notes"}, 0]}}');
+SELECT is(
+    catch_error_hint($$UPDATE fields SET rollup = rollup || '{"filter": {"==": [{"var": "req_count"}, 0]}}'
+                        WHERE table_name = 'rta_req' AND field_name = 'notes'$$) ->> 'chain',
+    'rta_req.notes -> rta_note.req_count -> rta_req.notes',
+    '90267: a loop through filter columns is refused when a link is attached_to');
+DELETE FROM fields WHERE table_name = 'rta_note' AND field_name = 'req_count';
+SELECT throws_ok($$DELETE FROM fields WHERE table_name = 'rta_todo' AND field_name = 'effort'$$, '90266', NULL,
+    'an inherited value field cannot be deleted');
+SELECT is(catch_error($$UPDATE entities SET attachable = FALSE WHERE table_name = 'rta_note'$$) ->> 'code', '91005',
+    'nor can the entity leave attachable while it has records');
+
+-- =====================================================
+-- PART 22: Deleting a parent, and renames
+-- =====================================================
+UPDATE entities SET validation_rules = '[]'::jsonb WHERE table_name = 'rta_req';
+DELETE FROM rta_req WHERE label = 'r2';
+SELECT lives_ok('SELECT pg_temp.settle()', 'deleting a parent takes its attachments along, and nothing is left to recompute');
+INSERT INTO rta_appr (label, attached_to, effort) VALUES ('before the rename', pg_temp.ref('r1'), 9);
+UPDATE entities SET table_name = 'rta_request' WHERE table_name = 'rta_req';
+SELECT is((SELECT open_appr FROM rta_request WHERE label = 'r1'), 1::bigint,
+    'a rename of the parent brings pending totals up to date first');
+UPDATE entities SET table_name = 'rta_job' WHERE table_name = 'rta_todo';
+UPDATE entities SET table_name = 'rta_signoff' WHERE table_name = 'rta_appr';
+UPDATE fields SET field_name = 'hours' WHERE table_name = 'rta_job' AND field_name = 'effort';
+UPDATE fields SET field_name = 'progress' WHERE table_name = 'rta_job' AND field_name = 'status';
+UPDATE fields SET field_name = 'verdict' WHERE table_name = 'rta_signoff' AND field_name = 'decision';
+SELECT is(
+    (SELECT string_agg(field_name || ' ' || (rollup ->> 'link_field') || ' ' || coalesce(rollup ->> 'value_field', '-') || ' '
+                       || coalesce(rollup #>> '{filter,==,0,var}', '-'), ', ' ORDER BY field_order)
+       FROM fields WHERE table_name = 'rta_request' AND field_name IN ('open_appr', 'approved', 'effort_sum', 'appr_effort')),
+    'open_appr rta_signoff.attached_to - progress, approved rta_signoff.attached_to - verdict, effort_sum rta_job.attached_to hours -, appr_effort rta_signoff.attached_to hours -',
+    'renames of the family, of inherited fields and of the subtype''s own are followed in the definitions');
+INSERT INTO rta_signoff (label, attached_to, hours, verdict) SELECT 'after', 'rta_request:' || id, 11, 'approved' FROM rta_request WHERE label = 'r1';
+SELECT pg_temp.settle();
+SELECT is((SELECT format('%s %s %s', open_appr, approved, appr_effort) FROM rta_request WHERE label = 'r1'), '2 1 11',
+    'and the totals keep moving under the new names');
+UPDATE rta_signoff SET verdict = 'rejected' WHERE label = 'after';
+SELECT pg_temp.settle();
+SELECT is((SELECT approved FROM rta_request WHERE label = 'r1'), 0::bigint,
+    'also for an edit of the subtype''s table alone, whose trigger names the root');
+
+-- A child field and the rollup over it in one statement: the view of the
+-- subtype has no such column yet when the filter is compiled.
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup) VALUES
+    ('rta_signoff', 'urgent', 'Urgent', 'boolean', 70, '{}'),
+    ('rta_request', 'urgent_count', 'Urgent', 'int64', 160,
+     '{"link_field": "rta_signoff.attached_to", "function": "count", "filter": {"var": "urgent"}, "include_hidden_rows": true}');
+UPDATE rta_signoff SET urgent = TRUE WHERE label = 'after';
+SELECT pg_temp.settle();
+SELECT is((SELECT urgent_count FROM rta_request WHERE label = 'r1'), 1::bigint, 'a subtype field and a rollup over it arrive in one insert');
+
+-- =====================================================
+-- PART 23: Backfills
+-- =====================================================
+RESET ROLE;
+SET LOCAL search_path TO public, pgtap;
+SELECT pgmq.purge_queue('rta_q');
+DELETE FROM audit_record_logs WHERE table_name = 'rta_request';
+-- The computed rule moves the hours of every signoff, and with them the totals.
+UPDATE entities SET computed_fields = '[{"name": "hours", "jsonlogic": {"if": [true, 20]}}]'::jsonb WHERE table_name = 'rta_job';
+SELECT is((SELECT appr_effort FROM rta_request WHERE label = 'r1'), 20, 'a backfill of the tasks moves the totals of their parents');
+SELECT pg_temp.settle();
+SELECT is(pg_temp.moves(), 0, 'without a queue message');
+SELECT is((SELECT count(*)::int FROM audit_record_logs WHERE table_name = 'rta_request'), 0, 'or an audit row');
+SELECT is((SELECT count(*)::int FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+            WHERE c.relname IN ('rta_request', 'rta_job', 'rta_signoff_ext') AND t.tgenabled <> 'O'), 0, 'and every trigger is on again');
+UPDATE entities SET computed_fields = '[]'::jsonb WHERE table_name = 'rta_job';
+SELECT authenticate_as('user3');
+
+-- =====================================================
+-- PART 24: A module delete, and the triggers going away
+-- =====================================================
+-- A module delete takes the trips. Their rule would refuse a total of 0, and
+-- IMMEDIATE is the worst case: the recalculation runs with every statement.
+INSERT INTO rta_trip (label) VALUES ('t1');
+INSERT INTO rta_signoff (label, attached_to) SELECT 'trip', 'rta_trip:' || id FROM rta_trip;
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup)
+VALUES ('rta_trip', 'signoffs', 'Signoffs', 'int64', 100, '{"link_field": "rta_signoff.attached_to", "function": "count", "include_hidden_rows": true}');
+SELECT pg_temp.settle();
+UPDATE entities SET validation_rules = '[{"code": "99003", "message": "a trip has a signoff", "jsonlogic": {">": [{"var": "signoffs"}, 0]}}]'::jsonb
+ WHERE table_name = 'rta_trip';
+SET CONSTRAINTS ALL IMMEDIATE;
+SELECT lives_ok($$DELETE FROM modules WHERE module_slug = 'rta_requests'$$, 'a rule of the parent does not refuse the delete of its module');
+SET CONSTRAINTS ALL DEFERRED;
+SELECT hasnt_function('common', 'rollup_attached_rta_trip', 'whose function went with it');
+
+DELETE FROM fields WHERE table_name IN ('rta_request', 'rta_numbered', 'rta_uuid', 'rta_text') AND ctype = 'rollup' AND field_name <> 'effort_sum';
+SELECT is(
+    (SELECT string_agg(c.relname || ':' || replace(encode(t.tgargs, 'escape'), '\000', ','), ' ' ORDER BY c.relname)
+       FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+      WHERE t.tgname = 'rollup_note_ins' AND c.relname LIKE 'rta\_%'),
+    'rta_job:id,,rta_request,', 'the triggers stay only where a rollup still counts');
+DELETE FROM fields WHERE table_name = 'rta_request' AND field_name = 'effort_sum';
+SELECT is(
+    (SELECT count(*)::int FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+      WHERE t.tgname LIKE 'rollup_note%' AND c.relname LIKE 'rta\_%'), 0, 'and go with the last one');
+SELECT hasnt_function('common', 'rollup_attached_rta_request', 'as does the function');
+
+-- =====================================================
+-- PART 25: Totals of totals, and an ordinary field named attached_to
+-- =====================================================
+-- A page is attached to a memo, a memo to a folder, and a folder belongs to a
+-- shelf: two links that move at the end of the transaction, then an ordinary one.
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission)
+VALUES ('rta_shelf', 'Shelf', 'Shelves', 1, 'public:read', 'admin'), ('rta_folder', 'Folder', 'Folders', 1, 'public:read', 'admin');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
+                      attachable, attach_permission, attach_on_target_delete)
+VALUES ('rta_memo', 'Memo', 'Memos', 1, 'public:read', 'public:read', TRUE, 'view', 'cascade'),
+       ('rta_page', 'Page', 'Pages', 1, 'public:read', 'public:read', TRUE, 'view', 'cascade');
+INSERT INTO entity_attachables (target, attachable) VALUES ('rta_folder', 'rta_memo'), ('rta_memo', 'rta_page');
+INSERT INTO fields (table_name, field_name, title, format, field_order, reference_table, reference_delete_mode)
+VALUES ('rta_folder', 'attached_to', 'Shelf', 'reference', 50, 'rta_shelf', 'clear');
+INSERT INTO fields (table_name, field_name, title, format, field_order) VALUES ('rta_page', 'words', 'Words', 'int32', 50);
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup) VALUES
+    ('rta_memo', 'words', 'Words', 'int64', 100,
+     '{"link_field": "rta_page.attached_to", "function": "sum", "value_field": "words", "filter": {">": [{"var": "words"}, 1]}, "include_hidden_rows": true}'),
+    ('rta_folder', 'words', 'Words', 'int64', 100,
+     '{"link_field": "rta_memo.attached_to", "function": "sum", "value_field": "words", "include_hidden_rows": true}'),
+    ('rta_shelf', 'words', 'Words', 'int64', 100,
+     '{"link_field": "rta_folder.attached_to", "function": "sum", "value_field": "words"}');
+SELECT has_function('common', 'rollup_rta_folder_attached_to', ARRAY[]::text[],
+    'a reference field that happens to be named attached_to is an ordinary link');
+INSERT INTO rta_shelf (label) VALUES ('s');
+INSERT INTO rta_folder (label, attached_to) SELECT 'f', id FROM rta_shelf;
+INSERT INTO rta_memo (label, attached_to) SELECT 'm', 'rta_folder:' || id FROM rta_folder;
+INSERT INTO rta_page (label, attached_to, words) SELECT 'p' || w, 'rta_memo:' || id, w FROM rta_memo, unnest(ARRAY[1, 20, 300]) w;
+SELECT pg_temp.settle();
+SELECT is((SELECT format('%s %s %s', m.words, f.words, s.words) FROM rta_memo m, rta_folder f, rta_shelf s), '320 320 320',
+    'a total that moves at the end of the transaction moves the totals above it');
+UPDATE fields SET field_name = 'length' WHERE table_name = 'rta_page' AND field_name = 'words';
+SELECT is((SELECT rollup ->> 'value_field' || ' ' || (rollup #>> '{filter,>,0,var}') FROM fields WHERE table_name = 'rta_memo' AND field_name = 'words'),
+    'length length', 'a field that is value field and filter column of one rollup is renamed in both places');
+UPDATE rta_page SET length = 21 WHERE length = 20;
+SELECT pg_temp.settle();
+SELECT is((SELECT words FROM rta_shelf), 321::bigint, 'and the totals keep moving');
+
+-- =====================================================
+-- PART 26: A chain of four is_a levels
+-- =====================================================
+-- Every level has a field of its own. The fourth level arrives after the
+-- rollups, which name the second and the third.
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission)
+VALUES ('rtn_case', 'Case', 'Cases', 1, 'public:read', 'admin');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission,
+                      id_type, type_prefix, attachable, attach_permission, attach_on_target_delete)
+VALUES ('rtn_one', 'One', 'Ones', 1, 'public:read', 'public:read', 'typeid', 'rtnone', TRUE, 'view', 'cascade');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('rtn_two', 'Two', 'Twos', 1, 'public:read', 'public:read', 'is_a', 'rtntwo', 'rtn_one');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('rtn_three', 'Three', 'Threes', 1, 'public:read', 'public:read', 'is_a', 'rtnthree', 'rtn_two');
+INSERT INTO fields (table_name, field_name, title, format, field_order, default_value) VALUES
+    ('rtn_one', 'p1', 'P1', 'int32', 50, '0'),
+    ('rtn_two', 'p2', 'P2', 'int32', 60, '0'),
+    ('rtn_three', 'p3', 'P3', 'int32', 70, '0');
+INSERT INTO entity_attachables (target, attachable) VALUES ('rtn_case', 'rtn_one'), ('rtn_case', 'rtn_two'), ('rtn_case', 'rtn_three');
+INSERT INTO fields (table_name, field_name, title, format, field_order, rollup) VALUES
+    ('rtn_case', 'two_sum', 'Two', 'int64', 100,
+     '{"link_field": "rtn_two.attached_to", "function": "sum", "value_field": "p2", "include_hidden_rows": true}'),
+    ('rtn_case', 'three_sum', 'Three', 'int64', 110,
+     '{"link_field": "rtn_three.attached_to", "function": "sum", "value_field": "p3", "filter": {">": [{"var": "p1"}, 0]}, "include_hidden_rows": true}');
+INSERT INTO entities (table_name, singular_label, plural_label, module_id, view_permission, edit_permission, id_type, type_prefix, id_refentity)
+VALUES ('rtn_four', 'Four', 'Fours', 1, 'public:read', 'public:read', 'is_a', 'rtnfour', 'rtn_three');
+INSERT INTO fields (table_name, field_name, title, format, field_order, default_value) VALUES ('rtn_four', 'p4', 'P4', 'int32', 80, '0');
+INSERT INTO entity_attachables (target, attachable) VALUES ('rtn_case', 'rtn_four');
+
+INSERT INTO rtn_case (label) VALUES ('c1');
+CREATE FUNCTION pg_temp.deep() RETURNS text LANGUAGE sql AS
+$$ SELECT format('two=%s three=%s', coalesce(two_sum, 0), coalesce(three_sum, 0)) FROM rtn_case WHERE label = 'c1' $$;
+INSERT INTO rtn_two (label, attached_to, p1, p2) SELECT 'l2', 'rtn_case:' || id, 1, 10 FROM rtn_case;
+INSERT INTO rtn_three (label, attached_to, p1, p2, p3) SELECT 'l3', 'rtn_case:' || id, 1, 20, 100 FROM rtn_case;
+INSERT INTO rtn_four (label, attached_to, p1, p2, p3, p4) SELECT 'l4', 'rtn_case:' || id, 1, 40, 200, 7 FROM rtn_case;
+SELECT pg_temp.settle();
+SELECT is(pg_temp.deep(), 'two=70 three=300',
+    'four levels: a rollup counts its own level and every one below it, also one created after the rollup');
+UPDATE rtn_three SET p3 = 101 WHERE label = 'l3';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.deep(), 'two=70 three=301', 'four levels: an edit of the third level''s own field');
+UPDATE rtn_four SET p3 = 201, p4 = 8 WHERE label = 'l4';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.deep(), 'two=70 three=302', 'four levels: the same field, written through the fourth level');
+UPDATE rtn_two SET p2 = 41 WHERE label = 'l4';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.deep(), 'two=71 three=302', 'four levels: a record of the fourth level, written through the second');
+UPDATE rtn_one SET p1 = 0 WHERE label = 'l4';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.deep(), 'two=71 three=101', 'four levels: a filter field of the root, written through the root');
+DELETE FROM rtn_three WHERE label = 'l4';
+SELECT pg_temp.settle();
+SELECT is(pg_temp.deep(), 'two=30 three=101', 'four levels: a delete of a record of the fourth level through the third');
 
 SELECT * FROM finish();
 ROLLBACK;

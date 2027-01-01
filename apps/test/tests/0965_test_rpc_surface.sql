@@ -41,6 +41,7 @@ CREATE TEMP TABLE rpc_allowlist (
 ) ON COMMIT DROP;
 INSERT INTO pg_temp.rpc_allowlist (sig) VALUES
     ('delete_api_key(text)'),
+    ('entity_name(tasks)'),
     ('evaluate_json_logic(jsonb, jsonb)'),
     ('fix_id_sequence(text)'),
     ('generate_api_key(bigint, text)'),
@@ -97,7 +98,7 @@ VALUES ('rpcs_party_notes', 'Party Note', 'Party Notes', 1, 'has_a', 'rpcs_parti
 -- entity's relation, named _label, <f>_label for a reference or parent field,
 -- attached_to_label for the attached_to field, <f>_url for a file field, <f>
 -- for a filter, or <f>_get for a multi-reference (dd_computed_column_name, the
--- generators' own naming). Fields are read through
+-- generators' own naming), or <type>_links for an is_a type of an attachable entity. Fields are read through
 -- dd_family_fields, as the generators read them, so the inherited fields of an
 -- is_a or has_a entity count. A hand-written function of such a name is no
 -- computed column.
@@ -120,6 +121,8 @@ WITH computed AS (
              FROM common.dd_family_fields(e.table_name) f
             WHERE f.ctype = 'attached_to'
                OR common.dd_computed_column_name(f.format, f.field_name) IS NOT NULL
+           UNION ALL
+           SELECT e.table_name || '_links' WHERE common.dd_type_links_sql(e.table_name) IS NOT NULL
          ) AS x(name)
 )
 SELECT p.proname || '(' || oidvectortypes(p.proargtypes) || ')' AS sig,

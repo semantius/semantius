@@ -1105,6 +1105,29 @@ CREATE OR REPLACE TRIGGER zz_derive_computed_ctype
 -- =====================================================
 -- STEP 2c: applying a rule to the records that already exist
 -- =====================================================
+-- Recomputes now what the rollups over attached_to would recompute at the end
+-- of the transaction. For data dictionary code that is about to change what
+-- that work depends on: which side effects a write has (dd_backfill_mute), or
+-- the name the noted parents are found by (rename_dd_table). It stands here,
+-- before its first caller, and does nothing until 0495_rollup_attached.sql has
+-- installed the trigger.
+CREATE OR REPLACE FUNCTION common.rollup_flush()
+RETURNS VOID AS $fn$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
+                WHERE t.tgrelid = pg_catalog.to_regclass('common.rollup_pending')
+                  AND t.tgname = 'rollup_apply_pending') THEN
+        SET CONSTRAINTS common.rollup_apply_pending IMMEDIATE;
+        SET CONSTRAINTS common.rollup_apply_pending DEFERRED;
+    END IF;
+END;
+$fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
+
+COMMENT ON FUNCTION common.rollup_flush() IS
+'Recomputes the rollups over attached_to that are pending in this transaction now instead of at its end.';
+
+REVOKE EXECUTE ON FUNCTION common.rollup_flush() FROM PUBLIC;
+
 -- A backfill recalculates stored values after a rule or a rollup definition
 -- changed. Nobody edited those records, so it must not look as if somebody had:
 -- no updated_at or updated_by, no audit row, no queue message, no RACI event,
@@ -1122,18 +1145,29 @@ CREATE OR REPLACE TRIGGER zz_derive_computed_ctype
 -- to write never gets here. The RACI gate trigger stays on: it holds a state
 -- column during a consultation, which is a constraint, not a side effect.
 --
+-- Rollups over attached_to move at the end of the transaction
+-- (0495_rollup_attached.sql), so what is still to come is brought forward at
+-- both ends (rollup_flush): before the triggers go off, because an edit made
+-- earlier in the transaction must not lose its side effects, and before they
+-- come on again, because the totals the backfill moves are part of it.
+--
 -- Returns the statements that switch the triggers back on. Only triggers that are
 -- plainly enabled are touched, so one an operator disabled stays disabled.
 -- p_rewrite is for a write that is no edit of the records at all
 -- (rename_dd_record_refs, 0170_dd_rename.sql): it switches off every plainly
 -- enabled trigger, on the entity's own relation only, which is all such a
--- write touches.
+-- write touches; the triggers that note a rollup parent are among them, so it
+-- leaves nothing to bring forward.
 CREATE OR REPLACE FUNCTION common.dd_backfill_mute(p_table TEXT, p_rewrite BOOLEAN DEFAULT FALSE)
 RETURNS TEXT[] AS $fn$
 DECLARE
     v_undo TEXT[] := ARRAY[]::TEXT[];
     r      RECORD;
 BEGIN
+    IF NOT p_rewrite THEN
+        PERFORM common.rollup_flush();
+        v_undo := ARRAY['SELECT common.rollup_flush()'];
+    END IF;
     FOR r IN
         WITH RECURSIVE reach(t) AS (
             SELECT p_table
@@ -1174,7 +1208,7 @@ END;
 $fn$ LANGUAGE plpgsql SET search_path = public, pg_temp;
 
 COMMENT ON FUNCTION common.dd_backfill_mute(TEXT, BOOLEAN) IS
-'Disables the updated_at, a_stamp_audit, audit UPDATE, queue and RACI event triggers on the tables a backfill of the entity can write - with p_rewrite every plainly enabled trigger of the entity''s own relation - and returns the statements that enable them again.';
+'Disables the updated_at, a_stamp_audit, audit UPDATE, queue and RACI event triggers on the tables a backfill of the entity can write - with p_rewrite every plainly enabled trigger of the entity''s own relation - and returns the statements that enable them again. Without p_rewrite, pending rollups over attached_to are recomputed before, and by the first returned statement.';
 
 REVOKE EXECUTE ON FUNCTION common.dd_backfill_mute(TEXT, BOOLEAN) FROM PUBLIC;
 
@@ -1850,7 +1884,9 @@ BEGIN
     RETURN common.row_move_matches(%L, to_jsonb(p_row) ->> %L);
 END;
 $SEL$, v_row_data, v_logic_lit, p_table_name, v_rel, v_entity.id_column,
-        CASE WHEN v_entity.attachable
+        -- Not for an is_a type: the pattern belongs to the root's table, which
+        -- every read of the type passes, and a type keeps its own select_rule.
+        CASE WHEN v_entity.attachable AND v_entity.id_type <> 'is_a'
              THEN format($VIEW$
     IF NOT rbac.has_permission(%L) THEN
         RETURN FALSE;
@@ -1986,8 +2022,8 @@ $SEL$, v_fn_name, v_ctx)));
 
     -- The view permission the predicate of an attachable entity ANDs in,
     -- once per statement in front of it, so a leading permission of the rule
-    -- does not reach past it.
-    IF v_entity.attachable THEN
+    -- does not reach past it. Not for an is_a type, as above.
+    IF v_entity.attachable AND v_entity.id_type <> 'is_a' THEN
         v_rule_pred := format('(SELECT rbac.has_permission(%L)) AND %s', v_entity.view_permission, v_rule_pred);
     END IF;
 

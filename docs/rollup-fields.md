@@ -14,7 +14,7 @@ definition in `fields.rollup` is what makes it a rollup:
 
 ```jsonc
 {
-  "link_field":  "order_details.order_id",   // <child entity>.<reference or parent field pointing at this entity>
+  "link_field":  "order_details.order_id",   // <child entity>.<reference or parent field pointing at this entity>, or <attachable entity>.attached_to
   "function":    "sum",                      // sum | min | max | avg | count
   "value_field": "amount",                   // a field of the child; required unless function is count, forbidden with count
   "filter":      {"==": [{"var": "status"}, "open"]},  // optional, see "The filter"
@@ -75,9 +75,81 @@ of totals), but a chain of rollups that comes back to the field is refused
 (90267). A field has one derivation: a field one of the entity's
 `computed_fields` names (`ctype = 'computed'`) cannot be a rollup (90261), and
 a computed rule cannot name a rollup field (90907), because the rule would run
-after the rollup guard and overwrite the aggregate. Neither side may be an `is_a` or `has_a` entity (90249): their
-records span several tables. An unmanaged entity on either side keeps the
-definition as metadata; the objects are generated when both are managed.
+after the rollup guard and overwrite the aggregate. An unmanaged entity on
+either side keeps the definition as metadata; the objects are generated when
+both are managed.
+
+`is_a` and `has_a` entities keep a record in several tables, which decides what
+they can be in a rollup (90249 otherwise):
+
+| | `reference` or `parent` link | `attached_to` link |
+|---|---|---|
+| the parent is an `is_a` or `has_a` entity | refused: the total is written to one table, past the rules of the other levels | refused |
+| the parent has `is_a` subtypes | allowed | refused: the subtype's rules would not see the total move |
+| the child is an `is_a` entity | refused: the triggers of the link see the write of one table, not of the record | allowed |
+| the child is a `has_a` entity | refused | refused: a base record can have several extensions |
+
+## Attached records
+
+A task, file or comment names its parent in `attached_to`, which can hold a
+record of any target entity, so it is no reference field. A rollup may still
+aggregate over it: name the attachable entity, or an `is_a` subtype of one at any
+depth, and `attached_to`. This counts the rejected approvals of a purchase
+request, where `approval_tasks` is an `is_a` of `tasks`:
+
+```jsonc
+// on purchase_requests
+{"link_field": "approval_tasks.attached_to", "function": "count",
+ "filter": {"==": [{"var": "decision"}, "rejected"]}, "include_hidden_rows": true}
+```
+
+The value field and the filter may name fields of the subtype and fields it
+inherits. Only the parent in `attached_to` counts, never the further records a
+task is shown on (`<entity>_links`). `entity_attachables` has to list
+`approval_tasks` itself for `purchase_requests`; a row for `tasks` does not admit
+it. Without that row the rollup is accepted and stays 0, since nothing can be
+attached.
+
+**Such a total moves once, at the end of the transaction.** An approval task is
+stored in two tables, and one edit of it can write both. Recomputed after each
+statement, the request would pass through totals that never were true, and a rule
+on the request would refuse a correct edit because of one. So a statement only
+notes the parents it touched, in `common.rollup_pending`, and one deferred
+trigger recomputes each of them when the transaction ends
+(`apps/_core/migrations/0495_rollup_attached.sql`). What follows from that:
+
+- When a rule of the parent refuses the total, the error arrives at `COMMIT` and
+  undoes the whole transaction. PostgREST runs each request as one transaction,
+  so its client gets the usual error response.
+- Inside a transaction, a read of the parent shows the old total until the end. An
+  update of the parent itself recomputes its totals first, so its rules never
+  judge an old one.
+- `SET CONSTRAINTS ... IMMEDIATE` makes the recalculation run earlier. Nothing a
+  client can do makes it not run.
+
+**Write the parent's rule on the state, not on the change.** Someone can add an
+approval task while another user approves the request. "An approved request has no
+open task and at least one approved one" is checked again when the new task
+commits, and refuses it:
+
+```jsonc
+{"or": [{"!=": [{"var": "status"}, "approved"]},
+        {"and": [{"==": [{"var": "open_approvals"}, 0]},
+                 {">":  [{"var": "approved_approvals"}, 0]}]}]}
+```
+
+A rule that only looks at the moment the status changes would let it through.
+
+**A user who can only view the request still affects it.** Attaching a task needs
+view access to its parent, not edit access (unless `attach_permission` is
+`edit`). Such a write moves the request's totals and runs its rules, queue
+messages and RACI triggers as the user who wrote the task.
+
+**A loop.** A chain of rollups that comes back to the field is also refused (90267)
+when it passes through filter columns, once one of its links is `attached_to`: at
+the end of a transaction such a loop would not end by itself, and the commit
+would not return. The check follows rollups only. A loop that passes through a
+computed field is not found; do not build one.
 
 ## Hidden child rows
 
@@ -85,7 +157,9 @@ The aggregate is computed as the data dictionary owner over **every** child reco
 and stored on the parent, where every holder of the parent's view permission
 reads it. When the child is more restricted than the parent, because it has a
 `select_rule` of its own or a different `view_permission` (which may be
-narrower; the data dictionary does not try to prove otherwise), the rollup would
+narrower; the data dictionary does not try to prove otherwise), or when it is
+linked through `attached_to`, whose readers the attachable entity's rule decides,
+the rollup would
 show readers of the parent a sum, count, minimum or maximum over rows their
 row security hides, a capability the access-checked `set_record` path never
 had. Such a rollup is refused (90269) unless its definition carries
@@ -117,6 +191,11 @@ not be allowed to edit):
   refused (90261).
 - The parent's `update_<parent>_updated_at` and `audit_i_u_d` triggers carry
   the rollup columns as ignored columns.
+- For rollups over `attached_to`, instead of the function per link:
+  `common.rollup_attached_<parent>(text[])`, which locks and recomputes the given
+  records of the parent, and the triggers `rollup_note_ins`, `_upd`, `_del` and
+  `_trc` on each table a counted record is stored in. The guard recomputes these
+  columns on every UPDATE of the parent, changed or not.
 
 Names longer than an identifier allows are shortened with an md5 tail, which
 two links can share, and a name of 58 characters is kept as it is and can equal
@@ -255,6 +334,10 @@ columns in `record` and `old_record`; only the gate ignores them.
   module delete takes both sides along. Deleting the rollup field drops the
   generated objects when it was the last one through its link, and returns the
   parent's `updated_at` and audit triggers to their plain form.
+- **Attached records** follow the same rules. Pending totals are brought up to
+  date before a rename of an entity, and before and after a backfill, so a
+  backfill of tasks leaves no trace on their parents either. A module delete that
+  takes the parent entity recomputes nothing for it.
 - **A `.jsonc` definition** may list a rollup before the child entity it
   aggregates over: `ensure_entities` applies rollup fields after every other
   field of every entity, which is why a rollup's column lands after its
@@ -281,6 +364,10 @@ deadlock:
   can cross a write to that child, which holds the child row while it waits for the
   parent, even when that write moves no total.
 
+- **Deleting a parent while its attachments are edited.** The delete holds the
+  parent and waits for the task; the edit holds the task and waits for the parent
+  when it commits.
+
 PostgreSQL aborts one transaction with `40P01`. It changes nothing, so the totals
 stay right, and its writer has to retry it.
 
@@ -293,6 +380,12 @@ skips the row and its children are never counted. Nor can the lock be skipped wh
 a total looks unchanged: a writer inserting 3 under a `max` of 10 sees no change
 while another deletes the 10 without seeing the 3. The pgTAP suite runs in one
 session and cannot show any of this; `pgdocker/pg-rollup-race.sh` does.
+
+A rollup over `attached_to` takes the same locks in the same order, at the end of
+the transaction, so writers wait for each other only while they commit. The work
+does not grow with the number of statements: on the local pgdocker container, on
+2026-12-31, the commit of 1,000 changed approvals of one request took 13 to
+50 ms, for three totals, whether one statement or a thousand had changed them.
 
 The filter compiler has no depth bound and the save-time probe plans whatever was
 written, the same trusted-administrator residual `SECURITY.md` accepts for rules.

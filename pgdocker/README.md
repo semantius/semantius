@@ -469,7 +469,10 @@ the database a migrate left on the plain CLI container, and removes what it crea
 `pg-rollup-race.sh` (no `.cmd` variant) proves that overlapping child writes all reach a
 rollup, which needs two sessions: two inserts under one parent both count, even when they
 add the same amount, and a lower value inserted while the maximum is deleted becomes the
-maximum. It runs on the database a migrate left on the plain CLI container, and removes
+maximum. It also covers what a rollup over `attached_to` does at a real commit: one move per
+transaction, a refusal that undoes it, two attached records written at once, and a request
+that is approved while an approval task arrives. It ends with timings for 1,000 changed
+records of one parent. It runs on the database a migrate left on the plain CLI container, and removes
 what it creates.
 
 `pg-attach-race.sh` (no `.cmd` variant) proves that an attach and a delete of its target
